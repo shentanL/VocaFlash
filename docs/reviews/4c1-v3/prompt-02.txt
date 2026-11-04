@@ -1,0 +1,26 @@
+【任务性质】独立复审 V3 设计稿。你是审查者，不是执行者。只读，不得修改任何文件或数据库。
+【项目根】D:\VocaFlash-完整可运行版-20260906\VocaFlash
+【必读】
+  PHASE4C-1-MIGRATION-DESIGN-V3.md        （被审对象）
+  PHASE4C-1-MIGRATION-DESIGN.md           （V2，对照）
+  migrations/fk_rename_lab.py             （SQLite rename/FK 实验脚本）
+  migrations/_work/fklab/fklab_result.json（实验实测结果）
+  migrations/_work/staging_dryrun_v3.json （两层 staging dry-run 结果）
+  migrations/_work/pos_audit.json         （POS 审计结果）
+  migrations/_work/vocabflash.copy.db     （4B′ 副本，必须 file:...?mode=ro 只读打开）
+【三项已生效裁定，不得重新讨论】① May/AD/Pacific 共用一个 word_id，义项分开；② 正字法变体各保留独立 word_id，用 lexeme_variants 显式关联，默认 inferred；③ 唯一键 UNIQUE(normalized, lang)，lang 显式 'en'。
+【纪律】不得修改文件/数据库/后端代码；不得调用 Pixabay 或生图；不得臆断，读不到就写 BLOCKED。
+【输出】必须含：task_id、读取过的文件/表、实际执行的操作与命令、证据（SQL/行数/哈希）、PASS/FAIL/BLOCKED、未解决问题。中文。
+
+task_id: 4C1-V3-REVIEW-02
+角色：02 Lexicon Analyst
+
+审查重点（逐条给结论，不要整体表态）：
+1. §2 两层 staging：`first_record_id = MIN(record_id)`、`display_form = 该记录的 words.word`、`has_proper_noun = MAX(evidence)` 这三条规则是否真的确定、可复现、无歧义？
+   自己用副本库复算 11,809/5,907/checksum，与 staging_dryrun_v3.json 对照；输入逆序再算一次。
+2. 我声称「display_form 与 first_record_id 不一致数 = 0」——独立验证。
+3. `may` 组的 first_record_id=33646 而 display_form='may'（小写），但库里存在 'May'；这个选择规则会不会让词卡显示错误的大小写？是否应改为「最高频拼写」或「首见大写优先」？给出你的判断与理由。
+4. §5 POS 方案：`part_of_speech=首个标签` + `pos_tags` 全量 + `definition_full` 原文，是否足以避免信息损失？36.5% 多 POS 记录不拆分是否可接受？
+5. §6 ID 格式（最小宽度、正则 `\d{6,}`）是否足够？`sense_seq` 超过 99 的边界。
+6. 变体表用双 lexeme_id 后，`world-wide/worldwide` 的 canonical 选择规则我**没有定义** —— 这是缺口吗？应该怎么定？
+7. 找出 V3 里你认为**仍然是错**的地方，至少 3 条（找不到就说明你验证了什么）。

@@ -1,0 +1,24 @@
+【任务性质】独立复审 V3 设计稿。你是审查者，不是执行者。只读，不得修改任何文件或数据库。
+【项目根】D:\VocaFlash-完整可运行版-20260906\VocaFlash
+【必读】
+  PHASE4C-1-MIGRATION-DESIGN-V3.md        （被审对象）
+  PHASE4C-1-MIGRATION-DESIGN.md           （V2，对照）
+  migrations/fk_rename_lab.py             （SQLite rename/FK 实验脚本）
+  migrations/_work/fklab/fklab_result.json（实验实测结果）
+  migrations/_work/staging_dryrun_v3.json （两层 staging dry-run 结果）
+  migrations/_work/pos_audit.json         （POS 审计结果）
+  migrations/_work/vocabflash.copy.db     （4B′ 副本，必须 file:...?mode=ro 只读打开）
+【三项已生效裁定，不得重新讨论】① May/AD/Pacific 共用一个 word_id，义项分开；② 正字法变体各保留独立 word_id，用 lexeme_variants 显式关联，默认 inferred；③ 唯一键 UNIQUE(normalized, lang)，lang 显式 'en'。
+【纪律】不得修改文件/数据库/后端代码；不得调用 Pixabay 或生图；不得臆断，读不到就写 BLOCKED。
+【输出】必须含：task_id、读取过的文件/表、实际执行的操作与命令、证据（SQL/行数/哈希）、PASS/FAIL/BLOCKED、未解决问题。中文。
+
+task_id: 4C1-V3-REVIEW-06
+角色：06 Visual Auditor（迁移完整性 / 数据保留 / 外键与事务安全）
+
+审查重点：
+1. 独立复跑 `migrations/fk_rename_lab.py`（在你自己的临时目录或直接读它生成的 fklab_result.json），核对四条实测结论：事务内 PRAGMA no-op、rename 默认 OFF 自动改写、legacy ON 产生 2 条违规、重建方案让 assets 静默指向 *_4b_tmp。哪一条你认为证据不足？
+2. §4 事务顺序：备份→FOREIGN KEYS OFF→BEGIN→DDL→staging→写入→资产重建→检查→COMMIT→FK ON→断言。指出任何**仍可能破坏原子性**的步骤（尤其"提交后再做某事"的表述）。
+3. 我在 §3 结论里说"必须重建每一张以 senses 为父表的子表"。请用副本库 `PRAGMA foreign_key_list` 枚举当前真实子表，核对清单是否完整（别只信我列的 assets/sense_records）。
+4. §8 验收表：还有哪些关键指标缺失？（提示：触发器在 rename 后是否失效、AUTOINCREMENT 序列、sqlite_sequence、WAL 一致性、部分索引）
+5. §7 幽灵资产处置是否合规（不静默删除、需单独授权、留痕）？
+6. 明确列出你会**拒绝验收**的具体情形（≥5 条）。

@@ -1,0 +1,16 @@
+【任务】第二轮（delta）复审。你上一轮对 V3.1 提了问题，01 已出 V3.2。
+只审「你的问题上是否已闭合」，不要重新做全量审阅，也不要因为文件变长就改判。
+【必读】PHASE4C-1-MIGRATION-DESIGN-V3.md 的 §11「V3.2 修订记录」+ 与你问题对应的章节；
+       migrations/_work/fklab_v2/result.json（新实验）；
+       migrations/_work/pos_audit_v3.json（POS 新口径）。
+【数据库】migrations/_work/vocabflash.copy.db（必须 file:...?mode=ro）；**不得修改任何文件/数据库**。
+【输出】逐条：你原来的问题 → CLOSED / PARTIAL / OPEN，附证据（你实读到的行/实测结果）。
+       最后给 overall: ACCEPT / ACCEPT_WITH_CONDITIONS / REJECT，并列出仍未闭合项。中文。
+
+task_id: 4C1-V3B-REVIEW-08
+你上轮的问题：①两个唯一键语义相反 / ②log 与 assets 幂等不同维 / ③PASS 门禁堵死审核流且可被 NULL/UPDATE 绕过 / ④assets.word_id 错配 / ⑤asset_file 不能多路径且缺 file_format / ⑥source_type 背离 / ⑦幽灵资产 remap / ⑧id_registry 仍缺。
+核对 V3.2 §1.6(a)–(e) 与 §7、§10。
+请在 :memory: 里复刻 V3.2 的 assets + asset_candidates + 门禁触发器，实测四个反例是否已被拒：
+  (1) verdict=NULL 且 verification_status=NULL 插入 assets；(2) 已入库 PASS 行 UPDATE 成 REJECT；
+  (3) 同一 sense 同 sha 两种 asset_type；(4) 同一 sha 服务两个不同 sense。
+并回答：候选表方案是否足够，还是仍会返工。

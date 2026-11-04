@@ -1,0 +1,239 @@
+核对完成。全程只读：项目 0 写入、0 DDL、0 迁移；`copy.db` 以 `file:...?mode=ro` 打开（sha256 `bdb51bef…`、mtime 17:06:04 与上轮完全一致，未变动）；四个反例全部在 `:memory:` 里按 V3.2 §1.6 的 DDL 逐字复刻后实测。
+
+════════════════════════════════════════
+【0】任务头
+════════════════════════════════════════
+task_id      : 4C1-V3B-REVIEW-08
+agent_id     : 08 Asset Engineer
+被审对象     : PHASE4C-1-MIGRATION-DESIGN-V3.md（529 行 / 33,255 B / mtime 17:48:43）
+本轮范围     : 只判「我上轮 8 条是否闭合」，不做全量复审
+只读自证     : git status = 5 个未跟踪文件（与开始时相同）；copy.db sha256 未变；
+               `_state` 目录仍不存在；全部约束实验在 :memory: 完成
+
+════════════════════════════════════════
+【1】逐条闭合判定
+════════════════════════════════════════
+
+──────────────────────────────
+① 两个唯一键语义相反  → CLOSED
+──────────────────────────────
+V3.2 处置：§1.6(c) line 188 只留 `UNIQUE(sense_id, asset_type, version)`，并明确"V3.1 的两个键自相矛盾，已废"。
+实读：全文 grep `UNIQUE(` 只剩 170（候选层）、188（assets）、223（log）、47/61/89（L1-L3）——assets 上再无第二个唯一键，§9 T14/T19 的文字也同步改了，三处口径不再互斥。
+实测：
+  · 同 sense + 同 type + 同 version、sha 不同 → REJECTED: UNIQUE constraint failed: assets.sense_id, assets.asset_type, assets.version
+  · 同 sense + 同 type + 同 sha、version=2 → ALLOWED（版本可递增）
+  · 同 sense + 同 sha、type 换成 real_photo、v1 → ALLOWED（这正是我上轮说"表达不了"的那一维，现在能表达）
+结论：语义矛盾消失，版本唯一性不再依赖冗余的 word_id 兜底。
+
+──────────────────────────────
+② log 与 assets 幂等不同维  → PARTIAL
+──────────────────────────────
+V3.2 处置：§1.6(e) line 223 `UNIQUE(task_id, sense_id, asset_type, sha256, version)`，并补 `result` 列、同事务、log.sha256 FK（line 227-228）。
+已闭合部分（实测）：
+  · 上轮序列 A 已修：同 task 同 S/type/sha 升 v2 → log **ALLOWED**（上轮是 UNIQUE 拒绝），两边不再"assets 收 v2、log 拒 v2"
+  · log.sha256 现在有 FK：写不存在的内容哈希 → REJECTED: FOREIGN KEY constraint failed
+  · 同事务已写成硬要求（line 227）
+未闭合部分（V3.2 自己的断言不成立）：
+  (a) line 226 写"不再出现『新 task 同 sha log 多一行、assets 只有一行』的背离"。但 log 唯一键含 task_id，实测 7c：
+      新 task T2 + 同 S/type/sha/v1 → **ALLOWED**（assets 只有 1 行，log 变成 2 行）。
+      即：DB 层仍允许该背离，只靠"命中幂等就不写新日志行"这条应用规则去挡。文档把它当成已消除，属过度声明。
+  (b) `result` 三值里的 `'rejected'` **根本无法写入**：asset_id 为 `NOT NULL REFERENCES assets(asset_id)`，而"入库被拒"时没有资产行可指。
+      实测 7d（asset_id='NOPE'）→ FOREIGN KEY constraint failed；7e 只能借一个已存在的资产行硬塞 'rejected'（语义错）。
+      这直接卡住我的记录口径：我拒绝入库的条目（license 未确认、REJECT 素材）没有合法的日志落点。
+判定：维度错配已修，但日志契约本身不可用（含一个不可写的枚举值）。需改键或改可空性，改动很小，不返工架构。
+
+──────────────────────────────
+③ PASS 门禁堵死审核流 + NULL/UPDATE 绕过  → CLOSED
+──────────────────────────────
+V3.2 处置：§1.6(b) 新增 asset_candidates（line 152-173）；§1.6(d) 门禁改 `IS NOT` + 补 BEFORE UPDATE（line 194-209）。
+实测（四项全对）：
+  · REVISE 候选进候选表 → ALLOWED（上轮 T9 是被门禁拒的）；verdict=NULL / status=pending → ALLOWED；候选 sense 不存在 → FK REJECTED
+  · verdict=NULL + verification_status=NULL → **REJECTED**（'asset must be PASS + verified + attributed'）
+  · verdict=NULL + verified / PASS + NULL / verdict_by='' → 全部 REJECTED
+  · 已入库 PASS 行 UPDATE 成 REJECT / REVISE / not_verified → 全部 **REJECTED**（'verified asset cannot be downgraded in place'）
+双层保险：除触发器外，`verdict TEXT NOT NULL CHECK(verdict='PASS')` 与 `verification_status TEXT NOT NULL CHECK(...='verified')` 本身也会拦住 NULL，即使触发器被删也漏不过去。
+循环依赖、NULL 全空行、静默降级三条均已消失。
+
+（同一张表还有未覆盖的 UPDATE/DELETE 面，见【4】R3——那不是本轮 ③ 的三条，另计。）
+
+──────────────────────────────
+④ assets.word_id 错配  → CLOSED
+──────────────────────────────
+V3.2 处置：§1.6(c) line 191 删除 `assets.word_id`，需要时用 `assets_full` join。
+实读：assets DDL（line 177-189）无 word_id 列；错配在结构上不可能发生（上轮 T5 的"sense 属 lexeme2 + word_id=1 放行"不再可构造）。
+遗留（不阻挡）：`assets_full` 视图在 §10 第 5 项仍是"建议建、待裁定"。我协议里要求的 word_id 字段目前只能由 join 现算，不阻塞，但 4D 报表前需要一个确定口径。
+
+──────────────────────────────
+⑤ asset_file 不能多路径 + 缺 file_format  → CLOSED
+──────────────────────────────
+V3.2 处置：§1.6(a) line 133-149 拆成 `asset_file(sha256 PK, file_format, bytes, w, h)` + `asset_file_path(sha256, file_path, source_record_id, is_canonical, PK(sha,p))`。
+实测：
+  · 同 sha 第二条路径 → ALLOWED（上轮 T7 是被 `UNIQUE(asset_file.sha256)` 拒的）；同 sha 两条路径共存 → ALLOWED
+  · asset_file 同 sha 插第二次 → REJECTED（内容层仍唯一，正确）
+  · file_format 字段已存在（NOT NULL）
+遗留（不阻挡，但建议补）：`file_format` 无 CHECK（实测写成 'exe' 也 ALLOWED）；`is_canonical` 没有"每 sha 恰一条"的部分唯一索引（实测两条都设 1 也 ALLOWED），canonical 选取规则也没写；`asset_file_path.source_record_id` 无 FK 到 words(id)。
+
+──────────────────────────────
+⑥ source_type 背离  → CLOSED
+──────────────────────────────
+V3.2 处置：§1.6(c) line 192 删除 `source_type`，类型只在 `asset_type` 一处表达。
+实读：全文 `source_type` 只出现在"删除说明"（line 192）与修订记录（line 516），assets DDL 里已无该列。
+说明：4B′ 现值确实还有 `source_type NOT NULL CHECK(...)`（我实读 DDL），迁移重建 assets 时随之消失，§4 step 10 已把 assets 列入重建清单。
+遗留：类型守卫只在 INSERT（见 R4），属另一类问题。
+
+──────────────────────────────
+⑦ 幽灵资产 remap / 迁移顺序  → PARTIAL
+──────────────────────────────
+已闭合部分：
+  · §7（line 406-424）承认"直接搬运 = sense_id 悬挂 + word_id=32925 越界"双重违规，给了 A（隔离表+删三行）/B（保留 remap+不可核验）并写死"需 01 书面授权，未授权不得提交"——处置姿态正确。
+  · §4 顺序已按我上轮建议改成：step 3 rename 旧表 → step 4 建新表 → step 10 重建子表（line 334-348），E4 那个"assets 的 FK 被改写成 senses_4b_tmp"的字面陷阱不再成立；§3.5 也复述了"rename → 新表改最终名 → 重建子表"。
+  · 前置检查已进事务（line 351-358），V8/V9 不再位于 COMMIT 之后。
+未闭合部分（按字面执行会直接失败，均已实测）：
+  (a) **§4 step 4 与 step 10 自相矛盾**：step 4（line 337-340）要"建新表：… assets / assets_real_photo / assets_card / assets_ai / asset_ingest_log …"，但 4B′ 里这些表已存在，且 step 3 只改名 lexemes/senses/word_lexeme（line 334）。我按字面复刻：改名后执行 `CREATE TABLE assets(...)` → **REJECTED: table assets already exists**。step 10（line 348）又再"重建子表：assets / asset_ingest_log / sense_evidence"。同一批表被要求建两次，且没说明用临时名。
+  (b) **§7 方案 A 会留下不可核验的 asset_file 行**：A 只删 `assets/assets_card/asset_ingest_log` 三行。实测：删 assets 行后 `asset_file` 仍留 `3954f48f… png 1234 900×620`、`asset_file_path` 仍留 `migrations/_work/fake.png`——文件不存在，等于把测试值固化在内容层。A 需要同时清 asset_file/asset_file_path（或改为不为其建 asset_file）。
+  (c) **§7 方案 B 引用不存在的列**：line 422 写 `asset_file.file_exist=0`，但 §1.6(a) 的 `asset_file`（line 135-142）没有 `file_exist` 列（全文仅此一处出现 file_exist）。选 B 就无列可写。
+  (d) **DDL 仍缺**：`legacy_id_map` 只有列名清单（line 399），无 CREATE；`migration_meta` 在 4B′ 实测只有 3 列（version/applied_at/note），step 13 却要写 8 列（含 mapping_checksum、word_lexeme_checksum、norm_version、assets_remap_count、pre_words_count），全文无 ALTER/CREATE；§7 方案 A 的 `asset_quarantine` 未进 step 4 的建表清单。
+判定：方向与顺序对了，"照抄就能跑"还差一段——这正是上轮 Q5-5 我提的 DDL 缺口没真正补上。
+
+──────────────────────────────
+⑧ id_registry 仍缺  → OPEN
+──────────────────────────────
+V3.2 处置：§11 line 518 写"§10 列为待裁定；DB 为唯一身份源的设计不变"。
+实读核对：**§10（line 481-488）的 6 项里没有 id_registry**（只有 translate_sentences.bak、幽灵资产、多 POS、停机窗口、assets_full 视图、asset_candidates）。line 518 的"§10 列为待裁定"是**事实错误**——条目不存在。
+其余事实未变（实测）：
+  · 全文 id_registry 只出现 1 次（就是 line 518 这句），无表、无列、无 registry_status/assigned_by/change_seq
+  · `_state` 目录仍不存在（os.path.exists=false）
+  · sense_id 仍无任何格式约束：'TMP-abc-S01' / 'W3-S1' / '随意字符串' / 'SENSE-W32925-1' 全部 ALLOWED，identity_status 一律默认 UNKNOWN（它表达的是义项身份置信度，替代不了"ID 是否官方分配"）
+  · 因此我协议里的 G1 硬门槛（`_state/id_registry.json` 中 registry_status=official）在库里仍无落点，4D 入库时 08 依旧只能靠自觉
+判定：形式变了、实质没变，且这次连"待裁定"的落点都没落。
+
+════════════════════════════════════════
+【2】四个反例实测（:memory: 复刻 V3.2 DDL + 触发器，foreign_keys=ON）
+════════════════════════════════════════
+反例                                          结果
+(1) verdict=NULL 且 verification_status=NULL 插入 → REJECTED 'asset must be PASS + verified + attributed'
+    （另测 NULL+verified / PASS+NULL / verdict_by='' 三个组合，均 REJECTED；正例 ALLOWED）
+(2) 已入库 PASS 行 UPDATE 成 REJECT             → REJECTED 'verified asset cannot be downgraded in place'
+    （UPDATE 成 REVISE、改成 not_verified 同样 REJECTED）
+(3) 同一 sense 同 sha 两种 asset_type，v1         → ALLOWED（CARD v1 + REAL v1 并存，符合 §9 T20 的设计意图）
+    同 sense/type/version 但 sha 不同            → REJECTED（版本唯一性生效）
+    同 sense/type/sha 升 v2                      → ALLOWED（版本可递增）
+(4) 同一 sha 服务三个不同 sense                  → 全部 ALLOWED（sha 现在是内容身份，不再绑定单一 sense）
+
+附：候选层实测——verdict='REVISE' 可落库、pending 可落库；候选 sha 不在 asset_file 也放行（设计允许）；
+    status='consumed' 但库内没有任何对应资产 → **ALLOWED**（无链接，见【3】缺口 2）；
+    payload_json 写成 'not json at all' → **ALLOWED**（无 json_valid 约束，见缺口 3）。
+
+════════════════════════════════════════
+【3】候选表方案是否足够？——结构够，DDL 不够；不返工架构，但 4C′-1 落地前必须补 5 处
+════════════════════════════════════════
+结论：`asset_candidates` 是这轮最正确的一步（REVISE 有落点、门禁不再是死循环、payload 用 JSON 承载避免了把三张子表复制一份），架构方向不需要返工。但按当前 DDL，它**还不足以承担 08 入库**，缺的 5 处会在 4D 变成二次改表：
+
+1. **06 的"文件已核验"没有落点**。候选只有 verdict/verdict_by/at/reason，无 verification_status；而 assets.verification_status 是 `CHECK(...='verified')` 的常量，信息量为 0。G4 要求的"文件核验 ≠ 知识证据"在库里无字段可分，我只能硬写 verified——这正是我上轮 T4 想堵的那条。
+   → 候选表加 `file_verified`/`verified_by`/`verified_at`（或建 audit_events 承接 06 的核验证据）。
+2. **候选 ↔ 正式资产无双向链接**。assets 无 candidate_id，candidates 也无 consumed_asset_id；实测 status='consumed' 可以对着空气置位。入库后"这条资产由哪份候选、哪次审核来"不可查，我的可追溯要求落不了地。
+   → candidates 加 `consumed_asset_id`（FK，nullable），或 assets 加 `candidate_id`（UNIQUE）。
+3. **三张子表 DDL 在 V3.2 里根本没有定义**（§4 只提"三张子表（依赖 assets）"）。我实读 4B′ 现值：`assets_real_photo.license_status/rights_status` 全部可空、`assets_card` 无 teaching 列且 `spec_version` 无 CHECK、`assets_ai.prompt_en_used/seed` 可空。V3.2 说"payload_json 承载 card_spec / 授权 6 字段 / AI 回执"，但入库物化时没有任何 CHECK 可依据——分型必填（license_status=license_confirmed、spec_version=CARD-SPEC-1.1 + teaching 四键、generation_task_id + 回执含 status）在库层面仍然拦不住。
+   → 子表 DDL + 分型必填 CHECK 必须在 4C′-1 里写出来，不能留给 4D。
+4. **候选缺 file_format、缺文件存在性**。我上轮要的字段只落在 asset_file（入库后才写），06 审核阶段看不到格式；文件是否存在也无处记录（§7B 还引用了一个不存在的 file_exist）。
+5. **"08 自算 sha、不采信上游声明值"没写**。候选自带 sha/bytes/w/h，文档没规定入库时以我重算为准。按我的协议这是硬要求（哈希自算），不写清 4D 就会被当成"照抄候选"。
+
+════════════════════════════════════════
+【4】V3.2 新引入 / 仍遗留、会挡住执行的缺陷（不是原 8 条，单列）
+════════════════════════════════════════
+R1 log 的 `result='rejected'` 不可写（asset_id NOT NULL FK 到 assets）——② 的证据 (b)。
+R2 log 仍允许同一 asset_id 出现多条 'inserted'、也允许新 task 重复开行，line 226 的"已消除"断言不成立。
+R3 assets 的**身份列可原地改**：实测 UPDATE sha256 / sense_id / asset_type / version → 全部 ALLOWED（触发器只校验 verdict/verification），DELETE 正式资产也无门禁。等于"版本只递增、不静默覆盖"仍靠应用自觉。另：`verdict_at` 允许空串（verdict_by 非空即可），我上轮 T4 的证据归属只补了一半。
+R4 三张子表的类型守卫只有 BEFORE INSERT：实测把父行 asset_type 改成 ai_generated 后，assets_card 行仍在（类型背离），与 ⑥ 同类的洞换了个位置。
+R5 §4 step 4 与 step 10 对 assets/asset_ingest_log 的建表指令冲突（实测 'table assets already exists'）——⑦ 的证据 (a)。
+R6 §7A 遗留 asset_file/asset_file_path；§7B 引用不存在的 file_exist——⑦ 的证据 (b)(c)。
+R7 legacy_id_map / migration_meta / asset_quarantine 仍无 DDL（4B′ 的 migration_meta 实测只有 3 列）——⑦ 的证据 (d)。
+R8 asset_id 格式仍无 DB 约束（4B′ 现值 `ASSET-W32925-01-CARD` 与新方言并存），上轮 P8 未做。
+
+旁证（非我职责，一句带过）：`pos_audit_v3.json` 的 `whitelist_lead=11,629` 我按文档正则逐行复算**完全一致**；`multi_pos=4,331` 我用"白名单标签后接句点、≥2 种"的实现得 4,320（差 11）。文档把 multi 的标签边界没写成可执行规则，建议 02 复核，不影响我 8 条判定。
+
+════════════════════════════════════════
+【5】overall: ACCEPT_WITH_CONDITIONS
+════════════════════════════════════════
+上轮 8 条：CLOSED 5（①③④⑤⑥）、PARTIAL 2（②⑦）、OPEN 1（⑧）。四条反例全部按 V3.2 的意图被正确处置，资产体系的核心四根绳（唯一键、幂等、门禁、身份冗余）这次真正落地了——所以不改判、不因文件变长而加码。但 ⑦ 按字面跑不起来、⑧ 原封不动，因此不能给 ACCEPT。
+
+执行 4C′-1 前必须满足（硬条件）：
+  C1  修 §4 step 4 / step 10 的建表冲突：assets、asset_ingest_log、三张子表只在 step 10 建（或用 *_new 临时名并写死改名点）；给出 legacy_id_map / migration_meta（8 列）/ asset_quarantine 的 CREATE 语句。
+  C2  §7 方案 A 补"同事务清 asset_file/asset_file_path"，方案 B 去掉不存在的 file_exist（或先在 asset_file 增列）；两方案都要在 step 9 之前锁定，并写明未授权即不提交。
+  C3  log 契约修正：唯一键去掉 task_id（或说明 task_id 仅审计列）；asset_id 允许为 NULL 并加 `CHECK(result<>'rejected' OR asset_id IS NULL)`，让 'rejected' 可写。
+  C4  id_registry 二选一落成书面裁定并写进 §10：建表（id/kind/registry_status/assigned_by/assigned_at/change_seq + `CHECK(id NOT LIKE 'TMP-%' OR registry_status='provisional')`），或明确"senses/lexemes 即登记表"并在 senses 上加 registry_status/assigned_by。同时修 line 518 那句不实引用。
+  C5  assets 身份列不可变：BEFORE UPDATE 对 sha256/sense_id/asset_type/version 一律 ABORT（要换就新增版本）；DELETE 加门禁或禁写；verdict_at 补非空校验；三张子表补 UPDATE/DELETE 守卫。
+
+4D 入库前必须满足（软条件，不挡 4C′-1）：
+  D1  候选表补 file_verified 证据字段 + consumed_asset_id 链接。
+  D2  三张子表 DDL + 分型必填 CHECK（license_status/rights_status、CARD-SPEC-1.1 + teaching 四键、generation_task_id + 回执 status）；候选 payload_json 加 json_valid。
+  D3  asset_file：file_format 加 CHECK、每 sha 恰一条 is_canonical 的部分唯一索引、文件存在性字段；写明"08 入库自算 sha、以实算为准"。
+
+仍未闭合项：②（日志契约 half-open）、⑦（迁移步骤自相矛盾 + DDL 缺口）、⑧（id_registry 完全未动），以及 R1–R8。
+
+════════════════════════════════════════
+【6】标准结果包
+════════════════════════════════════════
+{
+  "task_id": "4C1-V3B-REVIEW-08",
+  "agent_id": "asset-engineer",
+  "status": "SUBMITTED",
+  "input_version": "PHASE4C-1-MIGRATION-DESIGN-V3.md @ 2026-11-04 17:48:43 (529 行 / 33255 B)",
+  "output": {
+    "review_type": "delta_closure_only",
+    "overall": "ACCEPT_WITH_CONDITIONS",
+    "items": [
+      {"id":"①","topic":"两个唯一键语义相反","result":"CLOSED","evidence":"§1.6(c) line 188 仅 UNIQUE(sense_id,asset_type,version)；全文 UNIQUE( grep 无第二键；实测同sense/type/version异sha REJECTED、v2 ALLOWED、同sense同sha双type ALLOWED"},
+      {"id":"②","topic":"log 与 assets 幂等不同维","result":"PARTIAL","evidence":"v2 已两边一致(ALLOWED)；但 line 226 断言不成立：新 task 同 sha 仍可多写一行(7c ALLOWED)；result='rejected' 因 asset_id NOT NULL FK 不可写(7d/7e REJECTED)"},
+      {"id":"③","topic":"PASS 门禁堵死审核流 + NULL/UPDATE 绕过","result":"CLOSED","evidence":"候选表落点 ALLOWED；verdict=NULL+verif=NULL REJECTED；UPDATE 成 REJECT/REVISE/not_verified 均 REJECTED；verdict_by='' REJECTED"},
+      {"id":"④","topic":"assets.word_id 错配","result":"CLOSED","evidence":"§1.6(c) line 191 删列；DDL line 177-189 无 word_id；assets_full 视图仍待裁定(§10-5)"},
+      {"id":"⑤","topic":"asset_file 多路径 + file_format","result":"CLOSED","evidence":"asset_file_path 多路径 ALLOWED；file_format 存在；残留：无 CHECK、无 canonical 唯一、source_record_id 无 FK"},
+      {"id":"⑥","topic":"source_type 背离","result":"CLOSED","evidence":"line 192 删列；全文仅出现在删除说明与修订记录"},
+      {"id":"⑦","topic":"幽灵资产 remap / 迁移顺序","result":"PARTIAL","evidence":"§7 A/B + 授权前置 + step3 rename→step10 重建 已到位；但 step4 建 assets 实测 'table assets already exists'；§7A 遗留 asset_file 行；§7B 引用不存在的 file_exist；legacy_id_map/migration_meta/asset_quarantine 无 DDL"},
+      {"id":"⑧","topic":"id_registry 仍缺","result":"OPEN","evidence":"line 518 称'§10 列为待裁定'，但 §10(481-488) 无此项；_state 不存在；TMP-/W3-S1/随意字符串/SENSE-W32925-1 全 ALLOWED"}
+    ],
+    "counterexamples": {
+      "1_null_verdict_insert": "REJECTED",
+      "2_update_pass_to_reject": "REJECTED",
+      "3_same_sense_same_sha_two_types": "ALLOWED (by design, §9 T20)",
+      "4_same_sha_two_senses": "ALLOWED (by design, §9 T19)"
+    },
+    "candidate_table_sufficient": false,
+    "candidate_gaps": ["06 文件核验证据无字段","候选↔资产无双向链接","三张子表 DDL 与分型必填 CHECK 缺失","候选缺 file_format/文件存在性","未写明 08 自算 sha 不采信候选声明值"],
+    "new_defects": ["R1 rejected 不可写","R2 同 asset 可多条 inserted","R3 身份列可原地 UPDATE + DELETE 无门禁","R4 类型守卫仅 INSERT","R5 step4/step10 建表冲突","R6 §7A 遗留 asset_file / §7B 无 file_exist","R7 legacy_id_map 等无 DDL","R8 asset_id 格式无约束"],
+    "validation_results": [
+      {"check":"copy.db 只读且未被修改","result":"pass","evidence":"mode=ro；sha256 bdb51bef0de890cba861ed7cbf3587df08193c545dc1b34ed2259e869dec48a2 与上轮一致；mtime 17:06:04"},
+      {"check":"项目零写入","result":"pass","evidence":"git status 仍为 5 个未跟踪文件，与开始时相同"},
+      {"check":"约束实验隔离","result":"pass","evidence":":memory: 复刻 V3.2 DDL + 触发器，无磁盘落盘"},
+      {"check":"V3.2 行号引用可核对","result":"pass","evidence":"§1.6 131-228 / §4 321-366 / §7 406-424 / §10 481-488 / §11 492-520 逐行实读"},
+      {"check":"POS whitelist_lead 复算","result":"pass","evidence":"按 §5.1 正则逐行复算 = 11,629，与 pos_audit_v3.json 一致"},
+      {"check":"multi_pos 复算","result":"na","evidence":"按文档字面规则实现得 4,320 vs 4,331，标签边界不可执行，交 02"}
+    ],
+    "database_transaction": {"started": false, "committed": false, "rolled_back": false}
+  },
+  "artifacts": [],
+  "quality_checks": [
+    {"check":"只审闭合性，不重启全量审阅","result":"pass","evidence":"仅围绕 8 条原问题取证；未对 L1/L2/L3、POS 拆分等已闭合域重新提意见"},
+    {"check":"每条结论有行号或实测支撑","result":"pass","evidence":"8 条均附 V3.2 行号 + :memory: 输出"},
+    {"check":"未因文档变长改判","result":"pass","evidence":"①③④⑤⑥ 直接 CLOSED；②⑦ 因实测到具体缺口才降为 PARTIAL"}
+  ],
+  "verification_status": "not_verified",
+  "verification_evidence": [
+    "line 131-228 §1.6(a)-(e) 逐行实读",
+    "copy.db mode=ro 直读：assets/asset_ingest_log/assets_*/migration_meta/legacy_enum_map DDL 与行",
+    ":memory: 反例 1-4 + 候选层 + 幂等日志 + 子表守卫共 25 组实测（见正文）"
+  ],
+  "evidence_status": "verified",
+  "warnings": [
+    "§11 line 518 声称 §10 已列 id_registry，但 §10 无此项——修订记录与正文不一致",
+    "§4 step 4 与 step 10 对 assets/asset_ingest_log 的建表指令互斥，按字面执行会报 table assets already exists",
+    "§7 方案 B 引用的 asset_file.file_exist 在 §1.6(a) 中不存在",
+    "§1.6(e) line 226 的『新 task 同 sha 不再多一行』与 UNIQUE(task_id,...) 的 DDL 相矛盾（实测可多一行）",
+    "assets 的 sha256/sense_id/asset_type/version 可原地 UPDATE，正式资产不可变性只落实到 verdict 两列"
+  ],
+  "errors": [],
+  "handoff_ready": true
+}
+
+一句话总结：V3.2 把资产体系的四条硬绳真正系上了（四项反例 3 拒 1 允许、均符合设计意图），我上轮 8 条里 5 条可判 CLOSED；剩下的 ②⑦ 是"契约/步骤"级别的可修缺陷、⑧ 是原样未动，因此判 ACCEPT_WITH_CONDITIONS —— 设计可以往下走，但 §4 step 4/10、§7A、log 的 rejected 分支、id_registry 这四处不先落成文字与 DDL，4C′-1 的迁移脚本一跑就会停在 "table assets already exists"，我的入库侧也仍会在 4D 被 G1 挡住。
+EXIT=0

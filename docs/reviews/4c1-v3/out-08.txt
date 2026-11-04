@@ -1,0 +1,405 @@
+审查完成。以下是 4C1-V3-REVIEW-08 的完整结论。全程只读：项目内 0 文件写入、0 DDL、4B′ 副本以 `file:...?mode=ro` 打开；约束类实验全部在 `:memory:` 中复刻 V3 §1.6 的 DDL 执行；未调用 Pixabay / 生图。
+
+════════════════════════════════════════
+【0】任务头
+════════════════════════════════════════
+task_id        : 4C1-V3-REVIEW-08
+agent_id       : 08 Asset Engineer（资产体系 / 去重 / 幂等 / 外键迁移兼容）
+被审对象       : PHASE4C-1-MIGRATION-DESIGN-V3.md（374 行，19,897 B）
+对照            : PHASE4C-1-MIGRATION-DESIGN.md（V2，284 行）
+判定            : FAIL（Q1–Q5）+ BLOCKED（Q6，及 Q5 内幽灵资产处置）
+只读声明        : 未改任何项目文件/数据库/后端代码；未建表、未迁移、未清理幽灵资产
+
+════════════════════════════════════════
+【1】读取过的文件 / 表 / 实际执行的操作
+════════════════════════════════════════
+读取的文件
+  PHASE4C-1-MIGRATION-DESIGN-V3.md            （逐行 1–374）
+  PHASE4C-1-MIGRATION-DESIGN.md               （逐行 1–284）
+  PHASE4C-1-V3-CHANGELOG.md                   （全文）
+  PHASE4C-1-PREFLIGHT-REPORT.md               （grep + 第 180–190 行）
+  migrations/fk_rename_lab.py                 （逐行 1–154）
+  migrations/migrate_4b.py                    （grep 资产相关行）
+  migrations/_work/fklab/fklab_result.json    （全文）
+  migrations/_work/staging_dryrun_v3.json     （全文）
+  migrations/_work/pos_audit.json             （全文）
+  migrations/_work/image_inventory.json       （全文）
+  migrations/_work/reviews/out-08.log         （上轮审查全文，用于回归）
+  migrations/_work/vocabflash.copy.db         （只读打开）
+
+读取的表 / PRAGMA（副本库 39 张表，重点 14 张）
+  表：assets / assets_real_photo / assets_card / assets_ai / asset_ingest_log /
+      senses / sense_evidence / lexemes / word_lexeme / words /
+      migration_meta / legacy_enum_map / task_state / batch_reports
+  PRAGMA：table_info / index_list / foreign_key_list / foreign_key_check /
+          journal_mode / foreign_keys / query_only
+
+实际执行的操作
+  1. `sqlite3.connect("file:D:/.../vocabflash.copy.db?mode=ro", uri=True)`
+     → journal_mode=wal、foreign_keys=0（库默认关闭）、query_only=0（由 mode=ro 保证只读）、
+       foreign_key_check=[]、quick 级对象枚举 39 表 / 3 触发器（仅 3 个类型守卫，无 PASS 门槛）
+  2. 资产 5 表 DDL / 索引 / 行数逐项导出（见【2】证据）
+  3. 全量复算图片哈希：backend/static/wordimg 10,399 个文件逐个 sha256
+  4. 幽灵资产身份重映射复算（按 V3 §2.2/§2.3 规则在内存中算 lexeme_id 与 sense_seq）
+  5. `:memory:` 复刻 V3 §1.6 DDL，跑 14 组约束反例（T1–T13、N1–N4）
+  6. `:memory:` 复刻 V3 §4 步骤顺序，验证 rename 对新建子表 FK 的影响（情形 A / 情形 B）
+  7. 验证 V3 senses 是否有 sense_id 格式约束（TMP- / 旧 SENSE-W 前缀）
+  探针脚本写在个人工作目录（cache/scratch/probe08_*.py，不属项目资产），未在仓库落盘
+
+只读自证
+  copy.db sha256 = bdb51bef0de890cba861ed7cbf3587df08193c545dc1b34ed2259e869dec48a2（14,233,600 B，mtime 17:06:04，与审查前一致）
+  git status --short = 与开始时完全相同（仅 2 个 V3 新文档 + fk_rename_lab.py 未跟踪）
+  fake.png 存在性 = false（probe 返回 fake_png_exists=false）
+
+════════════════════════════════════════
+【2】六个审查问题
+════════════════════════════════════════
+
+──────────────────────────────
+Q1  assets / asset_file / 两个唯一键 是否冲突或不可表达  → FAIL
+──────────────────────────────
+V3 实际 DDL（§1.6，line 140–154）：
+  UNIQUE(sense_id, sha256, version)
+  UNIQUE(word_id, sense_id, asset_type, version)
+
+(a) 同一文件 × 同一 sense × 两种 asset_type：**version=1 时被拒，无法表达**
+  实测 T1 → REJECTED: UNIQUE constraint failed: assets.sense_id, assets.sha256, assets.version
+  但另一个键把 asset_type 当成身份的一部分，§6 的 asset_id 也把 layer 编进主键。
+  → 两个唯一键对"asset_type 是否属于资产身份"的判断相反，这是硬矛盾。
+  唯一绕法是把第二个类型写成 v2（实测 T1b ALLOWED），但文件字节没变、只有类型标签变，
+  等于伪造版本号，会产生一条无内容变更的 v2，与"版本只随资产内容/审核结论递增"冲突。
+
+(b) 版本唯一性靠一个冗余列兜底，且可被错配绕过
+  word_id 由 sense_id 唯一决定（senses.word_id 是父），把它放进唯一键既冗余又更弱：
+  实测 T2（同 sense、同 asset_type、同 version=1，两条 sha 不同、word_id 不同）→ ALLOWED。
+  也就是说 (sense, type, version) 的唯一性只在 word_id 写对时才成立，而 word_id 写错是允许的（见 Q4）。
+  正确键：UNIQUE(sense_id, asset_type, version)。
+
+(c) 同一文档三种口径并存，必须统一
+  line 152 DDL：UNIQUE(sense_id, sha256, version)
+  line 156 文字：UNIQUE(sense_id, sha256)
+  §9 T14 line 364：UNIQUE(sense_id,sha256)
+  → 设计稿自己没说清幂等/去重到底按哪一维。
+
+(d) 表达不了"同一内容多个物理路径"
+  实测 T7 → REJECTED: UNIQUE constraint failed: asset_file.sha256
+  全量复算：文件 10,399 / distinct sha256 4,617 / 重复组 1,879 / 最大一组 122 张。
+  → 有 5,782 个副本路径无法进库；asset_file 只保留"任选的一条路径"，且没有任何规则说明选哪条
+    （首见？record_id 最小？）。这条路径若被清理，所有引用该 sha 的 sense 一起失效。
+  建议：asset_file 只做内容层（sha256 PK + 规范化 canonical_path），另建
+  asset_file_paths(sha256, file_path, source_record_id) 承载多路径；或 assets 保留自身 file_path。
+
+(e) 字段丢失：asset_file 没有 file_format，assets 又把 file_path/bytes/width/height 全搬走了
+  → 08 §七 要求的 file_format 在 V3 里**没有任何落点**，我无法在入库时记录格式。
+
+(f) source_type 与 asset_type 仍可背离（实测 T6 ALLOWED，asset_type=real_photo + source_type=ai_generated）
+    上轮 P6 未修；两列同枚举同语义，应加 CHECK(source_type = asset_type) 或删列。
+
+──────────────────────────────
+Q2  asset_ingest_log 与 assets 的幂等口径是否真正一致  → FAIL（不一致）
+──────────────────────────────
+V3 的两把钥匙差两个维度：
+  assets        : (sense_id, sha256, version)     —— 不含 task_id
+  ingest_log    : (task_id, sense_id, sha256)     —— 不含 version，也不含 asset_type
+两者只在"同一 task + 同一 sense + 同一 sha + v1"这一种请求上重合。
+
+会产生不一致的具体序列（三个，均已实测）：
+
+序列 A（assets 接受、log 拒绝）
+  R1 {task=T1, sense=W000003-S01, type=programmatic_card, sha=X, v=1}
+     → assets A1（v1）；log(T1,S1,X,A1) 成功
+  R2 {task=T1, sense=S1, type=programmatic_card, sha=X, v=2}
+     场景：重新渲染后字节完全相同（只改了 card_spec 元数据/display_truncated）
+     → assets：允许（version 不同）→ A2(v2)
+     → log：实测 T11 REJECTED: UNIQUE constraint failed: task_id,sense_id,sha256
+  同事务 → v2 永远进不了库；log 另开事务 → A2 已入库但无入库记录，assets=2 / log=1。
+
+序列 B（log 接受、assets 拒绝）
+  R1 T1 → A1 + log 1 行
+  R2 同一 payload 但 task_id=T2（批次重跑 / 上游重发）同 S 同 X 同 v1
+     → assets 冲突 → 08 返回 A1、records_skipped=1
+     → log(T2,S1,X,A1) 唯一键不同 → 可插入 → log=2 行 / assets=1 行
+  G3 要求"入库计数与 assets_ingested 对得上"，此时两张表给出两个数，01 无法判定。
+
+序列 C（崩溃窗口，最严重）
+  log 先写并独立提交 → 进程崩溃 → assets 未写
+  → 重试时被 log 的 UNIQUE 永久挡住：1 条日志对应 0 个资产的死结。
+  V3 全文没有规定"log 与 assets 必须同一事务"。另：log.sha256 没有 FK 到 asset_file，
+  可以写入不存在的内容哈希（V3 只给了 sense_id 与 asset_id 的 FK）。
+
+修法（把幂等键定义一次）：
+  assets      : UNIQUE(sense_id, asset_type, version)
+  ingest_log  : UNIQUE(task_id, sense_id, sha256, asset_type, version) + result ∈ {inserted,reused,rejected}
+  两者同事务；08 的幂等键补 version 与 asset_type，并写明"命中即返回原 asset_id，且不写新日志行"。
+
+──────────────────────────────
+Q3  trg_assets_must_pass 会不会堵死审核流  → FAIL（既堵死又可绕过）
+──────────────────────────────
+候选资产**必须落库**：06 审核的对象要有 asset_id、文件、以及 REAL 的授权证据 / CARD 的
+card_spec+teaching / AI 的 generation_task_id+回执。三张子表都以 FK 指向 assets，
+所以候选行只能存在于 assets（或另建候选表）。而当前触发器要求"插入时就必须 PASS+verified"：
+  → 先有 verdict 才能插行，先插行才能有 verdict，循环依赖。实测 T9：
+    REVISE 候选插入 → REJECTED: asset must be PASS + verified to ingest
+  06 的 REVISE 记录因此无处可放，审核流被堵死。
+
+同一个触发器还有两个致命漏洞（实测）：
+  N1  verdict=NULL 且 verification_status=NULL → **ALLOWED**
+     原因：WHEN NOT (NULL AND NULL) 求值为 NULL，SQLite 视为"不触发"。
+     （对照 N2：verdict='REVISE' + NULL → REJECTED，说明门禁只管"有明确非 PASS 值"的行，
+       最脏的全空行反而放行。）
+  T3  已入库的 PASS 行 UPDATE 成 verdict='REJECT', verification_status='not_verified' → ALLOWED
+     因为触发器只有 BEFORE INSERT。正式资产可以被静默降级。
+  T4  verdict='PASS', verification_status='verified'，但 verdict_by/verdict_at/reason 全空 → ALLOWED
+     → "未目视确认不得写 verified"在库层面完全拦不住。
+
+我的方案（不是二选一，两者都要）：
+  1) 新增 asset_candidates（04/05 写、06 审、08 只读）：
+     candidate_id PK、sense_id FK、asset_type、sha256、file_path、bytes、width、height、
+     file_format、version_intent、payload_json（REAL 授权字段 / CARD 的 card_spec+teaching /
+     AI 的 model+generation_task_id+回执）、verdict、verdict_by/at/reason、created_at，
+     UNIQUE(sense_id, asset_type, sha256, version_intent)。
+     子类型明细用 JSON 承载，避免把三张子表再复制一份。
+     理由：候选表若也拆三张子表，会与 assets 的三张子表形成两套 FK 链和两套历史，4D 必返工。
+  2) assets 保持"只收 PASS+verified"，但门禁改成 NULL 安全 + 覆盖 UPDATE：
+     BEFORE INSERT: WHEN NEW.verdict IS NOT 'PASS' OR NEW.verification_status IS NOT 'verified'
+                       OR NEW.verdict_by IS NULL OR NEW.verdict_by='' → ABORT
+     BEFORE UPDATE OF verdict, verification_status, sha256, asset_type, sense_id, version:
+                       WHEN NEW.verdict IS NOT 'PASS' OR NEW.verification_status IS NOT 'verified' → ABORT
+                       （正式资产不可回退；要换内容就新增版本，不许原地改）
+     三张子表的类型守卫触发器同样补 UPDATE/DELETE 版本。
+  3) 08 入库时把候选 payload 物化进三张子表，并在同一事务里把 candidate 标为 consumed。
+  只做候选表不修门禁 = 门禁形同虚设；只修门禁不做候选表 = 审核流无落点。
+
+──────────────────────────────
+Q4  assets.word_id 与 sense 归属是否可能不一致  → FAIL（无任何约束）
+──────────────────────────────
+实测 T5：sense=W000002-S01（属 lexeme 2）+ word_id=1 → ALLOWED。
+两列各自满足 FK，组合非法。后果：
+  - 按 word_id 聚合的报表/视图把资产挂到别的词；
+  - asset_id 里编的 word_id 与列值可以不一致；
+  - 直接放大 Q1(b) 的版本唯一性漏洞。
+
+方案（推荐第 1 种）：
+  1) 删掉 assets.word_id，需要时 JOIN senses；用视图 assets_full 暴露 word_id。零冗余=零不一致。
+  2) 若因协议 §七 必须保留该列，则加触发器（SQLite 的 CHECK 不能带子查询）：
+     BEFORE INSERT ON assets
+     WHEN NEW.word_id IS NOT (SELECT word_id FROM senses WHERE sense_id=NEW.sense_id)
+     BEGIN SELECT RAISE(ABORT,'WORD_ID_SENSE_MISMATCH'); END;
+     UPDATE OF word_id, sense_id 同款。**必须用 IS NOT 而不是 <>**，否则 NULL 又漏。
+  3) 另加 asset_id 格式触发器，把方言钉死。现在有三套并存：
+       4B′ 实存值   ASSET-W32925-01-CARD
+       V3 §6        ASSET-{word_id}-S{seq:02d}-{layer}-v{n}
+       08 协议      ASSET_{word_id}_{sense_seq:02d}_{layer}
+     DB 层无任何格式约束。注意 assets.word_id 存的是整数 lexeme_id，"W000003" 只是 printf 约定。
+
+──────────────────────────────
+Q5  重建外键遇到幽灵资产会失败还是悬挂  → FAIL（按 §4 字面顺序必然失败/悬挂）
+──────────────────────────────
+幽灵资产实测值：
+  assets        : ('ASSET-W32925-01-CARD', word_id=32925, sense_id='SENSE-W32925-1',
+                   file_path='migrations/_work/fake.png', sha256='3954f48f…', bytes=1234,
+                   width=900, height=620, verdict=PASS, verification_status=verified,
+                   card_spec_json='{}')
+  assets_card   : 1 行；asset_ingest_log: 1 行（TASK-T1）；fake.png 实测不存在
+
+四个独立结论：
+  1) 文件不存在**不会**让重建失败。asset_file 没有存在性约束（实测 N3 ALLOWED）。
+     但 V3 会为它写入 asset_file(sha=3954f48f…, bytes=1234, 900×620) —— 文件已不存在，
+     这些值不可复核，等于把上游测试值固化成事实，违反 08 §四"生成的文件必须真实存在"。
+
+  2) sense_id 会悬挂。4B′ 是 SENSE-W32925-1，V3 新身份是 W000003-S01
+     （我按 §2.3 归一化 + §2.2 排序复算：32925=ability，5,907 个词形中第 3 个；
+       组内 3 条记录按 deck_id,record_id 排序，32925 是 seq=1）。
+     若 step 9 直接 INSERT SELECT 旧 sense_id：FK 关闭时插入成功，
+     实测 T12 → PRAGMA foreign_key_check = [['assets',1,'senses',1]]（1 条悬挂）。
+     而 V3 的 FK 检查在 step 15，**位于 step 13 COMMIT 之后** → 迁移已提交，只能整库回滚。
+
+  3) word_id 也会失败。旧值 32925 > 新 lexemes 最大 id 5,907，FK 开启时
+     实测 T13 → FOREIGN KEY constraint failed。同一行有两个独立违规点。
+
+  4) 更严重：§4 的步骤顺序本身复现了 fklab E4 的坑。
+     step 9 先重建 assets（此时 REFERENCES senses 指的是"还没改名的旧 senses"），
+     step 10 才 rename 旧表 → 新建的 assets 的 FK 被改写成 senses_4b_tmp。
+     实测情形 A：fk_assets_new = 'senses_4b_tmp'，且 foreign_key_check 1 条违规。
+     实测情形 B（先 rename 旧表 → 新表改最终名 → 再重建子表）：fk_assets = 'senses'，正确。
+     → V3 说"每张子表重建"，但顺序没钉死，照字面执行正好是错的那一种。
+
+  5) 设计缺口：V3 没有 legacy_id_map 的 DDL。
+     §6 line 312 说"legacy_id_map 全量落盘"，但 §4 的建表清单（line 258–259）没有它，
+     4B′ 库里也没有这张表（实测 legacy_id_map_exists = false）。没有它就没有
+     "旧 sense_id → 新 sense_id" 的映射，step 9 的 remap 无从查表（V2 §2.5 有 DDL，V3 删了却仍引用）。
+     同理 migration_meta 实测只有 (version, applied_at, note) 三列，而 step 12 要写
+     "版本、时间、两个 checksum、norm_version" → 无列可写。
+
+结论：§7 说幽灵资产"不属本轮、需单独授权"，与 §4 step 9"迁移内沿用该行"直接矛盾 ——
+保留它就必须在同一事务内 remap 完，否则迁移过不了自己的 V9；而 remap 完还要决定
+asset_id 是否改号（改 = 违反 08"不得修改 asset_id"；不改 = id 里的 W32925 与新 word_id=3 永久对不上）。
+
+建议（不改协议，只改设计）：
+  1) 迁移前增加只读"资产遗留清单"步骤，生成本轮唯一的 remap 表并写入 legacy_id_map（需补 DDL）。
+  2) 顺序改为：备份 → FK OFF（事务外）→ BEGIN → 建 *_v3 → 灌 staging/lexemes/senses →
+     rename 旧表 *_4b_tmp → 新表改最终名 → 再重建 assets/asset_ingest_log/sense_evidence/三子表 →
+     事务内 foreign_key_check + 逐表 foreign_key_list 断言 → meta → COMMIT → FK ON。
+  3) 幽灵资产二选一，且必须在迁移事务内决定：
+     (a) 推荐：迁入 asset_quarantine（保留原 asset_id/word_id/sense_id/sha256/file_path/verdict，
+         加 reason='file_missing'、evidence='fake.png 不存在'），同事务删除 assets/assets_card/
+         asset_ingest_log 三行 —— 需 01 书面授权（08 不得自行删除正式资产）。
+     (b) 若裁定保留：必须 remap 为 W000003-S01 / word_id=3，asset_file 增 file_exist=0，
+         且在批次报告标注"不可核验"，不得写 verified。
+  4) 提交前的检查必须进事务，并断言四件事：无悬挂 sense、无悬挂 lexeme、无悬挂 asset_file、
+     资产子表父行齐全。
+  5) 跨库核对：`SELECT COUNT(*) FROM assets a LEFT JOIN senses s USING(sense_id) WHERE s.sense_id IS NULL` 必须为 0。
+
+──────────────────────────────
+Q6  id_registry 缺失问题在 V3 下是否仍然存在  → BLOCKED（形式变了，实质仍在）
+──────────────────────────────
+理由（逐条可验证）：
+  a) V3 全文**没有出现** id_registry、身份登记、或"DB 为唯一身份源"的表述
+     （grep 只命中 PHASE4C-1-PREFLIGHT-REPORT.md）。任务里设定的前提没有被写进被审文档，
+     08 无法引用一条不存在的裁定。
+  b) 没有任何表/列提供 registry_status ∈ {provisional, official}、assigned_by、assigned_at、change_seq。
+  c) senses.identity_status 不能替代：枚举是 UNKNOWN/CONFIRMED/MERGED，语义是"义项身份置信度"，
+     不是"ID 是否官方分配"，且默认 UNKNOWN —— 拿它当登记状态会把所有历史义项判成未登记，反而全量 BLOCKED。
+  d) 仓库里根本没有 _state 目录（ls: No such file or directory）。
+  e) G1 的 TMP- 拒收没有 DB 级保障。V3 的 senses 对 sense_id 只有 PRIMARY KEY，无 CHECK/GLOB，实测：
+       'TMP-abc-S01'      ALLOWED
+       'W3-S1'            ALLOWED
+       '随意字符串'        ALLOWED
+       'SENSE-W32925-1'   ALLOWED
+     08 只能靠应用层自觉，不满足"唯一写库者必须可校验"。
+  f) G2 的 strategy_change_log.jsonl 也不在 DB 里，而且只有 01 能写，与"DB 为唯一身份源"自相矛盾。
+
+最小可行解（需 01 裁定，二选一）：
+  A) 建表（推荐）
+     CREATE TABLE id_registry (
+       id TEXT PRIMARY KEY,
+       id_kind TEXT NOT NULL CHECK (id_kind IN ('word','sense','asset')),
+       registry_status TEXT NOT NULL CHECK (registry_status IN ('provisional','official','retired')),
+       assigned_by TEXT NOT NULL, assigned_at TEXT NOT NULL,
+       change_seq INTEGER NOT NULL DEFAULT 0, note TEXT DEFAULT '');
+     迁移事务内为 5,907 lexeme + 11,809 sense 一次写 official；08 的 G1 变成一条 SQL：
+       SELECT registry_status FROM id_registry WHERE id=:sense_id  → 必须 = 'official'
+     再加 CHECK (id NOT LIKE 'TMP-%' OR registry_status='provisional')。
+  B) 若坚持不建新表：01 需书面裁定"senses/lexemes 即登记表"，并把 registry_status、assigned_by
+     加到 senses 上，G2 的 change_seq 也落库（否则 08 仍要读一个自己不能写的 JSONL）。
+
+════════════════════════════════════════
+【3】上轮 P1–P10 回归（只看与本轮 6 问相关项）
+════════════════════════════════════════
+P1  拆文件层                 → 做了（asset_file），但丢 file_format、单路径不可表达（Q1-d/e）
+P2  唯一键降维               → 未做（仍是 word_id,sense_id,asset_type,version）（Q1-b）
+P3  word_id 守卫             → 未做（T5 放行）（Q4）
+P4  硬门槛 + 候选表          → 只做了一半触发器（NULL/UPDATE 双漏），候选表未做（Q3）
+P5  license NOT NULL         → 未做（assets_real_photo 仍全可空）
+P6  source_type = asset_type → 未做（T6 放行）
+P7  version≥1                → 做了 CHECK；is_current/superseded_by 未做
+P8  asset_id 方言冻结        → 未做（仍 3 套，DB 无约束）
+P9  rename/FK 重建           → 认得问题、加了 V8 指标，但 §4 顺序仍复现 E4（Q5-4）
+P10 legacy_enum_map 对齐     → 未做。库内实测仍是 REAL_PHOTO / SCENE_SEARCH /
+                               PROGRAMMATIC_CARD / AI_GENERATION，与 V3 小写 asset_type CHECK 不兼容，
+                               4D 一旦用这张映射表入库就会 CHECK 失败。
+
+════════════════════════════════════════
+【4】判定汇总
+════════════════════════════════════════
+FAIL（5 项）
+  F1  Q1 两个唯一键对 asset_type 是否属于身份判断相反；同一文件同 sense 双类型在 v1 无法表达；
+         版本唯一性依赖冗余 word_id，可被错配绕过；5,782 个副本路径不可登记；file_format 无落点。
+  F2  Q2 幂等键两维不一致（task_id vs version/asset_type），三个请求序列均可产生 log 与 assets 计数背离，
+         崩溃窗口可造成永久死结；log.sha256 缺 FK；未规定两表同事务。
+  F3  Q3 PASS 门禁可被 NULL 全空行绕过、可被 UPDATE 降级；REVISE 候选无落点，审核流循环依赖。
+  F4  Q4 word_id 与 sense 归属无约束，实测可写错，并放大版本唯一性漏洞；asset_id 三套方言无约束。
+  F5  Q5 §4 字面顺序会把 assets 的 FK 改写成 senses_4b_tmp（复现 E4）；缺 legacy_id_map DDL；
+         幽灵资产同时触发 sense_id 与 word_id 两个 FK 违规；FK 检查在 COMMIT 之后；
+         §7"延后处理"与 §4"迁移内沿用"自相矛盾。
+
+BLOCKED（2 项，需 01 裁定）
+  B1  Q6 id_registry 替代物（建 id_registry 表 / 或书面认定 DB 三表等价 + 补 registry_status）
+  B2  Q5 幽灵资产处置授权（隔离表 + 删除，或保留并 remap），以及 asset_id 是否允许改号
+
+PASS：无。方向（文件层去重、重建子表而非依赖 rename、V8 目标表断言）是正确的，
+      但没有一条硬约束按 V3 现状能通过 08 的入库校验。
+
+════════════════════════════════════════
+【5】未解决 / 需人工决定（按阻塞顺序）
+════════════════════════════════════════
+ 1. asset_type 是否属于资产身份 → 决定唯一键是 (sense,sha,version) 还是 (sense,type,version)
+ 2. 版本语义：版本号跟踪内容还是审核结论 → 决定同 sha 能否升版
+ 3. 候选资产放在哪、由谁写、06 的 verdict 落在哪（候选表 DDL 归 04/05/06 共同确认）
+ 4. 幽灵资产处置授权 + asset_id 是否允许改号（改则违 08 不变性，不改则 id 与新 word_id 对不上）
+ 5. id_registry 替代物裁定（B1）
+ 6. asset_id 方言冻结（三选一）+ 是否加 BEFORE INSERT 格式触发器
+ 7. legacy_enum_map 与新小写枚举对齐（4D 阻塞）
+ 8. 5,782 个副本路径的登记策略（canonical_path 规则 or 多路径子表）
+ 9. migration_meta 列不足、legacy_id_map 无 DDL（迁移 step 12 会直接失败）
+10. 本轮我未做：任何图片视觉审核（无 06 输入）、任何 DDL/迁移、任何授权数据回源
+
+════════════════════════════════════════
+【6】标准结果包
+════════════════════════════════════════
+{
+  "task_id": "4C1-V3-REVIEW-08",
+  "batch_id": "",
+  "agent_id": "asset-engineer",
+  "status": "SUBMITTED",
+  "input_version": "PHASE4C-1-MIGRATION-DESIGN-V3.md @ 2026-11-04 17:34",
+  "output": {
+    "verdict": "FAIL",
+    "read_scope": {
+      "files": ["PHASE4C-1-MIGRATION-DESIGN-V3.md", "PHASE4C-1-MIGRATION-DESIGN.md",
+                "PHASE4C-1-V3-CHANGELOG.md", "PHASE4C-1-PREFLIGHT-REPORT.md",
+                "migrations/fk_rename_lab.py", "migrations/migrate_4b.py",
+                "migrations/_work/fklab/fklab_result.json",
+                "migrations/_work/staging_dryrun_v3.json",
+                "migrations/_work/pos_audit.json",
+                "migrations/_work/image_inventory.json",
+                "migrations/_work/reviews/out-08.log"],
+      "db": "migrations/_work/vocabflash.copy.db (mode=ro, sha256 bdb51bef…, 14,233,600 B)",
+      "tables": ["assets","assets_real_photo","assets_card","assets_ai","asset_ingest_log",
+                 "senses","sense_evidence","lexemes","word_lexeme","words",
+                 "migration_meta","legacy_enum_map","task_state","batch_reports"]
+    },
+    "findings": [
+      {"id":"Q1","result":"fail","evidence":"T1 UNIQUE(sense_id,sha256,version) 拒绝同 sense 同 sha 双 asset_type；T2 同 sense/type/version 双行 ALLOWED；T7 asset_file 单路径；asset_file 无 file_format"},
+      {"id":"Q2","result":"fail","evidence":"T11 assets 允许 v2 而 log UNIQUE 拒绝；新 task 同 sha log 接受 assets 拒绝；log 与 assets 未规定同事务；log.sha256 无 FK"},
+      {"id":"Q3","result":"fail","evidence":"T9 REVISE 候选 REJECTED；N1 verdict=NULL+verification_status=NULL ALLOWED；T3 UPDATE 降级 ALLOWED；T4 无审核人证据 ALLOWED"},
+      {"id":"Q4","result":"fail","evidence":"T5 sense 属 lexeme2 + word_id=1 ALLOWED；asset_id 三套方言无格式约束"},
+      {"id":"Q5","result":"fail","evidence":"T12 foreign_key_check 1 条悬挂；T13 旧 word_id=32925 FK 失败；情形A FK→senses_4b_tmp；legacy_id_map 不存在(实测 false)；migration_meta 仅 3 列"},
+      {"id":"Q6","result":"blocked","evidence":"V3 全文无 id_registry 表述；identity_status 枚举 UNKNOWN/CONFIRMED/MERGED 不能替代；_state 目录不存在；TMP- 格式无 CHECK（实测 ALLOWED）"}
+    ],
+    "regression_P1_P10": {"P1":"部分","P2":"未做","P3":"未做","P4":"部分(触发器有漏)","P5":"未做",
+                          "P6":"未做","P7":"部分","P8":"未做","P9":"部分(顺序仍错)","P10":"未做"},
+    "measurements": {
+      "image_files": 10399, "distinct_sha256": 4617, "dup_groups": 1879,
+      "max_group": 122, "extra_copies": 5782,
+      "ghost_asset": {"asset_id":"ASSET-W32925-01-CARD","word_id":32925,
+                      "sense_id":"SENSE-W32925-1","file":"migrations/_work/fake.png",
+                      "file_exists": false,
+                      "new_identity":{"lexeme_id":3,"word_id":"W000003","sense_id":"W000003-S01"}},
+      "copy_db_sha256":"bdb51bef0de890cba861ed7cbf3587df08193c545dc1b34ed2259e869dec48a2"
+    },
+    "database_transaction": {"started": false, "committed": false, "rolled_back": false}
+  },
+  "artifacts": [],
+  "quality_checks": [
+    {"check":"库以 mode=ro 打开","result":"pass","evidence":"uri file:...?mode=ro；journal_mode=wal；sha256 与 mtime 审查前后一致"},
+    {"check":"项目文件零写入","result":"pass","evidence":"git status --short 与开始时相同（3 个未跟踪文件，均为既有）"},
+    {"check":"约束实验隔离","result":"pass","evidence":":memory: 复刻 V3 DDL，无磁盘落盘"},
+    {"check":"图片哈希独立复算","result":"pass","evidence":"10,399 文件逐个 sha256 → 4,617 内容 / 1,879 组，与设计稿 B5 一致"},
+    {"check":"未调用 Pixabay/生图","result":"pass","evidence":"本轮仅 sqlite3 + hashlib，无网络请求"}
+  ],
+  "verification_status": "not_verified",
+  "verification_evidence": ["以 mode=ro 直读 + PRAGMA foreign_key_check=[] + sha256 复算", "约束行为以 :memory: 实测截图式输出为准"],
+  "evidence_status": "source_confirmed",
+  "warnings": [
+    "V3 §1.6 同一文档存在三种唯一键写法（DDL / line 156 文字 / §9 T14）",
+    "V3 §6 引用的 legacy_id_map 与 migration_meta 字段在 V3 中没有 DDL，4B′ 库中 legacy_id_map 不存在",
+    "legacy_enum_map 仍输出大写协议值，与 V3 小写 asset_type CHECK 不兼容（4D 阻塞）",
+    "asset_id 三套方言并存，DB 无格式约束"
+  ],
+  "errors": [],
+  "handoff_ready": true
+}
+
+一句话总结：V3 在"拆文件层 + 重建子表"的方向上是对的，但资产体系的四条硬绳（唯一键、幂等键、PASS 门禁、身份一致性）没有一条真正闭合，迁移顺序还会复现 E4 的静默错指；这些必须在 4C′-1 落地前改掉，否则 4D 一开工就是 08 BLOCKED + 资产表返工。
+EXIT=0

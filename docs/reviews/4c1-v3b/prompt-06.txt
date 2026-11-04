@@ -1,0 +1,15 @@
+【任务】第二轮（delta）复审。你上一轮对 V3.1 提了问题，01 已出 V3.2。
+只审「你的问题上是否已闭合」，不要重新做全量审阅，也不要因为文件变长就改判。
+【必读】PHASE4C-1-MIGRATION-DESIGN-V3.md 的 §11「V3.2 修订记录」+ 与你问题对应的章节；
+       migrations/_work/fklab_v2/result.json（新实验）；
+       migrations/_work/pos_audit_v3.json（POS 新口径）。
+【数据库】migrations/_work/vocabflash.copy.db（必须 file:...?mode=ro）；**不得修改任何文件/数据库**。
+【输出】逐条：你原来的问题 → CLOSED / PARTIAL / OPEN，附证据（你实读到的行/实测结果）。
+       最后给 overall: ACCEPT / ACCEPT_WITH_CONDITIONS / REJECT，并列出仍未闭合项。中文。
+
+task_id: 4C1-V3B-REVIEW-06
+你上轮的问题：①E3 归因混淆（2×2）/ ②判定在 COMMIT 之后 / ③同名表·索引·触发器冲突 / ④legacy_id_map 与 migration_meta 缺列 / ⑤值级 remap 缺失 / ⑥触发器体·索引·序列副作用 / ⑦E5 强度不足 / ⑧V12 无名单 / ⑨备份未实测。
+核对 V3.2：§3.1（2×2，含对你归因的修正）、§3.2–3.7、§4（顺序与冲突预检）、§8 附录 A。
+你必须独立复跑 migrations/fk_rename_lab_v2.py 或读 result.json 并核对：
+  - 2×2 第四行（fk=1, legacy=1）到底是 senses_old 还是 senses？如果是 senses_old，说明你上轮"唯一决定因素是 legacy"的结论需要修正——请明确表态。
+  - D 实验里 `DROP TABLE assets` 后 RENAME 报的触发器错误，V3.2 是否已正确处置。

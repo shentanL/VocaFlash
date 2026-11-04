@@ -1,0 +1,13 @@
+【任务】第二轮（delta）复审。你上一轮对 V3.1 提了问题，01 已出 V3.2。
+只审「你的问题上是否已闭合」，不要重新做全量审阅，也不要因为文件变长就改判。
+【必读】PHASE4C-1-MIGRATION-DESIGN-V3.md 的 §11「V3.2 修订记录」+ 与你问题对应的章节；
+       migrations/_work/fklab_v2/result.json（新实验）；
+       migrations/_work/pos_audit_v3.json（POS 新口径）。
+【数据库】migrations/_work/vocabflash.copy.db（必须 file:...?mode=ro）；**不得修改任何文件/数据库**。
+【输出】逐条：你原来的问题 → CLOSED / PARTIAL / OPEN，附证据（你实读到的行/实测结果）。
+       最后给 overall: ACCEPT / ACCEPT_WITH_CONDITIONS / REJECT，并列出仍未闭合项。中文。
+
+task_id: 4C1-V3B-REVIEW-02
+你上轮的问题：①display_form 规则理由 / ②may 组大小写 / ③POS 数字不可复现（文档正则≠实跑）/ ④ID 格式不含歧义规格 / ⑤变体 canonical 未定义。
+核对 V3.2：§2.2（canonical 规则）、§5（POS 口径与勘误 11,629/4,331）、§6（正则与最小宽度）、§11 表。
+另外请独立复算一次 POS：用 §5 写明的白名单与「多 POS 判定」定义，确认 11,629 / 4,331 是否复现；若不是，给出你的数与差异原因。

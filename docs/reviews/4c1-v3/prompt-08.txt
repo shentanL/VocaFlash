@@ -1,0 +1,24 @@
+【任务性质】独立复审 V3 设计稿。你是审查者，不是执行者。只读，不得修改任何文件或数据库。
+【项目根】D:\VocaFlash-完整可运行版-20260906\VocaFlash
+【必读】
+  PHASE4C-1-MIGRATION-DESIGN-V3.md        （被审对象）
+  PHASE4C-1-MIGRATION-DESIGN.md           （V2，对照）
+  migrations/fk_rename_lab.py             （SQLite rename/FK 实验脚本）
+  migrations/_work/fklab/fklab_result.json（实验实测结果）
+  migrations/_work/staging_dryrun_v3.json （两层 staging dry-run 结果）
+  migrations/_work/pos_audit.json         （POS 审计结果）
+  migrations/_work/vocabflash.copy.db     （4B′ 副本，必须 file:...?mode=ro 只读打开）
+【三项已生效裁定，不得重新讨论】① May/AD/Pacific 共用一个 word_id，义项分开；② 正字法变体各保留独立 word_id，用 lexeme_variants 显式关联，默认 inferred；③ 唯一键 UNIQUE(normalized, lang)，lang 显式 'en'。
+【纪律】不得修改文件/数据库/后端代码；不得调用 Pixabay 或生图；不得臆断，读不到就写 BLOCKED。
+【输出】必须含：task_id、读取过的文件/表、实际执行的操作与命令、证据（SQL/行数/哈希）、PASS/FAIL/BLOCKED、未解决问题。中文。
+
+task_id: 4C1-V3-REVIEW-08
+角色：08 Asset Engineer（资产体系 / 去重 / 幂等 / 外键迁移兼容）
+
+审查重点：
+1. §1.6 资产结构：`asset_file(sha256 PK)` + `assets UNIQUE(sense_id, sha256, version)` + `UNIQUE(word_id, sense_id, asset_type, version)`。是否存在约束冲突或无法表达的情形？同一文件被同一 sense 的两种 asset_type 引用会怎样？
+2. `asset_ingest_log UNIQUE(task_id, sense_id, sha256)` 与 assets 的幂等口径是否**真正**一致了？给出一个会产生不一致的具体请求序列。
+3. `trg_assets_must_pass` 会拦住 REVISE/REJECT 的候选资产入库 —— 但候选资产是否需要落库（供审核）？如果要，这个触发器会把审核流堵死吗？给出你的方案（候选表 vs 触发器）。
+4. assets 同时有 `word_id` 与 `sense_id`：会不会出现 word_id 与 sense 归属不一致（写入时传错）？需要什么约束或触发器？
+5. 迁移时重建 assets/asset_ingest_log 的外键（指向新 senses）时，若旧表存在幽灵资产（sense 存在、文件不存在），重建会不会失败或产生悬挂？
+6. 你上一轮提的 `id_registry` 缺失问题，在 V3（DB 为唯一身份源、不建 JSON 登记）下是否仍然存在？说明理由。

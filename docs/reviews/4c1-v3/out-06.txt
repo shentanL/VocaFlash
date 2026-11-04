@@ -1,0 +1,275 @@
+复审完成。以下是完整审核报告（只读；项目目录未被修改，改动仅在 scratch 临时目录）。
+
+════════════════════════════════════════
+一、任务标识
+════════════════════════════════════════
+task_id: 4C1-V3-REVIEW-06
+角色: 06 Visual Auditor（迁移完整性 / 数据保留 / 外键与事务安全）
+被审对象: PHASE4C-1-MIGRATION-DESIGN-V3.md
+裁定: REVISE（设计退回修订，不通过）
+机构性质说明: 本对象是设计文档，不是图片/词卡。PROTOCOL §9.1/§9.2 的五维量表不适用，我不给分、不臆造分档，只出缺陷清单与判词。
+
+⚠ 版本漂移（必须记录）：我 17:36 首次读取时 V3 = 374 行 / sha256 6c28d282…；17:39:43 该文件被改动为 376 行 / sha256 7aeee398…（§1.1 新增 2 行：wheel 规则敏感性、词卡拼写取自 record）。本报告以 7aeee398 为准；§3/§4/§7/§8 内容未变，全部结论继续成立。
+
+════════════════════════════════════════
+二、读取过的文件与表
+════════════════════════════════════════
+文件与哈希（sha256，我自算）:
+  PHASE4C-1-MIGRATION-DESIGN-V3.md      7aeee398a979541b74bfd02b074c5466b48dd30aefc368da6c27594fbc0eb553（376 行）
+  PHASE4C-1-MIGRATION-DESIGN.md（V2）    已全文读，作对照
+  PHASE4C-1-V3-CHANGELOG.md             已全文读
+  migrations/fk_rename_lab.py           b64182073609f2512150f892cfa79ef85ba2ab3aca653c2bdb6e202eaf40d126
+  migrations/_work/fklab/fklab_result.json 6363e2e8b6dac0e3de46ea98f318ebba988618fc511657f282ebe81074e7f335
+  migrations/_work/staging_dryrun_v3.json  a4bfb6b110fff2f4e0939700114d9db35e905d3420b24b6e84192ae02dfdb7fd
+  migrations/_work/pos_audit.json / normalization_audit.json / dryrun_mapping.json  已读
+  migrations/migrate_4b.py              已 grep（建表清单核对）
+  migrations/_work/vocabflash.copy.db   bdb51bef0de890cba861ed7cbf3587df08193c545dc1b34ed2259e869dec48a2（与文档 bdb51bef… 一致）
+  backend/vocabflash.db                 33818bc298e486ebd16943429eba46b68054269c18f05024af20f2bcc2b6a7c6（与 CHANGELOG 33818bc2… 一致；只做哈希与 ls，未打开）
+
+副本库实际读到的表（39 张，PRAGMA foreign_key_list 全量枚举）:
+  words / decks / senses / lexemes / word_lexeme / sense_evidence / assets / assets_real_photo /
+  assets_card / assets_ai / asset_ingest_log / migration_meta / legacy_enum_map + 26 张业务表
+关键行数: words 11,809 · senses 11,809 · lexemes 5,907 · word_lexeme 11,809 · assets 1 · assets_card 1 · asset_ingest_log 1 · sense_evidence 0
+
+════════════════════════════════════════
+三、实际执行的操作与命令
+════════════════════════════════════════
+全部在 C:\Users\14845\AppData\Local\hermes\profiles\visual-auditor\cache\scratch 下执行；副本库一律 file:...?mode=ro 打开；对副本做写实验时先 shutil.copy2 到 scratch/realcopy.db，实验后 rollback。
+
+  1) python probe_schema.py     只读枚举：39 表、6 条 FK、3 触发器、全部索引、sqlite_sequence、integrity/quick/fk_check
+  2) python exp1_lab.py         把 fk_rename_lab.py 复制到 scratch 并把 LAB_DIR 改指 scratch（不覆盖项目产物）后重跑；
+                                另做 2×2 因子实验（foreign_keys ON/OFF × legacy_alter_table ON/OFF）
+  3) python exp2_realcopy.py    在副本拷贝上实测：同名表 CREATE、rename assets、rename senses、索引名冲突、
+                                触发器名冲突、sqlite_sequence 在 rename/drop 下的行为、幽灵资产明细
+  4) python exp3_staging.py     读副本独立复算两层 staging 与两个 checksum、POS 复算
+  5) python exp4_pos_map.py     POS 三数字口径差、资产 sense_id 重映射缺口、文档 schema 完整性扫描
+  6) python exp5_posdiff.py     POS 差异归因（38 / 175 的来源）
+  7) python exp6_implicit_fk.py 找"有 sense_id 列但无 FK 声明"的隐形依赖
+  8) sha256sum / git status --short / ls --time-style=full-iso（只读性自证）
+
+只读性自证: git status 仍只显示复审前已有的 3 个 untracked（V3 文档、CHANGELOG、fk_rename_lab.py）；副本库 mtime 仍 17:06；我没写任何项目文件、没连数据库写接口、没调 Pixabay/生图。
+
+════════════════════════════════════════
+四、逐项答复
+════════════════════════════════════════
+
+【问题 1】四条实测结论：哪一条证据不足？
+
+重跑结果与项目内 fklab_result.json 逐字节等值（JSON 比较 == True），E1–E5 全部可复现：
+  E1 before/inside/after = 1/1/1，事务内违规插入被拦 = True
+  E2 rename（FK ON，legacy 默认 OFF）→ assets、sense_records 均改写为 senses_old，fk_check 0
+  E3 rename（FK OFF，legacy ON）→ 仍指向 senses，fk_check 2 条
+  E4 事务内重建 → assets 指向 senses_4b_tmp，fk_check 0，最终 fk_flag=1
+  E5 回滚还原表名/行数/FK
+
+结论：
+  (a) 证据最不足的是 E3 的归因。原实验里 foreign_keys 与 legacy_alter_table 两个变量同时变化（E2 开 FK 关 legacy，E3 关 FK 开 legacy），属混淆设计，无法证明"是 legacy_alter_table 导致的"。
+      我补做 2×2（SQLite 3.53.1，同 schema）后结论是：
+        fk=ON  legacy=ON  → assets→senses_old   fk_check 0
+        fk=ON  legacy=OFF → assets→senses_old   fk_check 0
+        fk=OFF legacy=ON  → assets→senses        fk_check 2 条
+        fk=OFF legacy=OFF → assets→senses_old   fk_check 0
+      → 唯一决定因素是 legacy_alter_table；foreign_keys 开关对标注重写无影响。所以 V3「legacy ON 产生违规」这个结论方向正确，但原实验本身不足以支撑归因，必须把这 2×2 补进 fk_rename_lab.py。
+      附带：E3 的"2 条"是样本行数的产物（每子表 1 行），不能当作一般量级写进文档。
+  (b) 另一条被高估的是 E5。异常由 Python 自己 raise RuntimeError 制造，没有触发任何 SQLite 内部错误，也没有测进程被杀/断电；它只证明了"没有隐式提交"，与测试矩阵 T9「迁移中途失败 → 完全回滚」的强度不匹配。V14「备份还原」更是完全未实测。
+  (c) E2「默认 OFF 自动改写」措辞需修正：在 E2 条件下改写发生，但改写与 foreign_keys 无关（见 2×2 第一、四行），文档把它写成"legacy 默认 OFF 导致"，容易被实现者理解成"必须开 FK 才会改写"。
+
+【问题 2】§4 事务顺序里仍可能破坏原子性的步骤
+
+  ▸ 致命项：步骤 13 COMMIT 之后的 14/15/16 全是判定环节。
+    V8（外键目标表）、V9（foreign_key_check）、quick_check、步骤 16 的 checksum 比对，全部在提交后执行 → 一旦不过，事务已经落盘，无法 ROLLBACK，"全迁移单事务"名存实亡。
+    可修：PRAGMA foreign_keys=OFF 下 foreign_key_check 与 foreign_key_list 都能正常跑（我实测过），这些断言完全可以放进 COMMIT 之前；只有"FK 恢复为 1"必须留在提交后，且它只是连接级设置，不构成原子保障。
+  ▸ 步骤 0 → 步骤 1/2 之间的窗口没有停写前置条件。生产库现在是活的：backend/vocabflash.db-wal = 8,347,152 字节，17:35 仍在增长。
+    (i) 备份之后、BEGIN IMMEDIATE 之前应用写入的行，一旦"用备份还原"就静默丢失；
+    (ii) 其他连接写入会撞 BEGIN IMMEDIATE 拿到 SQLITE_BUSY；
+    (iii) words 行数会在迁移中途变化，V1/V2 的 11,809 断言会漂移。
+    §10 第 4 条只说"待人工决定"，没有写成执行前置条件（Blocked 项），这是原子性设计里最大的未闭合口。
+  ▸ 步骤 3 与步骤 10 互相否定，见下面 D1——顺序本身跑不通，讨论原子性之前先要能执行。
+  ▸ 步骤 14 的 "PRAGMA foreign_keys=ON → 断言 =1" 只对连接 A 成立。实测新连接默认 foreign_keys=0（我的只读连接就是 0）。§2.3 只在正文一句"由应用层统一设置"，没有验收点覆盖"应用所有连接"。
+  ▸ 步骤 10 若被实现者理解为"提交后再 rename 旧表"，就出现两个事务夹缝：新表已生效、旧表还在、历史表名尚未落位。文档第 277 行虽写了"提交后不得再做结构变更"，但没给出"旧表改名必须与建表同事务"的明确绑定。
+  ▸ 无失败自动还原：方案没有描述"提交后断言失败 → 自动从 copy-pre4c1.db 还原并复核"的路径，V14 只有一句"备份还原后 V1–V12 复现"。
+
+【问题 3】§3「必须重建每一张以 senses 为父表的子表」——清单核对
+
+我用副本库 PRAGMA foreign_key_list 全量枚举（6 条 FK，与文档"全库 6 条"一致）：
+  assets          → senses(sense_id)
+  sense_evidence  → senses(sense_id)
+  assets_ai       → assets(asset_id)
+  assets_card     → assets(asset_id)
+  assets_real_photo → assets(asset_id)
+  word_lexeme     → lexemes(lexeme_key)
+  → 以 senses 为父表的确为 assets + sense_evidence 两张，含 0 行的 sense_evidence。§3 第 3 条（含那句"更正"）在 FK 维度上是完整的。
+
+但清单仍然不能照抄，三处问题：
+  D7 §3 与 §4 不一致：§4 步骤 9 写的是"重建 assets / asset_ingest_log / 三子表以指向新 senses"——漏了 sense_evidence；且 asset_ingest_log 与三子表并不指向 senses（三子表指向 assets；asset_ingest_log 在现库一条 FK 都没有）。这段话按字面实现会把类型守卫子表指错父表。
+  D8 FK 枚举不足：asset_ingest_log 有 sense_id 列、有 1 行真实值 'SENSE-W32925-1'，但没有 REFERENCES 声明 → foreign_key_list 看不到、foreign_key_check 也永远不报孤儿。可见"按 FK 清单重建"必然漏掉这张表的值级重映射。同类隐形依赖还有 review_state / session_answers / session_cards / session_retry 的 word_id 列（均无 FK，指向 words.id）。
+  D4 值级重映射缺失（最硬的一条）：assets 现存 1 行 = (word_id=32925, sense_id='SENSE-W32925-1')。按 §2.3 归一化 + dryrun_mapping.json 交叉复算，这条 record 的新身份是 word_id=3、sense_id='W000003-S01'（我的独立计算与 dryrun_mapping.json 完全一致）。§4 步骤 9 只说"重建以指向新 senses"，没有任何值映射规则；照字面 INSERT SELECT，写出去的就是 'SENSE-W32925-1' 这种新 senses 里不存在的孤儿。
+  D5 承载这项映射的 legacy_id_map 在 V3 里只被引用、从未定义：全文出现 1 次（L312），CREATE TABLE 列表只有 lexemes / word_lexeme / senses / sense_records / lexeme_variants / asset_file / assets / asset_ingest_log —— 没有 legacy_id_map（V2 §2.5 有，V3 删掉了却没删对它的引用）。§6 的"可审计 / 重跑校验模式"靠它，等于落空。
+
+【问题 4】§8 验收表缺失的关键指标
+
+  1) 触发器：不只是"个数与有效"（V10）。必须断言 (a) 每个触发器的 tbl_name、sql 文本不含 *_4b_tmp；(b) 提交前跑反例插入被拒。实测证据：rename assets → assets_4b_tmp 后，trg_real_photo_guard / trg_card_guard / trg_ai_guard 的 body 全部被自动改写成 FROM assets_4b_tmp（三条都改），触发器仍挂在子表上 → 守卫会静默去查旧表。V10 抓不到这个。
+  2) 索引：重建后索引集合（名称/唯一性/列/WHERE 子句）与目标一致。实测：idx_senses_word 随 senses 改名为 senses_4b_tmp 后仍叫 idx_senses_word → 在新建 senses 上建同名索引直接 "index idx_senses_word already exists"；同理 idx_sense_evidence、idx_word_lexeme_key。autoindex 会变成 sqlite_autoindex_assets_4b_tmp_1..3。
+  3) AUTOINCREMENT 序列：lexemes.lexeme_id 必须恰为 1..5,907 且 sqlite_sequence('lexemes')=5907；重建后不得出现 id 跳号或重用。
+  4) sqlite_sequence 前后 diff：实测 rename 会把行名改成 *_4b_tmp（asset_ingest_log→asset_ingest_log_4b_tmp），DROP 才删行，rollback 可还原。必须断言迁移后 sqlite_sequence 无 *_4b_tmp 残留行，且 words 的 44,733 不变。
+  5) WAL 一致性：迁移前后 journal_mode（现为 wal）、page_count（现 3,475）、-wal/-shm 残留、是否 checkpoint；备份文件要跑 integrity_check 并记录 sha256。
+  6) sqlite_master 全文扫描：不得残留指向 *_4b_tmp 的 REFERENCES / trigger / view 文本（现库 views = 0，迁移后仍应为 0）。
+  7) 值级映射完整性：assets.sense_id、asset_ingest_log.sense_id 到新 sense_id 的 100% 命中（V8 只看目标表名，不看值）。
+  8) 列级数据保留：definition_zh（现 11,809 全非空）、origin、created_at、part_of_speech 抽取率、lang 全部 = 'en' 且非 NULL（V4 只查唯一性）。
+  9) migration_meta 内容校验（version / 时间 / 两个 checksum / norm_version）——§4 第 12 步写了写入，§8 无对应验收项。
+  10) V12 的"26 张旧表"没有名单。可对账（39 总表 − 13 = 26；13 = 4B′ 新建 10 张 + migrate_4b.py 一并建的 task_state / batch_reports / legacy_enum_map），但文档不给名字与哈希口径，审核无法复现，等于不可验收。
+  11) 部分索引（partial index）：现库 0 个，但 V3 新 schema 一旦引入，重建后 WHERE 子句与列名是否仍生效必须断言（V3 全文无任何 partial index 相关验收）。
+  12) 备份可还原性：V14 只是一句话，缺"还原后跑同一套 SQL + 哈希比对"的命令级定义。
+
+【问题 5】§7 幽灵资产处置是否合规
+
+  方向合规的部分：不静默删除、需单独授权、限定在副本执行、按精确 asset_id 定位、写 note 留痕、记录 diff。我实测核对：asset_id = ASSET-W32925-01-CARD，file_path = migrations/_work/fake.png 确实不存在，verdict=PASS / verification_status=verified / card_spec_json='{}'，配套 assets_card 1 行、asset_ingest_log 1 行 —— 与 §7 描述一致。
+
+  仍不合规/不充分的点：
+  (a) 字段级留痕不足：只写 migration_meta.note 一段自由文本，没有结构化字段（asset_id / sha256=3954f48f… / 授权人 / 授权单号 / 时间 / 判定依据）。不可检索、不可复核，不符合"可审计"。
+  (b) 没有"删除前导出完整行快照 + 快照 sha256 存档"的要求；"记录 diff" 无格式、无落盘路径。
+  (c) 缺反向先决条件：若是"文件其实存在则不得删除"，文档只把"核对文件缺失证据"写成流程描述，没有写成阻断条件。
+  (d) 删除顺序与事务未定义：应先删 asset_ingest_log / assets_card 子行再删 assets 行，且必须单事务 + 前后计数/哈希；否则要么 FK 拒绝，要么半删。
+  (e) 职责越界风险：删除资产行属于资产库写操作，按协议只有 08 可写正式库；§7 未指定执行者与授权载体，"单独授权"没有落点。
+  (f) 该行是 verdict=PASS + verified 的证据污染，但 §8 验收表里没有"迁移后幽灵资产仍完整保留 1 行（未被迁移顺手清掉）"这一项，只有测试矩阵 T11 提到。
+
+【问题 6】我会拒绝验收的具体情形（见第五节，共 9 条）
+
+════════════════════════════════════════
+五、缺陷清单（按严重度）
+════════════════════════════════════════
+D1 阻断｜§4 步骤 3 与步骤 10 顺序不可执行
+   实测：CREATE TABLE senses / lexemes / assets / word_lexeme → "table X already exists"（4B′ 已占用这 4 个名字）。文档却要求步骤 3 直接建最终表名、步骤 10 才 rename 旧表。必须先改名或先 _v2 命名，"实现方式"两选一但必须写死。
+
+D2 阻断｜触发器 body 被 rename 改写、触发器名被占用
+   实测：rename assets 后三条 guard 的 sql 文本均含 assets_4b_tmp；CREATE TRIGGER 同名报 "trigger trg_real_photo_guard already exists"。§4 步骤 3 建触发器在步骤 10 之前，链条自相矛盾。
+
+D3 阻断｜索引名冲突未处理
+   实测：idx_senses_word 仍挂在 senses_4b_tmp 上；新建同名索引报 "index idx_senses_word already exists"。
+
+D4 阻断｜资产 sense_id / word_id 值级重映射缺失（1 行现有资产会变孤儿）
+
+D5 阻断｜legacy_id_map 被 §6 引用但 §1 未定义（V2 有，V3 删表留引用）
+
+D6 阻断｜校验全部放在 COMMIT 之后（步骤 14–16），原子性失效
+
+D7 高｜§3 子表清单与 §4 步骤 9 操作清单不一致，且后者把 asset_ingest_log / 三子表说成"指向新 senses"
+
+D8 高｜FK 枚举不足以覆盖隐形依赖（asset_ingest_log.sense_id 有值无 FK）
+
+D9 高｜无停写窗口前置条件；生产库 -wal 8,347,152 字节仍在写
+
+D10 中｜POS 三数字口径不可复现
+   按文档给的正则实算：lead_pos=11,529（97.6%）、no_pos=280、multi≥2=4,139；
+   pos_audit.json 写 11,491 / 318 / 4,314。
+   差额已定位：11,529−11,491=38 正好等于 int.(24)+abbr.(14) —— 实际脚本的标签表漏了 int./abbr.（interj./pl. 各 0），而文档正则列出了它们，口径不一致；multi 差 175 用"仅标准标签"(4,139)与"含 vt/vi"(4,331) 都复现不了。另外 vt. 60 条 / vi. 22 条从未进入标签表，直接影响 pos_tags 覆盖率。
+   V7 的 ≥11,491 阈值虽保守可过，但指标必须绑定一份可复现脚本 + 明确标签表。
+
+D11 中｜NOT NULL 列无来源：lexemes.first_seen、senses.created_at 均 NOT NULL，而 words 无任何时间列（列清单已核），步骤 5/7 未说明取值。
+
+D12 中｜§1.1 新增的"规则敏感性"数字不精确：我按 MIN(record_id) 对比"最高频拼写"，差异是 3 个（wheel / lost / mom），不是 1 个；其中 lost、mom 是平票（8 个平票词形之一），结果取决于平票规则。必须写明平票处理规则，否则这句话不可复现。
+
+D13 中｜备份不可审计：未要求对 copy-pre4c1.db 记录 sha256 + integrity_check + 可打开验证；文档写的"保留 copy-base.db"在 _work 下不存在（只有 vocabflash.copy.db），属未验证陈述。
+
+D14 中｜静默丢字段未声明：4B′ senses.version / confidence 在 V3 senses 中消失（实测 confidence 全空、version 全 1，当前无数据损失，但能力被移除且 CHANGELOG 未记）；4B′ assets.file_path 改为 asset_file 单路径承载，而实测 10,399 文件 → 4,617 种内容、最大 122 张同图，重复组保哪条路径没有规则 → 数据保留缺口（影响 V11 口径）。
+
+D15 低｜术语/职责混淆：§3 第 3 条把"新建 asset_ingest_log"写进"重建清单"；§4 第 9 步"三子表以指向新 senses"表述错误（它们指向 assets）。
+
+════════════════════════════════════════
+六、我会拒绝验收的情形（≥5，实际 9 条）
+════════════════════════════════════════
+  R1 任何一张原有表被 CREATE 在同名旧表尚未改名/未改用临时名的状态下执行 → 迁移脚本跑不通，或靠"先 DROP 旧表"蒙过去（违反"不 DROP、保留可追溯"）。
+  R2 提交前没有逐表断言 foreign_key_list(child) 的目标表名，且没有断言触发器 sql 文本 / tbl_name 不含 *_4b_tmp → 按 E4 与我的触发器实验，静默指错表不可接受。
+  R3 现有 1 条资产的 sense_id / word_id 未按 legacy_id_map 精确重映射（或重映射后 foreign_key_check 非 0）→ 直接拒收。
+  R4 任何验收项在 COMMIT 之后才判定，且失败时没有写死的"自动还原备份 + 复现断言"脚本 → 原子性不成立。
+  R5 迁移窗口内生产库仍在写入（-wal 非空且应用在线）而没有停写确认或独占锁确认 → 备份与迁移不同源，拒绝在此状态执行。
+  R6 幽灵资产在迁移过程中被顺手删除、或被"修好"成合格状态；或删除时无结构化留痕、无删除前快照、无单独授权载体 → 拒收。
+  R7 索引/触发器/sqlite_sequence 三类对象迁移后没有集合级前后比对（名称冲突、*_4b_tmp 残留、序列跳号）→ 拒收。
+  R8 POS / staging / checksum 等关键数字无法用文档内给出的脚本与口径复现（如当前 11,491 / 4,314 / "只有 1 个"）→ 拒收，要求附可执行脚本。
+  R9 任一 NOT NULL 列靠隐式默认值或"迁移时刻"填空而没有明示规则（first_seen / created_at）→ 拒收。
+
+════════════════════════════════════════
+七、我独立复算通过的部分（供修订时保留）
+════════════════════════════════════════
+  · 三项裁定未被推翻，且数据支持：词形 5,907（我独立算出）；may 3 记录 / ad 2 / pacific 3（裁定 1 的"3/2/3"成立）；worldwide、world-wide、goodbye、good-bye、hardworking、hard-working 为 6 个独立词形（裁定 2 成立）；lang 显式 en。
+  · 两个 checksum 我完全复现：
+      sha256("\n".join(sorted("record:word_id:sense_id"))) = c80e8a16…a650f7 ✓
+      sha256("\n".join(sorted("record:word_id")))          = 3d91492b…fd3d   ✓
+    → 两层 staging 的 11,809 / 5,907 / display_form 不一致 0 是真的，不是自报。
+  · definition_full == words.meaning：现库 11,809/11,809 全等；我给一个可复现基线哈希供 V6 用：
+      sha256("\n".join(sorted("record:meaning"))) = 83a7a27e97fd116e12ad1932e913eb6dba644d4c62e77f2336bbf8f0590becd8
+  · integrity_check / quick_check = ok，foreign_key_check 现库 0 违规，39 张表、6 条 FK 与文档枚举一致。
+
+════════════════════════════════════════
+八、未解决问题 / BLOCKED
+════════════════════════════════════════
+  B1 BLOCKED｜"copy-base.db" 在 migrations/_work 下不存在（只有 vocabflash.copy.db，sha bdb51bef…）。V3 §4 步骤 0 的"（+ 保留 copy-base.db）"无法核对。
+  B2 BLOCKED｜生产库是否可在迁移窗口停写，属 01 决策，无证据 → 问题 2 的原子性无法最终闭合。
+  B3 BLOCKED｜幽灵资产清理的授权人/授权单号在项目内无任何载体，我无法判断授权是否成立。
+  B4 BLOCKED｜4B′ senses.version / confidence 是否允许丢弃（当前无值，但属能力删减）需 01/08 书面确认。
+  B5 未验证｜生产库我只做了 sha256（33818bc2… 与 CHANGELOG 一致），没有打开做行数/内容比对（避免在生产 WAL 上产生侧写）。所以 V1 的 11,809 是"副本已验"，不是"生产已验"。
+  B6 未验证｜迁移后目标态（新建表、触发器、资产重建）我只做了行为推演与拷贝库实验，没有实跑 V3 全套脚本——本轮职责是审核，不执行迁移。
+
+════════════════════════════════════════
+九、标准输出外壳
+════════════════════════════════════════
+{
+  "task_id": "4C1-V3-REVIEW-06",
+  "batch_id": "PHASE4C-1-V3",
+  "agent_id": "visual-auditor",
+  "status": "SUBMITTED",
+  "input_version": "PHASE4C-1-MIGRATION-DESIGN-V3.md@sha256:7aeee398a979541b74bfd02b074c5466b48dd30aefc368da6c27594fbc0eb553",
+  "output": {
+    "review_target": "PHASE4C-1-MIGRATION-DESIGN-V3.md",
+    "target_type": "design_document",
+    "verdict": "REVISE",
+    "score": null,
+    "score_note": "PROTOCOL §9.1/§9.2 为图片与词卡量表，不适用于设计文档；不臆造分数。判词按缺陷阻断性给出。",
+    "blocking_defects": ["D1","D2","D3","D4","D5","D6"],
+    "detected_problems": ["D7","D8","D9","D10","D11","D12","D13","D14","D15"],
+    "revision_instructions": [
+      "把 §4 改为：先 rename 旧表→旧表改名完成后再建新表（或全程用 _v2 名并在同一事务内最后一次改名），并给出可执行伪码",
+      "触发器与索引：在重建前 DROP 旧触发器/旧索引，重建后按目标 DDL 重建；提交前断言 sql 文本与 tbl_name 不含 *_4b_tmp，并跑 3 个类型守卫反例 + PASS 门槛反例",
+      "补 legacy_id_map 建表语句与全量写入，并用它把 assets / asset_ingest_log 的 word_id、sense_id 迁移到新值；提交前断言 100% 命中",
+      "把 V8/V9/quick_check/checksum 比对移进 COMMIT 之前；提交后只保留 FK=1 断言 + 只读复核",
+      "新增 sqlite_sequence 断言（lexemes=5907、无 *_4b_tmp 残留、words=44733 不变）",
+      "新增索引集合、触发器集合、view=0、sqlite_master 无 *_4b_tmp 文本的前后 diff 指标",
+      "新增 WAL 相关指标：journal_mode、page_count、-wal 残留、备份文件 integrity_check 与 sha256",
+      "POS 三项数字附可执行脚本与标签表，并把 vt./vi. 纳入或明示排除；V7 阈值改为引用脚本输出",
+      "first_seen / created_at 取值规则写死（建议迁移时刻常量 + 记入 migration_meta）",
+      "§1.1 的 wheel 敏感性数字改为 3（含 2 个平票）并写明平票规则",
+      "§7 增补：删除前导出快照、结构化留痕字段、子行先删顺序、单事务、执行者与授权载体、删除后 counts+foreign_key_check",
+      "V12 附 26 张旧表名单与哈希口径；§4 步骤 0 补备份 sha256 + integrity_check"
+    ],
+    "reviewer": "Visual Auditor"
+  },
+  "quality_checks": [
+    {"item": "副本库只读打开", "result": "pass", "evidence": "file:...?mode=ro，未产生写入；mtime 保持 17:06"},
+    {"item": "实验可复现", "result": "pass", "evidence": "scratch 重跑 fklab 输出与项目内 fklab_result.json JSON 等值"},
+    {"item": "checksum 复现", "result": "pass", "evidence": "c80e8a16… / 3d91492b… 与文档一致"},
+    {"item": "FK 枚举完整性", "result": "partial", "evidence": "6 条 FK 与文档一致；但 asset_ingest_log.sense_id 无 FK 声明，属枚举盲区"},
+    {"item": "§4 顺序可执行性", "result": "fail", "evidence": "CREATE TABLE senses → table senses already exists"},
+    {"item": "触发器/索引 rename 副作用", "result": "fail", "evidence": "guard body 被改写为 assets_4b_tmp；idx_senses_word 名冲突"},
+    {"item": "原子性（校验是否在提交前）", "result": "fail", "evidence": "§4 步骤 14–16 全在 COMMIT 之后"},
+    {"item": "POS 指标可复现", "result": "fail", "evidence": "11,529/280/4,139 对 11,491/318/4,314"},
+    {"item": "项目文件未被修改", "result": "pass", "evidence": "git status 仅原 3 个 untracked"}
+  ],
+  "verification_status": "not_verified",
+  "verification_evidence": [
+    {"opened": true, "hash_reported": "bdb51bef…", "hash_recomputed": "bdb51bef0de890cba861ed7cbf3587df08193c545dc1b34ed2259e869dec48a2", "tool": "sha256sum + sqlite3 mode=ro"},
+    {"opened": true, "hash_reported": "33818bc2…", "hash_recomputed": "33818bc298e486ebd16943429eba46b68054269c18f05024af20f2bcc2b6a7c6", "tool": "sha256sum（未打开生产库）"},
+    {"opened": true, "hash_reported": "6c28d282…(374行)", "hash_recomputed": "7aeee398…(376行，审核期间被改动)", "tool": "sha256sum + read_file"},
+    {"opened": true, "hash_reported": "（无）", "hash_recomputed": "b6418207…(lab 脚本) / 6363e2e8…(结果)", "tool": "sha256sum"}
+  ],
+  "evidence_status": "source_confirmed",
+  "warnings": [
+    "被审文件在审核期间被修改（374→376 行），本报告以 7aeee398 为准",
+    "生产库 -wal 8,347,152 字节且仍在增长，任何迁移前置条件缺失都属高危",
+    "§3 的 2×2 归因缺失已在本次复审中补齐，建议直接并入 fk_rename_lab.py"
+  ],
+  "errors": [],
+  "handoff_ready": false
+}
+
+一句话结论：V3 的两层 staging 与 checksum 是硬的、可复现的；但 §4 的事务顺序在现库上跑不通（同名表/触发器/索引三处冲突），资产值级重映射缺失且 legacy_id_map 未定义，所有判定又都放在 COMMIT 之后——这四条任一未修，我都会拒绝验收。
+EXIT=0

@@ -1,0 +1,295 @@
+task_id: 4C1-V3-REVIEW-02
+角色: 02 Lexicon Analyst（审查者，只读）
+状态: SUBMITTED（含 4 项 FAIL、2 项 PASS、1 项 FAIL-证据）
+审查对象: PHASE4C-1-MIGRATION-DESIGN-V3.md（374 行，git 未跟踪）
+
+════════════════════════════════════════
+一、读取过的文件与表（全部实际打开）
+════════════════════════════════════════
+文档/脚本/结果
+  PHASE4C-1-MIGRATION-DESIGN-V3.md（374 行，全文）
+  PHASE4C-1-MIGRATION-DESIGN.md（V2，284 行，全文）
+  PHASE4C-1-V3-CHANGELOG.md（80 行，辅助核对 V3 自述）
+  migrations/fk_rename_lab.py（154 行，逐行读）
+  migrations/_work/fklab/fklab_result.json（E1–E5 五次实验全量）
+  migrations/_work/staging_dryrun_v3.json（6 个字段）
+  migrations/_work/pos_audit.json（299 行，含 20 条 multi_samples、20 条 no_pos_samples）
+
+数据库（file:...?mode=ro，只读）
+  migrations/_work/vocabflash.copy.db
+  读取的表（40 张，逐表计数 + PRAGMA foreign_key_list 全枚举）：
+    words 11809 / decks 3 / lexemes 5907 / word_lexeme 11809 / senses 11809
+    sense_evidence 0 / assets 1 / assets_card 1 / assets_real_photo 0 / assets_ai 0
+    asset_ingest_log 1 / migration_meta 1 / 其余 28 张业务表仅取行数
+  读取的结构：words、lexemes、word_lexeme、senses、sense_evidence、assets、assets_card、
+    assets_real_photo、assets_ai、asset_ingest_log、migration_meta 的 DDL 原文
+  读取的 PRAGMA：foreign_key_list(×40)、foreign_key_check、quick_check、journal_mode
+
+后端代码（只做只读 grep，用于判断 display_form 是否有消费方）
+  backend/app/db.py（INSERT OR IGNORE INTO words / 按 LOWER(word) 查询）
+  backend/app/routers/image_review.py、app/core/palace.py 等
+
+════════════════════════════════════════
+二、实际执行的操作与命令（可复刻）
+════════════════════════════════════════
+1) 库完整性基线
+   sha256sum migrations/_work/vocabflash.copy.db
+   → bdb51bef0de890cba861ed7cbf3587df08193c545dc1b34ed2259e869dec48a2（审查前后两次相同）
+   PRAGMA quick_check → ok；journal_mode → wal；外键总数 6
+
+2) 只读复算两层 staging（分析脚本放在 Hermes scratch，不落项目目录）
+   文件: .../cache/scratch/rv3/analyze1.py ~ analyze9.py
+   以 V3 §2.3 的 normalize_word（NFKC + 引号规整 + 空白压缩 + casefold）逐行计算；
+   分组键 (normalized,'en')；first_record_id=MIN(id)；display_form=该记录 words.word；
+   word_id=按 normalized 升序 1..N；sense_seq 按 (deck_id, record_id) 升序；
+   三元组字符串 "record:word:sense" 排序后 sha256（V2 §3.3 的公式）
+
+3) 逆序复算：rows 列表整体 reversed 后重跑同一函数
+
+4) POS 复算：以 V3 §5 字面正则、V2 正则、扩展标签表六种口径分别统计，并与 pos_audit.json 对照
+
+5) 内存库实验（绝不接触项目库）
+   analyze8.py：按 V3 §3/§4 字面顺序演练表重建，观察 FK 目标表
+   analyze9.py：按修正顺序（*_v2）演练同一迁移
+   analyze4.py：复刻 V3 §1.6 触发器，测试 NULL 漏检；复刻 §1.5 变体表，测试 2-环
+   以上均为 sqlite3.connect(":memory:")，无落盘
+
+6) 文件存在性：ls migrations/_work/fake.png → No such file
+
+════════════════════════════════════════
+三、逐条审查结论
+════════════════════════════════════════
+【1】§2 两层 staging 三条规则 → PASS（规则确定、可复现），但有 3 个文档缺口
+
+实测（正序 / 完全逆序两次独立运行）：
+  layer1 = 11809 / 11809
+  layer2 = 5907  / 5907
+  senses = 11809 / 11809，sense_id 唯一 11809
+  mapping checksum（record:word:sense）= c80e8a16c6acc86f671ae3c614faaa2a50e2f7e026ef64e7d7ce71eb92a650f7
+  word_lexeme checksum（record:word）      = 3d91492b871d3b52aade5640dfb11650a7247f9ad381edce9a24c1d32360fd3d
+  逆序结果与正序逐字节相同 → deterministic_reversed=true 成立
+与 migrations/_work/staging_dryrun_v3.json 完全一致（该文件另存了 map_checksum，与上值一致）。
+
+三条规则的确定性与歧义：
+  MIN(record_id)    确定。words.id 为 AUTOINCREMENT，无 NULL、无重复；与输入顺序无关（已逆序验证）。
+  display_form      确定。它由 first_record_id 那条记录的 words.word 逐字取值，属"快照"，不是 MIN(word)。
+                    补充：MIN(word) 与 MIN(record_id) 结果不同的组共有 8 组（详见【3】）。
+  MAX(evidence)     确定。proper_evidence 为 1/0，无 NULL，MAX 等价于"存在任一"。
+
+3 个文档级缺口（不影响我复算，但影响他人复现）：
+  a) V3 只引用了两个 checksum 值，没有写构造算法；公式只在被取代的 V2 §3.3 里。
+     我实测：按同一公式但在拼接串末尾加一个 "\n" → c80e… 变成 bb4c72bffcdba73fdb39ad1b69f583ec27c3657eb18f67d47b0df53e0ee1d23f，
+     即行尾处理一个字符之差就会让"重跑校验"误判为不一致并中止。V3 必须自带公式。
+  b) lexemes.first_seen 是 NOT NULL（§1.1 第 46 行），但 §2.2 的 _stage_lexeme 列定义里没有它，
+     全文也没有取值规则；同理 senses.created_at、asset_file.created_at、lexeme_variants.created_at 均为 NOT NULL 无规则。
+     这会让"重跑 checksum 相同"通过、而这几列每次不同 → 非确定性字段未纳入纪律。
+  c) staging_dryrun_v3.json 只有 6 个键（layer1/layer2/triples/checksum/map_checksum/deterministic_reversed），
+     §2.4 表里的"唯一键冲突 0""每条 record 恰好一条映射 是""display_form 不一致 0"三项在该证据文件里并不存在。
+     我独立复算三项都成立，但这三项属于"无证据的断言"，不是"有证据的实测"。
+
+【2】"display_form 与 first_record_id 不一致数 = 0" → PASS（独立复算 0 / 5907）
+  用 words 表建立 id→word 映射后逐组比对：0 条不一致。
+  但见【1】c：该断言未落入证据文件，属"我复算后才成立"，文档不能以该 JSON 为证。
+
+另附一条更强的结论：该断言在实现上近乎恒真（display_form 就是从该记录取的），
+它证明的是"实现按规则写对了"，不能证明"规则选出来的拼写是对的"。后者是【3】的问题。
+
+【3】may 组：first_record_id=33646、display_form='may'，库内存在 'May' → FAIL
+  实测 may 组三条记录：
+    33646 deck1(中考) 'may'  aux. 可以，能够；可能，也许；祝，愿；会，能
+    37464 deck2(专升本) 'May' n. 五月
+    42527 deck3(四级) 'may'  v. aux可能；可以，祝
+
+  按裁定 1 它们共用 1 个 word_id、3 个 sense（S01/S02/S03），而 S02 的义项是"五月"。
+  V3 §1.1 明确 display_form 是"展示用规范形"（第 42、51 行），词卡若只读 lexemes.display_form，
+  "五月"这张卡会显示 "may" —— 大小写错误，而且与义项不符。
+
+  这不是孤例，是系统性方向错误。15 组大小写碰撞里：
+    组内既有大写又有小写：15 组
+    display 取到小写、但组内存在大写拼写：8 组
+      baby / god / lost / may / mom / pacific / true / x-ray
+    反方向同样出错：ad 组 display 取了 'AD'（35376，deck2），而 'ad'（40661，deck3）的义项是"广告"
+    x-ray 组 display='x-ray'（34607 adj），而标准写法 'X-ray'（43776 n. X射线）在 deck3
+  另外 MIN(word) 规则与 MIN(record_id) 规则结果不同的组，恰好就是这 8 组（都是大写 vs 小写）。
+  换言之：V3 换掉 MIN(word) 的理由（避免字典序决定大小写）是对的，但换完之后仍然是在"用一个任意的次序决定拼写"，
+  只是把结果从"大写"整体翻成"小写"。
+
+  我是否同意改成"最高频拼写"或"首见大写优先"：都不同意。
+    a) "最高频拼写"在现数据上无判别力。组内 exam_freq 完全相同（baby 15/15/15、may 0/0/0、mom 38/38、true 25/25/25）；
+       按"记录条数"统计则有 8 组是 1:1 平票（ad、mom、internet、lost、dynamic、indicate、mosquito、scratch），
+       仍然要退回一个次序规则 —— 等于没解决。
+    b) "首见大写优先"会把噪声当规范形。首字母大写的词形有 129 个、覆盖 248 条记录，
+       其中 12 组是同词位拼写噪声（6 组释义逐字相同：baby/internet/mom/mosquito/true/wheel；
+       另 6 组仅措辞不同：god/lost/dynamic/indicate/scratch/x-ray），
+       大写优先会把 'TRUE'、'Wheel'、'Mosquito'、'Scratch'、'Baby' 当规范形展示。
+       只有 3 组是真词位分叉：may（五月/情态）、ad（公元/广告）、pacific（太平洋的/和平的），与 V2 §8.3 判断一致。
+    c) 正确方向：L1 不承担"哪个大小写对"的判断，把拼写下放到义项层。
+       建议 senses 增 surface_form（该义项来源记录 words.word，逐字），由 sense_records 或迁移时直接写入；
+       词卡按 sense 渲染 surface_form；lexemes.display_form 降级为"词形级代表拼写/搜索兜底"，
+       并在 §1.1 写明它是快照、不保证大小写语义正确。
+       这样 33646→'may'、37464→'May'、42527→'may' 三条各自自洽，无需裁决谁更"规范"，且零歧义、可复现。
+       配合 has_proper_noun（现为 1）仅作检索辅助，不参与渲染。
+
+【4】§5 POS 方案 → 拆分决策可接受，但统计口径与 parse_status FAIL
+  (a) 信息是否损失：不损失。definition_full 原文逐字保存 + pos_tags 全量 + 首个标签单列，
+      信息量上不丢；且将来任何拆分都可从 definition_full 重解析，不需要回源。这一点 PASS。
+  (b) 36.5% 多 POS 不拆分是否可接受：可接受，但要写清"未拆分的边界"。
+      理由：一个 deck 条目里的 n./v./adj. 多为同一条目的多词性释义，拆不拆属于义项语义判断（02 职责），
+      迁移阶段一刀切拆会与"不自动拆分历史义项"冲突；且 sense_seq 稳定，后续追加新 sense 不影响存量。
+  (c) 统计数字不可复现 → FAIL。以 V3 §5 第 285 行字面正则
+      ^(n|v|adj|adv|prep|conj|pron|num|art|int|interj|aux|abbr|pl)\.
+      实测：首个 POS 可解析 11529、无 leading POS 280（文档写 11,491 / 318）
+      多 POS（distinct≥2，全串扫描）4139；按出现次数≥2 计 4227（文档写 4,314）
+      我又试了 V2 的 11 标签正则（11,515）、行尾空白变体（11,434）、首 token 白名单（11,434/11,498），
+      没有任何一种能复现 11,491。只有把标签表扩到 n|v|adj|adv|prep|conj|pron|num|art|int|interj|aux|abbr|pl|a|ad|vt|vi|modal|neg
+      才得到 4,340，且组合 Top 与 pos_audit.json 吻合（adj+n 666、adj+n+v 421、adj+adv+n 159、adj+adv 95，
+      文档写 666/421/160/94）。结论：4,314 这一族数字来自一套"未写入设计文档的扩展标签口径"，
+      与 §5 自述的正则不是同一个实现。要么改文档口径，要么重算数字，二者必须统一。
+  (d) pos_audit.json 的 pos_tags 是字典序，不是"去重保序" → 与 §5 第 294 行直接冲突。
+      取该文件 20 条 multi_samples 逐条比对原文顺序，13 条不一致，例如
+        32927 about：原文顺序 prep. adj. adv. n.；审计记录 ['adj. ','adv. ','n. ','prep. ']
+        32934 ache ：原文 v. n.；审计记录 ['n. ','v. ']
+      若实现直接复用该脚本，pos_tags 会失真（顺序本身携带"哪个词性先出现"的信息）。
+  (e) "无 leading POS"这一标签本身是错的：280 条里 178 条其实带 POS 前缀，只是写法非标准：
+      vt. 43、n&v. 16、vi. 14、n&vi. 9、vt&n. 8、vt&vi&n. 8、modal verb. 5、a. 5、neg. 2 等。
+      例如 34916 arab "a. 阿拉伯的 n. 阿拉伯人"、34457 chat "n&v. [chatted-chatting] 闲谈"、
+      34669 shall "modal verb. 〔某事〕必定"。这些应写 parse_status='partial' 并做 a.→adj.、vt./vi.→v. 映射，
+      而不是与真正无词性的记录（34993 dining-room "食堂，饭厅"、34947 cafe "é [kæfeɪ] n. 咖啡馆"）混在 'unparsed'。
+  (f) parse_status 三态（parsed/partial/unparsed）按现定义为死枚举：
+      只要首标签解析成功就是 parsed，则 4,314 条多 POS 记录也全是 parsed，永远不会有 partial。
+      真实状态轴是"单 POS / 多 POS 未拆分"，建议直接以 pos_tags 的数组长度为准（不另设状态），或增加 pos_count。
+  (g) 迁移会丢中文释义（数据损失，FAIL）：4B′ senses.definition_zh 非空 11809/11809，且 11809/11809 等于 definition_full；
+      V3 §1.3 把 definition_zh 改成 DEFAULT ''，§4 第 7 步只写"POS 三件套"，§5 也没有 definition_zh 回填规则，
+      §8 的 V6 只校验 definition_full。按字面实施，迁移后所有义项 definition_zh 为空 → 词卡无中文释义。
+      建议本轮明确 definition_zh := words.meaning 原样继承（或与 definition_full 同源），后续由 07 按义项重写短释义。
+  (h) 另一个语义噪声（供 02 后续拆分时注意）：285 条多 POS 记录（2.4%）的"第二词性"来自人名/地名括注，
+      如 able "adj. …；n. (Able)人名"、afford "v. …；n. (Afford)人名"，这不是真的名词义项，
+      未来拆分义项时必须先剥离，否则会给"人名"生成配图义项。
+
+【5】§6 ID 格式 → FAIL（格式够用，但作为"无歧义规格"不达标）
+  a) 排版宽度没问题，排序会崩。实测 ORDER BY TEXT：
+     W000001-S100 < W000001-S101 < W000001-S2 < W000001-S99
+     即 sense_seq 过 99 后，字符串排序把 S100 排到 S2 前面；word_id 过 999999 同理：
+     'W1000000-S01' < 'W999999-S01'。
+     只要有任何一处按字符串排序（列表、导出、asset_id 排序），语义顺序就错。
+     规格必须补一句：排序一律用 (word_id, sense_seq) 数值列，禁止按 sense_id/asset_id 文本排序。
+  b) 正则过宽，接受同义异写。实测 ^W\d{6,}-S\d{2,}$：
+     W000001-S01 通过（正确）；W000001-S1 拒绝（正确）；
+     W000001-S007 通过（非规范，应拒）；W0000001-S01 通过（7 位前导零，等同另一 ID）。
+     建议改为对规范渲染取等：'W%06d-S%02d' % (wid, seq) == sense_id，或 GLOB 精确匹配。
+  c) DDL 层零约束。senses 表没有 CHECK(sense_id GLOB 'W[0-9]*-S[0-9]*')，
+     part_of_speech 无取值约束，sense_seq 没有 CHECK(sense_seq >= 1) 也没有上界；
+     4B′ 的 "SENSE-W<words.id>-1" 错误只能靠迁移后一次性 SQL（V5）发现，结构上不防复发。
+  d) asset_id 格式 ASSET-{word_id}-S{seq:02d}-…-v{n} 里同样内嵌 sense_seq，继承 a) 的排序问题；
+     且 assets.asset_id 无 CHECK，手工写入不合规 ID 不会被拦。
+
+【6】world-wide / worldwide 的 canonical 选择规则未定义 → 确认是缺口（FAIL）
+  先确认真实存在（裁定 2 的 3 组六形全在库内，T4 可执行）：
+    world-wide 1 条（43830, deck3） / worldwide 3 条（34467 deck1、39406 deck2、40479 deck3）
+    good-bye   1 条（35067, deck1） / goodbye   2 条（36858、44003）
+    hard-working 1 条（36951, deck2）/ hardworking 3 条（35088、36956、39854）
+
+  为什么是缺口，而且比"文档没写"更严重：
+    V3 §1.5 的主键是 (variant_lexeme_id, canonical_lexeme_id)，CHECK 只禁止自关联。
+    我在内存库按 V3 的 DDL 原样建表后，先插 (2→1)，再插 (1→2)，两条都成功 → 变体关系可以成 2-环，
+    两个 lexeme 互为 variant 与 canonical，下游"取规范形"将取决于遍历方向，结果不确定。
+    没有 canonical 规则 + 没有环约束 = 无法复现，两名执行者对同一份数据会得到相反结果。
+
+  建议（三件套，缺一不可）：
+    1) 规则（写进 V3，且必须可机器判定）：canonical 取"有词典 headword 证据者"（evidence_status='source_confirmed'）>
+       记录数多者 > first_record_id 小者 > 字典序。当前三组按此规则都会选无连字符形（worldwide 3:1、goodbye 2:1、hardworking 3:1），
+       与常见词典 headword 一致；但注意 good-bye/hard-working 若日后查到词典 headword 就是带连字符形，规则允许翻转，须留审计痕迹。
+    2) 结构约束：加触发器禁止"canonical 本身已是某个 variant"（即禁止入度>0 的节点再充当 canonical），或改为
+       lexeme_variant_group(group_id, canonical_lexeme_id) + 成员表，从结构上消除 2-环。
+    3) 落盘：把本次选择结果（variant→canonical + 依据）写入审计快照，使"为什么是 worldwide 而不是 world-wide"可追溯。
+
+【7】我认为 V3 里仍然是错的地方（6 条，均带证据）
+
+  7.1 §4 事务顺序自相矛盾，按字面执行第一步就失败（严重）
+      §4 第 3 步"DDL：lexemes / word_lexeme / senses / sense_records / lexeme_variants / asset_file / assets / 三张子表"，
+      第 10 步才"旧表 rename 为 *_4b_tmp"。但 4B′ 副本里 senses、assets、assets_card、sense_evidence、asset_ingest_log
+      已经存在（我逐表确认：senses 11809、assets 1、assets_card 1、asset_ingest_log 1）。
+      旧表还在时 CREATE TABLE senses 直接报 "table senses already exists"。
+      V2 明确写了"实施时先建 *_v2 表，校验通过后再 rename 覆盖"（V2 §2 引子第 23 行），V3 重排后把这个临时表名与
+      建表→换名两段彻底丢了，全文再无 *_v2。
+
+  7.2 §3 的"重建 senses 子表"规则，按字面执行会得到指向 *_4b_tmp 的外键（严重，我已实验复现）
+      我在内存库按 §3 第 3 步的字面写法执行：CREATE new assets (… REFERENCES senses) → INSERT SELECT → DROP old → RENAME，
+      并在其后执行 senses→senses_4b_tmp、senses_v2→senses。结果：
+        提交后 assets.sense_id  -> senses_4b_tmp
+        提交后 sense_evidence   -> senses_4b_tmp
+        提交后 assets_card      -> assets_4b_tmp（孙子表，V3 的 §3 规则完全没覆盖）
+        PRAGMA foreign_key_check = 0 违规（旧表还在、行还在，检查全绿）
+      这正是 V3 §3 自己总结的 E4 病理，只是从"没重建"换成了"重建顺序错"。
+      反过来，按正确顺序（旧表先让名 → 新表 *_v2 → 子表一律引用 *_v2 → 最后 rename 就位），我实测
+      assets/sense_evidence/assets_card/asset_ingest_log 的 FK 目标全部落在 senses/assets，fk_check 0，行数正确。
+      V3 §3 第 4 条的"提交后逐表断言目标表名"能兜住（会中止），但方案本身按其字面首次必失败，
+      而且 §3（只列 senses 的直接子表）与 §4 第 9 步（"三子表"）两处清单互相矛盾。
+
+  7.3 §1.6 的"DB 级硬门槛"触发器可被 NULL 绕过（严重）
+      我按 V3 §1.6 原样复刻 trg_assets_must_pass 后实测：
+        INSERT verdict=NULL, verification_status=NULL → 插入成功
+        INSERT verdict='PASS', verification_status=NULL → 插入成功
+        INSERT verdict='REVISE', verification_status='not_verified' → 被拒
+        UPDATE assets SET verdict='REJECT', verification_status='not_verified' → 成功（无 BEFORE UPDATE 触发器）
+      WHEN NOT (A AND B) 在 A/B 为 NULL 时求值为 NULL，触发条件不成立 → 门槛形同虚设。
+      同时反证：verdict 的 CHECK 枚举里 REVISE/REJECT、verification_status 的 not_verified 永远无法入库，
+      06 的"不通过"审核记录无处可存，与 §1.6 字段设计自相矛盾。
+      修法：两列加 NOT NULL，或改用 WHEN NEW.verdict IS NOT 'PASS' OR NEW.verification_status IS NOT 'verified'，
+      并补 BEFORE UPDATE（或单独建 asset_reviews 候选/审核表承接 REVISE/REJECT）。
+
+  7.4 §6 引用的 legacy_id_map、§4 第 12 步要写的 migration_meta，V3 都没有 DDL
+      V2 §2.5 给了 legacy_id_map 完整 DDL；V3 §1 的六张表里没有它，但 §6 仍要求"legacy_id_map 全量落盘…永久可审计"。
+      副本库确认：没有 legacy_id_map 表（只有名字相近的 legacy_enum_map），migration_meta 已存在 1 行（PHASE-4B-PRIME-1）。
+      即"可审计/可回滚"的关键结构在 V3 里只被引用、未被定义。
+
+  7.5 §1.3 相对 4B′ 丢了 version 与 confidence 两列，且未说明
+      4B′ senses 列：… version INTEGER NOT NULL DEFAULT 1, part_of_speech, definition_en, definition_zh,
+      definition_full, semantic_type, photoability, photoability_basis, evidence_status, confidence, status, origin, created_at。
+      V3 的 senses 无 version、无 confidence。按协议，义项内容变化要递增 version，confidence 是证据强度的必要字段；
+      这两列消失等于把 4B′ 已有的能力回退，且 V3 没有任何"为什么去掉"的说明（CHANGELOG B 节也未列）。
+
+  7.6 增量没有写入方，lexemes 会从第一天起就失同步
+      §6 写"新词形只追加（AUTOINCREMENT），永不重排、永不重用"，但应用层唯一的新词入口是
+      backend/app/db.py:430 的 INSERT OR IGNORE INTO words(...)（我 grep 确认 app 内无任何 lexemes/word_lexeme/senses 写入，
+      也无 display_form 消费方）。迁移完成后，任何一次词包导入都只写 words，L1/L2 映射表原地不动，
+      而验收 V3（每记录恰好一条映射）只在迁移当刻成立。要么加触发器/写入钩子，要么把"增量必须走迁移工具"写成硬规则并加巡检 SQL。
+
+════════════════════════════════════════
+四、我复算确认"V3 是对的"的部分（避免只挑错）
+════════════════════════════════════════
+  · 11,809 / 5,907 / 三元组 11,809 / 两个 checksum / 逆序一致 —— 全部逐字节复现
+  · §3 的外键清单准确：全库 40 表共 6 条 FK；指向 senses 的正是 assets、sense_evidence；
+    指向 lexemes 的是 word_lexeme；指向 assets 的是 assets_ai、assets_card、assets_real_photo
+  · fklab E1–E5 与 fklab_result.json 完全一致（事务内 foreign_keys no-op、E2 自动改写、E3 两条违规、
+    E4 静默指向错表、E5 完整回滚）；V3 对 E4 的定性正确
+  · §2.3 "当前数据全 ASCII" 成立：words.word 含非 ASCII 字符 0 条，NFKC 改变字形 0 条，
+    casefold≠lower 0 条，lower(trim()) 与 normalize_word 差异 0 条，首尾空白 0 条 → 5907 稳定
+  · §5 "meaning 为空 0" 成立
+  · §7 幽灵资产成立：assets 仅 1 行 ASSET-W32925-01-CARD，file_path=migrations/_work/fake.png，
+    ls 确认文件不存在，verdict=PASS / verification_status=verified / card_spec_json={}
+  · T4 可执行：裁定 2 的 3 组六个词形全部真实存在（行号与记录数见【6】）
+  · 15 组大小写碰撞、3 组真词位分叉（may/ad/pacific）与 V2 判断一致
+
+════════════════════════════════════════
+五、未解决问题（需 01/03/05/06/08 或人工裁定）
+════════════════════════════════════════
+1. sense 级拼写（surface_form）是否本轮加列？加了就解决【3】的 may/AD/x-ray 三组错卡；不加则须明文接受"L1 拼写仅作兜底"。
+2. POS 口径二选一：按 §5 字面正则重算（11,529/280/4,139，组合 Top 变化）还是把扩展标签口径写进文档并重出 pos_audit.json。
+3. definition_zh 迁移取值：我建议本轮继承 words.meaning 原文（保住中文），03/07 后续重写；需 01 拍板。
+4. §4 是否恢复 V2 的 *_v2 建表→换名两段式，并采纳【7.2】的顺序（旧表先让名→子表引用 *_v2→rename 就位）；建议把该顺序写成 T 用例，断言 FK 目标表名，而非只跑 foreign_key_check。
+5. 资产审核态是否需要落库（REVISE/REJECT/not_verified）；若需要，必须另设候选/审核表，assets 仍只收 PASS+verified。
+6. version / confidence 是否恢复（4B′ 有，V3 无）。
+7. 新增词形的写入路径与巡检 SQL（【7.6】）。
+8. 幽灵资产的独立授权清理（V3 §7 方案本身合理，但本轮禁改）。
+
+════════════════════════════════════════
+六、只读合规声明
+════════════════════════════════════════
+· 未修改任何项目文件：git status 仍只有审查前就存在的 3 个未跟踪文件（V3 文档、CHANGELOG、fk_rename_lab.py），HEAD 仍 8bdb8ea。
+· 未修改数据库：vocabflash.copy.db sha256 审查前后同为 bdb51bef0de890cba861ed7cbf3587df08193c545dc1b34ed2259e869dec48a2，
+  主库文件 mtime 仍为 17:06；仅 -shm（WAL 共享内存索引）因只读连接被触碰，-wal 仍 0 字节，quick_check=ok。所有 SQL 均以 file:...?mode=ro 打开。
+· 所有实验性 DDL/DML（触发器 NULL 漏检、变体 2-环、rename 顺序演练）均在 sqlite3 内存库执行，无落盘。
+· 分析脚本仅写入 Hermes scratch 目录：C:\Users\14845\AppData\Local\hermes\profiles\lexicon-analyst\cache\scratch\rv3\（analyze1–9.py、out3.txt、out4.txt）。
+· 未调用 Pixabay、未生图、未写入 01-analysis/ 之外的任何目录，也未创建或改写任何 word_id / sense_id。
+EXIT=0

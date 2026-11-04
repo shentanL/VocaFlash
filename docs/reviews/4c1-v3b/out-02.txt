@@ -1,0 +1,50 @@
+复审完成。数据库以 `file:...?mode=ro` 只读打开，全文 0 次写入；库 sha256 = `bdb51bef0de890cb…48a2`，与设计稿 §8 记的 `bdb51bef…` 一致（说明读的是同一副本、没被改动）。
+
+task_id: 4C1-V3B-REVIEW-02 / agent: 02 Lexicon Analyst / 范围：仅上轮 5 条
+
+① display_form 规则理由 → CLOSED
+证据：§2.2 表（L247-248）把 first_record_id 定为 MIN(record_id)、display_form 定为该记录 words.word（不是 MIN(word)）；§1.1 L51 补了「与最高频拼写规则对比」的敏感性实测与「为可复现而非审美」的理由。
+我独立复算（11,809 行，NFKC+casefold 分组）：
+- 词形 5,907 组、记录 11,809 条；
+- display_form 与最高频拼写不一致者恰好 1 个 = ('wheel','en')，首见 id 34288 拼写 'Wheel'，最高频 'wheel'(2 次)；
+- 最高频平票组 = 8 组。
+与 L51 写的「1 个 / 8 个平票」完全吻合，理由成立。
+残留（非阻塞）：§11 L497 称已「改为陈述规则可复现性而非验证」，但 §1.1 L50 与 §2.4 L273 仍保留「不一致数 = 0」当校验项——该断言在定义上恒真，属文案未同步。
+
+② may 组大小写 → CLOSED
+证据：实查 may 组 3 条记录：(33646,'may','aux. 可以…')、(37464,'May','n. 五月')、(42527,'may','v. aux…')。MIN(record_id)=33646 → display_form='may'，与 §2.4 L278 声称的 `{first_record_id: 33646, display_form:'may', proper:1, n:3}` 逐项吻合。§1.1 L52 明确「词卡拼写取自该 sense 对应记录的 words.word」，月义 sense 经 sense_records → record 37464 取到 'May'，不会显示成 'may'。规则层面闭合。
+残留（非阻塞）：没有任何 V 指标或 T 用例断言「May 义卡片显示 'May'」；senses 表无 display_form 列，完全依赖 join，建议补一条断言。
+
+③ POS 数字不可复现 → PARTIAL
+- leading 11,629：复现。用 §5.1 L373 的 `^\s*([^.]{1,24})\.` + L372 白名单（strip+lower 后精确匹配），得 11,629；lead token 分布与 pos_audit_v3.json 一致（n 6260 / v 2162 / adj 2140 / adv 526 …）。
+- 多 POS 4,331：按 L374 的字面定义「正文中出现 ≥2 种不同白名单标签」，我用三种读法实算：
+    子串命中 = 5,038
+    词边界命中 `(?<![a-z])tag(?![a-z])` = 4,455
+    词边界 + 标签后必须跟 "." = 4,331（且 no_tags=75、top20 combos 与 json 逐项相同）
+  → 4,331 只有在补上文档没写的「句点终止」规则时才成立。这就是我上轮问题③的同一缺陷（文档规则 ≠ 实跑规则）换了个位置，只把数字换对了。
+- 差异根因已定位：124 条形如 `n&v. 闲谈`、`adv&adj. 最坏`（复合标签整体后跟一个句点，内部的 n/v/adj/adv 不带句点），词边界口径计入、4,331 口径不计入 → 4,455 − 4,331 = 124。反过来看，"n&v." 本身明示两个词性，4,331 口径把这 124 条漏计成单 POS，是**口径自身的漏计**，不只是描述不清。
+- 75 条无标签：复现，但构成是 a. 35 条 + ad. 28 条 + 无句点 4 条 + 'indefinite article' 2 + 'modal verb' 2 …，即 63/75 是「白名单没收缩写」，不是「没有词性」。按 §5.2 L388 这些会固化为 parse_status='unparsed'，V7 又只要求「75 条 unparsed」，等于把可判定词性锁死为未解析。
+- 另：§5.1 L371 写「36 个观察值归纳，46 种 leading token」——实测 distinct leading token = 45（+ '(none)' 10 条 = 46 类），「36 个观察值」无对应可复现口径；若把 'n & v' 归一化成 'n&v'，leading 会变 11,648（+19）。白名单按字面实现得 11,629，可复现，但行文又点 'n & v' 是「变体」，读者会以为要归一化。
+
+④ ID 格式不含歧义规格 → CLOSED
+证据：§6 L395-401 给三条正则 + 「最小填充宽度」定义 + 明令禁止 `^W\d{6}$`。实测正则行为与声明一致：W000001✓、W1234567✓、W00001✗、W000003-S01✓、W000003-S1✗、ASSET-W000003-S01-CARD-v1✓、旧方言 ASSET-W32925-01-CARD✗（L404 已声明两套方言不得并存）。与 §1.3 L70 注释 'W000123-S01' 一致。
+残留（非阻塞）：未钉「数值→W 串」的渲染函数；legacy_id_map 的 DDL 仍只在 §4 建表清单和 §6 列名处出现。
+
+⑤ 变体 canonical 未定义 → CLOSED
+证据：§1.1 L53 补三级规则——词典 headword 证据(source_confirmed) → 记录数多者 → lexeme_id 较小者，且明示「不因 canonical 而合并 word_id」。实测三组记录数：worldwide 3 / world-wide 1；goodbye 2 / good-bye 1；hardworking 3 / hard-working 1 → tier2 即可判定（worldwide / goodbye / hardworking），不会落 tier3。
+残留（非阻塞）：(a) tier1 的词典证据没有落点字段（lexeme_variants 只有 evidence_status/note），谁写、写哪未定；(b) PK(variant_lexeme_id, canonical_lexeme_id) 不阻止同一 variant 挂两个 canonical，也无环检测；(c) tier3 平票无任何测试覆盖（三组都没平票）。
+
+附：已读 fklab_v2/result.json —— A_factorial 四行与 §3.1 表格逐格一致（fk0/legacy1 → senses 且 2 违规；其余 → senses_old 且 0），未见编造；该部分属 06 职责，我不另评。
+
+overall: ACCEPT_WITH_CONDITIONS
+
+仍未闭合项
+C1（阻塞级，对应③）§5.1 多 POS 判定缺正则表述；复合标签 n&v./adv&adj./vt&vi 的计数方式未定，124 条被漏计。需二选一并重钉：要么写明「标签须以句点终止、复合标签整体不拆」并给出理据（数字留 4,331），要么拆开计入（数字改 4,455 并再勘误一次）。
+C2 §5.1「36 个观察值」改为可复现口径（实测 45 种 leading token + '(none)' 10 条）。
+C3（低）a./ad. 共 63 条在白名单外，建议映射为 adj/adv，或写明「刻意保留 unparsed」的理由。
+C4（低）§1.1 L50 / §2.4 L273 的恒真校验项按 §11 所述改文，或换成可证伪检查。
+C5（低）lexeme_variants 加 UNIQUE(variant_lexeme_id) 与环检测；T4 补 tier3 平票用例。
+
+评审原文已落盘（我自己的产出文件，非项目数据）：
+D:\VocaFlash-完整可运行版-20260906\VocaFlash\migrations\_work\reviews_v3b\out-02.log
+EXIT=0
