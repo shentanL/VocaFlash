@@ -1,0 +1,17 @@
+【任务】对 V3.4 做独立审查。你是审查者，不得修改任何文件/数据库。
+【必读】PHASE4C-1-MIGRATION-DESIGN-V3.4.md（本轮对象）、PHASE4C-1-MIGRATION-DESIGN-V3.md（V3.3 基线，未改动章节仍有效）、
+        migrations/identity_lab_v34.py 与 migrations/_work/v34lab/result.json（B1/B2/B5/B6 机制实验）、
+        migrations/_work/fklab_v2/result.json（SQLite rename/FK 实验）、
+        migrations/_work/pos_audit_v3.json（POS 权威口径）。
+【数据库】migrations/_work/vocabflash.copy.db 只能 file:...?mode=ro；要实验请在自己的 :memory: 或临时目录。
+【六项裁定（已生效，不得重开）】B1 SQLite 为唯一身份源 + registry_status + id_registry_events；B2 幽灵资产保留证据/隔离 UNVERIFIABLE；
+B3 生产迁移必须停写（本轮不停机、不迁移）；B4 多 POS 不拆；B5 只读视图 assets_full；B6 DB 级环检测。
+【输出】逐项 PASS/FAIL/BLOCKED + 证据（实读行号 / 你自己的实测输出）+ 未解决问题 + overall（ACCEPT / ACCEPT_WITH_CONDITIONS / REJECT）。中文。
+
+task_id: 4C1-V3C-REVIEW-08（资产门槛 / quarantine / assets_full / 幂等 / 审计）
+1. `trg_assets_require_registered` 只在 INSERT 上生效：sense 从 active 改成 retired、或 lexeme 从 registered 降级为 provisional 后，已入库资产怎么办？需要什么约束？
+2. 隔离资产移出 assets 后，`asset_ingest_log` 里对应的 1 行证据怎么保留？删除后审计链是否断？
+3. `assets_full` 视图 JOIN 三表：若 sense 被 retire 或 lexeme 被 demote，视图会不会"丢行"（INNER JOIN 的后果）？应不应该用 LEFT JOIN 或加状态列？
+4. `asset_candidates` 与 `asset_quarantine` 的关系：候选被拒（license 未确认）与幽灵资产（文件缺失）是两类，是否应统一？
+5. 在 :memory: 复刻 V3.4 DDL，实测：(a) 已入库资产后把 lexeme 降级；(b) 删除 assets 行但保留 log；(c) 视图在 sense retired 后的行数变化。
+6. 明确 4D 开工前必须补的东西。

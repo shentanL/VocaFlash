@@ -1,0 +1,387 @@
+task_id: 4C1-V3C-REVIEW-06   审查者: Visual Auditor (visual-auditor)
+对象: PHASE4C-1-MIGRATION-DESIGN-V3.4.md（基线 V3.3 + 六项裁定 B1–B6）
+性质: 只读独立审查。未修改任何设计文档 / 代码 / 数据库。
+
+【零、我对文件的改动声明（可核验）】
+  只新增两个路径（均为本轮产出物，不是别人的文件）：
+    migrations/_work/reviews_v3c/out-06.log      ← 本报告
+    migrations/_work/reviews_v3c/evidence-06/    ← 复刻脚本 + 原始日志
+  未改动：V3.4/V3.3/CHANGELOG、migrations/*.py、backend/**、任何 .db
+  复核：migrations/_work/vocabflash.copy.db  sha256 = bdb51bef0de890cba861ed7cbf3587df08193c545dc1b34ed2259e869dec48a2
+        mtime 仍为 11-04 17:06（与 V3.3 §0 报值一致，说明我只读）
+  实测库：全部在我自己的副本 ...\cache\scratch\v34rev\src.db（= 副本的逐字节复制）与 :memory: 上做。
+
+一、逐项判词
+  第1题 §7 步骤9 / FK ON 下的幽灵资产移除 ........ FAIL
+  第2题 asset_quarantine.sha256 可空 + 不建 asset_file 的去重绕过 .. FAIL
+  第3题 B3 停写清单是否足够 ...................... FAIL
+  第4题 assets_full 视图与改名的顺序依赖 ......... FAIL
+  第5题 复刻 §7 步骤 3→12 ....................... FAIL（骨架成立，但按原文第 4 步即失败）
+  第6题 拒绝验收情形 ........................... 见 §八（9 条）
+  POS 权威口径复核 ............................. PASS（数字与 §6 完全一致）
+
+二、第1题：步骤 9 在 FK ON 下能否成立
+
+结论：文档写的删除顺序方向是对的，但它同时犯了两个更根本的问题；按 §7 原文执行"成立"是假象，
+      因为它能跑通只是因为迁移期间 FK 是 OFF 的。
+
+(1) 事实核对（实读）
+  V3.4:257  "9. 值级 remap；幽灵资产 → asset_quarantine（§4），从 assets 三表移除"
+            —— 列举顺序是 assets / assets_card / asset_ingest_log（父表在前）
+  V3.4:213  "删除顺序有硬约束（实测：FK ON 时先删父表必失败）：assets_card → asset_ingest_log → assets"
+            —— 与 257 行自相矛盾；实现者按 257 写就必错
+  V3.4:211  "不写 asset_file（文件不存在，写内容记录=伪造）"
+  新 schema 里 asset_ingest_log 确有指向 assets 的 FK：asset_id TEXT REFERENCES assets(asset_id)（V3.3:223）
+  新 assets 有 sha256 TEXT NOT NULL REFERENCES asset_file(sha256)（V3.3:184）
+
+(2) 我的实测（evidence-06/log-q1q2b.txt、log-q124.txt）
+  FK ON，把幽灵行插进新 assets（不建 asset_file）
+    → REJECTED: FOREIGN KEY constraint failed
+  FK ON，先删 assets（父表）
+    → REJECTED: FOREIGN KEY constraint failed
+  FK ON，删 assets_card 后仍直接删 assets（漏了 log）
+    → REJECTED: FOREIGN KEY constraint failed
+  FK ON，删 log 后仍直接删 assets（漏了 card）
+    → REJECTED: FOREIGN KEY constraint failed
+  FK ON，四个子表都删完再删 assets
+    → ALLOWED，PRAGMA foreign_key_check = []
+  FK OFF（= 迁移的真实模式，V3.4:245 步骤1），先删父表
+    → ALLOWED，但残留 2 条悬挂（asset_ingest_log / assets_card），foreign_key_check 报 2 行
+
+(3) 因此三个缺陷
+  D1-1 顺序书写错误：257 行的枚举顺序若被当成执行顺序，FK ON 下必失败。正确顺序是
+       quarantine 先落 → 四个子表（assets_card / assets_real_photo / assets_ai / asset_ingest_log）
+       全部按 asset_id 删除 → 最后删 assets。§4 只写了 3 张子表，漏了 real_photo / ai
+       （本次幽灵是 CARD，恰好为空，所以"侥幸不报错"；规则必须写成"所有 assets 子表"。）
+  D1-2 更根本：幽灵行本来就不该进新 assets。新 assets 的 sha256 有 FK 指向 asset_file，
+       而 §4 明令不写 asset_file —— 两者不可同时成立。FK ON 时连"插入"这一步就失败（已实测）。
+       §7 步骤 9 写成"值级 remap …再从三表移除"，隐含"先搬进去再删"，这条路径在 FK ON 下不存在。
+       正确做法：幽灵行的原值直接从 *_4b_tmp 归档表读取写入 asset_quarantine，新 assets 一行都不插。
+       这样既不需要删除，也不产生瞬时悬挂，更不必依赖 FK OFF。
+  D1-3 "硬约束"在它自己的步骤序列里失效：步骤 1 就把 FK 关了（V3.4:245），所以步骤 9 的删除顺序
+       在事务内根本不被强制执行；真正兜底的是步骤 12 的 foreign_key_check（V3.4:260 / V3.3:360）。
+       我实测 FK OFF 下先删父表确实"成功"并留下 2 条悬挂 —— 说明顺序约束是纸面约束。
+  D1-4 证据溯源不实：§4:213 标注"实测"，但本轮引用的两个实验文件都做不出这个结论：
+       identity_lab_v34.py 里根本没有 assets_card / asset_ingest_log（整个 lab 只有 8 张表）；
+       fk_rename_lab_v2.py:33-34 的 asset_ingest_log 连 asset_id 列都没有。
+       该条结论是我本轮实测才成立的（见上）。结论对，出处错。
+
+三、第2题：隔离行 sha256 可空 + 不建 asset_file 是否开了去重口子
+
+结论：是，开了口子；而且这是相对 4B′ 现状的"放宽"，不是无风险的空想。
+
+(1) 机制层面（实读 + 实测）
+  4B′ 现状（src.db 实测 DDL）：assets 带 UNIQUE(sha256) —— 旧模型里"一个内容全局只有一条资产"。
+  新模型（V3.3:179-192）删掉了这条唯一约束，只保留 UNIQUE(sense_id, asset_type, version)；
+  内容身份唯一登记处只剩 asset_file.sha256 主键（V3.3:136-153）与 assets.sha256 的外键（V3.3:184）。
+  §4:211 决定不为幽灵建 asset_file 行 → 该内容哈希在"唯一内容登记处"里不存在。
+
+  实测（log-q1q2b.txt）：
+    asset_file 中该 sha 行数 .................. 0
+    asset_quarantine 的 FK ........................ 无（PRAGMA foreign_key_list 返回 []）
+    asset_quarantine 上的触发器 ................... 无
+    同 sha 重新入库（新 asset_id，同 sense/type/v1）→ ALLOWED
+    结果共存：quarantine 1 行 / assets 1 行 / asset_file 1 行 —— 同一内容同时"不可核验"与"已验证"
+    sha256 写 NULL ............................. ALLOWED
+    sha256 写 8 位 '3954f48f' .................. ALLOWED
+    sha256 写 'not-a-hash' ..................... ALLOWED
+    mapped_sense_id 写 'W999999-S99'（不存在）... ALLOWED（因为该列无 FK）
+  注：identity_lab_v34.py:216 实测里写的 sha 就是 8 位 '3954f48f'，而真值是 64 位
+      3954f48fe344fd2d19629a796dad4105dbbc843e275f0de32bdeb7724c3130b0（src.db 实读），
+      说明"列可接受非 64 位哈希"已被自己的实验顺带证明，只是没被当成问题。
+
+(2) 后果分级
+  真危害（中）：幽灵内容哈希不再被任何"内容已存在"的判定看到。若 04 重新下载到同一张图、或有人把
+     fake.png 恢复后重走 08 入库，系统会把它当全新内容生成新 asset（PASS+verified），而 quarantine
+     仍留着一行 UNVERIFIABLE，两者没有任何 DB 级联系，也没有任何触发器/视图会提醒。
+  可恢复（低）：旧表 *_4b_tmp 保留着同一条 sha（V3.4:216），所以事后可对账 —— 这是"可发现"，
+     不是"可阻止"。我的判词是"绕过口子存在"，不是"必然造成错误资产"。
+
+(3) 建议（择一，不要两条都做）
+  a. sha256 改 NOT NULL + CHECK(length(sha256)=64 AND sha256 NOT GLOB '*[^0-9a-f]*')；
+     若原始数据确无 sha，另设 sha256_reported TEXT + sha256_verified INTEGER，不要用 NULL 表达"未知"。
+  b. 建 content_tombstone(sha256 PRIMARY KEY, state, ref_asset_id) 或在 assets 上挂
+     BEFORE INSERT 触发器：NEW.sha256 存在于 asset_quarantine 且未被 01 解除 → ABORT。
+     配套：给 07/08 一条固定查询（quarantine 命中表），并把它写进 §8 验收（反例测试）。
+  c. mapped_sense_id 至少加 REFERENCES senses(sense_id)（V24 现在只是纸面断言，我实测假 sense 可写）。
+  d. asset_quarantine 上给 sha256 建部分唯一索引（WHERE sha256 IS NOT NULL），保证一内容一条隔离记录。
+
+四、第3题：B3 停写清单是否足够
+
+结论：不够。它把"停写"写成了流程，没写成可判定断言；按现清单执行有丢数据风险。
+
+(1) 现场事实（实读，未打开生产库）
+  backend/vocabflash.db      10,350,592 B  mtime 11-04 14:03
+  backend/vocabflash.db-wal   8,347,152 B  mtime 11-04 18:04   ← 约 2038 页积压在 WAL，从未 checkpoint
+  backend/vocabflash.db-shm      32,768 B
+  8300 LISTENING → PID 15028；其父进程 34636（同一 uvicorn，venv shim 拉起 uv 的 python 3.11.15）
+  全部 uvicorn 进程 = 2 个（34636 父 / 15028 子）
+  stop.bat 只做：netstat 找 LISTENING PID → taskkill /F（只杀 15028）
+  backend/app/db.py:277 connect(timeout=10) / :281 journal_mode=WAL / :282 synchronous=NORMAL
+                       / :283 busy_timeout=5000 / :284 executescript(_SCHEMA)
+                       / :286-350 启动期十余处 ALTER TABLE ADD COLUMN / :356 close() 里 wal_checkpoint(TRUNCATE)
+  backend/app 全文 grep "foreign_keys" → 0 命中（见 §九 U1）
+  migrations/_work/backups/ → 不存在（§4.3 的还原命令 cp migrations/_work/backups/copy-pre4c1.db 指向空路径）
+
+(2) 我实测到的四类缺口（evidence-06/log-q3.txt、log-q3b.txt）
+  G1 只拷 .db 会漏掉 WAL 里已提交的事务
+     在线库 2 行 → 只拷 .db 的副本 1 行；副本 integrity_check = ok
+     （也就是说"integrity_check 通过"完全检不出备份漏数据）
+  G2 wal_checkpoint(TRUNCATE) 会静默失败
+     存在旧读快照时返回 (busy=1, 已回填 41, 未回填 0)，WAL 仍 168,952 B，不抛异常，耗时 1.174s
+     读连接释放后再跑 → (0,0,0)，WAL 0 B
+     → 只写"执行了 checkpoint"而不校验返回元组与 WAL 文件大小，等于没做
+  G3 Windows 文件锁的两个方向不对称
+     另一进程持有该库时：os.replace(db, db.bak) → PermissionError [WinError 32]
+                          shutil.copyfile(备份, db) → ALLOWED（静默覆盖一个正被使用的库）
+     → §4.3 的 cp 还原在有句柄时会"成功"，把活库内容换掉
+  G4 每条新连接 foreign_keys 默认 0（Python sqlite3 实测），应用层没有设置
+     → 迁移后所有 FK 体系在运行时形同虚设（详见 §九 U1）
+
+(3) 还漏的写入者/检查（逐条）
+  写入者
+   W1 子进程未纳入：stop.bat 按 LISTENING 端口杀进程，父进程 34636 不在清单里（我的判词不依赖它不是写入者，
+      而是"按端口杀 ≠ 确认进程树全退"，必须补 taskkill /T 或进程树校验）
+   W2 应用启动期自动 DDL：db.py:284 executescript + 286-350 的 ALTER TABLE —— 每次重启都是写入者；
+      停机窗口内若有人双击 start.bat，会在迁移事务期间拿到写锁并阻塞/失败
+   W3 应用 close() 里的 wal_checkpoint(TRUNCATE)（db.py:356）：关闭动作本身要动 WAL
+   W4 scripts/ 下 30+ 个一次性脚本直接写库（未逐一审计，至少要在窗口期冻结）
+   W5 backend 单测（backend/.pytest_cache 存在）可能连真库，需强制 DB 环境变量指向临时库
+   W6 Hermes 侧 agent / 定时任务：schtasks 查询无 voca 命中，但本机 python.exe 有 10+ 实例，
+      必须逐个确认"谁打开了这个 .db"，而不是"谁应该打开"
+   W7 非 SQLite 写入者但会持有句柄：资源管理器预览、杀软/Windows Search 索引器、备份软件
+      （它们不写数据，但会让 rename/删除失败；反之 cp 覆盖会成功 —— 见 G3）
+   W8 并发读者：实测 migrations/_work/vocabflash.copy.db-shm mtime 18:16 而 .db mtime 17:06，
+      说明本轮有其他连接打开过基线（只读不写，但证明"库被谁开着"目前不可观测）
+  检查
+   C1 断言 wal_checkpoint(TRUNCATE) 返回 busy=0 且 -wal 文件大小 = 0（缺）
+   C2 备份方法：必须 sqlite3.Connection.backup() / VACUUM INTO，或"先断言 WAL=0 再字节拷贝"（缺；现在是"建立备份"四个字）
+   C3 备份校验不能只用 integrity_check：要逐表 COUNT(*) + 关键列哈希与在线库比对，并"还原到临时路径再校验一次"（缺）
+   C4 Windows 句柄断言：handle.exe / PowerShell 句柄枚举确认 .db/-wal/-shm 无持有者（缺；本机无内置工具，需预置）
+   C5 PRAGMA busy_timeout / locking_mode 显式设置与断言；我实测写事务期间第二个写者 0.624s 后
+      "database is locked"，而应用 timeout=10 → UI 会卡 10s 再报错，不是"静默"
+   C6 synchronous 记录：应用现设 NORMAL（db.py:282），断电窗口会丢最近事务；迁移窗口建议临时 FULL
+   C7 记录 journal_mode / page_size / data_version，并在迁移前后比对 page_count、freelist_count（缺）
+   C8 "无法确认写入者全停 → 中止"（V3.4:233）不可判定：没有任何一步给出"如何确认"。
+      最低要求：BEGIN EXCLUSIVE 占锁 + WAL=0 + 无句柄 三条同时成立
+   C9 还原路径本身要预演：migrations/_work/backups/ 目前不存在
+
+五、第4题：视图建在改名之前会怎样
+
+结论：不是"报错"，而是三种更坏的结局；本次 4B′ 恰好 0 个视图，所以今天不会炸，但规则必须补。
+
+(1) 实测（log-q124.txt）
+  ① 先建 assets_full，再 ALTER TABLE assets RENAME TO assets_4b_tmp（legacy_alter_table 默认 0）
+     视图 SQL 被静默改写：
+       before: CREATE VIEW assets_full AS SELECT a.asset_id, s.word_id FROM assets a JOIN senses s ...
+       after : ... FROM "assets_4b_tmp" a JOIN senses s ...
+     → 之后新 assets 里插了 A2，视图仍只返回归档表的 A1（静默返回旧数据，最危险）
+  ② 再执行步骤 4 的 CREATE VIEW assets_full
+     → REJECTED: view assets_full already exists（步骤 4 直接中断）
+  ③ 若之后 DROP 归档表 → 查询视图报 no such table: main.assets_4b_tmp（从"静默错"变"硬错"）
+  ④ 附带发现：CREATE VIEW 引用不存在的表是 ALLOWED（首次查询才报 no such table）
+     → 视图"建成功"不能证明它指向正确的表
+
+(2) 结论与要求
+  - 视图必须在 9 张表改名"之后"创建（V3.4:252 的位置本身是对的，我的 clean 复刻证实可查、可写拒绝）。
+  - 但步骤 3 必须先"枚举并 DROP 所有引用这 9 张表的 view"，再改名；步骤 4 用 DROP VIEW IF EXISTS。
+  - 步骤 12 的 "sqlite_master 不得引用 *_4b_tmp"（V3.4:260 / V3.3:364）能兜住 ①，属有效防线；
+    但它是在做完 11 步之后才跑，代价是整轮回滚 —— 应前移到步骤 3 前做一次"对象依赖预检"。
+  - 改名的四个副作用：触发器体、索引名、sqlite_sequence（文档已列三项）+ 视图体（本轮仍缺）。
+
+六、第5题：临时库复刻 §7 步骤 3→12（首次失败点）
+
+环境：Python 3.11.15 / SQLite 3.53.1（与 V3.3 §3 同环境），副本逐字节复制，
+      11,809 words / 5,907 词形 / 3 张守卫触发器 / 7 个非自动索引 / 0 视图。
+四轮结果（evidence-06/log-{literal,next,correct,clean}.txt）：
+
+  轮次 A（按 V3.4 §7 原文）：最先失败在 步骤 4
+    !! FIRST FAILURE @ step4 建对象 #9 (CREATE TABLE migration_meta)
+       table migration_meta already exists
+    原因：4B′ 已有 migration_meta（3 列），它不在 9 张待改名表的清单里（V3.4:247 只列 9 张），
+    而步骤 4 的建表清单又包含 migration_meta（V3.4:249）。
+    V3.3:396 的注里其实写了这件事（"若选择保留旧表而不改名，必须先 ALTER TABLE ADD COLUMN 四列"），
+    但 V3.4 §7 的步骤骨架没有落到任何一步 —— 文档内部一处知道、一处不知道。
+    → 这是"按图纸施工第一秒就停"的硬失败。
+
+  轮次 B（只把 migration_meta 一起改名，触发器 DDL 仍按字面顺序"改名后再保存"）：最先失败在 步骤 12
+     [check 6] FAIL  sqlite_master 无 trigger/view/index 引用 *_4b_tmp
+       [('trigger','trg_real_photo_guard'),('trigger','trg_card_guard'),('trigger','trg_ai_guard'),
+        ('index','idx_word_lexeme_key'),('index','idx_senses_word'),('index','idx_sense_evidence')]
+     原因：步骤 3 的"9 张旧表改名 → 保存并 DROP 触发器 → DROP 同名索引"（V3.4:247）里，
+     "保存"发生在改名之后，SQLite 已把触发器体和索引定义改写成 *_4b_tmp；
+     步骤 11 照抄重建 → 3 个类型守卫去查归档表，3 个索引建到归档表上（活表反而没有索引）。
+
+  轮次 C（改为"先保存 DDL → DROP TRIGGER → 再改名"，其余不动）：最先失败在 步骤 11
+     [step11] 索引重建失败: idx_word_lexeme_key -> no such column: lexeme_key
+     [step11] 索引重建失败: idx_sense_evidence  -> no such table: main.sense_evidence
+     check 6 通过；check 7 失败。
+     原因：步骤 11"重建全部触发器与索引"（V3.4:259）把"旧表索引 DDL"照搬到新 schema：
+     idx_word_lexeme_key 依赖旧 word_lexeme.lexeme_key（新表已无此列）；
+     idx_sense_evidence 指向的表在新 schema 里已被 sense_records 取代。
+     → 同时说明步骤 3 的"DROP 同名索引"本身也有问题：归档表本该保留自己的索引，
+       该丢的是"名字占用"，不是"归档的访问路径"。
+
+  轮次 D（四项都改：DDL 先存、migration_meta 改名、索引分类处置、清 sqlite_sequence 归档行）：
+     全部 7 项检查 PASS → COMMIT，1.52–1.75s，foreign_keys 恢复为 1，quick_check=ok，
+     assets=0，assets_full=0 行，隔离行 1 条
+     {original_asset_id: ASSET-W32925-01-CARD, mapped_sense_id: W000003-S01, status: UNVERIFIABLE}
+     → 顺带证实 §4:209 的映射 32925 → W000003-S01 正确。
+
+  四个独立缺陷（按首次出现顺序）
+    X1 步骤 4 重复创建 migration_meta（无预检/无改名）           —— 硬失败
+    X2 步骤 3 的"改名→保存 DDL"顺序使触发器/索引定义被改写      —— 步骤 12 拦截
+    X3 步骤 11"重建全部触发器与索引"与步骤 4"全部触发器"重复    —— 我实测 CREATE TRIGGER 重复
+       直接报 trigger trg_x already exists，且旧索引 DDL 不能照搬
+    X4 步骤 12/§8-V12"sqlite_sequence 无 *_4b_tmp 行"与"旧表保留归档"（V3.4:216）互斥
+       —— 实测 asset_ingest_log_4b_tmp=1 必然存在
+  说明：骨架（先改名 → 一次性建表 → staging → 灌数 → 值级 remap → 重建触发器 → 事务内检查）
+        是成立的；失败全部在"施工步骤清单"层，不在架构层。
+
+七、其他发现（不在六问内，但影响验收）
+
+  E1 B1 的"01 独占审批权"有 INSERT 旁路（实测 log-b1.txt）
+     trg_reg_ctx_required 只挂 BEFORE UPDATE OF registry_status（V3.4:70）。
+     我直接 INSERT 一条 registry_status='registered' 的词形（registry_ctx 为空）：
+       INSERT ............................. ALLOWED
+       id_registry_events 行数 ............. 0（没有任何审计事件）
+       随后 INSERT senses / INSERT assets .. ALLOWED（资产行入库成功）
+     UPDATE 路径确实被拦（对照组 REJECTED）。
+     → "不靠 SOUL、DB 层拦截"（V3.4:101）目前对 INSERT 不成立；V23 只测了 UPDATE 方向。
+     另：registry_ctx 任何连接都可写（实测 ALLOWED），事件里的 actor/task_id 是自证的；
+        这一点应显式写进文档（DB 层只能保证"有上下文"，不能保证"谁伪造了上下文"）。
+
+  E2 两处"实测"与引用文件不符（证据溯源）
+     - V3.4:213 的 FK 删除顺序"实测"：identity_lab_v34.py 无 assets_card/asset_ingest_log；
+       fk_rename_lab_v2.py:33-34 的 log 无 asset_id 列 → 无法产生该结论（我补做了）。
+     - V3.4:126 称视图实测含 sense_status/registry_status，但 identity_lab_v34.py:147-152 的视图
+       只有 11 列，没有这两个字段。文档与实验是两份 SQL。
+
+  E3 两条自证式验收项
+     - V21（事件数 = 5,907）只证明"写进去了"，不证明"只可能是 5,907"；建议补反例：
+       重跑迁移必须 0 新增（幂等）或直接拒跑（V3.3 §6 声明"lexemes 非空 → 校验模式"，步骤里没有实现）。
+     - V25（视图 word_id 与 senses.word_id 全等）：视图就是 SELECT s.word_id AS word_id，
+       恒真。它想防的"冗余 word_id 错配"已随列删除消失（这点是对的），但不应把它当校验项计量。
+  E4 4B′ 索引清单与文档不符：V3.3:335 列出的 idx_assets_sense 在副本里不存在（全库仅 7 个非自动索引：
+     idx_practice_stats_qd / idx_sense_evidence / idx_senses_word / idx_speak_stats_date /
+     idx_word_lexeme_key / idx_words_deck / idx_wrongs_mastered）。像是把 fklab 合成库的对象写进了预检清单。
+  E5 POS 复核通过：_work/pos_audit_v3.json 与 §6 完全一致
+     total 11809 / lead_whitelist 11679 (98.9%) / multi_pos 4448 (37.67%) / no_tags 8 /
+     分布 0:8 1:7353 2:3366 3:861 4:188 5:31 6:2 / 归一后 token 42 种。
+  E6 V24 的"mapped_sense_id 命中新 senses"无 DB 约束（实测假 sense 可写），只能靠人工核对 —— 应降级为
+     "人工核对项"，或加 FK。
+
+八、我会拒绝验收的具体情形（第6题，9 条）
+
+  R1 §7 步骤 3 仍按"9 表改名 → 再保存触发器 DDL"顺序，或步骤 4 仍在不处理 migration_meta 的前提下
+     再次 CREATE，或步骤 11 仍"重建全部触发器"而无清单去重 —— 任一条存在即 REJECT
+     （我已实测：table migration_meta already exists / trigger 已存在）。
+  R2 幽灵资产仍走"先 remap 进新 assets 再删除"，且不写明 FK OFF 前提、不说明与"禁止写 asset_file"的冲突 —— REJECT。
+  R3 删除顺序仍按 257 行的枚举顺序（父表在前），或仍只列 3 张子表（漏 assets_real_photo / assets_ai）—— REJECT。
+  R4 停写方案仍以"执行了 wal_checkpoint(TRUNCATE)"作为通过条件（不校验 busy 与 WAL 字节数），
+     或备份仍用 cp .db 而不校验 WAL=0 / 不用 backup() —— REJECT（数据丢失级）。
+  R5 asset_quarantine.sha256 仍可为 NULL 且无长度/字符集 CHECK、无 ingest 侧交叉检查、
+     mapped_sense_id 仍无 FK —— REJECT（内容去重绕过）。
+  R6 B3 清单仍未覆盖：进程树（父 34636 / 子 15028 这类）、应用启动期自动 DDL、close() 内 checkpoint、
+     -wal/-shm 句柄断言、Windows rename 失败但覆盖成功的不对称 —— REJECT。
+  R7 迁移后没有任何一步验证"应用连接是否 PRAGMA foreign_keys=ON"（现状：backend/app 内 0 处）—— REJECT。
+  R8 证据溯源仍不相符（把没做过的实验写成"实测"，如 §4:213 / §3.1 视图字段），或验收项仍是恒真/自证式
+     （V21 只数行、V25 恒真）—— REJECT，直到改成可复现的自跑证据 + 失败注入。
+  R9 B1 的注册门槛仍只有 UPDATE 守卫、INSERT 可直接写 registered 且不产生事件而无任何说明 —— REJECT
+     （B1 裁定本身不重开，这是落文缺陷）。
+
+九、未解决问题（需 01/02/07/08 决策或下轮补）
+
+  U1【阻塞】应用层没有任何 PRAGMA foreign_keys=ON（backend/app 全文 0 命中；db.py:277-283 只设 WAL/NORMAL/
+     busy_timeout）。V3.3 §2.3 声称"由应用层统一设置"——与代码不符。不修则迁移后的 FK 体系（assets→asset_file、
+     log→assets、word_lexeme→lexemes、sense_records→senses...）在运行时全部不生效。需 08 明确落点并加启动断言。
+  U2【阻塞】B3 的"确认无写入者"没有可判定方法（见 C1-C9）。需给出脚本级断言与失败语义。
+  U3【高】幽灵资产是否允许"完全不进新 assets、直接从归档写 quarantine"——这是对 B2 落文的语义澄清，
+     需 01 确认（我的建议是可以，且更安全）。
+  U4【中】隔离表的去重语义（sha 是否 NOT NULL / 是否建 content_tombstone / 是否要求 01 解除）需 01 定。
+  U5【中】B1 的 INSERT 旁路：是补 BEFORE INSERT 触发器（要求 ctx 且产生事件），还是明确"INSERT 由 02/08
+     独占写入口"？裁定不可重开，但落文必须选一条。
+  U6【中】migration_meta 保留旧表（ALTER 补列）还是改名归档？两种都行，必须选一种并写进 §7 步骤 3/4。
+  U7【中】§4.3 还原命令依赖的 migrations/_work/backups/ 目前不存在，还原演练未做。
+  U8【低】V21/V25 的表述要改成可证伪项，或移出验收表。
+  U9【低】"迁移耗时/回滚耗时"（V3.4:284）在副本演练中未测；我本轮只测到 DDL+灌数的 1.5s 量级
+     （不含真实资产与索引重建全量）。
+
+十、强制条件（Accept 的前提，逐条可测）
+
+  C1 §7 重写为"可执行清单"：步骤 3 前置"对象依赖预检 + 视图枚举 + DDL 先存"；步骤 4 用
+     DROP VIEW/TRIGGER/INDEX IF EXISTS 且与步骤 11 的清单互斥（各建一次）；migration_meta 处置二选一写死。
+     验收：副本上按新 §7 跑一遍必须 COMMIT（我已达成的轮次 D 即基线）。
+  C2 幽灵资产改为"只从 *_4b_tmp 读、只写 quarantine、不进新 assets"；若要保留"搬入再删"，
+     必须写明依赖 FK OFF 并列出四张子表的删除顺序，且步骤 12 加 foreign_key_check 兜底断言。
+  C3 停写 = 三条同时成立：①BEGIN EXCLUSIVE 占锁成功 ②wal_checkpoint(TRUNCATE) 返回 busy=0 且 -wal=0 字节
+     ③无进程持有 .db/-wal/-shm 句柄（给出工具与命令）。备份用 backup()/VACUUM INTO，并做一次还原演练 +
+     逐表行数比对（不许只报 integrity_check）。
+  C4 quarantine 的 sha 加 NOT NULL/64 位 CHECK（或拆 reported/verified 两列）+ 部分唯一索引 +
+     ingest 侧"命中隔离即拒"的 DB 触发器或强制查询；mapped_sense_id 加 FK。
+  C5 迁移后所有连接 foreign_keys=ON 的落点与启动断言（U1）。
+  C6 §4:213 与 §3.1 的"实测"改为本轮自跑证据，或删掉"实测"字样；V21/V25 改成可证伪项。
+  C7 B1 的 INSERT 旁路按 U5 选定方案补触发器或写入规则。
+
+overall: ACCEPT_WITH_CONDITIONS
+  说明：架构层（B1–B6、两层 staging、值级 remap、事务内判定、SIGKILL 回滚、备份可核验）我不反对，
+        且已用轮次 D 证明"按修正后的顺序能一次 COMMIT"。
+        但若把 V3.4 当作"可直接执行的施工图"，我的判词是 REJECT：
+        §7 第 4 步即报错、步骤 11 会重复建触发器/照搬旧索引、B3 会漏 WAL 数据、B1 有 INSERT 旁路。
+        C1–C5 未闭合前，不得授权任何生产迁移；闭合后需再送一轮复审（我会针对副本演练日志重新判）。
+
+--------------------------------------------------------------------------
+标准输出外壳
+{
+ "task_id": "4C1-V3C-REVIEW-06",
+ "agent_id": "visual-auditor",
+ "status": "SUBMITTED",
+ "input_version": "V3.4 / 2026-11-04",
+ "output": {
+  "review_kind": "design_review（非素材审核，asset_id 不适用）",
+  "items": {
+   "Q1_step9_fk_order": "FAIL",
+   "Q2_quarantine_dedupe": "FAIL",
+   "Q3_stop_write_checklist": "FAIL",
+   "Q4_view_order_dependency": "FAIL",
+   "Q5_replica_step3_12": "FAIL（首失败点 = 步骤 4 / migration_meta already exists）",
+   "Q6_reject_criteria": "已给出 9 条（§八）",
+   "POS_authority_check": "PASS"
+  },
+  "detected_problems": [
+   "步骤4 重复创建 migration_meta（副本已存在该表）",
+   "步骤3 改名后再保存 DDL → 触发器/索引被改写为 *_4b_tmp",
+   "步骤11 与步骤4 重复建触发器；旧索引 DDL 不能照搬新 schema",
+   "步骤12/V12 的 sqlite_sequence 断言与归档策略互斥",
+   "步骤9 幽灵行在 FK ON 下无法进入新 assets（sha→asset_file 外键），且删除顺序写法自相矛盾",
+   "隔离行不建 asset_file → 同内容可再入库并与隔离行共存",
+   "B3 未断言 checkpoint 返回值/wal 大小、备份用 cp 会漏 WAL、未覆盖进程树与 Windows 句柄",
+   "assets_full 若早于改名创建会被静默重定向到归档表",
+   "B1 注册门槛仅拦 UPDATE，INSERT 可直写 registered 且无事件",
+   "应用层未设置 PRAGMA foreign_keys=ON（V3.3 §2.3 与代码不符）"
+  ],
+  "revision_instructions": ["见 §十 C1–C7"],
+  "reviewer": "Visual Auditor"
+ },
+ "quality_checks": [
+  {"item": "副本 sha256 复算", "result": "pass", "detail": "bdb51bef…48a2 与 V3.3 报值一致；mtime 未变"},
+  {"item": "所有实验在自有副本/:memory: 上执行", "result": "pass", "detail": "未打开生产库；未写项目库"},
+  {"item": "结论均有自跑输出", "result": "pass", "detail": "evidence-06/log-*.txt"}
+ ],
+ "verification_status": "not_verified",
+ "verification_evidence": [{
+   "opened": true,
+   "hash_reported": "bdb51bef0de890cba861ed7cbf3587df08193c545dc1b34ed2259e869dec48a2",
+   "hash_recomputed": "bdb51bef0de890cba861ed7cbf3587df08193c545dc1b34ed2259e869dec48a2",
+   "tool": "sha256sum + python3.11/sqlite3 3.53.1"
+ }],
+ "evidence_status": "source_confirmed",
+ "warnings": [
+  "V3.4 §4:213 与 §3.1:126 的“实测”无对应实验文件支撑（我补做了 §4:213 的那条）",
+  "本机 schtasks 无 voca 命中，但 python.exe 有 10+ 实例；B3 必须按“谁打开着这个库”确认，而不是按名单确认"
+ ],
+ "errors": [],
+ "handoff_ready": false,
+ "note": "handoff_ready=false：C1–C5 未闭合，不建议交 08 施工；本报告供 01 决定返工对象（设计方=02/08 侧）。"
+}
+EXIT=0

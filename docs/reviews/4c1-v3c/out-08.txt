@@ -1,0 +1,291 @@
+核对完毕。全程只读：`migrations/_work/vocabflash.copy.db` 以 `file:...?mode=ro` 打开，sha256 `bdb51bef0de890cba861ed7cbf3587df08193c545dc1b34ed2259e869dec48a2`、mtime 17:06 与上轮一致；`git status` 仍是 3 个未跟踪文件（V3.4 / CHANGELOG / identity_lab_v34.py），我未写项目内任何文件；全部实验在自己的 :memory:（sqlite 3.53.1）里按 V3.3 §1.6 + V3.4 §1/§3/§4 的 DDL 逐字复刻后执行。
+
+════════════════════════════════════════════════════════════════
+【0】任务头与证据
+════════════════════════════════════════════════════════════════
+task_id   : 4C1-V3C-REVIEW-08
+agent_id  : asset-engineer
+被审对象  : PHASE4C-1-MIGRATION-DESIGN-V3.4.md（284 行）+ V3.4 CHANGELOG + identity_lab_v34.py / v34lab/result.json
+实测脚本  : C:\Users\14845\AppData\Local\hermes\profiles\asset-engineer\cache\scratch\
+            probe_v34_review08.py（E1–E11）、probe_v34_review08_b.py（R1–R7）、
+            probe_v34_review08_c.py（S1–S3）、probe_v34_review08_d.py（H1–H3 补丁可行性）
+结果文件  : 同目录 v34_review08_result{,2,3,4}.json
+
+先说明两处"证据与文档不一致"，因为后面所有判定都建立在证据之上：
+
+（i）`identity_lab_v34.py` 里的 `assets` 表（第 128-138 行）**不是** §1.6(c) 的真实 DDL：它缺 `sha256 REFERENCES asset_file(sha256)`、缺 `verdict_at/created_at`、缺 `asset_type` 枚举 CHECK、缺三条类型守卫触发器。B1-5「provisional 入库被拒」与 B5 视图测试因此跑在一个更弱的 schema 上。我用完整 §1.6 DDL 重跑（E1）：`IS NOT` 的 NULL 安全成立，结论仍成立，但**现有 artifact 不足以支撑 V3.4 §3.3/§3.1 的"实测"措辞**。
+
+（ii）V3.4 CHANGELOG 第 60 行写「6 组、17 个断言」；实读 `result.json` 是 **4 组（B1/B2/B5/B6）、19 条**。V3.4 第 213 行「**实测**：FK ON 时先删父表必失败」在 `identity_lab_v34.py`/`result.json` 里**没有任何对应测试**（全文 DELETE 只有 B1-4 的审计表删除用例）。我自测复现了该行为（E6），结论本身成立，但这条"实测"是**无 artifact 的断言**——按 §四 数据真实性要求，应改写成"未经实验"或补测试。
+
+另：V3.4 第 126 行「视图返回的 word_id 与 senses.word_id 100% 一致」与 V25（第 276 行）是**同义反复**——word_id 本来就是从 `s.word_id` 取出来的，永远不会不等。B5-2 实测（result.json）测的正是一个恒真式。
+
+════════════════════════════════════════════════════════════════
+【1】`trg_assets_require_registered` 只在 INSERT 生效 → FAIL（方向对，约束集不完整，且有一条可复现的绕过）
+════════════════════════════════════════════════════════════════
+设计给的答案（§3.4，第 178-186 行）：资产行保留、不自动删、不改 verdict；视图暴露 `registry_status`/`sense_status` 供下游过滤。这一半**成立且我实证通过**：
+
+  E2  lexeme 2 `registered→provisional`（带 ctx）      → ALLOWED，自动产生 1 条 demote 事件
+      视图仍 2 行：A1(bank,registered,active) A2(river,provisional,active)；assets=2 视图=2
+      降级后对该 sense 追加 v2 资产                        → REJECTED（INSERT 门槛仍拦）
+  E4  sense `active→retired`                        → ALLOWED，视图 2 行不变，A1 的 sense_status='retired'
+      retired sense 上再 INSERT                        → REJECTED
+  ⇒ "不追溯作废 + 状态可见" 这条策略可用，我不反对。
+
+但"需要什么约束"这一半不成立，有三条硬洞：
+
+  (a) **UPDATE 侧无同款门槛（已实测绕过）**。`trg_assets_no_downgrade_upd`（V3.3 第 206-209 行）只在 `NEW.verdict IS NOT 'PASS' OR NEW.verification_status IS NOT 'verified'` 时拦截，改写 `sense_id` 时 verdict 仍是 PASS ⇒ 放行。
+      E3：`UPDATE assets SET sense_id='W000003-S01'`（provisional 词形，active）→ **ALLOWED**，视图立刻变成 `A1 | word 3 | prov | provisional`。
+      等于 B1「TMP-/未注册身份不得进正式资产」被一条 UPDATE 打穿，而门槛只写在 INSERT 上。
+  (b) **降级/退休不要求对已挂资产做任何确认**。E2/E4 都是"一条 UPDATE 就完成"，事件表只记 `registered→provisional`，**不记受影响资产数**；01 无从知道这次降级把几条正式资产打成了非官方。
+  (c) **`senses.word_id` 可改指**（本问的边界外延，但直接毁掉视图身份）。S1：`UPDATE senses SET word_id=2,sense_seq=2 WHERE sense_id='W000001-S01'` → **ALLOWED**，视图里 5 条资产的 word_id 全从 1 变成 2、normalized 从 bank 变成 bank2，而 `sense_id` 文本仍是 `W000001-S01`。INNER JOIN 不丢行，但**静默错配**，比丢行更坏。
+
+需要的约束（我已写好并在 :memory: 验证可行，H1/H2）：
+```
+-- P1 UPDATE 侧同款注册门槛（缺一不可）
+CREATE TRIGGER trg_assets_require_registered_upd BEFORE UPDATE OF sense_id ON assets
+WHEN (SELECT l.registry_status FROM senses s JOIN lexemes l ON l.lexeme_id=s.word_id
+      WHERE s.sense_id=NEW.sense_id) IS NOT 'registered'
+  OR (SELECT s.status FROM senses s WHERE s.sense_id=NEW.sense_id) IS NOT 'active'
+BEGIN SELECT RAISE(ABORT,'lexeme not registered or sense not active (update)'); END;
+
+-- P2 正式资产身份列冻结：换内容/换版本/换义项一律"新增版本行"
+CREATE TRIGGER trg_assets_identity_frozen
+BEFORE UPDATE OF sha256, asset_type, version, sense_id ON assets
+WHEN NEW.sha256<>OLD.sha256 OR NEW.asset_type<>OLD.asset_type
+  OR NEW.version<>OLD.version OR NEW.sense_id<>OLD.sense_id
+BEGIN SELECT RAISE(ABORT,'asset identity is immutable; insert a new version row'); END;
+
+-- P3 正式资产不可 DELETE（B2 的移除发生在 step 9，触发器 step 11 才建，顺序天然兼容）
+CREATE TRIGGER trg_assets_no_delete BEFORE DELETE ON assets
+BEGIN SELECT RAISE(ABORT,'formal assets cannot be deleted; use asset_quarantine'); END;
+
+-- P4/P7 sense 不可改指、senses/lexemes 不可 DELETE（不依赖 PRAGMA foreign_keys）
+CREATE TRIGGER trg_senses_no_retarget BEFORE UPDATE OF word_id ON senses
+WHEN NEW.word_id<>OLD.word_id BEGIN SELECT RAISE(ABORT,'sense cannot be re-pointed'); END;
+CREATE TRIGGER trg_senses_no_delete BEFORE DELETE ON senses
+BEGIN SELECT RAISE(ABORT,'senses cannot be deleted'); END;
+
+-- P5/P6 降级/退休需 01 显式确认（registry_ctx 加一列 asset_ack）
+ALTER TABLE registry_ctx ADD COLUMN asset_ack INTEGER NOT NULL DEFAULT 0;
+CREATE TRIGGER trg_lexeme_demote_ack BEFORE UPDATE OF registry_status ON lexemes
+WHEN NEW.registry_status='provisional' AND OLD.registry_status='registered'
+ AND EXISTS(SELECT 1 FROM assets a JOIN senses s ON s.sense_id=a.sense_id WHERE s.word_id=NEW.lexeme_id)
+ AND NOT EXISTS(SELECT 1 FROM registry_ctx WHERE id=1 AND asset_ack=1)
+BEGIN SELECT RAISE(ABORT,'lexeme has formal assets; 01 asset_ack required'); END;
+-- 同理 trg_senses_retire_ack（status 变更且已挂资产时要求 asset_ack）
+```
+H1 复跑原攻击：E3/E4/S1/R3（改 sha256）/R3b（改 version）/R3c（DELETE）/E6（改删 log）/E5（DELETE senses）→ **9 项全部 REJECTED**。
+H2 防误杀：带 `asset_ack` 降级、带 `asset_ack` retire、无资产 sense 直接 retire、恢复 active、新增 v1/v2 版本行 → **全部 ALLOWED**，视图正确。
+另建议 `id_registry_events` 增 `affected_assets INTEGER`，让"这次降级影响几条正式资产"进审计。
+
+════════════════════════════════════════════════════════════════
+【2】隔离资产移出 assets 后，`asset_ingest_log` 那 1 行证据 → FAIL（设计把它删了，且删完可被重放）
+════════════════════════════════════════════════════════════════
+设计原文（第 212、214 行）：`assets_card → asset_ingest_log → assets` 三行**全部删除**，原始值塞进 `payload_json`；旧表 `*_4b_tmp` 留档（第 216 行）。
+
+实测出三件事：
+
+  E6  FK ON 下"只删 assets、保留 log"                       → **REJECTED: FOREIGN KEY constraint failed**
+      （V3.3 第 223 行 `asset_id TEXT REFERENCES assets(asset_id)` + NOT NULL）
+      ⇒ **保留 log 行在现有 DDL 下结构上不可能**；设计给的三步顺序不是"选择"，是被 FK 逼出来的；
+        也就是说"删 log 行"是 schema 强制的，不是审慎决策。
+      先删 log（无 append-only 触发器）→ ALLOWED；再删 assets → ALLOWED
+      ⇒ 1 行证据确实消失。
+  E7  `UPDATE asset_ingest_log SET task_id='TASK-FAKE'` / `SET result='reused'` → **均 ALLOWED**
+      ⇒ 入库日志表可被任意改写，连"曾经插入过"这一事实都能被抹成"复用"。
+  R1  幂等键随之消失，**同一任务可重放**：
+      同 (TASK-T1, sense, type, sha, v1) 第二次提交（log 行在）→ REJECTED（UNIQUE 生效）
+      按 §4 处置删掉 log+assets 后再提交                             → **ALLOWED**
+      重放后：assets=[ASSET-1-R2]，log=[(2,'ASSET-1-R2','inserted')]
+      ⇒ 隔离掉的幽灵资产，只要用原 task_id 再提交一次，就会以**新 asset_id 静默复活**，日志里毫无痕迹。
+        这正是 B2 想避免的"测试值固化成事实"。
+  R2  `result='quarantined'` → **REJECTED: CHECK constraint failed**（V3.3 第 224 行只允许 inserted/reused/rejected）
+      `result='rejected' + asset_id=NULL` → ALLOWED（唯一可用的留痕路径，但语义错：它不是被拒，是先入库后被隔离）
+
+审计链是否断？分两段，必须说清：
+  · **迁移时刻不断**：`*_4b_tmp`（第 216 行）+ `payload_json` + `migration_meta.note` 三条都在，原始行可对账。这点设计是对的。
+  · **迁移之后是断的**：新 schema 里 log 只有这一行能证明 `TASK-T1 → ASSET-W32925-01-CARD`；删掉后只剩 `asset_quarantine.original_asset_id`，task_id/ingested_at 只在 `payload_json` 这个**结构未定义的单列**里（`payload_json` 无 `json_valid`，我实测写 `'not json'` 也 ALLOWED），且没有 `authorized_by / authorization_task_id` 记录"谁批准移除的"。B2 是 01 授权动作，隔离表里却没有任何授权字段。
+
+需要的修正（改动很小，但必须在 4C-1 落进 DDL，不能留到 4D）：
+  1. **不删 log 行**：`sense_id` 按 legacy_id_map remap；`result` 增 `'quarantined'`；`asset_id` 允许 NULL；
+     `CHECK(result IN ('inserted','reused','rejected','quarantined'))`
+     `CHECK(result IN ('rejected','quarantined') OR (sha256 IS NOT NULL AND asset_id IS NOT NULL AND version IS NOT NULL))`
+     ⇒ 唯一键 `UNIQUE(task_id,sense_id,asset_type,sha256,version)` 继续存在，R1 的重放被堵死。
+  2. `asset_ingest_log` 补 append-only 双触发器（UPDATE/DELETE 全拒），与 `id_registry_events` 同级（H1 已验证）。
+  3. `payload_json` 加 `CHECK(json_valid(payload_json))`，并写死必须包含的键（log 的 id/task_id/ingested_at、card 的 spec_version/card_spec_json、审核记录）。
+     或更稳：隔离表加 `original_ingest_id / original_task_id / original_ingested_at` 三个结构化列。
+  4. 隔离表补 `authorized_by`、`authorization_task_id`、`payload_schema_version`；`mapped_sense_id` 加 FK 到 `senses(sense_id)`（我实测现在无 FK、写 `W999999-S01` 也 ALLOWED，V24 只靠跑一次查询）。
+  5. 明确 `*_4b_tmp` 的**保留期**：隔离未关闭前禁止 DROP，并把归档表的 sha256 写进 `migration_meta`。
+
+════════════════════════════════════════════════════════════════
+【3】`assets_full` 的 INNER JOIN 会不会丢行 → PASS（结论成立，但保证不成立在 JOIN 上，在"没人 DELETE"上）
+════════════════════════════════════════════════════════════════
+问的是 retire/demote 两个场景，实测**都不丢行**：
+  E2 demote 后：assets=2 / assets_full=2（diff 0），多出 `registry_status='provisional'`
+  E4 retire 后：assets=2 / assets_full=2（diff 0），多出 `sense_status='retired'`
+  ⇒ 状态变更不改行数，`sense_status`/`registry_status` 两列已经加了（第 119 行），§3.1"下游据此过滤"是对的。**不需要改 LEFT JOIN。**
+
+真正会丢行的路径，设计没写：
+  E5  FK ON：`DELETE FROM senses WHERE sense_id='W000002-S01'`（A2 挂着）→ REJECTED
+      FK OFF：同一条 → **ALLOWED**，assets 1→1、assets_full 1→0、孤儿=[A2]
+  R6  **新连接 `PRAGMA foreign_keys` 默认 = 0**（我实测 Python/CLI 都是 0），事务内改成 OFF 是 no-op（=1，与 fklab_v2 一致）
+  ⇒ SQLite 的 FK 是**连接级**的。迁移本身就靠 `foreign_keys=OFF` 跑（V3.4 第 245 行），只要将来任何一个连接（uvicorn、脚本、08 服务、sqlite3 CLI）忘了 `PRAGMA foreign_keys=ON`，就能删掉父行，视图**静默少行**且没人报错。
+  ⇒ 所以：**不要用 LEFT JOIN 兜**（那会把孤儿混进展示视图、把问题藏起来）。正确做法是三条：
+     ① 视图保持 INNER JOIN + 两个状态列（现状即对）；
+     ② 加 P4/P7 的 BEFORE DELETE 触发器（H1 实测与 PRAGMA 无关地拦住，`DELETE senses` → REJECTED）；
+     ③ 加一条可自动化的不变量断言：`COUNT(assets) == COUNT(assets_full)`，并把**孤儿审计**做成独立视图 `assets_full_audit ... LEFT JOIN`（我 E11 实测能列出 `A2`）。
+
+另外两条必须改的口径：
+  · **V25 是恒真式**，必须重写才测得到东西。建议改成：
+      (i) `SELECT COUNT(*) FROM assets_full v WHERE v.word_id <> CAST(substr(v.sense_id,2,instr(v.sense_id,'-')-2) AS INTEGER)` = 0（H3 实测 =0，能抓到 S1 那种改指）；
+      (ii) `COUNT(assets)==COUNT(assets_full)`；
+      (iii) `INSERT INTO assets_full` 被拒（这条已有，R7 复现：`cannot modify assets_full because it is a view`）。
+  · **B2 之后 assets 是空表**：我实读副本 `SELECT COUNT(*) FROM assets` = **1**，且这 1 行就是幽灵 `ASSET-W32925-01-CARD`（`words.id=32925='ability'`）。也就是说迁移完成后 `assets=0`、`assets_full=0`，**V25 在 0 行集上永远通过**，V24 的"视图不含隔离行"也是空集恒真。必须在副本演练里注入 fixture（或在演练库保留 1 条合成 PASS 资产）才能验到真东西。
+
+════════════════════════════════════════════════════════════════
+【4】`asset_candidates` 与 `asset_quarantine` 是否统一 → FAIL（两类不该统一，但设计对二者关系一字未写，且分型门槛仍缺）
+════════════════════════════════════════════════════════════════
+全文 grep（V3.4）：`asset_candidates` 只出现在第 250 行的建表清单里，**没有任何语义说明**；`asset_quarantine` 也没有 `candidate_id` 任何链接。两类到底什么关系 = 未定义。
+
+我的判定：**两类是不同生命周期的东西，不该统一**，但必须显式建模关系：
+  · `asset_candidates`：入库**前**的编辑/授权决策（04/05 产出 → 06 verdict）。被判 `REJECT/REVISE`、`license_unconfirmed` 的候选停在候选表，`status ∈ pending/consumed/rejected`，**从未进过 assets**，不构成资产事故。
+  · `asset_quarantine`：入库**后**的取证事故（自称 PASS+verified，但文件不存在）。它不是"被判不合格的候选"，而是"已被当成正式资产的历史错误"，终态 `UNVERIFIABLE`、需人工解锁。
+  把两者合成一张表会让"候选被拒"和"正式资产被隔离"共用状态机，08 的 records_rejected / records_quarantined 就再也分不开，批次报告（G3）也没法对账。
+  · 但候选表的 `status` 里**已经有 `'quarantined'`**（V3.3 第 171 行），而隔离表里没有候选链接 —— 这个值要么删掉，要么定义成"候选→隔离"的交接态并配 `source_candidate_id`。
+
+真正致命的是**分型必填门槛仍然不存在**（我上轮 D2 就提过，V3.4 没补，而且 V3.4 第 250-252 行仍要求 4C-1"建"这三张子表却没有 DDL）。S2 实测（asset 行真实存在，排除 FK 干扰）：
+  real_photo：`license_status='license_unconfirmed' + rights_status='rights_restricted'` → **ALLOWED**
+  card      ：`spec_version='CARD-SPEC-1.0'` → **ALLOWED**；`spec_version='CARD-SPEC-1.1' + card_spec_json='{}'`（teaching 四键缺失）→ **ALLOWED**
+  ai        ：`generation_task_id=''` → **ALLOWED**；`upstream_failure_receipt_json='[]'`（无 status）→ **ALLOWED**
+  ⇒ 我的协议 §十 的三条"一律不得入库"（license_unconfirmed / rights_restricted / rights_unknown；spec_version 必须 CARD-SPEC-1.1 + teaching 四键；无 generation_task_id 或回执无 status）在 DB 层**一条都没拦**，只能靠 SOUL 自觉。这与 B1 的做法（不靠 SOUL，靠触发器）自相矛盾。
+
+需补（4C-1 落 DDL，否则 4D 又要改表）：
+  · 三张子表 DDL 写出来（现在是空的）；`assets_card.spec_version` 加 `CHECK(spec_version='CARD-SPEC-1.1')` + `CHECK(json_valid(card_spec_json))` + teaching 四键 `json_extract` 校验；
+  · `assets_real_photo` 加 `license_status='license_confirmed'`、`rights_status='rights_confirmed'` 的 CHECK/触发器（并把 `NOT NULL` 补上——4B′ 现值全部可空）；
+  · `assets_ai` 加 `CHECK(length(generation_task_id)>0)` + 回执 `json_valid` 且**至少一条含 `status` 字段**；
+  · `asset_quarantine` 加 `source_candidate_id TEXT REFERENCES asset_candidates(candidate_id)`（可空），并定义 `candidate.status='quarantined'` 的唯一触发路径。
+
+════════════════════════════════════════════════════════════════
+【5】:memory: 复刻 V3.4 DDL 的三项指定实测 → PASS（实验完成，结论如下）
+════════════════════════════════════════════════════════════════
+DDL 取自 V3.3 §1.6(a)(b)(c)(d)(e) + V3.4 §1/§3/§4 + 4B′ 现值的三条类型守卫，`foreign_keys=ON`，sqlite 3.53.1。
+
+(a) 已入库资产后把 lexeme 降级（E2，结论：**放行、无任何约束、视图可见**）
+    `UPDATE lexemes SET registry_status='provisional' WHERE lexeme_id=2` → ALLOWED
+    `id_registry_events`：`(2,'demote','registered','provisional','orchestrator','TASK-DEMOTE-1')`
+    assets=2 / assets_full=2（diff 0）；A2 行 `registry_status='provisional'`、`sense_status='active'`
+    再给该 sense 插 v2 → REJECTED
+    ⇒ 已入库资产"保留 + 可见"成立；但**降级本身零阻力**，且 E3 证明 UPDATE 能把资产搬进 provisional 词形（该洞无约束可挡）。
+
+(b) 删除 assets 行但保留 log（E6，结论：**FK 禁止，只能先删 log；删完可重放**）
+    只删 assets → REJECTED `FOREIGN KEY constraint failed`
+    先删 log → ALLOWED；再删 assets → ALLOWED；log 剩 0 行
+    R1 重放同 task → ALLOWED，新增 `ASSET-1-R2` 与新 log 行
+    ⇒ 设计第 214 行的删除顺序是 FK 强制的结果；"保留证据"在这套 DDL 下做不到，必须改 CHECK/可空性。
+
+(c) 视图在 sense retired 后的行数变化（E4，结论：**不变**）
+    retire 前后 assets=2 / assets_full=2，只有 `sense_status` 从 active 变 retired
+    retire 后 INSERT → REJECTED
+    （对照 E5：把父行 DELETE 掉、且 FK 关闭时，assets_full 1→0——这才是丢行的唯一路径）
+
+额外补测（都写进结论了）：E1 NULL 安全（sense 不存在 → REJECTED，`IS NOT` 未失效）；E3 UPDATE 绕过；E5/R6 FK 连接级/默认 0；E7 日志可改；R2 `quarantined` 不可写；R3 身份列可改 + assets 可删；S1 sense 可改指；S2 三条分型门槛全缺；H1/H2 补丁有效且不误杀。
+
+════════════════════════════════════════════════════════════════
+【6】4D 开工前必须补的东西（按"不补就会返工/出事故"排序）
+════════════════════════════════════════════════════════════════
+P0 —— 必须在 **4C-1 的 DDL 里**就位（否则 4D 要二次改表，或迁移本身就制造新洞）
+ 1. `asset_ingest_log` 契约：加 `result='quarantined'`、`asset_id` 可空、CHECK 放行、append-only 双触发器；**幽灵那行改为 remap 保留，不删**（Q2、R1、R2、E7）。
+ 2. `assets` 身份列冻结 + `assets` 禁删 + `senses`/`lexemes` 禁删 + `senses` 禁改指（P2/P3/P4/P7，H1 已验）。
+ 3. `trg_assets_require_registered_upd`（UPDATE 侧门槛，E3 已证绕过）。
+ 4. `registry_ctx.asset_ack` + 降级/退休确认触发器 + `id_registry_events.affected_assets`（Q1(b)）。
+ 5. **三张子表 DDL + 分型必填**（license/rights、CARD-SPEC-1.1+teaching 四键、generation_task_id+回执 status）——V3.4 第 250-252 行要求 4C-1 建这三张表，但两份文档里**没有任何 CREATE 语句**，按字面无法执行（S2 证明缺 CHECK 时三条"不得入库"全部放行）。
+ 6. 验收指标修正：V25 重写为三条可判定的断言（含 sense_id 前缀一致性）；新增 V24b（隔离后 log 行仍在且 result='quarantined'）、V25b（`COUNT(assets)==COUNT(assets_full)`）、V27（触发器件数 = **13**：type guard 3 + PASS 门禁 2 + require_registered 2[INSERT/UPDATE] + registry 4 + variant 3；V3.3 第 485 行 V10 写的"3+2+1=6"已过期）；V7（V3.3 第 482 行"≥11,629 / 75 条 unparsed"）与 V3.4 §6 的"8 条"**互相矛盾**，必须删掉旧的。
+ 7. `asset_id` 方言只留一套。V3.3 §6 是 `ASSET-{word_id}-S{seq}-{REAL|CARD|AI}-v{n}`，我的协议 §四 是 `ASSET_{word_id}_{sense_seq:02d}_{layer}` + 文件名 `word_id__sense_id__asset_id__v{n}.ext`，两套并存 ⇒ 08 生成 manifest 时无法唯一确定文件名。需 01 一次钉死（4B′ 现值 `ASSET-W32925-01-CARD` 已是第三种方言）。
+
+P1 —— 4D 入库服务开工前必须补
+ 8. 候选↔隔离的关系与 `source_candidate_id`；`candidate.status='consumed'` 必须能指到具体资产（上轮 D1 的 `consumed_asset_id` 仍缺）。
+ 9. "有效资产"的唯一口径：`verdict='PASS' AND verification_status='verified' AND sense_status='active' AND registry_status='registered'`；**被 demote/retire 影响但未隔离的资产必须在批次报告里单列 suspended 清单**（不能静默从统计里消失）——设计目前只说"下游据此排除"，没定义 08 的报告口径。
+ 10. `assets_full` 补 `file_path`（canonical path）/`bytes`/`created_at`，或明确写死"manifest 需 4 表 join"；并写死"`sha256` 由 08 自算、不采信上游"。
+ 11. 连接层 `PRAGMA foreign_keys=ON` 断言（启动即检查，失败即拒启动/拒写）；否则 V25 类保证在 FK=0 的连接上形同虚设（R6）。
+ 12. 隔离资产的复检/解锁流程（人工解锁谁批、解锁后是否重审、是否允许回到 assets）。B2 定了"不可核验"，但没定"之后怎么办"。
+
+════════════════════════════════════════════════════════════════
+【7】overall：ACCEPT_WITH_CONDITIONS（当前状态：**不可按字面执行 4C-1**）
+════════════════════════════════════════════════════════════════
+六问里 2 PASS（Q3/Q5）、1 PASS-as-deliverable（Q6）、3 FAIL（Q1/Q2/Q4）。另有一条跨章阻断项（子表 DDL 缺失）。方向我认：B1–B6 落文是对的，`assets_full` 的设计（INNER JOIN + 状态列、不加 word_id 冗余列）是对的，B2 的"保留证据、不伪造 asset_file"也是对的；我不重复已生效裁定，也不因文件变长加码。
+
+不给 ACCEPT 的理由只有三条，都是可复现的洞，不是措辞问题：
+ · 正式资产的注册门槛只挡 INSERT，一条 UPDATE 就能把资产挂到 provisional 词形（E3）；
+ · B2 的处置**删掉了唯一的幂等与审计锚点**，同一 task 可以重放出一个新 asset_id（R1），而日志表连 append-only 都没有（E7）；
+ · license/spec/receipt 三条"一律不得入库"在 DB 层一条都没拦（S2），且三张子表的 DDL 在文档里仍是空白。
+
+以上三项全部是"补触发器 + 补 DDL + 改一个 CHECK"，不涉及架构返工，也不需要重开六项裁定。
+
+════════════════════════════════════════════════════════════════
+【8】标准结果包
+════════════════════════════════════════════════════════════════
+{
+ "task_id": "4C1-V3C-REVIEW-08",
+ "agent_id": "asset-engineer",
+ "status": "SUBMITTED",
+ "input_version": "PHASE4C-1-MIGRATION-DESIGN-V3.4.md @ 2026-11-04 18:07 (284 行 / 15850 B)",
+ "output": {
+  "review_type": "full_six_questions",
+  "overall": "ACCEPT_WITH_CONDITIONS",
+  "readonly_proof": {
+   "copy_db_sha256": "bdb51bef0de890cba861ed7cbf3587df08193c545dc1b34ed2259e869dec48a2",
+   "copy_db_mtime": "2026-11-04 17:06",
+   "git_status": "?? PHASE4C-1-MIGRATION-DESIGN-V3.4.md, ?? PHASE4C-1-V3.4-CHANGELOG.md, ?? migrations/identity_lab_v34.py",
+   "project_writes": 0
+  },
+  "items": [
+   {"id":1,"topic":"trg_assets_require_registered 仅 INSERT / 已入库资产的降级与退休","result":"FAIL",
+    "passed_part":"§3.4 保留资产+视图状态可见：E2/E4 实测 assets=2 视图=2 不丢行，retire/demote 后 INSERT 仍被拦",
+    "failed_part":"E3 UPDATE sense_id 到 provisional 词形 ALLOWED（绕过 B1 门槛）；降级/退休无需任何资产确认；S1 senses.word_id 可改指导致视图静默错配",
+    "evidence":"V3.4 L169-176 触发器仅 BEFORE INSERT；V3.3 L206-209 降级触发器只在 verdict/verification 变化时触发；E3/S1 输出见 v34_review08_result{,3}.json"},
+   {"id":2,"topic":"隔离后 asset_ingest_log 证据保留与审计链","result":"FAIL",
+    "passed_part":"迁移时刻证据可对账（payload_json + *_4b_tmp + migration_meta，V3.4 L212/216）",
+    "failed_part":"E6 FK 使保留 log 行不可能，必须删；R1 删后可重放并生成新 asset_id；E7 log 可 UPDATE/DELETE；R2 result='quarantined' 被 CHECK 拒；隔离表无授权字段、payload_json 无 json_valid",
+    "evidence":"V3.4 L212/214；V3.3 L219-229；E6/E7/R1/R2 输出"},
+   {"id":3,"topic":"assets_full INNER JOIN 是否丢行 / 是否改 LEFT JOIN","result":"PASS",
+    "passed_part":"retire/demote 不改行数（E2/E4 均 diff=0），状态列已具备，无需 LEFT JOIN",
+    "conditions":"丢行只在父行被 DELETE 时发生（E5：FK OFF 时 1→0；R6 新连接 FK 默认 0）；需加 BEFORE DELETE 守卫 + COUNT(assets)==COUNT(assets_full) 断言；V25 为恒真式需重写；B2 后 assets=0 使 V24/V25 空集恒真",
+    "evidence":"V3.4 L117-127/L275-276；E2/E4/E5/R6/R7/S1/H3 输出"},
+   {"id":4,"topic":"asset_candidates vs asset_quarantine 是否统一","result":"FAIL",
+    "verdict":"不应统一（前资产决策 vs 后资产取证事故），但设计对二者关系未定义：candidates 仅出现在 L250 建表清单；无 source_candidate_id；candidate.status 已有 'quarantined' 值却无交接语义",
+    "critical_gap":"分型必填在 DB 层全缺（S2：license_unconfirmed/rights_restricted、CARD-SPEC-1.0、teaching 缺失、generation_task_id=''、回执 '[]' 全部 ALLOWED）；三张子表 DDL 在 V3.3/V3.4 中均不存在，而 V3.4 L250-252 要求 4C-1 建表",
+    "evidence":"S2 输出；V3.3 L157-174；V3.4 L193-206/L250-252"},
+   {"id":5,"topic":":memory: 复刻 V3.4 DDL 三项指定实测","result":"PASS",
+    "a_demote_after_ingest":"ALLOWED，自动 1 条 demote 事件，assets=2/view=2，视图 registry_status=provisional，后续 v2 INSERT REJECTED",
+    "b_delete_assets_keep_log":"REJECTED (FK)；先删 log 再删 assets 均 ALLOWED；重放同键 ALLOWED → ASSET-1-R2",
+    "c_view_after_sense_retired":"行数 2→2 不变，sense_status='retired'；对照 E5 父行 DELETE + FK OFF 时 1→0",
+    "evidence":"v34_review08_result.json (E1-E11) / result2.json (R1-R7) / result3.json (S1-S3) / result4.json (H1-H3)"},
+   {"id":6,"topic":"4D 开工前必须补","result":"PASS（清单已给，12 项：P0×7 + P1×5）"}
+  ],
+  "unresolved": [
+   "三张子表 assets_real_photo/assets_card/assets_ai 的 DDL 在两份设计里均缺失（4C-1 按 L250-252 无法执行）",
+   "V7（11,629 / 75 条 unparsed）与 V3.4 §6（8 条）矛盾；V10（6 个触发器）应为 13",
+   "V25 为恒真式；B2 后 assets=0 使 V24/V25 在空集上恒真",
+   "asset_id 方言三套并存（协议 / V3.3 §6 / 4B′ 现值），08 无法唯一确定文件名",
+   "identity_lab_v34.py 的 assets 表非真实 DDL；CHANGELOG 称 6 组 17 断言，实为 4 组 19 条；V3.4 L213 的'实测'无 artifact",
+   "*_4b_tmp 保留期未定义；隔离资产解锁/复检流程未定义"
+  ],
+  "handoff_ready": false
+ },
+ "artifacts": [],
+ "quality_checks": [
+  {"check":"只读约束","result":"pass","evidence":"copy.db sha256 bdb51bef… 未变；项目 0 写入；实验全在 :memory:"},
+  {"check":"实测可复现","result":"pass","evidence":"4 个脚本 + 4 个 result.json 在 asset-engineer scratch 目录"},
+  {"check":"不得修改文件/数据库","result":"pass","evidence":"git status 与开始时相同（3 untracked）"}
+ ],
+ "verification_status": "not_verified",
+ "verification_evidence": [],
+ "evidence_status": "source_confirmed",
+ "warnings": [
+  "V3.4 L213 声称的 FK 删除顺序'实测'在 identity_lab_v34.py/result.json 中无对应测试（我用 E6 复现，结论成立但证据链缺失）",
+  "V3.4 L126/L276 的视图一致性断言为恒真式，不能作为验收依据"
+ ],
+ "errors": [],
+ "handoff_ready": false
+}
+EXIT=0

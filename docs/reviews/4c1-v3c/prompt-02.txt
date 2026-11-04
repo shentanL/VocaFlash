@@ -1,0 +1,17 @@
+【任务】对 V3.4 做独立审查。你是审查者，不得修改任何文件/数据库。
+【必读】PHASE4C-1-MIGRATION-DESIGN-V3.4.md（本轮对象）、PHASE4C-1-MIGRATION-DESIGN-V3.md（V3.3 基线，未改动章节仍有效）、
+        migrations/identity_lab_v34.py 与 migrations/_work/v34lab/result.json（B1/B2/B5/B6 机制实验）、
+        migrations/_work/fklab_v2/result.json（SQLite rename/FK 实验）、
+        migrations/_work/pos_audit_v3.json（POS 权威口径）。
+【数据库】migrations/_work/vocabflash.copy.db 只能 file:...?mode=ro；要实验请在自己的 :memory: 或临时目录。
+【六项裁定（已生效，不得重开）】B1 SQLite 为唯一身份源 + registry_status + id_registry_events；B2 幽灵资产保留证据/隔离 UNVERIFIABLE；
+B3 生产迁移必须停写（本轮不停机、不迁移）；B4 多 POS 不拆；B5 只读视图 assets_full；B6 DB 级环检测。
+【输出】逐项 PASS/FAIL/BLOCKED + 证据（实读行号 / 你自己的实测输出）+ 未解决问题 + overall（ACCEPT / ACCEPT_WITH_CONDITIONS / REJECT）。中文。
+
+task_id: 4C1-V3C-REVIEW-02（词形身份 / registry_status / lexeme_variants / POS）
+1. B1 是否真正解决协议 §4ter 与数据库身份状态的冲突？`registry_status` + `id_registry_events` 是否足以替代 JSON 登记（含"谁批准、何时、依据"三要素）？若不足，缺什么？
+2. 历史 5,907 词形直接标 `registered` 是否合理？会不会把从未经 01 审批的词形"追认"为已注册？这与协议"01 唯一分配权"是否冲突？
+3. 变体链：`UNIQUE(variant_lexeme_id)` + 环检测触发器，能否表达 A→B→C 链？解析 canonical 的规则（最终 canonical 是哪个）是否明确定义？
+4. `pos_tags` 展开口径（含 `n&v.`、`a.`→adj）是否会改变 `definition_full`？会不会在"不拆 sense"的前提下丢信息？
+5. 独立复算 POS 三数（11,679 / 4,448 / 8），确认与 §6 一致。
+6. 你自己造 2 个 V3.4 未覆盖的身份边界场景，判断会不会出错。

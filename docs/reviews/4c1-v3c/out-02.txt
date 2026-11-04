@@ -1,0 +1,237 @@
+审查完成。以下全部结论来自实读文档、我自己的只读复算，以及在 `:memory:` 里原样复刻 V3.4 DDL 的实测；未改动任何项目文件或数据库。
+
+``` 
+task_id: 4C1-V3C-REVIEW-02  /  agent: 02 Lexicon Analyst
+对象: PHASE4C-1-MIGRATION-DESIGN-V3.4.md（基线 V3.3 未改章节 + identity_lab_v34.py 结果）
+只读证明: sha256(vocabflash.copy.db)=bdb51bef0de890cb…dec48a2，与 §8 记载的 bdb51bef… 一致；
+          git status 与开工前相同（仅 3 个 untracked：V3.4 稿、CHANGELOG、identity_lab_v34.py）；
+          我的实验脚本全部在 C:\Users\14845\…\cache\scratch\（r02_pos.py / r02_identity.py / r02_fix.py / r02_more.py）。
+          注：以 mode=ro 打开 WAL 库会使 -shm 的 mtime 变动，.db 本体哈希不变、-wal 仍为 0 字节。
+```
+
+【总体判断】
+V3.4 把"双身份源"这个老冲突解决了一半：登记状态确实落进了 DB，JSON 不再当第二源。但"登记"的实质（谁批准、何时、依据）没有被证明，只是被声明；而且 B1 的门禁有 4 条独立旁路，我自己全部打通了。这不是文字瑕疵，是"01 独占审批权"在 DB 层并不成立。逐项里 Q1、Q2、Q4、Q6 判 FAIL，Q3 半通，Q5 PASS。
+
+────────────────────────────────
+Q1  B1 是否解决协议 §4ter 冲突；registry_status + id_registry_events 是否够格替代 JSON 登记
+判定：FAIL（"单一源"这半 PASS，"三要素"这半 FAIL）
+
+PASS 部分：V3.4 L98-L100 明确 SQLite 三表 + 事件表为权威身份与审批记录，L100 规定历史 id_registry.json 只读不覆盖。按 08 提的"两处各写一份状态会漂移"的原始问题，这一条方向正确；我 os.walk 全库确认项目内不存在任何 registry/id_registry 文件（0 命中），不存在第二源。
+
+FAIL 部分（实测，全部 ALLOWED）：
+
+1) actor 是自报，不是认证，且 ctx 永续不消费。
+   A2a: UPDATE registry_ctx SET actor='impostor-agent',task_id='FAKE'  → ALLOWED（registry_ctx 无任何触发器、无审计）
+   A2b: 紧接着 UPDATE lexemes SET registry_status='registered' WHERE lexeme_id=4 → ALLOWED
+        落事件 (4,'register','provisional','registered','impostor-agent','FAKE')
+   即：任何有写权限的连接（后端、Agent、外部脚本）先插/改一行 ctx，就永久获得"01 身份"。
+   L69-73 的 trg_reg_ctx_required 只判断"是否存在 id=1 这行"，不判断谁写的、何时写的、是否本次专用。
+   一旦写入，后续所有 status 变更都过闸，直到有人手动删（A6 实测：删掉 ctx 后 promote 立刻 REJECTED —— 说明闸门开关就是一行全局数据）。
+
+2) 事件可以凭空伪造。A5: 直接 INSERT 一条 (word_id=2,'register',…,actor='orchestrator',task_id='TASK-FORGED') → ALLOWED。
+   L91-94 的 append-only 只防改/删，不防插。而迁移步骤（L41、L254）本身要求手写 5,907 条 register 事件 ——
+   迁移写的事件与伪造事件在结构上完全不可区分，事件表因此不构成"审批证据"，只构成"一段可随意追加的文本"。
+
+3) INSERT 路径完全没有门禁，等于自注册。
+   E1a: INSERT INTO lexemes(...,registry_status='registered',...) → ALLOWED（事件 0 条、ctx 0 行）
+   E1b: 该自注册词形下建 sense 并插 assets → ALLOWED
+   触发器的 BEFORE UPDATE OF registry_status 只覆盖 UPDATE。这同时说明 L42"只有 01 可经 registry_ctx + UPDATE 提升"是错的：
+   不需要任何 01，INSERT 时写 'registered' 即可，且不落任何事件。
+
+4) L101 的 DB 层承诺为假。
+   L101："`TMP-` 前缀与未注册身份不得进入正式资产：由 trg_assets_require_registered 在 DB 层拦截（不靠 SOUL）"
+   F1: 在 registered 词形下 INSERT senses(sense_id='TMP-0001') → ALLOWED
+   F2: INSERT assets(asset_id='A-TMP', sense_id='TMP-0001') → ALLOWED
+   F3/F4: sense_id='SENSE-W32925-1'（旧方言）同样 ALLOWED
+   原因：senses.sense_id 没有任何格式 CHECK（我 dump 了 senses 的 DDL，只有 status 的 CHECK），
+   而 trg_assets_require_registered（L169-176）只查"词形的 registry_status + sense 的 status"，不看 ID 格式。
+   所以 L101 那句"不靠 SOUL"应改成"目前无任何拦截"。
+
+5) "何时"与"依据"两要素不成立。
+   何时：L76-88 用 datetime('now') 写 ts —— UTC、naive、无时区；而同一份设计里 quarantined_at 写 '…+08:00'（L205/L222 示例）。
+         同一条审计链两种时间口径，跨表比对会差 8 小时。
+         registered_at 不在触发器里维护（L41 只有迁移时写），A2/A3 实测出现 status='registered' 而 registered_at IS NULL。
+   依据：id_registry_events 只有 reason TEXT DEFAULT ''，无 evidence/文档引用字段、无 NOT NULL 约束 → 依据可以为空。
+   谁：见第 1 条。三要素里只有"何时"有字段，但格式不一致且可空。
+
+6) 生命周期词汇不自洽。
+   A4 实测 demote→promote 后事件链为 [(register),(demote),(register)]：再次注册被记成 register，与首次注册不可区分。
+   L57 的 action 枚举含 'promote'/'suspend'，但 L82 的 CASE 只会产出 register/demote（我查了 DISTINCT action，只有这两个）
+   → 两个枚举值永远不可达，'suspend' 对应的状态在 registry_status 里也根本不存在（枚举只有 provisional/registered）。
+   A1: 新词形 INSERT（provisional）不落任何事件 → 事件表回答不了"谁在何时创建了这个 word_id"。
+
+结论：registry_status + id_registry_events 目前只够表达"当前状态 + 一条自述变更"，不足以替代 JSON 登记的审批语义。缺的是：
+ (a) 写入者身份不可自报，或 ctx 必须一次性消费（触发器在写入事件后 DELETE ctx，并校验 ts 在 ctx 生存窗口内）；
+ (b) 事件禁直接 INSERT（改用"只允许触发器写入"的路径），或至少禁止 insert 时绕过状态变更；
+ (c) 增加 basis/evidence_ref NOT NULL 字段；
+ (d) INSERT 路径纳入审计与门禁（见 C1）；
+ (e) 时间口径统一 UTC ISO-8601（含 Z），registered_at 由触发器维护。
+
+────────────────────────────────
+Q2  历史 5,907 词形直接标 registered 是否合理；是否构成"追认"；是否与"01 唯一分配权"冲突
+判定：FAIL（作为迁移妥协可接受，作为"登记"语义不成立）
+
+证据：
+- 全库 40 张表里没有任何审批/登记类表（我列了全部表名：assets…words，无 regist*/approv*/audit*/event* 命中）；
+  项目内也没有任何 registry 文件（os.walk 0 命中）。也就是说 5,907 个词形在迁移前没有任何"01 批准"的证据。
+- 我的复算：words=11,809 条记录，distinct (NFKC+casefold, 'en') = 5,907 —— 数字本身没错（与 L271 一致）。
+- L41 让迁移在事件表里写 actor='orchestrator'、task_id='4C1-MIGRATION'。这是迁移自己给自己发批文：
+  "谁"是迁移脚本自述的 orchestrator，"何时"是迁移时刻（不是审批时刻），"依据"是空串（DEFAULT ''）。
+  这不是"追认"之外的任何东西，而且是一次性整体追认 5,907 条，没有任何逐条判断。
+
+与"01 唯一分配权"的关系：冲突，但冲突点比"追认"更靠前。
+- word_id 的实际分配发生在 lexemes INSERT（AUTOINCREMENT），任何写入者都能做（E1a 实测）。
+  01 的独占权在 B1 里只作用于 status 变更，而 status 变更又能被 ctx 冒名（A2）。
+  所以"分配"与"批准"两件事，在 DB 层都不由 01 独占。
+- 一旦 5,907 条以 registered 落库，registry_status 这个字段对存量数据就退化为"它来自旧 words 表"的同义词，
+  下游任何把 registered 读成"01 已核可"的消费者都会过度信任。
+
+建议（不改 B1 语义、只做加法）：
+- lexemes 增列 registry_basis TEXT NOT NULL CHECK (registry_basis IN ('01_approval','legacy_backfill'))；
+  历史行 basis='legacy_backfill'，事件 reason 写明"依据=pre-4C1 words 全量 5,907 词形，B1 裁定"，actor 写 'migration:4C1' 而不是 'orchestrator'（不要冒用 01 的身份）。
+- V20 改成"5,907 行 basis='legacy_backfill' 且 registered_at NOT NULL"。
+- 若 01 想表达"逐条批准"，那 5,907 条不能一夜之间变成 registered，需要改裁定（B1 扩枚举或分批 promote）——这要 01 点头，我不替他决定。
+
+────────────────────────────────
+Q3  变体链：UNIQUE(variant) + 环检测能否表达 A→B→C；canonical 解析规则是否明确定义
+判定：机制 PASS / 规则 FAIL（合并记 FAIL，因为"最终 canonical 是哪个"确实没定义）
+
+表达能力 PASS（我复刻 L114-162 的触发器后实测）：
+- 1→2 ALLOWED，2→3 ALLOWED（链成立，最终 [(1,2),(2,3)]）
+- 同变体挂第二个 canonical REJECTED（UNIQUE constraint failed: lexeme_variants.variant_lexeme_id）→ L164 的"一个变体只挂一个 canonical"成立
+- 自关联 REJECTED、成环 REJECTED、UPDATE 造环 REJECTED、合法改挂 ALLOWED（与 L165 一致）
+- 1,200 节点长链：插入 0.03s、终端解析 depth=1200、顶端补一条成环 REJECTED → 无递归上限问题，成本可忽略
+
+规则 FAIL：
+- L164 只有一句"链式靠 C→B→A 逐级解析"。没有给解析 SQL、没有说"终端节点（无出边）即唯一 canonical"、
+  没有深度上限、没有规定终端必须是 registered。
+- V3.3 L53 的三级选择规则（词典 headword 证据 → 记录数多者 → lexeme_id 较小者）在 DB 层零约束、零触发器：
+  B3 实测 UPDATE 把 6 号的 canonical 改成 fr 语言词形 → ALLOWED（跨语言，链终端是法语词）；
+  B4 实测链终端指向 provisional 词形 4 → ALLOWED。
+  → 也就是说"允许链"，但"链的终点该是谁"完全靠人工自觉，设计稿没把它写成规则，更没写成可判定条件。
+- UPDATE 路径没有同语言检查：trg_variant_same_lang 声明为 BEFORE INSERT（L131-132），UPDATE 无对应触发器。
+  L165 的"跨语言 REJECTED"只在 INSERT 上成立（identity_lab_v34.py L251-253 就是 INSERT 测试），
+  V26 把"跨语言"列为已覆盖，实际漏了半个攻击面。
+
+建议：补 UPDATE 同语言触发器；给出 v_canonical 只读视图（递归 CTE + 深度上限 + 终端断言 registered）；
+把 L53 的三级规则落成视图或校验脚本，并把 tier1 的词典证据落字段（现在 lexeme_variants 只有 evidence_status/note，证据放不进"依据"）。
+
+────────────────────────────────
+Q4  pos_tags 展开口径是否改变 definition_full；不拆 sense 会不会丢信息
+判定：FAIL（definition_full 本身 PASS，派生物与验收口径 FAIL）
+
+definition_full：PASS。设计（V3.3 L432、V3.4 L238）规定逐字、验收 11,809/11,809 哈希一致，pos_tags 是独立列、不回写正文。
+我复算确认 POS 只从 meaning 读取、不写回。这一条没有问题，也不存在"展开会改正文"的风险。
+
+但"不拆 sense 不丢信息"这句话只靠 definition_full 兜底，pos_tags 本身有损且错序，可判定地为错：
+
+1) 109 行复合标签的"首个词性"是错的。
+   原因：L412 的 simple 正则会先命中紧贴句点的那个成员。实测：
+     chat  'n&v. 闲谈'      → pos_tags=['v','n']（原文首个是 n）
+     worst 'adv&adj. 最坏'  → pos_tags=['adj','adv']（原文首个是 adv）
+   109/111 行复合 leading 出现倒序。若 part_of_speech 按 pos_tags[0] 取（L238"取首标签"最自然的实现），
+   这 109 行的词性会写反。L238/L434 都没说"首标签"是从 leading token 取还是从 pos_tags 取 —— 这是两套不同结果，而两套都错一半。
+
+2) 122 行"有标签但没有合格 leading"，part_of_speech 会是空串（若按 leading 取）：
+   111 行复合 leading（n&v./v&n./vt&vi&n./a&ad…）+ 5 行短语 leading（modal verb×3、interjection×1、一个 'ˈclock…ad'）
+   + 6 行无句点（cafe/mr/mrs/ms/u/p，形如 "é [ˈkæfeɪ…] n."、". (mister) … n. 先生"）。
+   这 122 行既不是"parsed"也不是"unparsed"，只能是 'partial'，而 parsed/partial 的边界全文未定义
+   （grep 全稿，'partial' 只出现 3 次，全是枚举，没有一句定义）。
+
+3) "8 条无标签"这个说法不准确：其中 4 条有确定词性，只是写法不在白名单。
+   我列的 8 条：a='indefinite article.'、an='indefinite article.'、shall×2='modal verb.'（4 条有词性）；
+   p='.C.(缩) =personal computer…'、b='.C. (缩)公元前'（2 条是缩略标记）；dining-room、handtruck（2 条确实无词性）。
+   L238"仅 8 条无标签记录可为 unparsed"会把 a/an/shall 这 4 条锁成 unparsed —— 这是最常用的四个词形之一，不可接受。
+
+4) 验收自相矛盾（阻塞）。
+   V3.4 L6 声明"§8 验收继续有效"，而 V3.3 L482 的 V7 仍写"pos_tags 非空 ≥ 11,629；75 条无标签者 parse_status='unparsed'"。
+   实测：pos_tags 非空 = 11,801（11,809−8），unparsed 应为 8。V7 的 75 与 11,629 是第二次勘误前的旧值，
+   而现在它仍是"生效的验收指标"，与 V3.4 L239（11,679/4,448/8）直接冲突 → 迁移闸门必然误判（要么假通过，要么永远不通过）。
+
+建议：pos_tags 按"原文出现顺序"构造（先按位置排序再并入复合展开，而不是先跑 simple 再跑 comp）；
+part_of_speech 明确定义为 pos_tags[0] 并保证顺序正确；把 indefinite article/modal verb 映射成 art/aux（或新增标签并说明）；
+定义 parse_status：8 条（含 2 条缩略、2 条真无标签、4 条待映射）→ 映射后 unparsed 只能是 2 条，其余为 parsed/partial；
+V7 改写为 11,679 / 8（或映射后的最终值）并同步 §8 与 §5。
+
+────────────────────────────────
+Q5  独立复算 POS 三数
+判定：PASS
+
+我用 V3.3 L408-418 的字面口径独立实现（W 白名单 + ALIAS + simple/comp 双正则 + 展开去重 + leading 白名单），只读库实跑 11,809 行：
+
+    lead_whitelist                     = 11,679        （L239 写 11,679 ✓）
+    multi_pos（复合展开后 ≥2）          = 4,448  (37.67%)（L239 写 4,448 ✓）
+    no_tags                            = 8             （L239 写 8 ✓）
+    tag_count_dist = {0:8, 1:7353, 2:3366, 3:861, 4:188, 5:31, 6:2}（与 L239 逐格相同 ✓，合计 11,809）
+    复合展开后落在白名单之外的"垃圾标签" = 0（comp 正则不会误吃非词性文本）
+    distinct 原始 leading token = 45，lead 正则无命中行 = 10（与 L425"45 种原始写法；另 10 行无 token"一致 ✓）
+
+一致性自检：pos_audit_v3.json 内部自洽（分布合计 11,809；multi=3366+861+188+31+2=4,448；multi_pct 37.67）。
+残留（非阻塞）：该 json 只有汇总值、没有逐行判定台账，无法仅凭文件本身复核；能复现是因为 §5.1 给了可执行定义。建议补一份 row-level ledger（record_id → tags）作为 V7 的证据文件。
+另：§5.2 顶部写"98.9%"，1-8/11809=99.93% 是对"有标签"的比例，11,679/11,809=98.90% 才是 leading 命中率 —— 数字口径没错，只是同段两个比例的分子不同，容易被误读，建议标注分母。
+
+────────────────────────────────
+Q6  我自造的两个 V3.4 未覆盖的身份边界场景
+判定：两个都出错（FAIL），另附一个附带发现
+
+场景 S1：已入库资产被"改挂/换内容"—— 身份门禁只在 INSERT 生效
+  背景：B1 的核心不变量是"正式资产只能挂在 registered 词形下"。L182-186（§3.4）明确降级时资产保留、靠视图暴露状态。
+  我做的：词形 1 上入库一条 verified 资产 → 有 ctx 把词形 1 降级为 provisional →（E3a 新插入被拒 ✓）→ 然后
+    E3b: UPDATE assets SET sense_id='W000004-S01' WHERE asset_id='A-1'   → ALLOWED
+    E3c: UPDATE assets SET sha256='sha-EVIL'          WHERE asset_id='A-1' → ALLOWED
+  结果：assets_full 视图输出 ('A-1', word_id=4, registry_status='provisional')。
+  根因：trg_assets_require_registered 是 BEFORE INSERT（L169）；V3.3 L206 的 trg_assets_no_downgrade_upd
+        虽然"UPDATE OF … sense_id, sha256, …"列出了列，但 WHEN 只判 verdict/verification_status，
+        改 sense_id/sha256 时条件为假 → 不 ABORT。于是：
+        · B1 的身份门禁可被一次 UPDATE 绕过（把已验证资产挂到未注册词形上）；
+        · 内容身份（sha256）可原地替换而 version 不变 → 资产"版本不变、像素变了"，审计无效；
+        · asset_file 的 sha 与 assets 的 sha 也不再一一对应（V3.3 §1.6(a)/(c) 的去重前提被破坏）。
+  这一条我认为是阻塞级的：它使 B1 在 UPDATE 路径上等于没做。
+
+场景 S2：同一拼写在第二种语言出现时，legacy_id_map 装不下（裁定 3 引入 lang 后遗留的结构性缺口）
+  背景：裁定 3 把 lang 放进唯一键 UNIQUE(normalized, lang)，明确"其他语言相同拼写不得与英语共用 word_id"。
+  我做的：登记 en 'bank' → W000001 成功；再建 fr 'bank' 词形（lexeme_id=7）→
+    D2: INSERT INTO legacy_id_map VALUES ('lexeme','bank','W000007',7,…) → REJECTED: UNIQUE constraint failed
+  根因：legacy_id_map 的 PK 是 (kind, old_id)，而 lexeme 的 old_id 存的是**归一化字符串**而不是 ID、且不含 lang。
+  后果：一旦引入第二种语言，第二个同形词形无法登记映射，"重跑校验模式""按旧 ID 回溯"两条路都会在这里断。
+  触发条件今天不存在（现库全 en），但它与裁定 3 是同一条设计线上的必然冲突，V3.4 全稿没有提。
+  建议：legacy_id_map 增列 lang（PK 改 (kind, old_id, lang)），或 lexeme 的 old_id 改为 'bank|en' 复合键。
+
+附带发现 S3（不用自造，直接读到的）：L101 说 TMP- 前缀"由 DB 层拦截"，实测 F1-F4 全部 ALLOWED（见 Q1 第 4 条）。
+  另外 identity_lab_v34.py L237-239 那条名为"B6-2 B→C 链式正常"的测试，代码只 INSERT 了一个 lexeme（id=5），
+  **并没有插入任何变体行**；真正的链式插入发生在 L243（无断言包裹）。结论"B→C ALLOWED"本身是对的（我独立验证了），
+  但证据标注与代码不符 —— 这属于可追溯性问题，请把 L236-243 的标签改成"只建链节点"，链式断言单列。
+
+────────────────────────────────
+未解决问题清单（按是否阻塞迁移闸门分级）
+
+阻塞（进入副本演练前必须改）：
+ C1 INSERT 门禁：registry_status 必须在 INSERT 时被强制为 provisional（或要求 ctx），
+    迁移步骤 6 改为"INSERT provisional → ctx + UPDATE 提升"，让 5,907 条事件由触发器生成而不是手写。
+    一次改动同时修掉 Q1-3（自注册）、Q1-2（伪造事件）与 Q2（迁移自批）三个问题。
+ C2 资产 UPDATE 守卫：sense_id/version/sha256/asset_type 变更必须重走 registered+active 校验，并禁止同版本换内容
+    （现 trg_assets_no_downgrade_upd 的 WHEN 条件没有覆盖这些列）。
+ C3 senses.sense_id 格式 CHECK（^W\d{6,}-S\d{2,}$，L444 已有正则可用），杜绝 TMP-/SENSE-W… 进正式资产；同步订正 L101 的表述。
+ C4 POS 口径：pos_tags 按原文顺序展开；明确 part_of_speech 取 pos_tags[0]；a/an/shall 的短语词性映射；
+    定义 parsed/partial 边界；V3.3 L482 的 V7（11,629/75）改为 11,679/8 或映射后实测值 —— 现在 §6 与 §8 互相打架。
+ C5 登记三要素：registry_basis 列（加法，不改 B1 枚举）；事件增 basis/evidence_ref 且 NOT NULL；
+    ctx 一次性消费 + 禁止直接 INSERT 事件；时间统一 UTC ISO-8601；registered_at 由触发器维护。
+ C6 变体：UPDATE 同语言触发器；canonical 终端规则（终端必须 registered、深度上限、给出解析视图）；
+    把"跨语言 REJECTED"限定为"仅 INSERT 已验证"。
+
+非阻塞（文字/证据层）：
+ C7 legacy_id_map 加 lang（或复合 old_id）—— 与裁定 3 的必然冲突，今天不触发，但设计稿应写明。
+ C8 identity_lab_v34.py 的 B6-2 测试标签与代码不符，链式断言需单列。
+ C9 V21 只数 5,907，未断言"每个词形恰好 1 条 register 事件"（建议加 COUNT(DISTINCT word_id)=5,907）。
+ C10 V3.4 L109 有乱码字符："不���（`record_id` PK…"，应为"不变"。
+ C11 pos_audit_v3.json 缺 row-level ledger（V7 证据不可自证）。
+
+overall: ACCEPT_WITH_CONDITIONS
+
+理由：V3.4 的机制层比 V3.3 明显进步（B5 视图我复现为真只读、B6 环检测我复现 1,200 节点无问题、POS 三数完全复现），
+文档层面可以进入下一轮；但 B1 的"01 独占"在 DB 层目前不成立（4 条旁路全部由我实测打通），
+POS 验收口径与自身 §8 直接冲突，这两项必须在副本演练前修掉，否则迁移会带着"已验证"的假象落地。
+
+一句话总结：方向对，机制对，门禁关不上 —— 先补 C1/C2/C4，再谈停机窗口。
+```
+EXIT=0

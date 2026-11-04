@@ -1,0 +1,17 @@
+【任务】对 V3.4 做独立审查。你是审查者，不得修改任何文件/数据库。
+【必读】PHASE4C-1-MIGRATION-DESIGN-V3.4.md（本轮对象）、PHASE4C-1-MIGRATION-DESIGN-V3.md（V3.3 基线，未改动章节仍有效）、
+        migrations/identity_lab_v34.py 与 migrations/_work/v34lab/result.json（B1/B2/B5/B6 机制实验）、
+        migrations/_work/fklab_v2/result.json（SQLite rename/FK 实验）、
+        migrations/_work/pos_audit_v3.json（POS 权威口径）。
+【数据库】migrations/_work/vocabflash.copy.db 只能 file:...?mode=ro；要实验请在自己的 :memory: 或临时目录。
+【六项裁定（已生效，不得重开）】B1 SQLite 为唯一身份源 + registry_status + id_registry_events；B2 幽灵资产保留证据/隔离 UNVERIFIABLE；
+B3 生产迁移必须停写（本轮不停机、不迁移）；B4 多 POS 不拆；B5 只读视图 assets_full；B6 DB 级环检测。
+【输出】逐项 PASS/FAIL/BLOCKED + 证据（实读行号 / 你自己的实测输出）+ 未解决问题 + overall（ACCEPT / ACCEPT_WITH_CONDITIONS / REJECT）。中文。
+
+task_id: 4C1-V3C-REVIEW-06（迁移事务 / 幽灵资产隔离 / 完整性 / 停机）
+1. §7 的步骤 9 把幽灵资产移出 assets 并写 quarantine：在 FK ON 的情况下能否成立？`asset_ingest_log` 有指向 assets 的 FK，删除 assets 行会不会先失败？正确顺序是什么？
+2. `asset_quarantine.sha256` 允许 NULL、且不建 asset_file —— 会不会让"内容去重"出现绕过口子？
+3. B3 的停写清单是否足够？还漏了哪些写入者或检查（例如 -wal 残留、SQLite 忙等、Windows 文件锁）？
+4. 迁移步骤中"先改 9 张表名、再建表"后，`assets_full` 视图若在旧表改名之前创建会怎样？（顺序依赖）
+5. 在临时库复刻 §7 步骤 3→12（可简化），报告哪一步最先失败。
+6. 列出你会拒绝验收的具体情形（≥5 条）。
