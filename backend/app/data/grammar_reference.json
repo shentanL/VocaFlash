@@ -1,0 +1,1026 @@
+{
+ "topics": [
+  "从句",
+  "疑问句",
+  "情态动词",
+  "冠词",
+  "条件句",
+  "介词",
+  "特殊句式",
+  "虚拟语气",
+  "限定词",
+  "时态",
+  "主谓一致",
+  "连词",
+  "非谓语",
+  "语态",
+  "代词",
+  "间接引语"
+ ],
+ "items": [
+  {
+   "topic": "时态",
+   "title": "一般现在时的三单",
+   "rule": "主语是 he/she/it 或单数名词时，动词加 -s/-es；be 用 is，have 用 has。",
+   "formula": "主语三单 → 动词 + s/es（have→has, be→is）",
+   "examples": [
+    {
+     "en": "She works in a bank.",
+     "cn": "她在银行工作。"
+    },
+    {
+     "en": "He has a new phone.",
+     "cn": "他有一部新手机。"
+    }
+   ],
+   "mistake": {
+    "wrong": "He work in a bank.",
+    "right": "He works in a bank.",
+    "why": "三单动词要加 s。"
+   },
+   "id": 1
+  },
+  {
+   "topic": "时态",
+   "title": "现在进行时",
+   "rule": "表示此刻正在发生：am/is/are + doing。",
+   "formula": "am/is/are + 动词ing",
+   "examples": [
+    {
+     "en": "Look! It is raining.",
+     "cn": "看！正在下雨。"
+    },
+    {
+     "en": "They are playing football now.",
+     "cn": "他们现在正在踢足球。"
+    }
+   ],
+   "mistake": {
+    "wrong": "She is read a book.",
+    "right": "She is reading a book.",
+    "why": "be + doing 缺一不可。"
+   },
+   "id": 2
+  },
+  {
+   "topic": "时态",
+   "title": "一般过去时",
+   "rule": "表示过去发生的动作：规则动词加 -ed，不规则动词要背。",
+   "formula": "主语 + 动词过去式（did）",
+   "examples": [
+    {
+     "en": "I visited my grandparents last week.",
+     "cn": "上周我看了祖父母。"
+    },
+    {
+     "en": "She went to Hangzhou yesterday.",
+     "cn": "她昨天去了杭州。"
+    }
+   ],
+   "mistake": {
+    "wrong": "I go to school yesterday.",
+    "right": "I went to school yesterday.",
+    "why": "yesterday 用过去式 went。"
+   },
+   "id": 3
+  },
+  {
+   "topic": "时态",
+   "title": "现在完成时",
+   "rule": "过去发生、对现在有影响或持续到现在：have/has + 过去分词。",
+   "formula": "have/has + 过去分词（信号词：already, yet, just, since, for）",
+   "examples": [
+    {
+     "en": "I have finished my homework.",
+     "cn": "我已经做完作业了。"
+    },
+    {
+     "en": "She has lived here for 5 years.",
+     "cn": "她住这里 5 年了。"
+    }
+   ],
+   "mistake": {
+    "wrong": "I have went to Beijing.",
+    "right": "I have been to Beijing.",
+    "why": "现在完成用过去分词，不是过去式。"
+   },
+   "id": 4
+  },
+  {
+   "topic": "时态",
+   "title": "will 与 be going to",
+   "rule": "will 表临时决定/预测；be going to 表计划/有迹象的预测。",
+   "formula": "will + 原形 · be going to + 原形",
+   "examples": [
+    {
+     "en": "I will call you later.",
+     "cn": "我待会给你打电话。"
+    },
+    {
+     "en": "It is going to rain.",
+     "cn": "要下雨了。"
+    }
+   ],
+   "mistake": {
+    "wrong": "I will calling you.",
+    "right": "I will call you.",
+    "why": "will 后接原形。"
+   },
+   "id": 5
+  },
+  {
+   "topic": "时态",
+   "title": "过去完成时",
+   "rule": "过去的过去：在某个过去动作之前已完成。",
+   "formula": "had + 过去分词（常与 by the time / before 连用）",
+   "examples": [
+    {
+     "en": "The train had left before we arrived.",
+     "cn": "我们到达前火车已经开走了。"
+    },
+    {
+     "en": "By 8 o'clock he had finished.",
+     "cn": "到 8 点他已经完成了。"
+    }
+   ],
+   "mistake": {
+    "wrong": "The train had leave before we arrived.",
+    "right": "The train had left before we arrived.",
+    "why": "had 后接过去分词。"
+   },
+   "id": 6
+  },
+  {
+   "topic": "情态动词",
+   "title": "情态动词 + 原形",
+   "rule": "can/could/may/must/should 等后永远接动词原形，没有人称变化。",
+   "formula": "情态动词 + 动词原形",
+   "examples": [
+    {
+     "en": "She can swim.",
+     "cn": "她会游泳。"
+    },
+    {
+     "en": "You should drink more water.",
+     "cn": "你应该多喝水。"
+    }
+   ],
+   "mistake": {
+    "wrong": "He can plays basketball.",
+    "right": "He can play basketball.",
+    "why": "情态动词后接原形。"
+   },
+   "id": 7
+  },
+  {
+   "topic": "情态动词",
+   "title": "mustn't 禁止 vs don't have to 不必",
+   "rule": "mustn't 绝对不能做；don't have to 可做可不做。",
+   "formula": "mustn't = 禁止 · don't have to = 不必",
+   "examples": [
+    {
+     "en": "You mustn't smoke here.",
+     "cn": "这里禁止吸烟。"
+    },
+    {
+     "en": "You don't have to bring anything.",
+     "cn": "你什么都不用带。"
+    }
+   ],
+   "mistake": {
+    "wrong": "You mustn't finish it today; you can do it tomorrow.",
+    "right": "You don't have to finish it today.",
+    "why": "不必≠禁止。"
+   },
+   "id": 8
+  },
+  {
+   "topic": "情态动词",
+   "title": "情态动词表推测",
+   "rule": "must 一定、can't 不可能、may/might 可能；对过去用 must have done。",
+   "formula": "must / can't / may + 原形 · must have done（过去）",
+   "examples": [
+    {
+     "en": "He must be at home now.",
+     "cn": "他现在一定在家。"
+    },
+    {
+     "en": "She can't be tired.",
+     "cn": "她不可能累。"
+    }
+   ],
+   "mistake": {
+    "wrong": "He must be at home now? 他一定在家吗？",
+    "right": "表推测不是疑问，直接陈述即可。",
+    "why": "推测句是陈述语气。"
+   },
+   "id": 9
+  },
+  {
+   "topic": "情态动词",
+   "title": "had better 最好",
+   "rule": "had better + 原形，否定 had better not。",
+   "formula": "had better (not) + 原形",
+   "examples": [
+    {
+     "en": "You had better take an umbrella.",
+     "cn": "你最好带把伞。"
+    },
+    {
+     "en": "We had better not be late.",
+     "cn": "我们最好不要迟到。"
+    }
+   ],
+   "mistake": {
+    "wrong": "You had better to take an umbrella.",
+    "right": "You had better take an umbrella.",
+    "why": "had better 后接原形。"
+   },
+   "id": 10
+  },
+  {
+   "topic": "条件句",
+   "title": "第一条件句",
+   "rule": "真实可能发生：if + 一般现在，主句 will + 原形。",
+   "formula": "If + 现在时, will + 原形",
+   "examples": [
+    {
+     "en": "If it rains, we will stay home.",
+     "cn": "如果下雨，我们就待在家。"
+    },
+    {
+     "en": "If you study hard, you will pass.",
+     "cn": "努力学习就能通过。"
+    }
+   ],
+   "mistake": {
+    "wrong": "If it will rain, we will stay home.",
+    "right": "If it rains, we will stay home.",
+    "why": "从句用现在时表将来。"
+   },
+   "id": 11
+  },
+  {
+   "topic": "条件句",
+   "title": "第二条件句",
+   "rule": "与现在事实相反：if + 过去式，主句 would + 原形，be 用 were。",
+   "formula": "If + 过去式, would + 原形",
+   "examples": [
+    {
+     "en": "If I were you, I would try again.",
+     "cn": "如果我是你，我会再试一次。"
+    },
+    {
+     "en": "If he had time, he would travel.",
+     "cn": "他要有时间就会去旅行。"
+    }
+   ],
+   "mistake": {
+    "wrong": "If I was you, I would try again.",
+    "right": "If I were you, I would try again.",
+    "why": "虚拟语气 be 用 were。"
+   },
+   "id": 12
+  },
+  {
+   "topic": "条件句",
+   "title": "第三条件句",
+   "rule": "与过去事实相反（后悔）：if + had done，主句 would have done。",
+   "formula": "If + had + 过去分词, would have + 过去分词",
+   "examples": [
+    {
+     "en": "If I had studied harder, I would have passed.",
+     "cn": "我当时再努力点就通过了。"
+    },
+    {
+     "en": "If she had come, we would have been happy.",
+     "cn": "她当时来了就好了。"
+    }
+   ],
+   "mistake": {
+    "wrong": "If I studied harder, I would pass.",
+    "right": "If I had studied harder, I would have passed.",
+    "why": "过去的虚拟要用 had done。"
+   },
+   "id": 13
+  },
+  {
+   "topic": "虚拟语气",
+   "title": "wish 虚拟",
+   "rule": "wish + 过去式（现在愿望）、wish + had done（过去遗憾）、wish + would（将来希望）。",
+   "formula": "wish + 过去式 / had done / would",
+   "examples": [
+    {
+     "en": "I wish I were taller.",
+     "cn": "我希望自己再高点。"
+    },
+    {
+     "en": "I wish I had studied English earlier.",
+     "cn": "真希望我早点学英语。"
+    }
+   ],
+   "mistake": {
+    "wrong": "I wish I am taller.",
+    "right": "I wish I were taller.",
+    "why": "wish 后接虚拟过去式。"
+   },
+   "id": 14
+  },
+  {
+   "topic": "语态",
+   "title": "被动语态",
+   "rule": "动作承受者作主语：be + 过去分词；时态体现在 be 上。",
+   "formula": "be（各时态）+ 过去分词",
+   "examples": [
+    {
+     "en": "The bridge was built in 2020.",
+     "cn": "这座桥建于 2020 年。"
+    },
+    {
+     "en": "English is spoken all over the world.",
+     "cn": "全世界都说英语。"
+    }
+   ],
+   "mistake": {
+    "wrong": "The window was break by Tom.",
+    "right": "The window was broken by Tom.",
+    "why": "被动用过去分词。"
+   },
+   "id": 15
+  },
+  {
+   "topic": "语态",
+   "title": "情态动词被动",
+   "rule": "情态动词 + be + 过去分词。",
+   "formula": "情态动词 + be + done",
+   "examples": [
+    {
+     "en": "The work must be finished today.",
+     "cn": "这工作今天必须完成。"
+    },
+    {
+     "en": "The room can be cleaned now.",
+     "cn": "房间现在可以打扫了。"
+    }
+   ],
+   "mistake": {
+    "wrong": "The work must be finish today.",
+    "right": "The work must be finished today.",
+    "why": "情态被动：be + done。"
+   },
+   "id": 16
+  },
+  {
+   "topic": "语态",
+   "title": "get 型被动与系表",
+   "rule": "get + done 表突然/意外；be + done 强调状态或动作。",
+   "formula": "get/become + 过去分词",
+   "examples": [
+    {
+     "en": "He got hurt in the game.",
+     "cn": "他在比赛中受伤了。"
+    },
+    {
+     "en": "She was surprised at the news.",
+     "cn": "她对这个消息很惊讶。"
+    }
+   ],
+   "mistake": {
+    "wrong": "He was hurt in the game yesterday. (表动作)",
+    "right": "He got hurt in the game yesterday.",
+    "why": "突然受伤常用 get hurt。"
+   },
+   "id": 17
+  },
+  {
+   "topic": "非谓语",
+   "title": "to do vs doing 作宾语",
+   "rule": "enjoy/finish/practice + doing；want/decide/hope + to do。",
+   "formula": "enjoy/finish + doing · want/decide + to do",
+   "examples": [
+    {
+     "en": "I enjoy reading books.",
+     "cn": "我喜欢读书。"
+    },
+    {
+     "en": "She decided to study abroad.",
+     "cn": "她决定出国留学。"
+    }
+   ],
+   "mistake": {
+    "wrong": "I enjoy to read books.",
+    "right": "I enjoy reading books.",
+    "why": "enjoy 后接 doing。"
+   },
+   "id": 18
+  },
+  {
+   "topic": "非谓语",
+   "title": "感官动词 + 原形/doing",
+   "rule": "see/watch/hear + sb do（全过程）或 sb doing（正在发生）。",
+   "formula": "see/hear/watch + sb do / doing",
+   "examples": [
+    {
+     "en": "I saw him cross the street.",
+     "cn": "我看见他过了马路。"
+    },
+    {
+     "en": "I heard her singing in the room.",
+     "cn": "我听见她在房间里唱歌。"
+    }
+   ],
+   "mistake": {
+    "wrong": "I saw him to cross the street.",
+    "right": "I saw him cross the street.",
+    "why": "感官动词后接原形。"
+   },
+   "id": 19
+  },
+  {
+   "topic": "非谓语",
+   "title": "不定式表目的",
+   "rule": "to do 表示目的，相当于 in order to。",
+   "formula": "to do / in order to + 原形",
+   "examples": [
+    {
+     "en": "He got up early to catch the train.",
+     "cn": "他早起去赶火车。"
+    },
+    {
+     "en": "I study hard to pass the exam.",
+     "cn": "我努力学习为了通过考试。"
+    }
+   ],
+   "mistake": {
+    "wrong": "He got up early for catch the train.",
+    "right": "He got up early to catch the train.",
+    "why": "目的用 to do。"
+   },
+   "id": 20
+  },
+  {
+   "topic": "从句",
+   "title": "定语从句：who/which/that",
+   "rule": "先行词是人用 who/that，物用 which/that；that 可指人也可指物。",
+   "formula": "人 → who/that · 物 → which/that",
+   "examples": [
+    {
+     "en": "The girl who is singing is my sister.",
+     "cn": "正在唱歌的女孩是我妹妹。"
+    },
+    {
+     "en": "The book which I bought is interesting.",
+     "cn": "我买的这本书很有趣。"
+    }
+   ],
+   "mistake": {
+    "wrong": "The girl which is singing is my sister.",
+    "right": "The girl who is singing is my sister.",
+    "why": "人用 who。"
+   },
+   "id": 21
+  },
+  {
+   "topic": "从句",
+   "title": "时间状语从句：when/while/as",
+   "rule": "when 时间点或时间段；while 强调“在…期间”；as 一边…一边。",
+   "formula": "when / while / as + 从句",
+   "examples": [
+    {
+     "en": "When I arrived, he was sleeping.",
+     "cn": "我到的时候他正在睡觉。"
+    },
+    {
+     "en": "While I was reading, she came in.",
+     "cn": "我读书时她进来了。"
+    }
+   ],
+   "mistake": {
+    "wrong": "While I arrived, he was sleeping.",
+    "right": "When I arrived, he was sleeping.",
+    "why": "时间点用 when。"
+   },
+   "id": 22
+  },
+  {
+   "topic": "从句",
+   "title": "原因状语从句：because/since/as",
+   "rule": "because 原因最强，since/as 更委婉，放句首。",
+   "formula": "because / since / as + 从句",
+   "examples": [
+    {
+     "en": "He was late because he missed the bus.",
+     "cn": "他迟到是因为错过了公交。"
+    },
+    {
+     "en": "Since you are busy, I won't disturb you.",
+     "cn": "既然你忙，我就不打扰了。"
+    }
+   ],
+   "mistake": {
+    "wrong": "Because of he was ill, he stayed home.",
+    "right": "Because he was ill, he stayed home.",
+    "why": "because 接从句，because of 接名词。"
+   },
+   "id": 23
+  },
+  {
+   "topic": "从句",
+   "title": "结果状语从句：so...that / such...that",
+   "rule": "so + 形容词/副词 + that；such + 名词 + that。",
+   "formula": "so + adj + that · such + n + that",
+   "examples": [
+    {
+     "en": "It was so hot that we stayed inside.",
+     "cn": "太热了，我们待在室内。"
+    },
+    {
+     "en": "She is such a kind girl that everyone likes her.",
+     "cn": "她这么好，大家都喜欢她。"
+    }
+   ],
+   "mistake": {
+    "wrong": "It was such hot that we stayed inside.",
+    "right": "It was so hot that we stayed inside.",
+    "why": "hot 是形容词，用 so。"
+   },
+   "id": 24
+  },
+  {
+   "topic": "从句",
+   "title": "宾语从句的语序与连接词",
+   "rule": "宾语从句用陈述语序；that/if/疑问词引导。",
+   "formula": "主句 + that/if/疑问词 + 陈述语序",
+   "examples": [
+    {
+     "en": "I think that he is right.",
+     "cn": "我认为他是对的。"
+    },
+    {
+     "en": "Do you know where she lives?",
+     "cn": "你知道她住哪吗？"
+    }
+   ],
+   "mistake": {
+    "wrong": "Do you know where does she live?",
+    "right": "Do you know where she lives?",
+    "why": "宾语从句用陈述语序。"
+   },
+   "id": 25
+  },
+  {
+   "topic": "冠词",
+   "title": "a/an 与 the",
+   "rule": "a/an 表泛指（第一次提到）；the 表特指（双方都知道）。",
+   "formula": "泛指 a/an · 特指 the",
+   "examples": [
+    {
+     "en": "I saw a dog. The dog was black.",
+     "cn": "我看到一条狗，那条狗是黑的。"
+    },
+    {
+     "en": "The sun rises in the east.",
+     "cn": "太阳从东方升起。"
+    }
+   ],
+   "mistake": {
+    "wrong": "I saw a dog. A dog was black.",
+    "right": "I saw a dog. The dog was black.",
+    "why": "第二次提到用 the。"
+   },
+   "id": 26
+  },
+  {
+   "topic": "代词",
+   "title": "反身代词",
+   "rule": "动作回到主语身上用 -self/-selves；by oneself = 独自。",
+   "formula": "单数：myself / yourself / himself / herself / itself / oneself · 复数：ourselves / yourselves / themselves",
+   "examples": [
+    {
+     "en": "She taught herself English.",
+     "cn": "她自学英语。"
+    },
+    {
+     "en": "I did it by myself.",
+     "cn": "我一个人做的。"
+    }
+   ],
+   "mistake": {
+    "wrong": "She taught her English.",
+    "right": "She taught herself English.",
+    "why": "动作回到自己用反身代词。"
+   },
+   "id": 27
+  },
+  {
+   "topic": "限定词",
+   "title": "a few/a little 与 few/little",
+   "rule": "a few 几个（可数）、a little 一点（不可数）；去掉 a 表示“几乎没有”。",
+   "formula": "a few/few + 可数 · a little/little + 不可数",
+   "examples": [
+    {
+     "en": "I have a few friends here.",
+     "cn": "我在这里有几个朋友。"
+    },
+    {
+     "en": "There is little water left.",
+     "cn": "水几乎没了。"
+    }
+   ],
+   "mistake": {
+    "wrong": "I have a little friends here.",
+    "right": "I have a few friends here.",
+    "why": "friends 可数用 a few。"
+   },
+   "id": 28
+  },
+  {
+   "topic": "限定词",
+   "title": "both/either/neither",
+   "rule": "两者都 both、任一 either、都不 neither；neither/either 谓语用单数。",
+   "formula": "both + 复数 · either/neither + 单数",
+   "examples": [
+    {
+     "en": "Both answers are right.",
+     "cn": "两个答案都对。"
+    },
+    {
+     "en": "Neither answer is right.",
+     "cn": "两个答案都不对。"
+    }
+   ],
+   "mistake": {
+    "wrong": "Neither of the answers are correct.",
+    "right": "Neither of the answers is correct.",
+    "why": "neither 谓语用单数。"
+   },
+   "id": 29
+  },
+  {
+   "topic": "限定词",
+   "title": "so 与 such",
+   "rule": "so + 形容词/副词；such + 名词。",
+   "formula": "so + adj/adv · such + n",
+   "examples": [
+    {
+     "en": "The movie is so boring.",
+     "cn": "这电影真无聊。"
+    },
+    {
+     "en": "It is such a boring movie.",
+     "cn": "这是一部这么无聊的电影。"
+    }
+   ],
+   "mistake": {
+    "wrong": "It is so a boring movie.",
+    "right": "It is such a boring movie.",
+    "why": "such a + 形容词 + 名词。"
+   },
+   "id": 30
+  },
+  {
+   "topic": "介词",
+   "title": "时间介词 at/in/on",
+   "rule": "at + 时刻，on + 具体某天，in + 月份/季节/年份/一天中时段。",
+   "formula": "at 6点 · on Monday · in 2026",
+   "examples": [
+    {
+     "en": "I get up at seven.",
+     "cn": "我七点起床。"
+    },
+    {
+     "en": "We met on Monday.",
+     "cn": "我们周一见面。"
+    },
+    {
+     "en": "She was born in 2005.",
+     "cn": "她 2005 年出生。"
+    }
+   ],
+   "mistake": {
+    "wrong": "I get up in seven.",
+    "right": "I get up at seven.",
+    "why": "时刻用 at。"
+   },
+   "id": 31
+  },
+  {
+   "topic": "介词",
+   "title": "地点介词 at/in/on",
+   "rule": "at + 小地点，in + 大范围，on + 表面/在…上。",
+   "formula": "at the door · in the city · on the table",
+   "examples": [
+    {
+     "en": "He is waiting at the door.",
+     "cn": "他在门口等。"
+    },
+    {
+     "en": "They live in Hangzhou.",
+     "cn": "他们住在杭州。"
+    },
+    {
+     "en": "The book is on the desk.",
+     "cn": "书在桌子上。"
+    }
+   ],
+   "mistake": {
+    "wrong": "The book is in the desk.",
+    "right": "The book is on the desk.",
+    "why": "在桌面上用 on。"
+   },
+   "id": 32
+  },
+  {
+   "topic": "介词",
+   "title": "介词短语与动词搭配",
+   "rule": "动词后固定介词要搭配记忆：depend on, listen to, look at, be good at。",
+   "formula": "depend on / listen to / be good at",
+   "examples": [
+    {
+     "en": "It depends on the weather.",
+     "cn": "这取决于天气。"
+    },
+    {
+     "en": "She is good at drawing.",
+     "cn": "她擅长画画。"
+    }
+   ],
+   "mistake": {
+    "wrong": "She is good in drawing.",
+    "right": "She is good at drawing.",
+    "why": "擅长用 be good at。"
+   },
+   "id": 33
+  },
+  {
+   "topic": "连词",
+   "title": "并列连词 and/but/or",
+   "rule": "and 并列，but 转折，or 选择/否则。",
+   "formula": "and 和 · but 但是 · or 或者/否则",
+   "examples": [
+    {
+     "en": "I like tea and coffee.",
+     "cn": "我喜欢茶和咖啡。"
+    },
+    {
+     "en": "He is young but smart.",
+     "cn": "他年轻但聪明。"
+    },
+    {
+     "en": "Hurry up, or you'll be late.",
+     "cn": "快点，否则你会迟到。"
+    }
+   ],
+   "mistake": {
+    "wrong": "He is young and smart? 他年轻但是聪明",
+    "right": "He is young but smart.",
+    "why": "转折用 but。"
+   },
+   "id": 34
+  },
+  {
+   "topic": "连词",
+   "title": "so 表结果 vs because 表原因",
+   "rule": "so 引出结果，because 引出原因；两者不能同时用。",
+   "formula": "原因 because · 结果 so",
+   "examples": [
+    {
+     "en": "It was late, so I went home.",
+     "cn": "太晚了，所以我回家了。"
+    },
+    {
+     "en": "I stayed home because it rained.",
+     "cn": "因为下雨，我待在家。"
+    }
+   ],
+   "mistake": {
+    "wrong": "Because it rained, so I stayed home.",
+    "right": "Because it rained, I stayed home.",
+    "why": "because 与 so 不并用。"
+   },
+   "id": 35
+  },
+  {
+   "topic": "疑问句",
+   "title": "反意疑问句",
+   "rule": "前肯后否、前否后肯；用 be/助动词/情态动词 + 人称代词。",
+   "formula": "肯定句, 否定附加? · 否定句, 肯定附加?",
+   "examples": [
+    {
+     "en": "You are a student, aren't you?",
+     "cn": "你是学生，对吗？"
+    },
+    {
+     "en": "She can't swim, can she?",
+     "cn": "她不会游泳，对吗？"
+    }
+   ],
+   "mistake": {
+    "wrong": "You are a student, are you?",
+    "right": "You are a student, aren't you?",
+    "why": "前肯后否。"
+   },
+   "id": 36
+  },
+  {
+   "topic": "疑问句",
+   "title": "间接问句",
+   "rule": "Could you tell me / Do you know + 陈述语序。",
+   "formula": "Could you tell me + 陈述语序",
+   "examples": [
+    {
+     "en": "Could you tell me where the station is?",
+     "cn": "你能告诉我车站在哪吗？"
+    },
+    {
+     "en": "Do you know what time it is?",
+     "cn": "你知道现在几点吗？"
+    }
+   ],
+   "mistake": {
+    "wrong": "Could you tell me where is the station?",
+    "right": "Could you tell me where the station is?",
+    "why": "间接问句用陈述语序。"
+   },
+   "id": 37
+  },
+  {
+   "topic": "间接引语",
+   "title": "转述三变",
+   "rule": "人称变、时态退一格、时间地点词变。",
+   "formula": "said that + 宾语从句（时态退格）",
+   "examples": [
+    {
+     "en": "He said he was busy.",
+     "cn": "他说他很忙。"
+    },
+    {
+     "en": "She said she would come the next day.",
+     "cn": "她说她第二天会来。"
+    }
+   ],
+   "mistake": {
+    "wrong": "He said me that he was busy.",
+    "right": "He told me that he was busy.",
+    "why": "say 不接人，接人用 tell。"
+   },
+   "id": 38
+  },
+  {
+   "topic": "特殊句式",
+   "title": "There be 就近原则",
+   "rule": "there be 的 be 由最近的名词单复数决定。",
+   "formula": "There is/are + 名词 + 地点",
+   "examples": [
+    {
+     "en": "There is a pen and two books on the desk.",
+     "cn": "桌上有一支笔和两本书。"
+    },
+    {
+     "en": "There are many students in the hall.",
+     "cn": "大厅里有很多学生。"
+    }
+   ],
+   "mistake": {
+    "wrong": "There have a garden behind the house.",
+    "right": "There is a garden behind the house.",
+    "why": "存在用 there be。"
+   },
+   "id": 39
+  },
+  {
+   "topic": "特殊句式",
+   "title": "感叹句",
+   "rule": "What + 名词 / How + 形容词或副词。",
+   "formula": "What a/an + adj + n! · How + adj/adv!",
+   "examples": [
+    {
+     "en": "What a beautiful girl she is!",
+     "cn": "她真漂亮啊！"
+    },
+    {
+     "en": "How fast he runs!",
+     "cn": "他跑得真快啊！"
+    }
+   ],
+   "mistake": {
+    "wrong": "How a beautiful girl she is!",
+    "right": "What a beautiful girl she is!",
+    "why": "有名词用 What。"
+   },
+   "id": 40
+  },
+  {
+   "topic": "特殊句式",
+   "title": "So/Neither 简短回应",
+   "rule": "“我也”So + 助动词 + 主语；“我也不”Neither + 助动词 + 主语。",
+   "formula": "So + 助动词 + 主语 · Neither + 助动词 + 主语",
+   "examples": [
+    {
+     "en": "I like music. So does she.",
+     "cn": "我喜欢音乐，她也喜欢。"
+    },
+    {
+     "en": "I don't smoke. Neither does he.",
+     "cn": "我不抽烟，他也不抽。"
+    }
+   ],
+   "mistake": {
+    "wrong": "I am a student. So I am.",
+    "right": "I am a student. So am I.",
+    "why": "“我也是”要倒装。"
+   },
+   "id": 41
+  },
+  {
+   "topic": "主谓一致",
+   "title": "就近/就远原则",
+   "rule": "there be 就近；not only...but also 就近；with/together with 就远（跟主语走）。",
+   "formula": "A with B + 谓语跟 A · there be + 就近",
+   "examples": [
+    {
+     "en": "The teacher with his students is in the classroom.",
+     "cn": "老师和学生们在教室里。"
+    },
+    {
+     "en": "There is a book and two pens on the desk.",
+     "cn": "桌上有一支笔和两本书。"
+    }
+   ],
+   "mistake": {
+    "wrong": "The teacher with his students are in the classroom.",
+    "right": "The teacher with his students is in the classroom.",
+    "why": "with 结构就远原则，谓语跟主语 teacher。"
+   },
+   "id": 42
+  },
+  {
+   "topic": "主谓一致",
+   "title": "主谓一致三原则",
+   "rule": "语法一致（主语单数谓语单数）、意义一致（集合名词）、就近一致（there be）。",
+   "formula": "单数主语 + 单数谓语 · 复数主语 + 复数谓语",
+   "examples": [
+    {
+     "en": "Everyone is ready.",
+     "cn": "每个人都准备好了。"
+    },
+    {
+     "en": "The news is good.",
+     "cn": "这个消息是好的。"
+    }
+   ],
+   "mistake": {
+    "wrong": "Everyone are ready.",
+    "right": "Everyone is ready.",
+    "why": "everyone 谓语用单数。"
+   },
+   "id": 43
+  },
+  {
+   "id": 44,
+   "topic": "限定词",
+   "title": "many / much / more / most",
+   "rule": "many + 可数复数；much + 不可数；more = 更多（比较级）；most = 最多（最高级）。more/most 可数不可数通吃。",
+   "formula": "many+可数 · much+不可数 · more+可数/不可数 · most+可数/不可数",
+   "examples": [
+    {
+     "en": "There are many students in the hall.",
+     "cn": "大厅里有很多学生。",
+     "hl": [
+      "many"
+     ],
+     "note": "students 可数 → many"
+    },
+    {
+     "en": "There isn't much milk left.",
+     "cn": "剩下的牛奶不多了。",
+     "hl": [
+      "much"
+     ],
+     "note": "milk 不可数 → much"
+    },
+    {
+     "en": "He needs more money than before.",
+     "cn": "他比以前需要更多钱。",
+     "hl": [
+      "more"
+     ],
+     "note": "than 表'更' → more"
+    },
+    {
+     "en": "This is the most interesting book.",
+     "cn": "这是最有趣的书。",
+     "hl": [
+      "most"
+     ],
+     "note": "表'最' → most"
+    }
+   ],
+   "mistake": {
+    "wrong": "I have much books.",
+    "right": "I have many books.",
+    "why": "books 可数，用 many；much 修饰不可数。"
+   }
+  }
+ ]
+}

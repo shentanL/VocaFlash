@@ -1,0 +1,47 @@
+[
+ {
+  "line": "Up above scrams",
+  "key": "Phineas and Ferb/Season 4/S04E26-E27",
+  "start": 413.28,
+  "end": 414.24,
+  "reason": "no_speech",
+  "retranscribed": "",
+  "word": "above"
+ },
+ {
+  "line": "We are brains abroad",
+  "key": "Phineas and Ferb/Season 3/S03E59",
+  "start": 750.09,
+  "end": 751.09,
+  "reason": "no_speech",
+  "retranscribed": "",
+  "word": "abroad"
+ },
+ {
+  "line": "We fell in his ability",
+  "key": "Phineas and Ferb/Season 1/S01E26-E27",
+  "start": 631.58,
+  "end": 632.58,
+  "reason": "mismatch jac=0.00",
+  "retranscribed": "Give up!",
+  "word": "ability"
+ },
+ {
+  "line": "About 300 dollars.",
+  "key": "adventure_time/AT_S01E13",
+  "start": 539.96,
+  "end": 541.51,
+  "reason": "mismatch jac=0.00",
+  "retranscribed": "Thank you for watching.",
+  "word": "about"
+ },
+ {
+  "line": "Isn't even able?",
+  "key": "Phineas and Ferb/Season 3/S03E05-E06",
+  "start": 1233.04,
+  "end": 1233.84,
+  "reason": "mismatch jac=0.15",
+  "retranscribed": "And do of it isn't even Apple. Well technically it is English food.",
+  "word": "able"
+ }
+]

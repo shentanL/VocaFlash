@@ -1,0 +1,4 @@
+﻿import subprocess
+node = r"C:\Users\superhacker\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe"
+r = subprocess.run([node, "--check", "backend/frontend/assets/index.js"], capture_output=True, text=True, encoding="utf-8")
+print("index.js:", "OK" if r.returncode == 0 else r.stderr.strip()[:300])

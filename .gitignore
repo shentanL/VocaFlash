@@ -1,0 +1,83 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 数据（首次启动自动生成/导入）
+*.db
+*.sqlite3
+audio_cache/
+
+# 构建产物
+dist/
+build/
+*.spec
+
+# 临时调试音频
+*.wav
+
+# 词库构建临时源文件（可重新下载）
+backend/scripts/tmp/
+
+# 错题照片
+backend/uploads/
+
+# 环境变量（API Key，勿入库）
+backend/.env
+
+# 美漫视频素材（用户本地，不入库）与截取片段
+backend/cartoon_videos/
+backend/media_clips/
+backend/media_audio/
+# Playwright 浏览器测试快照
+.playwright-cli/
+
+
+# 课程视频下载（本地大文件，不入库）
+media_clips/
+
+# ===== 2026-11-04 4C 基线新增（只追加，不覆盖原有规则）=====
+# 环境变量与密钥（全局，不只 backend）
+.env
+.env.*
+*.pem
+*.key
+*_rsa
+id_ed25519*
+
+# SQLite 运行时文件与历史备份（*.db 已覆盖主文件）
+*.db-wal
+*.db-shm
+*.db-journal
+*.db.bak*
+*.sqlite3-*
+*.db3
+
+# 4C 迁移中间产物（副本库、审阅输出）
+migrations/_work/
+
+# 外部解压副本与交接包（不入库，避免冒充正式源码）
+_export_image_pipeline/
+VocaFlash-配图工程.zip
+*.zip
+
+# 大规模图片资产（390 MB，10,399 张）
+backend/static/wordimg/
+
+# 派生大文件与运行缓存
+backend/tmp/
+.cache/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/
+*.log
+
+# 历史数据快照与旧备份（保留在磁盘，不入库）
+backend/app/data/backup_vocab/
+*.bak
+*.bak_*
+# 根目录开发截图（保留在磁盘，不入库）
+/shots_*.png
+/_*.png

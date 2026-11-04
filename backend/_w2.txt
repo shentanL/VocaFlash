@@ -1,0 +1,5 @@
+word ids: [35319, 35320]
+weak start: 325 cards: 2
+answer 35319 -> True done False next 35320
+answer 35320 -> True done True next None
+finish: {'total': 2, 'correct': 2, 'wrong': 0, 'new_learned': 0}

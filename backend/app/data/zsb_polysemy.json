@@ -1,0 +1,1367 @@
+[
+ {
+  "word": "address",
+  "common": "地址",
+  "uncommon": "v. 解决(问题)；向…致辞",
+  "example": "The government promised to address the housing problem as soon as possible.",
+  "example_cn": "政府承诺尽快解决住房问题。"
+ },
+ {
+  "word": "course",
+  "common": "课程",
+  "uncommon": "n. 过程；航向；of course 当然",
+  "example": "In the course of the meeting, he changed his mind.",
+  "example_cn": "在会议过程中，他改变了主意。"
+ },
+ {
+  "word": "spring",
+  "common": "春天",
+  "uncommon": "n. 泉水；弹簧；v. 突然出现；跳起",
+  "example": "The spring broke and the door wouldn't close.",
+  "example_cn": "弹簧断了，门关不上了。"
+ },
+ {
+  "word": "mean",
+  "common": "意思是",
+  "uncommon": "adj. 吝啬的；平均的；n. 平均值；手段",
+  "example": "Don't be so mean to your little sister.",
+  "example_cn": "别对你妹妹那么刻薄。"
+ },
+ {
+  "word": "present",
+  "common": "现在；礼物",
+  "uncommon": "adj. 出席的；v. 呈现；赠送",
+  "example": "All the students were present at the meeting.",
+  "example_cn": "所有学生都出席了会议。"
+ },
+ {
+  "word": "subject",
+  "common": "科目；主题",
+  "uncommon": "v. 使遭受；adj. 易受…影响的；n. 主语",
+  "example": "The plan is subject to the manager's approval.",
+  "example_cn": "该计划需经经理批准。"
+ },
+ {
+  "word": "bank",
+  "common": "银行",
+  "uncommon": "n. 河岸；堤",
+  "example": "They had a picnic on the bank of the river.",
+  "example_cn": "他们在河岸上野餐。"
+ },
+ {
+  "word": "fine",
+  "common": "好的",
+  "uncommon": "adj. 精细的；晴朗的；n./v. 罚款",
+  "example": "He was fined 200 yuan for speeding.",
+  "example_cn": "他因超速被罚款200元。"
+ },
+ {
+  "word": "miss",
+  "common": "想念；小姐",
+  "uncommon": "v. 错过；漏掉；未击中",
+  "example": "Hurry up, or we'll miss the last bus.",
+  "example_cn": "快点，否则我们会错过末班车。"
+ },
+ {
+  "word": "party",
+  "common": "聚会",
+  "uncommon": "n. 政党；一方；当事人",
+  "example": "Both parties agreed to sign the contract.",
+  "example_cn": "双方同意签订合同。"
+ },
+ {
+  "word": "run",
+  "common": "跑",
+  "uncommon": "v. 经营；管理；竞选；运转",
+  "example": "She runs a small coffee shop near the school.",
+  "example_cn": "她在学校附近经营一家小咖啡店。"
+ },
+ {
+  "word": "stand",
+  "common": "站立",
+  "uncommon": "v. 忍受；n. 摊位；看台",
+  "example": "I can't stand the noise in the city.",
+  "example_cn": "我无法忍受城市的噪音。"
+ },
+ {
+  "word": "book",
+  "common": "书",
+  "uncommon": "v. 预订；预约",
+  "example": "I'd like to book a room for two nights.",
+  "example_cn": "我想预订一间住两晚的房间。"
+ },
+ {
+  "word": "head",
+  "common": "头",
+  "uncommon": "v. 朝…方向去；主管；n. 负责人",
+  "example": "Where are you heading this weekend?",
+  "example_cn": "这个周末你打算去哪儿？"
+ },
+ {
+  "word": "leave",
+  "common": "离开",
+  "uncommon": "n. 假期；准许；v. 留下；遗忘",
+  "example": "She asked for a week's leave to visit her parents.",
+  "example_cn": "她请了一周的假去看望父母。"
+ },
+ {
+  "word": "match",
+  "common": "比赛",
+  "uncommon": "v. 匹配；相配；n. 火柴",
+  "example": "Her clothes match her shoes perfectly.",
+  "example_cn": "她的衣服和鞋子非常相配。"
+ },
+ {
+  "word": "ring",
+  "common": "戒指；铃声",
+  "uncommon": "v. 打电话；包围；n. 环形物",
+  "example": "I'll ring you as soon as I get home.",
+  "example_cn": "我一到家就给你打电话。"
+ },
+ {
+  "word": "watch",
+  "common": "观看",
+  "uncommon": "v. 当心；监视；n. 手表",
+  "example": "Watch out! There's a car coming.",
+  "example_cn": "小心！有辆车开过来了。"
+ },
+ {
+  "word": "change",
+  "common": "改变",
+  "uncommon": "n. 零钱；找头",
+  "example": "Here is your change, sir.",
+  "example_cn": "先生，这是找您的零钱。"
+ },
+ {
+  "word": "play",
+  "common": "玩",
+  "uncommon": "n. 戏剧；剧本；v. 播放；扮演",
+  "example": "Shakespeare wrote many famous plays.",
+  "example_cn": "莎士比亚写了许多著名的戏剧。"
+ },
+ {
+  "word": "right",
+  "common": "右边；正确的",
+  "uncommon": "n. 权利；adv. 正好；立即",
+  "example": "Everyone has the right to express their opinions.",
+  "example_cn": "每个人都有表达意见的权利。"
+ },
+ {
+  "word": "order",
+  "common": "命令",
+  "uncommon": "v. 订购；点菜；n. 顺序；秩序",
+  "example": "May I take your order now?",
+  "example_cn": "现在可以为您点餐了吗？"
+ },
+ {
+  "word": "light",
+  "common": "光",
+  "uncommon": "adj. 轻的；浅色的；v. 点燃；n. 灯",
+  "example": "This bag is very light to carry.",
+  "example_cn": "这个包很轻，方便携带。"
+ },
+ {
+  "word": "sound",
+  "common": "声音",
+  "uncommon": "v. 听起来；adj. 健全的；合理的",
+  "example": "That sounds like a great idea.",
+  "example_cn": "那听起来是个好主意。"
+ },
+ {
+  "word": "ground",
+  "common": "地面",
+  "uncommon": "n. 理由；根据；场地；v. 使停飞",
+  "example": "There is no ground for your complaint.",
+  "example_cn": "你的投诉没有依据。"
+ },
+ {
+  "word": "cross",
+  "common": "穿过",
+  "uncommon": "adj. 生气的；n. 十字架；v. 交叉",
+  "example": "Don't be cross with me; it was an accident.",
+  "example_cn": "别生我的气，那是意外。"
+ },
+ {
+  "word": "rest",
+  "common": "休息",
+  "uncommon": "n. 其余；剩余部分；v. 依靠；放置",
+  "example": "The rest of the team arrived late.",
+  "example_cn": "团队其余的人迟到了。"
+ },
+ {
+  "word": "still",
+  "common": "仍然",
+  "uncommon": "adj. 静止的；adv. 还；然而",
+  "example": "Keep still while I take the photo.",
+  "example_cn": "我拍照的时候你别动。"
+ },
+ {
+  "word": "even",
+  "common": "甚至",
+  "uncommon": "adj. 平坦的；偶数的；v. 使相等",
+  "example": "The score is even at 2-2.",
+  "example_cn": "比分是2比2平。"
+ },
+ {
+  "word": "just",
+  "common": "只是",
+  "uncommon": "adj. 公正的；正义的",
+  "example": "A just society treats everyone fairly.",
+  "example_cn": "公正的社会公平对待每个人。"
+ },
+ {
+  "word": "back",
+  "common": "后面",
+  "uncommon": "n. 背部；v. 支持；倒退；adj. 过期的",
+  "example": "I'll back you up whatever happens.",
+  "example_cn": "无论发生什么我都支持你。"
+ },
+ {
+  "word": "down",
+  "common": "向下",
+  "uncommon": "adj. 沮丧的；n. 下降；v. 击倒",
+  "example": "He's been feeling down since he lost his job.",
+  "example_cn": "自从失业后他一直情绪低落。"
+ },
+ {
+  "word": "over",
+  "common": "在…上方",
+  "uncommon": "adj. 结束的；adv. 超过；v. 跳过",
+  "example": "The game is over; let's go home.",
+  "example_cn": "比赛结束了，我们回家吧。"
+ },
+ {
+  "word": "hard",
+  "common": "困难的；努力地",
+  "uncommon": "adj. 硬的；严厉的；adv. 猛烈地",
+  "example": "The ice is hard enough to walk on.",
+  "example_cn": "冰够硬，可以走在上面。"
+ },
+ {
+  "word": "last",
+  "common": "最后的",
+  "uncommon": "v. 持续；够用；n. 上一个",
+  "example": "How long will the meeting last?",
+  "example_cn": "会议要持续多久？"
+ },
+ {
+  "word": "minute",
+  "common": "分钟",
+  "uncommon": "adj. 微小的；细致的",
+  "example": "The differences are minute and hard to notice.",
+  "example_cn": "这些差异很微小，很难察觉。"
+ },
+ {
+  "word": "second",
+  "common": "第二",
+  "uncommon": "n. 秒；v. 附议；支持",
+  "example": "Could you wait a second, please?",
+  "example_cn": "请稍等一下。"
+ },
+ {
+  "word": "date",
+  "common": "日期",
+  "uncommon": "n. 约会；枣；v. 注明日期",
+  "example": "They've been dating for two years.",
+  "example_cn": "他们已经约会两年了。"
+ },
+ {
+  "word": "bill",
+  "common": "账单",
+  "uncommon": "n. 法案；钞票；v. 开账单",
+  "example": "The bill was passed by the parliament.",
+  "example_cn": "该法案已获议会通过。"
+ },
+ {
+  "word": "note",
+  "common": "笔记",
+  "uncommon": "n. 音符；纸币；v. 注意；记录",
+  "example": "Please note that the office will close early tomorrow.",
+  "example_cn": "请注意，办公室明天提前关门。"
+ },
+ {
+  "word": "page",
+  "common": "页",
+  "uncommon": "n. 侍者；男侍从",
+  "example": "He worked as a page in a big hotel.",
+  "example_cn": "他曾在一家大酒店做侍者。"
+ },
+ {
+  "word": "story",
+  "common": "故事",
+  "uncommon": "n. 楼层（=storey）；报道",
+  "example": "The building has five stories.",
+  "example_cn": "这座楼有五层。"
+ },
+ {
+  "word": "capital",
+  "common": "首都",
+  "uncommon": "n. 资本；大写字母；adj. 主要的",
+  "example": "We need more capital to expand the business.",
+  "example_cn": "我们需要更多资金来扩大业务。"
+ },
+ {
+  "word": "interest",
+  "common": "兴趣",
+  "uncommon": "n. 利息；利益；股份",
+  "example": "The bank pays 3% interest on savings.",
+  "example_cn": "银行对存款支付3%的利息。"
+ },
+ {
+  "word": "record",
+  "common": "记录",
+  "uncommon": "n. 唱片；v. 录制；创纪录的",
+  "example": "The band just released a new record.",
+  "example_cn": "乐队刚发行了一张新唱片。"
+ },
+ {
+  "word": "object",
+  "common": "物体；目标",
+  "uncommon": "v. 反对；n. 宾语",
+  "example": "Many people object to the new policy.",
+  "example_cn": "许多人反对这项新政策。"
+ },
+ {
+  "word": "produce",
+  "common": "生产",
+  "uncommon": "n. 农产品；v. 出示；产生",
+  "example": "The market sells fresh local produce.",
+  "example_cn": "这个市场出售当地的新鲜农产品。"
+ },
+ {
+  "word": "progress",
+  "common": "进步",
+  "uncommon": "n./v. 进展；行进",
+  "example": "Work on the bridge is progressing slowly.",
+  "example_cn": "桥梁工程进展缓慢。"
+ },
+ {
+  "word": "project",
+  "common": "项目",
+  "uncommon": "v. 投射；预测；突出",
+  "example": "The wall projects three metres beyond the roof.",
+  "example_cn": "这面墙伸出屋顶三米。"
+ },
+ {
+  "word": "transport",
+  "common": "运输",
+  "uncommon": "n. 交通工具；v. 运输",
+  "example": "My transport to work is a bicycle.",
+  "example_cn": "我上班的交通工具是自行车。"
+ },
+ {
+  "word": "desert",
+  "common": "沙漠",
+  "uncommon": "v. 抛弃；擅离(职守)",
+  "example": "He deserted his family and went abroad.",
+  "example_cn": "他抛弃了家人去了国外。"
+ },
+ {
+  "word": "content",
+  "common": "内容；目录",
+  "uncommon": "adj. 满足的；v. 使满足",
+  "example": "He seems content with his simple life.",
+  "example_cn": "他似乎满足于自己简单的生活。"
+ },
+ {
+  "word": "conduct",
+  "common": "行为；v. 进行",
+  "uncommon": "v. 指挥；传导；带领",
+  "example": "Copper conducts electricity very well.",
+  "example_cn": "铜的导电性能非常好。"
+ },
+ {
+  "word": "contract",
+  "common": "合同",
+  "uncommon": "v. 收缩；感染",
+  "example": "Metal contracts when it gets cold.",
+  "example_cn": "金属遇冷会收缩。"
+ },
+ {
+  "word": "increase",
+  "common": "增加",
+  "uncommon": "n./v. 增加(重音不同)",
+  "example": "Prices continue to increase this year.",
+  "example_cn": "今年物价持续上涨。"
+ },
+ {
+  "word": "decrease",
+  "common": "减少",
+  "uncommon": "n./v. 减少",
+  "example": "The number of visitors decreased sharply.",
+  "example_cn": "游客数量急剧减少。"
+ },
+ {
+  "word": "permit",
+  "common": "允许",
+  "uncommon": "n. 许可证；执照",
+  "example": "You need a permit to fish here.",
+  "example_cn": "在这里钓鱼需要许可证。"
+ },
+ {
+  "word": "refuse",
+  "common": "拒绝",
+  "uncommon": "n. 垃圾；废物",
+  "example": "Please put the refuse in the bin.",
+  "example_cn": "请把垃圾放进垃圾桶。"
+ },
+ {
+  "word": "separate",
+  "common": "分开",
+  "uncommon": "adj. 分开的；各自的",
+  "example": "They slept in separate rooms.",
+  "example_cn": "他们睡在各自的房间。"
+ },
+ {
+  "word": "appropriate",
+  "common": "合适的",
+  "uncommon": "v. 挪用；拨出(款项)",
+  "example": "He was accused of appropriating public funds.",
+  "example_cn": "他被指控挪用公款。"
+ },
+ {
+  "word": "intimate",
+  "common": "亲密的",
+  "uncommon": "v. 暗示；透露",
+  "example": "She intimated that she would resign.",
+  "example_cn": "她暗示自己将辞职。"
+ },
+ {
+  "word": "moderate",
+  "common": "适度的",
+  "uncommon": "v. 主持(会议)；缓和",
+  "example": "She moderated the panel discussion.",
+  "example_cn": "她主持了小组讨论。"
+ },
+ {
+  "word": "frequent",
+  "common": "频繁的",
+  "uncommon": "v. 常去；常光顾",
+  "example": "He frequents that coffee shop every morning.",
+  "example_cn": "他每天早上都去那家咖啡店。"
+ },
+ {
+  "word": "graduate",
+  "common": "毕业",
+  "uncommon": "n. 毕业生；v. 使…毕业",
+  "example": "She is a graduate of Zhejiang University.",
+  "example_cn": "她是浙江大学的毕业生。"
+ },
+ {
+  "word": "import",
+  "common": "进口",
+  "uncommon": "n. 进口商品；重要性",
+  "example": "The import of food has increased greatly.",
+  "example_cn": "食品进口大幅增加。"
+ },
+ {
+  "word": "export",
+  "common": "出口",
+  "uncommon": "n. 出口商品",
+  "example": "Tea is one of China's main exports.",
+  "example_cn": "茶叶是中国的主要出口商品之一。"
+ },
+ {
+  "word": "suspect",
+  "common": "怀疑",
+  "uncommon": "n. 嫌疑犯；adj. 可疑的",
+  "example": "The police arrested two suspects.",
+  "example_cn": "警方逮捕了两名嫌疑人。"
+ },
+ {
+  "word": "perfect",
+  "common": "完美的",
+  "uncommon": "v. 使完美；完善",
+  "example": "She spent years perfecting her English.",
+  "example_cn": "她花了多年时间完善自己的英语。"
+ },
+ {
+  "word": "wind",
+  "common": "风",
+  "uncommon": "v. 缠绕；上发条；蜿蜒",
+  "example": "You need to wind the clock once a week.",
+  "example_cn": "你需要每周给钟上一次发条。"
+ },
+ {
+  "word": "wound",
+  "common": "伤口",
+  "uncommon": "v. 受伤(wind/win 过去式)",
+  "example": "Two soldiers were wounded in the battle.",
+  "example_cn": "两名士兵在战斗中受伤。"
+ },
+ {
+  "word": "bow",
+  "common": "鞠躬",
+  "uncommon": "n. 弓；蝴蝶结；船头",
+  "example": "She tied the ribbon in a bow.",
+  "example_cn": "她把丝带打成一个蝴蝶结。"
+ },
+ {
+  "word": "tear",
+  "common": "眼泪",
+  "uncommon": "v. 撕；撕破",
+  "example": "Don't tear the page out of the book.",
+  "example_cn": "别把书页撕下来。"
+ },
+ {
+  "word": "row",
+  "common": "行；排",
+  "uncommon": "v. 划船；争吵；n. 争吵",
+  "example": "They had a row about money.",
+  "example_cn": "他们为钱吵了一架。"
+ },
+ {
+  "word": "live",
+  "common": "生活；居住",
+  "uncommon": "adj. 现场直播的；活的",
+  "example": "The concert will be broadcast live.",
+  "example_cn": "音乐会将现场直播。"
+ },
+ {
+  "word": "close",
+  "common": "关闭",
+  "uncommon": "adj. 接近的；亲密的；adv. 紧密地",
+  "example": "They are close friends since childhood.",
+  "example_cn": "他们从小就是亲密的朋友。"
+ },
+ {
+  "word": "lead",
+  "common": "领导",
+  "uncommon": "n. 铅；v. 导致；通向",
+  "example": "This road leads to the railway station.",
+  "example_cn": "这条路通向火车站。"
+ },
+ {
+  "word": "house",
+  "common": "房子",
+  "uncommon": "v. 容纳；收藏；留宿",
+  "example": "The library houses over a million books.",
+  "example_cn": "这座图书馆藏书超过一百万册。"
+ },
+ {
+  "word": "use",
+  "common": "使用",
+  "uncommon": "n. 用途；效用",
+  "example": "This machine has many uses.",
+  "example_cn": "这台机器有很多用途。"
+ },
+ {
+  "word": "excuse",
+  "common": "原谅",
+  "uncommon": "n. 借口；理由",
+  "example": "There is no excuse for being late.",
+  "example_cn": "迟到没有任何借口。"
+ },
+ {
+  "word": "water",
+  "common": "水",
+  "uncommon": "v. 浇水；给…加水",
+  "example": "Remember to water the plants every day.",
+  "example_cn": "记得每天给植物浇水。"
+ },
+ {
+  "word": "answer",
+  "common": "回答",
+  "uncommon": "v. 负责；符合；n. 答案",
+  "example": "He has to answer for his mistakes.",
+  "example_cn": "他必须为自己的错误负责。"
+ },
+ {
+  "word": "arm",
+  "common": "手臂",
+  "uncommon": "v. 武装；配备",
+  "example": "The soldiers were armed with guns.",
+  "example_cn": "士兵们配备了枪支。"
+ },
+ {
+  "word": "air",
+  "common": "空气",
+  "uncommon": "v. 晾干；播出；n. 气氛",
+  "example": "The program will air on Friday night.",
+  "example_cn": "这个节目将在周五晚上播出。"
+ },
+ {
+  "word": "face",
+  "common": "脸",
+  "uncommon": "v. 面对；面临；朝向",
+  "example": "We must face the difficulties bravely.",
+  "example_cn": "我们必须勇敢面对困难。"
+ },
+ {
+  "word": "hand",
+  "common": "手",
+  "uncommon": "v. 递交；交给",
+  "example": "Please hand in your homework on time.",
+  "example_cn": "请按时交作业。"
+ },
+ {
+  "word": "foot",
+  "common": "脚",
+  "uncommon": "n. 英尺；底部",
+  "example": "The mountain is about 3000 feet high.",
+  "example_cn": "这座山大约有3000英尺高。"
+ },
+ {
+  "word": "eye",
+  "common": "眼睛",
+  "uncommon": "v. 注视；审视",
+  "example": "She eyed the stranger suspiciously.",
+  "example_cn": "她怀疑地打量着陌生人。"
+ },
+ {
+  "word": "nose",
+  "common": "鼻子",
+  "uncommon": "v. 嗅；探听",
+  "example": "The dog nosed around the room.",
+  "example_cn": "狗在房间里到处嗅。"
+ },
+ {
+  "word": "mouth",
+  "common": "嘴",
+  "uncommon": "n. 河口；入口；v. 不出声地说",
+  "example": "The city lies at the mouth of the river.",
+  "example_cn": "这座城市位于河口。"
+ },
+ {
+  "word": "ear",
+  "common": "耳朵",
+  "uncommon": "n. 穗；听力；v. 抽穗",
+  "example": "The corn is in the ear.",
+  "example_cn": "玉米正在抽穗。"
+ },
+ {
+  "word": "plant",
+  "common": "植物",
+  "uncommon": "v. 种植；安插",
+  "example": "We planted trees along the road.",
+  "example_cn": "我们沿路种了树。"
+ },
+ {
+  "word": "train",
+  "common": "火车",
+  "uncommon": "v. 训练；培训；n. 队列",
+  "example": "She trained hard for the marathon.",
+  "example_cn": "她为马拉松刻苦训练。"
+ },
+ {
+  "word": "degree",
+  "common": "程度；学位",
+  "uncommon": "n. 度数；等级",
+  "example": "Water boils at 100 degrees Celsius.",
+  "example_cn": "水在100摄氏度时沸腾。"
+ },
+ {
+  "word": "figure",
+  "common": "数字；人物",
+  "uncommon": "v. 认为；计算；n. 身材",
+  "example": "I figure he will arrive on time.",
+  "example_cn": "我认为他会准时到达。"
+ },
+ {
+  "word": "draw",
+  "common": "画",
+  "uncommon": "v. 吸引；抽出；平局；n. 抽签",
+  "example": "The match ended in a draw.",
+  "example_cn": "比赛以平局结束。"
+ },
+ {
+  "word": "dress",
+  "common": "连衣裙",
+  "uncommon": "v. 给…穿衣；包扎(伤口)",
+  "example": "The nurse dressed his wound carefully.",
+  "example_cn": "护士小心地包扎了他的伤口。"
+ },
+ {
+  "word": "drive",
+  "common": "驾驶",
+  "uncommon": "v. 迫使；驱动；n. 干劲",
+  "example": "Failure drove him to work harder.",
+  "example_cn": "失败促使他更加努力。"
+ },
+ {
+  "word": "drop",
+  "common": "落下",
+  "uncommon": "v. 放弃；滴；n. 下降；水滴",
+  "example": "Let's drop the subject and move on.",
+  "example_cn": "我们别再谈这个话题了。"
+ },
+ {
+  "word": "fall",
+  "common": "落下",
+  "uncommon": "v. 倒塌；下降；n. 秋天",
+  "example": "Leaves fall from the trees in autumn.",
+  "example_cn": "秋天树叶从树上落下。"
+ },
+ {
+  "word": "feel",
+  "common": "感觉",
+  "uncommon": "v. 触摸；摸索；认为",
+  "example": "Feel how smooth the silk is.",
+  "example_cn": "摸摸这丝绸有多光滑。"
+ },
+ {
+  "word": "fill",
+  "common": "装满",
+  "uncommon": "v. 任职；填补；n. 足够",
+  "example": "She was chosen to fill the vacant position.",
+  "example_cn": "她被选中填补这个空缺职位。"
+ },
+ {
+  "word": "finish",
+  "common": "完成",
+  "uncommon": "n. 最后阶段；抛光",
+  "example": "The two runners were close at the finish.",
+  "example_cn": "两名选手在终点时非常接近。"
+ },
+ {
+  "word": "fix",
+  "common": "修理",
+  "uncommon": "v. 固定；确定；安排；n. 困境",
+  "example": "Let's fix a date for the meeting.",
+  "example_cn": "我们定个会议日期吧。"
+ },
+ {
+  "word": "fly",
+  "common": "飞",
+  "uncommon": "n. 苍蝇；v. 驾驶(飞机)；飞逝",
+  "example": "There is a fly in the soup.",
+  "example_cn": "汤里有一只苍蝇。"
+ },
+ {
+  "word": "form",
+  "common": "形式",
+  "uncommon": "v. 形成；组成；n. 表格",
+  "example": "Please fill in this application form.",
+  "example_cn": "请填写这份申请表。"
+ },
+ {
+  "word": "free",
+  "common": "自由的",
+  "uncommon": "adj. 免费的；空闲的；v. 释放",
+  "example": "The museum is free on Mondays.",
+  "example_cn": "博物馆周一免费开放。"
+ },
+ {
+  "word": "full",
+  "common": "满的",
+  "uncommon": "adj. 吃饱的；完全的；n. 全部",
+  "example": "I'm full; I can't eat any more.",
+  "example_cn": "我吃饱了，再也吃不下了。"
+ },
+ {
+  "word": "general",
+  "common": "一般的",
+  "uncommon": "n. 将军；adj. 总的",
+  "example": "The general ordered his men to advance.",
+  "example_cn": "将军命令士兵前进。"
+ },
+ {
+  "word": "gold",
+  "common": "金子",
+  "uncommon": "adj. 金色的；n. 金牌",
+  "example": "She won gold in the 100-metre race.",
+  "example_cn": "她在100米比赛中夺得金牌。"
+ },
+ {
+  "word": "good",
+  "common": "好的",
+  "uncommon": "n. 好处；goods 商品",
+  "example": "Exercise does you good.",
+  "example_cn": "锻炼对你有好处。"
+ },
+ {
+  "word": "great",
+  "common": "伟大的",
+  "uncommon": "n. 大师；adj. 极好的",
+  "example": "He is one of the greats of Chinese literature.",
+  "example_cn": "他是中国文学大师之一。"
+ },
+ {
+  "word": "green",
+  "common": "绿色",
+  "uncommon": "adj. 缺乏经验的；环保的；n. 草地",
+  "example": "He is still green at this job.",
+  "example_cn": "他对这份工作还缺乏经验。"
+ },
+ {
+  "word": "grow",
+  "common": "生长",
+  "uncommon": "v. 种植；逐渐变得；扩大",
+  "example": "We grow vegetables in the garden.",
+  "example_cn": "我们在花园里种蔬菜。"
+ },
+ {
+  "word": "hang",
+  "common": "悬挂",
+  "uncommon": "v. 绞死；悬挂",
+  "example": "He was hanged for murder.",
+  "example_cn": "他因谋杀罪被处以绞刑。"
+ },
+ {
+  "word": "heart",
+  "common": "心脏",
+  "uncommon": "n. 中心；核心；勇气",
+  "example": "Let's get to the heart of the matter.",
+  "example_cn": "让我们切入问题的核心。"
+ },
+ {
+  "word": "hot",
+  "common": "热的",
+  "uncommon": "adj. 辣的；急躁的；最新的",
+  "example": "This soup is too hot for me.",
+  "example_cn": "这汤对我来说太辣了。"
+ },
+ {
+  "word": "iron",
+  "common": "铁",
+  "uncommon": "n. 熨斗；v. 熨烫",
+  "example": "She ironed her shirt before the interview.",
+  "example_cn": "面试前她熨了衬衫。"
+ },
+ {
+  "word": "jacket",
+  "common": "夹克",
+  "uncommon": "n. 书皮；土豆皮；外壳",
+  "example": "Potatoes in their jackets are delicious.",
+  "example_cn": "带皮煮的土豆很好吃。"
+ },
+ {
+  "word": "jar",
+  "common": "罐子",
+  "uncommon": "v. 震动；刺激；不和谐",
+  "example": "The harsh sound jarred my nerves.",
+  "example_cn": "刺耳的声音刺激了我的神经。"
+ },
+ {
+  "word": "jump",
+  "common": "跳",
+  "uncommon": "v. 暴涨；跳过；n. 突然转变",
+  "example": "Prices jumped by 20% last month.",
+  "example_cn": "上个月物价暴涨了20%。"
+ },
+ {
+  "word": "key",
+  "common": "钥匙",
+  "uncommon": "adj. 关键的；n. 答案；按键",
+  "example": "He gave a key speech at the conference.",
+  "example_cn": "他在会议上发表了重要讲话。"
+ },
+ {
+  "word": "kick",
+  "common": "踢",
+  "uncommon": "v. 戒掉(恶习)；n. 快感",
+  "example": "He finally kicked the habit of smoking.",
+  "example_cn": "他终于戒掉了吸烟的习惯。"
+ },
+ {
+  "word": "kill",
+  "common": "杀",
+  "uncommon": "v. 消磨(时间)；n. 猎物",
+  "example": "We killed time playing cards at the airport.",
+  "example_cn": "我们在机场打牌消磨时间。"
+ },
+ {
+  "word": "kind",
+  "common": "种类；善良的",
+  "uncommon": "adj. 友善的；n. 同类",
+  "example": "Would you be kind enough to help me?",
+  "example_cn": "你能帮帮我吗？"
+ },
+ {
+  "word": "land",
+  "common": "陆地",
+  "uncommon": "v. 登陆；使陷入；n. 土地",
+  "example": "The plane landed safely at noon.",
+  "example_cn": "飞机中午安全着陆。"
+ },
+ {
+  "word": "lay",
+  "common": "放置",
+  "uncommon": "v. 产卵；铺设；制定",
+  "example": "The hens lay eggs every day.",
+  "example_cn": "母鸡每天都下蛋。"
+ },
+ {
+  "word": "lift",
+  "common": "举起",
+  "uncommon": "n. 电梯；搭便车；v. 消散",
+  "example": "Could you give me a lift to the station?",
+  "example_cn": "你能顺便捎我去车站吗？"
+ },
+ {
+  "word": "long",
+  "common": "长的",
+  "uncommon": "v. 渴望；adj. 长期的",
+  "example": "She longed to see her family again.",
+  "example_cn": "她渴望再次见到家人。"
+ },
+ {
+  "word": "look",
+  "common": "看",
+  "uncommon": "n. 外表；表情；v. 显得",
+  "example": "He has a worried look on his face.",
+  "example_cn": "他脸上露出担忧的表情。"
+ },
+ {
+  "word": "lose",
+  "common": "失去",
+  "uncommon": "v. 输掉；错过；浪费",
+  "example": "Don't lose heart; try again.",
+  "example_cn": "别灰心，再试一次。"
+ },
+ {
+  "word": "low",
+  "common": "低的",
+  "uncommon": "adj. 消沉的；低级的；v. 牛叫",
+  "example": "He was in low spirits after the exam.",
+  "example_cn": "考完试后他情绪低落。"
+ },
+ {
+  "word": "major",
+  "common": "主要的",
+  "uncommon": "n. 专业；v. 主修；adj. 重大的",
+  "example": "She majors in English at university.",
+  "example_cn": "她在大学主修英语。"
+ },
+ {
+  "word": "make",
+  "common": "制造",
+  "uncommon": "v. 成为；赚得；n. 品牌",
+  "example": "She will make a good teacher.",
+  "example_cn": "她会成为一名好老师。"
+ },
+ {
+  "word": "market",
+  "common": "市场",
+  "uncommon": "v. 推销；营销",
+  "example": "The company markets its products worldwide.",
+  "example_cn": "这家公司在全球推销其产品。"
+ },
+ {
+  "word": "master",
+  "common": "主人",
+  "uncommon": "v. 精通；掌握；n. 硕士",
+  "example": "He has mastered three foreign languages.",
+  "example_cn": "他精通三门外语。"
+ },
+ {
+  "word": "matter",
+  "common": "事情",
+  "uncommon": "v. 要紧；n. 物质；麻烦",
+  "example": "What matters most is your health.",
+  "example_cn": "最重要的是你的健康。"
+ },
+ {
+  "word": "mind",
+  "common": "头脑",
+  "uncommon": "v. 介意；当心；n. 心思",
+  "example": "Would you mind opening the window?",
+  "example_cn": "你介意打开窗户吗？"
+ },
+ {
+  "word": "model",
+  "common": "模型",
+  "uncommon": "v. 做模特；模仿；n. 模范",
+  "example": "She models for a famous fashion brand.",
+  "example_cn": "她为一家著名时尚品牌做模特。"
+ },
+ {
+  "word": "move",
+  "common": "移动",
+  "uncommon": "v. 搬家；感动；n. 行动",
+  "example": "We moved to Hangzhou last year.",
+  "example_cn": "我们去年搬到了杭州。"
+ },
+ {
+  "word": "name",
+  "common": "名字",
+  "uncommon": "v. 命名；提名；n. 名声",
+  "example": "They named the baby after his grandfather.",
+  "example_cn": "他们用祖父的名字给孩子取名。"
+ },
+ {
+  "word": "nature",
+  "common": "自然",
+  "uncommon": "n. 性质；本性",
+  "example": "It's human nature to make mistakes.",
+  "example_cn": "犯错是人的本性。"
+ },
+ {
+  "word": "net",
+  "common": "网",
+  "uncommon": "adj. 净的；n. 网络",
+  "example": "Her net income is 5000 yuan a month.",
+  "example_cn": "她每月的净收入是5000元。"
+ },
+ {
+  "word": "notice",
+  "common": "注意",
+  "uncommon": "v. 通知；n. 布告；辞职通知",
+  "example": "He handed in his notice last Friday.",
+  "example_cn": "他上周五递交了辞职通知。"
+ },
+ {
+  "word": "open",
+  "common": "打开",
+  "uncommon": "adj. 坦诚的；空缺的；v. 开业",
+  "example": "The job position is still open.",
+  "example_cn": "这个职位仍然空缺。"
+ },
+ {
+  "word": "operate",
+  "common": "操作",
+  "uncommon": "v. 经营；动手术；运转",
+  "example": "The doctor operated on his knee.",
+  "example_cn": "医生给他的膝盖动了手术。"
+ },
+ {
+  "word": "own",
+  "common": "自己的",
+  "uncommon": "v. 拥有；承认",
+  "example": "He owns two houses in the city.",
+  "example_cn": "他在城里有两套房子。"
+ },
+ {
+  "word": "park",
+  "common": "公园",
+  "uncommon": "v. 停车",
+  "example": "You can't park here after six.",
+  "example_cn": "六点以后这里不能停车。"
+ },
+ {
+  "word": "pass",
+  "common": "通过",
+  "uncommon": "v. 传递；流逝；n. 通行证；山口",
+  "example": "Three years passed before they met again.",
+  "example_cn": "三年过去了他们才再次见面。"
+ },
+ {
+  "word": "pay",
+  "common": "支付",
+  "uncommon": "v. 值得；给予(注意)；n. 工资",
+  "example": "It pays to be honest in the long run.",
+  "example_cn": "从长远来看诚实是值得的。"
+ },
+ {
+  "word": "pick",
+  "common": "采摘",
+  "uncommon": "v. 挑选；撬；n. 镐",
+  "example": "The best players were picked for the team.",
+  "example_cn": "最好的球员被选入球队。"
+ },
+ {
+  "word": "picture",
+  "common": "图画",
+  "uncommon": "v. 想象；描绘；n. 电影",
+  "example": "Just picture yourself living in Paris.",
+  "example_cn": "想象一下你住在巴黎。"
+ },
+ {
+  "word": "piece",
+  "common": "片",
+  "uncommon": "v. 拼合；n. 作品；硬币",
+  "example": "The detective pieced together the clues.",
+  "example_cn": "侦探把线索拼凑起来。"
+ },
+ {
+  "word": "place",
+  "common": "地方",
+  "uncommon": "v. 放置；下订单；n. 职位",
+  "example": "He placed an order for ten computers.",
+  "example_cn": "他订购了十台电脑。"
+ },
+ {
+  "word": "plain",
+  "common": "平原",
+  "uncommon": "adj. 朴素的；清楚的；n. 平原",
+  "example": "Please speak in plain English.",
+  "example_cn": "请用简单的英语说。"
+ },
+ {
+  "word": "plane",
+  "common": "飞机",
+  "uncommon": "n. 平面；刨子；v. 刨平",
+  "example": "The roof is a flat plane.",
+  "example_cn": "屋顶是一个平面。"
+ },
+ {
+  "word": "point",
+  "common": "点",
+  "uncommon": "v. 指向；表明；n. 要点；分数",
+  "example": "He pointed out my mistakes patiently.",
+  "example_cn": "他耐心地指出了我的错误。"
+ },
+ {
+  "word": "pool",
+  "common": "水池",
+  "uncommon": "n. 台球；共用物；v. 共用",
+  "example": "We pooled our money to buy a gift.",
+  "example_cn": "我们凑钱买了一件礼物。"
+ },
+ {
+  "word": "post",
+  "common": "邮寄",
+  "uncommon": "n. 职位；柱子；v. 张贴；发布",
+  "example": "She applied for a post in the bank.",
+  "example_cn": "她申请了银行的一个职位。"
+ },
+ {
+  "word": "power",
+  "common": "力量",
+  "uncommon": "v. 驱动；n. 电力；权力",
+  "example": "The machine is powered by electricity.",
+  "example_cn": "这台机器由电力驱动。"
+ },
+ {
+  "word": "practice",
+  "common": "练习",
+  "uncommon": "n. 惯例；实践；v. 从事(职业)",
+  "example": "It is common practice to shake hands.",
+  "example_cn": "握手是常见的礼节。"
+ },
+ {
+  "word": "press",
+  "common": "按",
+  "uncommon": "v. 催促；挤压；n. 报刊；出版社",
+  "example": "The press reported the news widely.",
+  "example_cn": "新闻界广泛报道了这一消息。"
+ },
+ {
+  "word": "price",
+  "common": "价格",
+  "uncommon": "v. 给…定价",
+  "example": "The house is priced too high.",
+  "example_cn": "这房子定价太高了。"
+ },
+ {
+  "word": "pride",
+  "common": "自豪",
+  "uncommon": "v. 以…自豪；n. 骄傲",
+  "example": "He prides himself on his cooking.",
+  "example_cn": "他为自己厨艺高超而自豪。"
+ },
+ {
+  "word": "prize",
+  "common": "奖",
+  "uncommon": "adj. 一流的；v. 珍视",
+  "example": "We prize our friendship very much.",
+  "example_cn": "我们非常珍视我们的友谊。"
+ },
+ {
+  "word": "promise",
+  "common": "承诺",
+  "uncommon": "n. 前途；希望；v. 预示",
+  "example": "The young writer shows great promise.",
+  "example_cn": "这位年轻作家前途无量。"
+ },
+ {
+  "word": "proud",
+  "common": "自豪的",
+  "uncommon": "adj. 骄傲的；自尊的",
+  "example": "He is too proud to ask for help.",
+  "example_cn": "他太要强，不肯求助。"
+ },
+ {
+  "word": "pull",
+  "common": "拉",
+  "uncommon": "v. 吸引；n. 影响力；拉力",
+  "example": "The new store pulled in many customers.",
+  "example_cn": "新店吸引了许多顾客。"
+ },
+ {
+  "word": "push",
+  "common": "推",
+  "uncommon": "v. 逼迫；推销；n. 干劲",
+  "example": "We pushed the government to act quickly.",
+  "example_cn": "我们敦促政府迅速行动。"
+ },
+ {
+  "word": "put",
+  "common": "放",
+  "uncommon": "v. 表达；提出；n. 掷",
+  "example": "To put it simply, we need more money.",
+  "example_cn": "简单地说，我们需要更多资金。"
+ },
+ {
+  "word": "question",
+  "common": "问题",
+  "uncommon": "v. 质疑；审问",
+  "example": "They questioned the safety of the bridge.",
+  "example_cn": "他们质疑这座桥的安全性。"
+ },
+ {
+  "word": "quiet",
+  "common": "安静的",
+  "uncommon": "adj. 朴素的；n. 宁静",
+  "example": "She likes the quiet of the countryside.",
+  "example_cn": "她喜欢乡村的宁静。"
+ },
+ {
+  "word": "race",
+  "common": "赛跑",
+  "uncommon": "n. 种族；v. 快速移动",
+  "example": "They are from different races.",
+  "example_cn": "他们来自不同的种族。"
+ },
+ {
+  "word": "raise",
+  "common": "举起",
+  "uncommon": "v. 筹集；抚养；饲养；n. 加薪",
+  "example": "He raised money for the poor children.",
+  "example_cn": "他为贫困儿童筹款。"
+ },
+ {
+  "word": "reach",
+  "common": "到达",
+  "uncommon": "v. 伸手；联系；n. 范围",
+  "example": "You can reach me by phone anytime.",
+  "example_cn": "你随时可以打电话联系我。"
+ },
+ {
+  "word": "reason",
+  "common": "原因",
+  "uncommon": "v. 推理；劝说",
+  "example": "She tried to reason with the angry man.",
+  "example_cn": "她试图劝说那个生气的人。"
+ },
+ {
+  "word": "receive",
+  "common": "收到",
+  "uncommon": "v. 接待；遭受",
+  "example": "She received the guests at the door.",
+  "example_cn": "她在门口接待客人。"
+ },
+ {
+  "word": "regard",
+  "common": "认为",
+  "uncommon": "n. 问候；尊敬；v. 看待",
+  "example": "Please give my regards to your parents.",
+  "example_cn": "请代我向你父母问好。"
+ },
+ {
+  "word": "regular",
+  "common": "有规律的",
+  "uncommon": "adj. 常客的；n. 老顾客",
+  "example": "He is a regular at that bar.",
+  "example_cn": "他是那家酒吧的常客。"
+ },
+ {
+  "word": "report",
+  "common": "报告",
+  "uncommon": "v. 报到；举报；n. 成绩单",
+  "example": "Remember to report for duty at eight.",
+  "example_cn": "记得八点报到上班。"
+ },
+ {
+  "word": "respect",
+  "common": "尊敬",
+  "uncommon": "n. 方面；v. 遵守",
+  "example": "In this respect, we agree.",
+  "example_cn": "在这方面，我们意见一致。"
+ },
+ {
+  "word": "return",
+  "common": "返回",
+  "uncommon": "v. 归还；回报；n. 利润",
+  "example": "The investment brought a good return.",
+  "example_cn": "这项投资带来了不错的回报。"
+ },
+ {
+  "word": "review",
+  "common": "复习",
+  "uncommon": "n. 评论；v. 审查；阅兵",
+  "example": "The film received good reviews.",
+  "example_cn": "这部电影获得了好评。"
+ },
+ {
+  "word": "ride",
+  "common": "骑",
+  "uncommon": "v. 乘坐；n. 兜风",
+  "example": "It's a short ride to the airport.",
+  "example_cn": "到机场车程很短。"
+ },
+ {
+  "word": "rise",
+  "common": "上升",
+  "uncommon": "v. 起床；起义；n. 上涨",
+  "example": "Prices continue to rise this month.",
+  "example_cn": "这个月物价持续上涨。"
+ },
+ {
+  "word": "rock",
+  "common": "岩石",
+  "uncommon": "v. 摇晃；n. 摇滚乐",
+  "example": "The boat rocked gently on the waves.",
+  "example_cn": "小船在波浪上轻轻摇晃。"
+ },
+ {
+  "word": "roll",
+  "common": "滚动",
+  "uncommon": "n. 名单；卷；v. 碾平",
+  "example": "The teacher called the roll first.",
+  "example_cn": "老师先点了名。"
+ },
+ {
+  "word": "room",
+  "common": "房间",
+  "uncommon": "n. 空间；余地",
+  "example": "There is no room for doubt.",
+  "example_cn": "没有怀疑的余地。"
+ },
+ {
+  "word": "root",
+  "common": "根",
+  "uncommon": "v. 扎根；n. 根源",
+  "example": "The custom is rooted in history.",
+  "example_cn": "这一习俗植根于历史。"
+ },
+ {
+  "word": "rule",
+  "common": "规则",
+  "uncommon": "v. 统治；裁定",
+  "example": "The judge ruled that the case be retried.",
+  "example_cn": "法官裁定此案重审。"
+ },
+ {
+  "word": "save",
+  "common": "节省",
+  "uncommon": "v. 挽救；储蓄；prep. 除…之外",
+  "example": "He saved money for a new bike.",
+  "example_cn": "他攒钱买新自行车。"
+ },
+ {
+  "word": "school",
+  "common": "学校",
+  "uncommon": "n. 学派；鱼群；v. 训练",
+  "example": "Different schools of thought exist.",
+  "example_cn": "存在不同的思想流派。"
+ },
+ {
+  "word": "score",
+  "common": "分数",
+  "uncommon": "v. 得分；刻划；n. 二十",
+  "example": "Three score years have passed.",
+  "example_cn": "六十年过去了。"
+ },
+ {
+  "word": "seat",
+  "common": "座位",
+  "uncommon": "v. 使就座；容纳",
+  "example": "The hall seats 2000 people.",
+  "example_cn": "这个大厅能容纳2000人。"
+ },
+ {
+  "word": "sense",
+  "common": "感觉",
+  "uncommon": "v. 意识到；n. 意义；理智",
+  "example": "He sensed that something was wrong.",
+  "example_cn": "他意识到出了什么问题。"
+ },
+ {
+  "word": "serve",
+  "common": "服务",
+  "uncommon": "v. 任职；上菜；适合",
+  "example": "She served in the army for five years.",
+  "example_cn": "她在军队服役了五年。"
+ }
+]

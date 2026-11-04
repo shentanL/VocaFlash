@@ -1,0 +1,67 @@
+=== COLOR TOKENS (0) ===
+
+=== FONT SRC (duolingo-sans) ===
+
+=== @font-face (20) ===
+  @font-face{font-display:block;font-family:KaTeX_AMS;font-style:normal;font-weight:400;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/73ea273a72f4aca30ca528cf9117470a.woff2) format("woff2"),url(h
+  @font-face{font-display:block;font-family:KaTeX_Caligraphic;font-style:normal;font-weight:700;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/a1abf90dfd72792a577a5a43382bb0e4.woff2) format("woff2
+  @font-face{font-display:block;font-family:KaTeX_Caligraphic;font-style:normal;font-weight:400;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/d6484fce1ef428d5bd94a903d7973395.woff2) format("woff2
+  @font-face{font-display:block;font-family:KaTeX_Fraktur;font-style:normal;font-weight:700;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/931d67ea207ab37ee693ff155ff4d7a6.woff2) format("woff2"),u
+  @font-face{font-display:block;font-family:KaTeX_Fraktur;font-style:normal;font-weight:400;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/172d3529b26f8cedef6b5ddef7546e02.woff2) format("woff2"),u
+  @font-face{font-display:block;font-family:KaTeX_Main;font-style:normal;font-weight:700;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/39890742bc957b368704509bb2f4163c.woff2) format("woff2"),url(
+  @font-face{font-display:block;font-family:KaTeX_Main;font-style:italic;font-weight:700;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/20f389c4120be058d80a3cd6a2f5a9b9.woff2) format("woff2"),url(
+  @font-face{font-display:block;font-family:KaTeX_Main;font-style:italic;font-weight:400;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/fe2176f79edaa716e6212cca53949439.woff2) format("woff2"),url(
+  @font-face{font-display:block;font-family:KaTeX_Main;font-style:normal;font-weight:400;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/f650f111a3b890d116f1ba740b7e3de3.woff2) format("woff2"),url(
+  @font-face{font-display:block;font-family:KaTeX_Math;font-style:italic;font-weight:700;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/dcbcbd93bac0470b462db6f9708a658c.woff2) format("woff2"),url(
+  @font-face{font-display:block;font-family:KaTeX_Math;font-style:italic;font-weight:400;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/6d3d25f4820d0da8f01fa3d2c7cbb8c2.woff2) format("woff2"),url(
+  @font-face{font-display:block;font-family:"KaTeX_SansSerif";font-style:normal;font-weight:700;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/95591a929f0d32aa282a90ba5acf81f0.woff2) format("woff2
+  @font-face{font-display:block;font-family:"KaTeX_SansSerif";font-style:italic;font-weight:400;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/7d393d382f3e7fb1c637280a90a3434b.woff2) format("woff2
+  @font-face{font-display:block;font-family:"KaTeX_SansSerif";font-style:normal;font-weight:400;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/cd5e231e0cc53b2cb2c029b09b917782.woff2) format("woff2
+  @font-face{font-display:block;font-family:KaTeX_Script;font-style:normal;font-weight:400;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/c81d1b2a4b75d3eded6059a210910a6b.woff2) format("woff2"),ur
+  @font-face{font-display:block;font-family:KaTeX_Size1;font-style:normal;font-weight:400;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/6eec866c69313624be6061a5c86f0944.woff2) format("woff2"),url
+  @font-face{font-display:block;font-family:KaTeX_Size2;font-style:normal;font-weight:400;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/2960900c4f271311eb36d175a209aa0a.woff2) format("woff2"),url
+  @font-face{font-display:block;font-family:KaTeX_Size3;font-style:normal;font-weight:400;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/e1951519f6f0596f735635e962d5b82c.woff2) format("woff2"),url
+  @font-face{font-display:block;font-family:KaTeX_Size4;font-style:normal;font-weight:400;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/e418bf257af1052628d8c981d158674c.woff2) format("woff2"),url
+  @font-face{font-display:block;font-family:KaTeX_Typewriter;font-style:normal;font-weight:400;src:url(https://d35aaqx5ub95lt.cloudfront.net/vendor/c295e7f71970f03c0549228b1c18120a.woff2) format("woff2"
+
+=== CSS URL ASSETS (77) ===
+  https://d35aaqx5ub95lt.cloudfront.net/images/3c152c5d15dbd183fdb707c2c9964cee.svg
+  https://d35aaqx5ub95lt.cloudfront.net/images/owls/14869f1103f5de3588f55271a5e478c1.svg
+  https://d35aaqx5ub95lt.cloudfront.net/images/owls/23d6441280c45427d156752a61e15d58.svg
+  https://d35aaqx5ub95lt.cloudfront.net/images/owls/385ad85c4a9b7c828f5bc755deb1a0a2.svg
+  https://d35aaqx5ub95lt.cloudfront.net/images/owls/3c1baafacd9276bff595827773937ef1.svg
+  https://d35aaqx5ub95lt.cloudfront.net/images/owls/41890942663adf20c3bee9a377f23432.svg
+  https://d35aaqx5ub95lt.cloudfront.net/images/owls/693a0e4c9c4ee679cccb2bc0c793804c.svg
+  https://d35aaqx5ub95lt.cloudfront.net/images/owls/6ab6319b062b68dd62eb7bc04d28c995.svg
+  https://d35aaqx5ub95lt.cloudfront.net/images/owls/768eb19f6bd297633bd858b2bff0c4ed.svg
+  https://d35aaqx5ub95lt.cloudfront.net/images/owls/83e6d8f9bcf8939fb86f55769963ed81.svg
+  https://d35aaqx5ub95lt.cloudfront.net/images/owls/91701ebacdd3564f5630c37ac9adf12e.svg
+  https://d35aaqx5ub95lt.cloudfront.net/images/owls/9f1bfc38ed75a72ebff1a718976eb98b.svg
+  https://d35aaqx5ub95lt.cloudfront.net/images/owls/b5bc537848b9862c28dff0a53c978ac7.svg
+  https://d35aaqx5ub95lt.cloudfront.net/images/owls/dc951619de66ba7327ead1d935f87568.svg
+  https://d35aaqx5ub95lt.cloudfront.net/images/owls/f711d1581237208045fc9715b5a4405b.svg
+  https://d35aaqx5ub95lt.cloudfront.net/images/owls/ff2c5a2bb238c19add1baf975a4b175b.svg
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/0108e89c9003e8c14ea3c4e99b09653e.woff
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/02271ec5cb9f5b4588ac53d7efbe6de8.woff
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/073b3402d036714b43709614d1da717a.woff
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/0c3b8929d377c0e9b2f3a9c872e3337b.woff
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/172d3529b26f8cedef6b5ddef7546e02.woff2
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/20f389c4120be058d80a3cd6a2f5a9b9.woff2
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/2960900c4f271311eb36d175a209aa0a.woff2
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/2f7bc363fc5424ebda5903f74c404a99.ttf
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/354501bac435c3264834b80301089bad.woff
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/39890742bc957b368704509bb2f4163c.woff2
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/3a99e70aee4076660d38b312c7cac2f9.woff
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/3f07ed67f06c720120cedd0bad5f60e2.woff
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/428978dc7837d46de0916f266f5a43df.woff
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/4ad7c7e8bb8d10a34bb7c4bb567cef92.ttf
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/4c6b94fd1d07f8beff7cf3364d4d4555.woff
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/4c761b3711973ab04edf7ea6f1fbacdc.ttf
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/4f35fbcc9ee8614c2bcc8c28314db234.woff
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/57f5c1837853986ea1dbadbb8f4f6074.ttf
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/5b49f4993ae22d7975b413caed1a4c01.ttf
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/6d3d25f4820d0da8f01fa3d2c7cbb8c2.woff2
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/6de7d4b539221a49e9e241b734653ecf.ttf
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/6eec866c69313624be6061a5c86f0944.woff2
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/6fdf0ac577be0ba82a4c9a89b8eef91b.woff
+  https://d35aaqx5ub95lt.cloudfront.net/vendor/73ea273a72f4aca30ca528cf9117470a.woff2

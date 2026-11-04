@@ -1,0 +1,2242 @@
+{
+ "exercises": [
+  {
+   "tutorial_id": 1,
+   "no": 1,
+   "type": "choice",
+   "stem": "He quickly opened the door. 句中 quickly 是什么词性？",
+   "answer": "C",
+   "explanation": "quickly 以 -ly 结尾，修饰动词 opened，表示“快速地”，是副词。",
+   "hint": "修饰动词/形容词、常以 -ly 结尾的词是副词。",
+   "link_category": null,
+   "options": [
+    "A. 名词",
+    "B. 动词",
+    "C. 副词",
+    "D. 形容词"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 1,
+   "no": 2,
+   "type": "choice",
+   "stem": "a cute dog 中 cute 修饰 dog，它是什么词性？",
+   "answer": "A",
+   "explanation": "cute（可爱的）给名词 dog“化妆”，回答“什么样的”，是形容词。",
+   "hint": "形容词 = 给名词“化妆”，回答“什么样的”。",
+   "link_category": null,
+   "options": [
+    "A. 形容词",
+    "B. 副词",
+    "C. 名词",
+    "D. 介词"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 1,
+   "no": 3,
+   "type": "choice",
+   "stem": "The book is on the desk. 中 on 是什么词性？",
+   "answer": "B",
+   "explanation": "on 表示位置“在……上面”，是表示位置关系的“小桥”——介词。",
+   "hint": "介词 = 表示位置/时间的“小桥”（on, in, at…）。",
+   "link_category": null,
+   "options": [
+    "A. 连词",
+    "B. 介词",
+    "C. 冠词",
+    "D. 代词"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 1,
+   "no": 4,
+   "type": "choice",
+   "stem": "I like tea and coffee. 中 and 连接两个名词，它的词性是？",
+   "answer": "A",
+   "explanation": "and 像“胶水”一样把 tea 和 coffee 粘起来，是连词。",
+   "hint": "连词 = “胶水”，把词或句子粘起来（and, but, or…）。",
+   "link_category": null,
+   "options": [
+    "A. 连词",
+    "B. 介词",
+    "C. 副词",
+    "D. 感叹词"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 2,
+   "no": 1,
+   "type": "choice",
+   "stem": "What a nice day! 按用途分，它是什么句子？",
+   "answer": "C",
+   "explanation": "以 What 开头、句末感叹号、表达强烈情绪，是感叹句。",
+   "hint": "感叹句两种套路：What + 名词短语；How + 形容词/副词。",
+   "link_category": null,
+   "options": [
+    "A. 陈述句",
+    "B. 疑问句",
+    "C. 感叹句",
+    "D. 祈使句"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 2,
+   "no": 2,
+   "type": "choice",
+   "stem": "Open the door, please. 按用途分，它是什么句子？",
+   "answer": "D",
+   "explanation": "以动词原形 open 开头，表示请求/命令，是祈使句。",
+   "hint": "祈使句 = 动词原形开头，否定用 Don't。",
+   "link_category": null,
+   "options": [
+    "A. 陈述句",
+    "B. 疑问句",
+    "C. 感叹句",
+    "D. 祈使句"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 2,
+   "no": 3,
+   "type": "choice",
+   "stem": "I know that he is right. 按结构分，它是什么句子？",
+   "answer": "C",
+   "explanation": "主句 I know + that 引导的从句 he is right，是复合句。",
+   "hint": "复合句 = 主句 + 从句。",
+   "link_category": null,
+   "options": [
+    "A. 简单句",
+    "B. 并列句",
+    "C. 复合句",
+    "D. 祈使句"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 2,
+   "no": 4,
+   "type": "choice",
+   "stem": "You are tired, ____?（反意疑问句）",
+   "answer": "A",
+   "explanation": "前肯后否：前面是肯定 You are tired，后面用否定 aren't you。",
+   "hint": "反意疑问句：前肯后否，前否后肯。",
+   "link_category": null,
+   "options": [
+    "A. aren't you",
+    "B. are you",
+    "C. don't you",
+    "D. didn't you"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 2,
+   "no": 5,
+   "type": "choice",
+   "stem": "感叹句套路：What + 名词短语；How + ____。",
+   "answer": "D",
+   "explanation": "How 后面接形容词或副词：How beautiful the girl is!",
+   "hint": "What + 名词；How + 形容词/副词。",
+   "link_category": null,
+   "options": [
+    "A. 名词",
+    "B. 动词",
+    "C. 介词",
+    "D. 形容词/副词"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 3,
+   "no": 1,
+   "type": "choice",
+   "stem": "下列哪个是不可数名词？",
+   "answer": "B",
+   "explanation": "advice（建议）永远不加 s，也不能用 a/an；book/apple/student 都可数。",
+   "hint": "常考不可数名词：advice, information, news, furniture, homework, money…",
+   "link_category": "词法·名词",
+   "options": [
+    "A. book",
+    "B. advice",
+    "C. apple",
+    "D. student"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 3,
+   "no": 2,
+   "type": "choice",
+   "stem": "The news ____ good.",
+   "answer": "A",
+   "explanation": "news 看起来像复数，其实是不可数名词，谓语用单数 is。",
+   "hint": "news（新闻）是不可数名词：The news is good.",
+   "link_category": "词法·名词",
+   "options": [
+    "A. is",
+    "B. are",
+    "C. be",
+    "D. am"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 3,
+   "no": 3,
+   "type": "choice",
+   "stem": "knife 变复数正确的是？",
+   "answer": "B",
+   "explanation": "以 f/fe 结尾的名词变复数要把 f/fe 变成 ves：knife → knives。",
+   "hint": "f/fe 结尾变 ves：knife→knives, leaf→leaves。",
+   "link_category": "词法·名词",
+   "options": [
+    "A. knifes",
+    "B. knives",
+    "C. knive",
+    "D. knivs"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 3,
+   "no": 4,
+   "type": "fill",
+   "stem": "two ____ of milk（两瓶牛奶）",
+   "answer": "bottles",
+   "explanation": "不可数名词 milk 要数时用量词 bottle：两瓶 = two bottles of milk。",
+   "hint": "不可数名词 + 量词：a bottle of / two bottles of。",
+   "link_category": "词法·名词",
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 3,
+   "no": 5,
+   "type": "choice",
+   "stem": "the ____ books（学生们的书）",
+   "answer": "C",
+   "explanation": "以 s 结尾的复数名词 students，所有格只加撇号：the students' books。",
+   "hint": "复数名词以 s 结尾，所有格只加 '。",
+   "link_category": "词法·名词",
+   "options": [
+    "A. student's",
+    "B. students's",
+    "C. students'",
+    "D. student'"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 4,
+   "no": 1,
+   "type": "choice",
+   "stem": "This book is ____.（这本书是我的）",
+   "answer": "B",
+   "explanation": "后面不接名词，独立使用，用名词性物主代词 mine。",
+   "hint": "形代加名词（my book），名代自己站（mine）。",
+   "link_category": "词法·代词",
+   "options": [
+    "A. my",
+    "B. mine",
+    "C. me",
+    "D. myself"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 4,
+   "no": 2,
+   "type": "choice",
+   "stem": "She cooked the dinner ____.（她自己做的）",
+   "answer": "C",
+   "explanation": "动作回到主语自己身上，用反身代词 herself。",
+   "hint": "反身代词：myself, yourself, herself…",
+   "link_category": "词法·代词",
+   "options": [
+    "A. she",
+    "B. her",
+    "C. herself",
+    "D. hers"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 4,
+   "no": 3,
+   "type": "choice",
+   "stem": "____ is raining outside.",
+   "answer": "A",
+   "explanation": "指天气用 it，这是 it 的万能用法之一。",
+   "hint": "it 指天气/时间/距离：It is raining.",
+   "link_category": "词法·代词",
+   "options": [
+    "A. It",
+    "B. He",
+    "C. She",
+    "D. This"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 4,
+   "no": 4,
+   "type": "choice",
+   "stem": "Do you have ____ questions?",
+   "answer": "B",
+   "explanation": "疑问句中用 any；some 用于肯定句。",
+   "hint": "some 肯定用，any 否定/疑问用。",
+   "link_category": "词法·代词",
+   "options": [
+    "A. some",
+    "B. any",
+    "C. no",
+    "D. much"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 4,
+   "no": 5,
+   "type": "choice",
+   "stem": "I can do it ____.（我自己）",
+   "answer": "A",
+   "explanation": "主语 I 的“自己”是 myself。",
+   "hint": "I→myself, you→yourself, he→himself…",
+   "link_category": "词法·代词",
+   "options": [
+    "A. myself",
+    "B. my",
+    "C. me",
+    "D. mine"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 5,
+   "no": 1,
+   "type": "choice",
+   "stem": "He drives ____.（他开车很细心）",
+   "answer": "B",
+   "explanation": "修饰动词 drives 用副词 carefully；careful 是形容词。",
+   "hint": "形容词修饰名词，副词修饰动词/形容词。",
+   "link_category": "词法·形副",
+   "options": [
+    "A. careful",
+    "B. carefully",
+    "C. more careful",
+    "D. carefulness"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 5,
+   "no": 2,
+   "type": "choice",
+   "stem": "bad 的比较级是？",
+   "answer": "B",
+   "explanation": "bad/badly → worse → worst（不规则变化，必背）。",
+   "hint": "好 better best，坏 worse worst。",
+   "link_category": "词法·形副",
+   "options": [
+    "A. baddder",
+    "B. worse",
+    "C. worser",
+    "D. more bad"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 5,
+   "no": 3,
+   "type": "choice",
+   "stem": "She is ____ student of all.",
+   "answer": "A",
+   "explanation": "三者及以上、带 of all 范围，用最高级：the most careful。",
+   "hint": "最高级 = the + -est / the most + 范围。",
+   "link_category": "词法·形副",
+   "options": [
+    "A. the most careful",
+    "B. more careful",
+    "C. most careful",
+    "D. careful"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 5,
+   "no": 4,
+   "type": "choice",
+   "stem": "The more you practice, ____ you get.",
+   "answer": "B",
+   "explanation": "the + 比较级，the + 比较级 = 越……越……",
+   "hint": "越练越好：The more…, the better…",
+   "link_category": "词法·形副",
+   "options": [
+    "A. the good",
+    "B. the better",
+    "C. better",
+    "D. the best"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 5,
+   "no": 5,
+   "type": "choice",
+   "stem": "I can hardly hear you. 句中 hardly 的意思是？",
+   "answer": "C",
+   "explanation": "hardly 是副词“几乎不”，与 hard（努力地）意思完全不同。",
+   "hint": "hard（努力地）/ hardly（几乎不），考试高频易混。",
+   "link_category": "词法·形副",
+   "options": [
+    "A. 努力地",
+    "B. 艰难地",
+    "C. 几乎不",
+    "D. 最近"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 6,
+   "no": 1,
+   "type": "choice",
+   "stem": "I waited for ____ hour.",
+   "answer": "B",
+   "explanation": "hour 以元音音素 /aʊ/ 开头，用 an——看发音不看字母。",
+   "hint": "元音音素用 an：an hour；辅音音素用 a：a university。",
+   "link_category": "词法·冠数",
+   "options": [
+    "A. a",
+    "B. an",
+    "C. the",
+    "D. /"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 6,
+   "no": 2,
+   "type": "choice",
+   "stem": "He studies at ____ university.",
+   "answer": "A",
+   "explanation": "university 发音以辅音 /j/ 开头，用 a。",
+   "hint": "an 的陷阱：看发音不看字母。",
+   "link_category": "词法·冠数",
+   "options": [
+    "A. a",
+    "B. an",
+    "C. the",
+    "D. /"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 6,
+   "no": 3,
+   "type": "choice",
+   "stem": "He plays ____ basketball after class.",
+   "answer": "D",
+   "explanation": "球类运动前不加冠词（零冠词）。",
+   "hint": "球类、三餐、学科、by+交通工具 前不加 the。",
+   "link_category": "词法·冠数",
+   "options": [
+    "A. the",
+    "B. a",
+    "C. an",
+    "D. /"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 6,
+   "no": 4,
+   "type": "choice",
+   "stem": "There are three ____ students in our school.",
+   "answer": "A",
+   "explanation": "hundred 前有具体数字 three 时不加 s：three hundred students。",
+   "hint": "有具体数字不加 s；表“成百上千”加 s：hundreds of。",
+   "link_category": "词法·冠数",
+   "options": [
+    "A. hundred",
+    "B. hundreds",
+    "C. hundred of",
+    "D. hundreds of"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 6,
+   "no": 5,
+   "type": "fill",
+   "stem": "分数 2/3 的英文是 two ____.",
+   "answer": "thirds",
+   "explanation": "分子基数词 two，分母序数词 third，分子大于 1 分母加 s：two thirds。",
+   "hint": "分数：分子基数词，分母序数词，分子>1 分母加 s。",
+   "link_category": "词法·冠数",
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 7,
+   "no": 1,
+   "type": "choice",
+   "stem": "We have a meeting ____ Monday.",
+   "answer": "B",
+   "explanation": "具体某天用 on：on Monday / on May 1st。",
+   "hint": "时间介词口诀：at 点，on 天，in 月年季节。",
+   "link_category": "词法·介连",
+   "options": [
+    "A. at",
+    "B. on",
+    "C. in",
+    "D. by"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 7,
+   "no": 2,
+   "type": "fill",
+   "stem": "I am good at ____.",
+   "answer": "swimming",
+   "explanation": "介词 at 后接动词用 -ing 形式（介词 + 动名词）。",
+   "hint": "介词后接 doing：be good at swimming。",
+   "link_category": "词法·介连",
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 7,
+   "no": 3,
+   "type": "choice",
+   "stem": "He was late ____ the rain.",
+   "answer": "B",
+   "explanation": "the rain 是名词，用介词短语 because of；because 后接句子。",
+   "hint": "because of + 名词；because + 句子。",
+   "link_category": "词法·介连",
+   "options": [
+    "A. because",
+    "B. because of",
+    "C. so",
+    "D. although"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 7,
+   "no": 4,
+   "type": "choice",
+   "stem": "I look forward to ____ you.",
+   "answer": "B",
+   "explanation": "look forward to 里的 to 是介词，后面接 doing：seeing。",
+   "hint": "坑：look forward to 的 to 是介词，后接 doing。",
+   "link_category": "词法·介连",
+   "options": [
+    "A. see",
+    "B. seeing",
+    "C. saw",
+    "D. seen"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 8,
+   "no": 1,
+   "type": "choice",
+   "stem": "The soup ____ good.",
+   "answer": "A",
+   "explanation": "taste 是感官系动词，后接形容词 good（不是副词 well）。",
+   "hint": "感官系动词后接形容词：The soup tastes good.",
+   "link_category": "动词·情态动词",
+   "options": [
+    "A. tastes",
+    "B. taste",
+    "C. is tasted",
+    "D. tasting"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 8,
+   "no": 2,
+   "type": "choice",
+   "stem": "He ____ swim.",
+   "answer": "B",
+   "explanation": "情态动词 can 后接动词原形，无人称和数的变化。",
+   "hint": "情态动词后接动词原形：can / must / may。",
+   "link_category": "动词·情态动词",
+   "options": [
+    "A. cans",
+    "B. can",
+    "C. is can",
+    "D. can to"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 8,
+   "no": 3,
+   "type": "choice",
+   "stem": "He gave me a book. 属于哪种基本句型？",
+   "answer": "C",
+   "explanation": "gave 后面有双宾语：me（间接宾语）+ a book（直接宾语），主谓双宾。",
+   "hint": "五大句型：主谓 / 主谓宾 / 主系表 / 主谓双宾 / 主谓宾补。",
+   "link_category": "动词·情态动词",
+   "options": [
+    "A. 主谓",
+    "B. 主谓宾",
+    "C. 主谓双宾",
+    "D. 主系表"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 8,
+   "no": 4,
+   "type": "choice",
+   "stem": "She looks ____.",
+   "answer": "A",
+   "explanation": "looks 是感官系动词，后接形容词 happy（不是 happily）。",
+   "hint": "感官系动词（look/sound/smell/taste/feel）后接形容词。",
+   "link_category": "动词·情态动词",
+   "options": [
+    "A. happy",
+    "B. happily",
+    "C. happiness",
+    "D. happyly"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 8,
+   "no": 5,
+   "type": "choice",
+   "stem": "You must ____ your homework.（情态动词后接什么）",
+   "answer": "A",
+   "explanation": "情态动词 must 后接动词原形 finish。",
+   "hint": "情态动词后一律用动词原形。",
+   "link_category": "动词·情态动词",
+   "options": [
+    "A. finish",
+    "B. finishes",
+    "C. finished",
+    "D. finishing"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 9,
+   "no": 1,
+   "type": "choice",
+   "stem": "She ____ to school by bus every day.",
+   "answer": "B",
+   "explanation": "every day 表示习惯，一般现在时；主语 She 三单，动词加 s：goes。",
+   "hint": "一般现在时三单加 s，标志词：every day, always, often…",
+   "link_category": "动词·时态",
+   "options": [
+    "A. go",
+    "B. goes",
+    "C. going",
+    "D. went"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 9,
+   "no": 2,
+   "type": "choice",
+   "stem": "Look! The kids ____.",
+   "answer": "C",
+   "explanation": "Look! 提示正在发生，用现在进行时：are playing。",
+   "hint": "进行时标志词：now, Look!, Listen!, at the moment。",
+   "link_category": "动词·时态",
+   "options": [
+    "A. play",
+    "B. plays",
+    "C. are playing",
+    "D. played"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 9,
+   "no": 3,
+   "type": "choice",
+   "stem": "I ____ TV last night.",
+   "answer": "C",
+   "explanation": "last night 表示过去，用一般过去时：watched。",
+   "hint": "过去时标志词：yesterday, last week, ago, just now。",
+   "link_category": "动词·时态",
+   "options": [
+    "A. watch",
+    "B. watches",
+    "C. watched",
+    "D. am watching"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 9,
+   "no": 4,
+   "type": "choice",
+   "stem": "下列哪个动词不能用进行时？",
+   "answer": "A",
+   "explanation": "know 是状态动词（表“知道”这一状态），不能说 I am knowing him。",
+   "hint": "状态动词不用进行时：know, love, want, like, belong。",
+   "link_category": "动词·时态",
+   "options": [
+    "A. know",
+    "B. run",
+    "C. read",
+    "D. sing"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 9,
+   "no": 5,
+   "type": "choice",
+   "stem": "We ____ leaving tomorrow.（移动动词进行时表将来）",
+   "answer": "C",
+   "explanation": "leave 是移动动词，用进行时表计划好的将来：are leaving。",
+   "hint": "go/come/leave/arrive 用进行时表将来。",
+   "link_category": "动词·时态",
+   "options": [
+    "A. will be",
+    "B. is",
+    "C. are",
+    "D. was"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 10,
+   "no": 1,
+   "type": "choice",
+   "stem": "She has ____ to Beijing twice.",
+   "answer": "B",
+   "explanation": "“去过某地（人已回）”用 have been to；twice 常与现在完成时连用。",
+   "hint": "have been to（去过已回）vs have gone to（去了未回）。",
+   "link_category": "动词·时态",
+   "options": [
+    "A. gone",
+    "B. been",
+    "C. went",
+    "D. go"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 10,
+   "no": 2,
+   "type": "choice",
+   "stem": "“他去了上海（人还没回来）”应选？",
+   "answer": "B",
+   "explanation": "表示“去了未回”用 have gone to。",
+   "hint": "gone to = 去了未回；been to = 去过已回。",
+   "link_category": "动词·时态",
+   "options": [
+    "A. He has been to Shanghai.",
+    "B. He has gone to Shanghai.",
+    "C. He went to Shanghai yesterday.",
+    "D. He goes to Shanghai."
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 10,
+   "no": 3,
+   "type": "choice",
+   "stem": "By the time I got there, he ____.",
+   "answer": "B",
+   "explanation": "by the time + 过去时，主句用过去完成时 had done（过去的过去）。",
+   "hint": "过去完成时搭配：by the time / before / after + 过去时。",
+   "link_category": "动词·时态",
+   "options": [
+    "A. left",
+    "B. had left",
+    "C. has left",
+    "D. leaves"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 10,
+   "no": 4,
+   "type": "fill",
+   "stem": "If it rains tomorrow, we ____ stay home.",
+   "answer": "will",
+   "explanation": "主将从现：if 从句用一般现在时，主句用将来时 will stay。",
+   "hint": "将来时间/条件状语从句：主句将来，从句一般现在。",
+   "link_category": "动词·时态",
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 10,
+   "no": 5,
+   "type": "choice",
+   "stem": "It is three years since I ____ her.",
+   "answer": "A",
+   "explanation": "固定句型：It's + 时间段 + since + 一般过去时，用 met。",
+   "hint": "It's + 时间 + since + 过去式。",
+   "link_category": "动词·时态",
+   "options": [
+    "A. met",
+    "B. meet",
+    "C. have met",
+    "D. had met"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 11,
+   "no": 1,
+   "type": "choice",
+   "stem": "The bridge ____ in 2000.",
+   "answer": "B",
+   "explanation": "桥是“被建造”，in 2000 表过去：was built。",
+   "hint": "被动公式：be + 过去分词，be 随时态变化。",
+   "link_category": "动词·语态",
+   "options": [
+    "A. built",
+    "B. was built",
+    "C. is built",
+    "D. build"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 11,
+   "no": 2,
+   "type": "choice",
+   "stem": "The work must ____ today.",
+   "answer": "B",
+   "explanation": "含情态动词的被动：情态动词 + be + done = must be finished。",
+   "hint": "情态动词被动：must/can + be + done。",
+   "link_category": "动词·语态",
+   "options": [
+    "A. finish",
+    "B. be finished",
+    "C. finished",
+    "D. be finish"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 11,
+   "no": 3,
+   "type": "choice",
+   "stem": "The accident ____ yesterday.",
+   "answer": "B",
+   "explanation": "happen 是不及物动词，没有被动语态：只能说 happened。",
+   "hint": "不及物动词无被动：happen, appear, disappear, die。",
+   "link_category": "动词·语态",
+   "options": [
+    "A. was happened",
+    "B. happened",
+    "C. was happen",
+    "D. is happened"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 11,
+   "no": 4,
+   "type": "choice",
+   "stem": "He was made ____ work.",
+   "answer": "A",
+   "explanation": "make sb do 变被动时 do 要还原为 to do：was made to work。",
+   "hint": "see/hear/make sb do → 被动时 do 变 to do。",
+   "link_category": "动词·语态",
+   "options": [
+    "A. to",
+    "B. /",
+    "C. for",
+    "D. with"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 11,
+   "no": 5,
+   "type": "choice",
+   "stem": "English ____ in many countries.",
+   "answer": "C",
+   "explanation": "英语“被说”，一般现在时被动：is spoken；执行者不明可不带 by。",
+   "hint": "被动 be + done：is spoken = 被说。",
+   "link_category": "动词·语态",
+   "options": [
+    "A. speaks",
+    "B. is speaking",
+    "C. is spoken",
+    "D. spoke"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 12,
+   "no": 1,
+   "type": "choice",
+   "stem": "I want ____ English.",
+   "answer": "B",
+   "explanation": "want 后接不定式：want to do。",
+   "hint": "want/decide/hope/plan 接 to do。",
+   "link_category": "动词·非谓语",
+   "options": [
+    "A. learn",
+    "B. to learn",
+    "C. learning",
+    "D. learned"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 12,
+   "no": 2,
+   "type": "choice",
+   "stem": "Would you mind ____ the window?",
+   "answer": "C",
+   "explanation": "mind 后接 doing：mind opening。",
+   "hint": "enjoy/finish/mind/practice/suggest 接 doing。",
+   "link_category": "动词·非谓语",
+   "options": [
+    "A. open",
+    "B. to open",
+    "C. opening",
+    "D. opened"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 12,
+   "no": 3,
+   "type": "choice",
+   "stem": "I remember ____ the door, but now it's open.",
+   "answer": "A",
+   "explanation": "“记得做过某事”用 remember doing：记得锁过门。",
+   "hint": "remember doing = 记得做过；remember to do = 记得要去做。",
+   "link_category": "动词·非谓语",
+   "options": [
+    "A. locking",
+    "B. to lock",
+    "C. lock",
+    "D. locked"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 12,
+   "no": 4,
+   "type": "choice",
+   "stem": "the ____ window（破窗户）",
+   "answer": "B",
+   "explanation": "窗户是“被打破的”，用过去分词 broken 做定语表被动/完成。",
+   "hint": "分词做定语：doing 表主动/进行，done 表被动/完成。",
+   "link_category": "动词·非谓语",
+   "options": [
+    "A. breaking",
+    "B. broken",
+    "C. break",
+    "D. broke"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 12,
+   "no": 5,
+   "type": "choice",
+   "stem": "Seeing the police, he ran away. 中 Seeing 表示？",
+   "answer": "A",
+   "explanation": "see 与主语 he 是主动关系，用 doing 做状语：看到警察（主动看到）。",
+   "hint": "分词做状语：与主语主动用 doing，被动用 done。",
+   "link_category": "动词·非谓语",
+   "options": [
+    "A. 主动（他看到警察）",
+    "B. 被动（他被看到）",
+    "C. 表目的",
+    "D. 表结果"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 13,
+   "no": 1,
+   "type": "choice",
+   "stem": "Either you or he ____ wrong.",
+   "answer": "A",
+   "explanation": "就近原则：either…or… 谓语跟最近的主语 he，用单数 is。",
+   "hint": "就近：either…or…, neither…nor…, not only…but also…, there be。",
+   "link_category": "动词·主谓一致",
+   "options": [
+    "A. is",
+    "B. are",
+    "C. am",
+    "D. be"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 13,
+   "no": 2,
+   "type": "choice",
+   "stem": "The teacher with his students ____ in the classroom.",
+   "answer": "A",
+   "explanation": "就远原则：with 后面不是主语，谓语跟前面的 the teacher，用单数 is。",
+   "hint": "就远：主语 + with/as well as/except + 其他 → 谓语跟前面。",
+   "link_category": "动词·主谓一致",
+   "options": [
+    "A. is",
+    "B. are",
+    "C. were",
+    "D. have"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 13,
+   "no": 3,
+   "type": "choice",
+   "stem": "Ten years ____ a long time.",
+   "answer": "A",
+   "explanation": "时间/距离/金钱作主语，看作整体，谓语用单数 is。",
+   "hint": "时间/金钱/度量作主语用单数。",
+   "link_category": "动词·主谓一致",
+   "options": [
+    "A. is",
+    "B. are",
+    "C. were",
+    "D. be"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 13,
+   "no": 4,
+   "type": "choice",
+   "stem": "A number of students ____ playing.",
+   "answer": "B",
+   "explanation": "a number of + 复数 = “许多”，谓语用复数 are。",
+   "hint": "a number of（许多）复数；the number of（数量）单数。",
+   "link_category": "动词·主谓一致",
+   "options": [
+    "A. is",
+    "B. are",
+    "C. was",
+    "D. am"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 13,
+   "no": 5,
+   "type": "fill",
+   "stem": "Neither of the answers ____ correct.",
+   "answer": "is",
+   "explanation": "neither 是不定代词，作主语谓语用单数 is。",
+   "hint": "everyone/somebody/nothing/each/neither 作主语用单数。",
+   "link_category": "动词·主谓一致",
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 14,
+   "no": 1,
+   "type": "choice",
+   "stem": "The girl ____ is singing is my sister.",
+   "answer": "B",
+   "explanation": "先行词 the girl 是人、在从句中做主语，用 who。",
+   "hint": "人用 who/that，物用 which/that，that 全能王。",
+   "link_category": "从句·定语",
+   "options": [
+    "A. which",
+    "B. who",
+    "C. whom",
+    "D. whose"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 14,
+   "no": 2,
+   "type": "choice",
+   "stem": "This is the best film ____ I have seen.",
+   "answer": "B",
+   "explanation": "先行词被最高级 the best 修饰，只能用 that。",
+   "hint": "只用 that：先行词被最高级/the only/the very 修饰，或先行词是 all/everything。",
+   "link_category": "从句·定语",
+   "options": [
+    "A. which",
+    "B. that",
+    "C. who",
+    "D. whom"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 14,
+   "no": 3,
+   "type": "choice",
+   "stem": "The house, ____ we bought last year, is beautiful.",
+   "answer": "B",
+   "explanation": "有逗号的非限制性定语从句，只能用 which，不能用 that。",
+   "hint": "非限制性定语从句（逗号隔开）不能用 that。",
+   "link_category": "从句·定语",
+   "options": [
+    "A. that",
+    "B. which",
+    "C. who",
+    "D. whose"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 14,
+   "no": 4,
+   "type": "choice",
+   "stem": "The reason ____ he was late is that he missed the bus.",
+   "answer": "A",
+   "explanation": "先行词 reason，关系副词用 why：the reason why…。",
+   "hint": "关系副词：when（时间）where（地点）why（原因）。",
+   "link_category": "从句·定语",
+   "options": [
+    "A. why",
+    "B. which",
+    "C. who",
+    "D. whose"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 14,
+   "no": 5,
+   "type": "choice",
+   "stem": "The boy ____ father is a doctor is Tom.",
+   "answer": "D",
+   "explanation": "从句中缺“谁的”作定语，用 whose：爸爸是医生的男孩。",
+   "hint": "whose = 谁的，指人或物都行。",
+   "link_category": "从句·定语",
+   "options": [
+    "A. who",
+    "B. which",
+    "C. whom",
+    "D. whose"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 15,
+   "no": 1,
+   "type": "choice",
+   "stem": "I wonder ____ he will come.",
+   "answer": "B",
+   "explanation": "表示“是否”，从句不缺成分，用 whether。",
+   "hint": "whether 表“是否”，if 只能用于宾语从句。",
+   "link_category": "从句·名词性",
+   "options": [
+    "A. that",
+    "B. whether",
+    "C. what",
+    "D. which"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 15,
+   "no": 2,
+   "type": "choice",
+   "stem": "____ he said is true.",
+   "answer": "B",
+   "explanation": "what 在从句中做宾语（“他说的内容”）；that 不做成分。",
+   "hint": "what 做成分（所…的）；that 不做成分。",
+   "link_category": "从句·名词性",
+   "options": [
+    "A. That",
+    "B. What",
+    "C. Which",
+    "D. Who"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 15,
+   "no": 3,
+   "type": "choice",
+   "stem": "The news ____ he won surprised us.",
+   "answer": "B",
+   "explanation": "news 后的从句解释其内容，是同位语从句，用 that。",
+   "hint": "同位语从句：news/fact/idea/hope + that 从句。",
+   "link_category": "从句·名词性",
+   "options": [
+    "A. which",
+    "B. that",
+    "C. what",
+    "D. who"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 15,
+   "no": 4,
+   "type": "choice",
+   "stem": "I find ____ hard to learn English.",
+   "answer": "B",
+   "explanation": "it 做形式宾语：find + it + 形容词 + to do。",
+   "hint": "find/think/make + it + 形容词 + that/不定式。",
+   "link_category": "从句·名词性",
+   "options": [
+    "A. that",
+    "B. it",
+    "C. this",
+    "D. what"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 15,
+   "no": 5,
+   "type": "choice",
+   "stem": "It is necessary ____ we wear masks.",
+   "answer": "A",
+   "explanation": "主语从句缺引导词、不缺成分，用 that。",
+   "hint": "主语从句：It is + 形容词 + that 从句。",
+   "link_category": "从句·名词性",
+   "options": [
+    "A. that",
+    "B. what",
+    "C. whether",
+    "D. which"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 16,
+   "no": 1,
+   "type": "choice",
+   "stem": "____ it rains, we will stay home.",
+   "answer": "A",
+   "explanation": "表示“如果”，条件状语从句用 if；主将从现。",
+   "hint": "条件状语从句：if / unless / as long as，主将从现。",
+   "link_category": "从句·状语",
+   "options": [
+    "A. If",
+    "B. Although",
+    "C. Because",
+    "D. So"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 16,
+   "no": 2,
+   "type": "choice",
+   "stem": "You will fail ____ you work hard.",
+   "answer": "B",
+   "explanation": "unless = 除非/如果不，符合句意“除非你努力”。",
+   "hint": "unless = if not，考试高频。",
+   "link_category": "从句·状语",
+   "options": [
+    "A. if",
+    "B. unless",
+    "C. because",
+    "D. when"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 16,
+   "no": 3,
+   "type": "choice",
+   "stem": "She is ____ kind that everyone likes her.",
+   "answer": "B",
+   "explanation": "so + 形容词 + that；such + 名词 + that。",
+   "hint": "so…that 接形/副；such…that 接名词。",
+   "link_category": "从句·状语",
+   "options": [
+    "A. such",
+    "B. so",
+    "C. very",
+    "D. too"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 16,
+   "no": 4,
+   "type": "choice",
+   "stem": "____ he is old, he works hard.",
+   "answer": "A",
+   "explanation": "表“虽然”用 although；although 不与 but 连用。",
+   "hint": "although 不跟 but，但可以和 yet。",
+   "link_category": "从句·状语",
+   "options": [
+    "A. Although",
+    "B. But",
+    "C. Because",
+    "D. So"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 16,
+   "no": 5,
+   "type": "choice",
+   "stem": "He didn't go to bed ____ 11 o'clock.（直到…才）",
+   "answer": "C",
+   "explanation": "not…until = 直到…才：他直到 11 点才睡。",
+   "hint": "not…until 固定句型。",
+   "link_category": "从句·状语",
+   "options": [
+    "A. when",
+    "B. if",
+    "C. until",
+    "D. because"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 17,
+   "no": 1,
+   "type": "choice",
+   "stem": "If I ____ you, I would study harder.",
+   "answer": "C",
+   "explanation": "与现在事实相反，be 动词一律用 were：If I were you…",
+   "hint": "现在虚拟：if + 过去式（be 用 were），主句 would + 原形。",
+   "link_category": "句式·虚拟",
+   "options": [
+    "A. am",
+    "B. was",
+    "C. were",
+    "D. be"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 17,
+   "no": 2,
+   "type": "choice",
+   "stem": "If I had studied hard, I ____ passed.",
+   "answer": "A",
+   "explanation": "与过去事实相反：if + had done，主句 would have done。",
+   "hint": "过去虚拟：if + had done → would have done。",
+   "link_category": "句式·虚拟",
+   "options": [
+    "A. would have",
+    "B. would",
+    "C. will",
+    "D. had"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 17,
+   "no": 3,
+   "type": "choice",
+   "stem": "I wish I ____ a bird.",
+   "answer": "C",
+   "explanation": "wish 对现在虚拟，be 用 were：I wish I were a bird.",
+   "hint": "wish + 过去式（be 用 were）。",
+   "link_category": "句式·虚拟",
+   "options": [
+    "A. am",
+    "B. was",
+    "C. were",
+    "D. will be"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 17,
+   "no": 4,
+   "type": "choice",
+   "stem": "I suggest that he ____ a doctor.",
+   "answer": "B",
+   "explanation": "suggest 后 that 从句用 (should) + 动词原形：see。",
+   "hint": "suggest/advise/order/require/demand + that + (should) 原形。",
+   "link_category": "句式·虚拟",
+   "options": [
+    "A. sees",
+    "B. see",
+    "C. saw",
+    "D. seeing"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 17,
+   "no": 5,
+   "type": "fill",
+   "stem": "____ I known, I would have told you.",
+   "answer": "had",
+   "explanation": "虚拟条件句省略 if，把 had 提到句首：Had I known…",
+   "hint": "省略 if 的倒装：Had/Were/Should 提到句首。",
+   "link_category": "句式·虚拟",
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 18,
+   "no": 1,
+   "type": "choice",
+   "stem": "Never ____ I seen such a movie.",
+   "answer": "A",
+   "explanation": "否定词 never 放句首，部分倒装：助动词 + 主语，用 have。",
+   "hint": "否定词（never/seldom/hardly/not）放句首 → 部分倒装。",
+   "link_category": "句式·倒装",
+   "options": [
+    "A. have",
+    "B. had",
+    "C. do",
+    "D. am"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 18,
+   "no": 2,
+   "type": "choice",
+   "stem": "Only in this way ____ we succeed.",
+   "answer": "A",
+   "explanation": "only + 状语放句首，部分倒装：can we succeed。",
+   "hint": "only + 状语放句首 → 助动词/情态 + 主语。",
+   "link_category": "句式·倒装",
+   "options": [
+    "A. can",
+    "B. do",
+    "C. are",
+    "D. were"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 18,
+   "no": 3,
+   "type": "choice",
+   "stem": "I like tea. So ____ he.",
+   "answer": "A",
+   "explanation": "so + 助动词 + 主语，表示“他也一样”；前句 like 是实义动词，用 does。",
+   "hint": "so/neither/nor + 助动词 + 主语。",
+   "link_category": "句式·倒装",
+   "options": [
+    "A. does",
+    "B. do",
+    "C. is",
+    "D. are"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 18,
+   "no": 4,
+   "type": "fill",
+   "stem": "Here ____ the bus.",
+   "answer": "comes",
+   "explanation": "地点副词 here 放句首、主语是名词，完全倒装：Here comes the bus.",
+   "hint": "Here/There + 完全倒装，主语是名词时主谓调换。",
+   "link_category": "句式·倒装",
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 18,
+   "no": 5,
+   "type": "choice",
+   "stem": "Only he knows the answer. 为什么不用倒装？",
+   "answer": "B",
+   "explanation": "only 修饰的是主语 he（不是状语），所以不倒装。",
+   "hint": "坑：only 修饰主语时不倒装。",
+   "link_category": "句式·倒装",
+   "options": [
+    "A. 句子太短",
+    "B. only 修饰的是主语",
+    "C. 时态不对",
+    "D. 没有助动词"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 19,
+   "no": 1,
+   "type": "fill",
+   "stem": "It was Tom ____ broke the window.",
+   "answer": "who",
+   "explanation": "强调人可以用 who 或 that：It was Tom who/that…",
+   "hint": "强调句公式：It is/was + 被强调部分 + that/who + 其余。",
+   "link_category": "句式·强调",
+   "difficulty": 1,
+   "accept": [
+    "that"
+   ]
+  },
+  {
+   "tutorial_id": 19,
+   "no": 2,
+   "type": "choice",
+   "stem": "It was in 2020 ____ we met.",
+   "answer": "B",
+   "explanation": "强调时间也用 that，不用 when。",
+   "hint": "强调时间/地点只能用 that，不能用 when/where。",
+   "link_category": "句式·强调",
+   "options": [
+    "A. when",
+    "B. that",
+    "C. where",
+    "D. which"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 19,
+   "no": 3,
+   "type": "choice",
+   "stem": "It was not until midnight ____ he went to bed.",
+   "answer": "B",
+   "explanation": "强调 not…until 结构：It was not until…that…",
+   "hint": "It was not until…that… 固定强调句型。",
+   "link_category": "句式·强调",
+   "options": [
+    "A. when",
+    "B. that",
+    "C. where",
+    "D. which"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 19,
+   "no": 4,
+   "type": "choice",
+   "stem": "判断一个句子是不是强调句的关键是？",
+   "answer": "A",
+   "explanation": "去掉 It is/was…that 后句子依然完整，就是强调句。",
+   "hint": "去掉框架句子通 = 强调句；不通 = 主语从句。",
+   "link_category": "句式·强调",
+   "options": [
+    "A. 去掉 It is/was…that 后句子完整",
+    "B. 句中有 it",
+    "C. 句中有 that",
+    "D. 句中有 was"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 20,
+   "no": 1,
+   "type": "choice",
+   "stem": "You are a student, ____?",
+   "answer": "A",
+   "explanation": "前肯后否：前面肯定，后面用否定 aren't you。",
+   "hint": "反意疑问句：前肯后否，前否后肯。",
+   "link_category": "句式·反意",
+   "options": [
+    "A. aren't you",
+    "B. are you",
+    "C. don't you",
+    "D. didn't you"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 20,
+   "no": 2,
+   "type": "choice",
+   "stem": "He likes tea, ____?",
+   "answer": "A",
+   "explanation": "前句是实义动词一般现在时三单，反意用 doesn't he。",
+   "hint": "实义动词：一般现在时用 do/does。",
+   "link_category": "句式·反意",
+   "options": [
+    "A. doesn't he",
+    "B. does he",
+    "C. isn't he",
+    "D. didn't he"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 20,
+   "no": 3,
+   "type": "fill",
+   "stem": "He never smokes, ____?",
+   "answer": "does",
+   "explanation": "never 使前半句算否定，反意用肯定 does he。",
+   "hint": "never/hardly/seldom 等否定词 → 后半句用肯定。",
+   "link_category": "句式·反意",
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 20,
+   "no": 4,
+   "type": "choice",
+   "stem": "Let's go, ____?",
+   "answer": "A",
+   "explanation": "Let's 的反意用 shall we；其他祈使句用 will you。",
+   "hint": "Let's → shall we；其他祈使 → will you。",
+   "link_category": "句式·反意",
+   "options": [
+    "A. shall we",
+    "B. will you",
+    "C. won't you",
+    "D. do we"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 20,
+   "no": 5,
+   "type": "choice",
+   "stem": "I am right, ____ I?",
+   "answer": "B",
+   "explanation": "I am 的反意固定用 aren't I。",
+   "hint": "I am → aren't I。",
+   "link_category": "句式·反意",
+   "options": [
+    "A. am not",
+    "B. aren't",
+    "C. don't",
+    "D. isn't"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 21,
+   "no": 1,
+   "type": "choice",
+   "stem": "You ____ smoke in the hospital. It's not allowed.",
+   "answer": "A",
+   "explanation": "mustn't 表示“禁止”，吸烟在医院是被禁止的。",
+   "hint": "禁止用 mustn't，不必用 don't have to。",
+   "link_category": "动词·情态",
+   "options": [
+    "A. mustn't",
+    "B. don't have to",
+    "C. needn't",
+    "D. can't"
+   ],
+   "difficulty": 2
+  },
+  {
+   "tutorial_id": 21,
+   "no": 2,
+   "type": "choice",
+   "stem": "He ____ speak three languages when he was young.",
+   "answer": "B",
+   "explanation": "could 是 can 的过去式，表示过去的能力。",
+   "hint": "表示过去能力用 could。",
+   "link_category": "动词·情态",
+   "options": [
+    "A. can",
+    "B. could",
+    "C. may",
+    "D. must"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 21,
+   "no": 3,
+   "type": "choice",
+   "stem": "You ____ finish the work today; you can do it tomorrow.",
+   "answer": "B",
+   "explanation": "明天再做也可以，说明“不必”今天完成，用 don't have to。",
+   "hint": "不必做用 don't have to。",
+   "link_category": "动词·情态",
+   "options": [
+    "A. mustn't",
+    "B. don't have to",
+    "C. can't",
+    "D. shouldn't"
+   ],
+   "difficulty": 2
+  },
+  {
+   "tutorial_id": 21,
+   "no": 4,
+   "type": "fill",
+   "stem": "She ____ (can) swim very well when she was five.",
+   "answer": "could",
+   "explanation": "时间是过去，can 的过去式是 could。",
+   "hint": "过去能力用 could。",
+   "link_category": "动词·情态",
+   "options": [],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 21,
+   "no": 5,
+   "type": "choice",
+   "stem": "He ____ be at home now, because the light is on.",
+   "answer": "A",
+   "explanation": "灯亮着，所以“一定”在家，肯定推测用 must。",
+   "hint": "肯定推测用 must，否定推测用 can't。",
+   "link_category": "动词·情态",
+   "options": [
+    "A. must",
+    "B. can't",
+    "C. mustn't",
+    "D. needn't"
+   ],
+   "difficulty": 2
+  },
+  {
+   "tutorial_id": 22,
+   "no": 1,
+   "type": "choice",
+   "stem": "If it ____ tomorrow, we will cancel the picnic.",
+   "answer": "A",
+   "explanation": "第一条件句从句用一般现在表将来：If it rains。",
+   "hint": "主将从现：从句不用 will。",
+   "link_category": "句式·条件",
+   "options": [
+    "A. rains",
+    "B. will rain",
+    "C. rained",
+    "D. would rain"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 22,
+   "no": 2,
+   "type": "choice",
+   "stem": "If I ____ you, I would accept the offer.",
+   "answer": "C",
+   "explanation": "与现在事实相反的第二条件句，be 一律用 were。",
+   "hint": "虚拟语气 be 用 were。",
+   "link_category": "句式·条件",
+   "options": [
+    "A. am",
+    "B. was",
+    "C. were",
+    "D. be"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 22,
+   "no": 3,
+   "type": "choice",
+   "stem": "If she had studied harder, she ____ the exam.",
+   "answer": "C",
+   "explanation": "与过去事实相反的第三条件句：主句 would have done。",
+   "hint": "第三条件句 would have + 过去分词。",
+   "link_category": "句式·条件",
+   "options": [
+    "A. passed",
+    "B. would pass",
+    "C. would have passed",
+    "D. had passed"
+   ],
+   "difficulty": 2
+  },
+  {
+   "tutorial_id": 22,
+   "no": 4,
+   "type": "fill",
+   "stem": "If you heat water to 100 degrees, it ____ (boil).",
+   "answer": "boils",
+   "explanation": "零条件句表客观真理，主从句都用一般现在时。",
+   "hint": "客观真理用一般现在时。",
+   "link_category": "句式·条件",
+   "options": [],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 22,
+   "no": 5,
+   "type": "choice",
+   "stem": "____ I known the truth, I would have told you.",
+   "answer": "B",
+   "explanation": "had 提前省略 if 的倒装：Had I known = If I had known。",
+   "hint": "had 提前省略 if。",
+   "link_category": "句式·条件",
+   "options": [
+    "A. If",
+    "B. Had",
+    "C. Were",
+    "D. Should"
+   ],
+   "difficulty": 3
+  },
+  {
+   "tutorial_id": 23,
+   "no": 1,
+   "type": "choice",
+   "stem": "She said she ____ a good time at the party.",
+   "answer": "B",
+   "explanation": "直接引语“I am having”转述时态退格为过去：she had。",
+   "hint": "转述时态退一格。",
+   "link_category": "句式·引语",
+   "options": [
+    "A. has",
+    "B. had",
+    "C. has had",
+    "D. is having"
+   ],
+   "difficulty": 2
+  },
+  {
+   "tutorial_id": 23,
+   "no": 2,
+   "type": "choice",
+   "stem": "He asked me ____ I liked music.",
+   "answer": "B",
+   "explanation": "一般疑问句转述用 if/whether 连接。",
+   "hint": "一般疑问转述用 if。",
+   "link_category": "句式·引语",
+   "options": [
+    "A. that",
+    "B. if",
+    "C. what",
+    "D. where"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 23,
+   "no": 3,
+   "type": "choice",
+   "stem": "The teacher told us ____ late for class.",
+   "answer": "B",
+   "explanation": "祈使句否定转述：tell sb not to do。",
+   "hint": "否定祈使转述用 not to do。",
+   "link_category": "句式·引语",
+   "options": [
+    "A. don't be",
+    "B. not to be",
+    "C. to not be",
+    "D. not be"
+   ],
+   "difficulty": 2
+  },
+  {
+   "tutorial_id": 23,
+   "no": 4,
+   "type": "fill",
+   "stem": "“I will call you,” she said. → She said she ____ call me.",
+   "answer": "would",
+   "explanation": "will 转述时退格为 would。",
+   "hint": "will→would。",
+   "link_category": "句式·引语",
+   "options": [],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 23,
+   "no": 5,
+   "type": "choice",
+   "stem": "He said the earth ____ around the sun.",
+   "answer": "A",
+   "explanation": "转述客观真理时态不变，用一般现在时。",
+   "hint": "客观真理时态不变。",
+   "link_category": "句式·引语",
+   "options": [
+    "A. goes",
+    "B. went",
+    "C. has gone",
+    "D. had gone"
+   ],
+   "difficulty": 2
+  },
+  {
+   "tutorial_id": 24,
+   "no": 1,
+   "type": "choice",
+   "stem": "____ you ever been to Shanghai?",
+   "answer": "A",
+   "explanation": "ever 是现在完成时标志词，用 Have you ever been。",
+   "hint": "现在完成时用 have。",
+   "link_category": "句式·疑问",
+   "options": [
+    "A. Have",
+    "B. Do",
+    "C. Are",
+    "D. Did"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 24,
+   "no": 2,
+   "type": "choice",
+   "stem": "____ is the nearest hospital? — About 2 kilometers away.",
+   "answer": "B",
+   "explanation": "回答是距离，问距离用 How far。",
+   "hint": "问距离用 how far。",
+   "link_category": "句式·疑问",
+   "options": [
+    "A. How long",
+    "B. How far",
+    "C. How often",
+    "D. How soon"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 24,
+   "no": 3,
+   "type": "choice",
+   "stem": "You are a teacher, ____?",
+   "answer": "B",
+   "explanation": "前肯后否：You are... aren't you?",
+   "hint": "反意疑问句前肯后否。",
+   "link_category": "句式·疑问",
+   "options": [
+    "A. are you",
+    "B. aren't you",
+    "C. don't you",
+    "D. isn't it"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 24,
+   "no": 4,
+   "type": "fill",
+   "stem": "Who ____ (break) the window yesterday?",
+   "answer": "broke",
+   "explanation": "问主语的特殊疑问句语序不变，直接用过去式 broke。",
+   "hint": "问主语不用助动词。",
+   "link_category": "句式·疑问",
+   "options": [],
+   "difficulty": 2
+  },
+  {
+   "tutorial_id": 24,
+   "no": 5,
+   "type": "choice",
+   "stem": "Could you tell me ____?",
+   "answer": "B",
+   "explanation": "间接问句用陈述语序：where the station is。",
+   "hint": "间接问句陈述语序。",
+   "link_category": "句式·疑问",
+   "options": [
+    "A. where is the station",
+    "B. where the station is",
+    "C. where was the station",
+    "D. where the station was"
+   ],
+   "difficulty": 2
+  },
+  {
+   "tutorial_id": 25,
+   "no": 1,
+   "type": "choice",
+   "stem": "She ____ late for school.",
+   "answer": "B",
+   "explanation": "频度副词放在 be 动词之后：is often。",
+   "hint": "频度副词 be 后。",
+   "link_category": "词法·语序",
+   "options": [
+    "A. often is",
+    "B. is often",
+    "C. often does",
+    "D. does often"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 25,
+   "no": 2,
+   "type": "choice",
+   "stem": "He bought a ____ car last week.",
+   "answer": "B",
+   "explanation": "多个形容词：大小在颜色前，a big red car。",
+   "hint": "形容词顺序：大小→颜色。",
+   "link_category": "词法·语序",
+   "options": [
+    "A. red big",
+    "B. big red",
+    "C. big red new",
+    "D. new red big"
+   ],
+   "difficulty": 2
+  },
+  {
+   "tutorial_id": 25,
+   "no": 3,
+   "type": "choice",
+   "stem": "They ____ to the cinema on Sundays.",
+   "answer": "A",
+   "explanation": "频度副词放在实义动词前：usually go；主语 they 用原形。",
+   "hint": "频度副词实义动词前。",
+   "link_category": "词法·语序",
+   "options": [
+    "A. usually go",
+    "B. go usually",
+    "C. usually goes",
+    "D. goes usually"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 25,
+   "no": 4,
+   "type": "choice",
+   "stem": "It is ____ hot today that we can't go out.",
+   "answer": "A",
+   "explanation": "so + 形容词 + that 从句：so hot that。",
+   "hint": "so + 形容词。",
+   "link_category": "词法·语序",
+   "options": [
+    "A. so",
+    "B. such",
+    "C. such a",
+    "D. too much"
+   ],
+   "difficulty": 2
+  },
+  {
+   "tutorial_id": 25,
+   "no": 5,
+   "type": "fill",
+   "stem": "正确语序：a ____ (wooden old) chair。",
+   "answer": "old wooden",
+   "explanation": "新旧在材料前：old wooden chair。",
+   "hint": "形容词顺序：新旧→材料。",
+   "link_category": "词法·语序",
+   "options": [],
+   "difficulty": 2
+  },
+  {
+   "tutorial_id": 26,
+   "no": 1,
+   "type": "choice",
+   "stem": "____ of my parents are teachers.",
+   "answer": "A",
+   "explanation": "父母是两者，谓语 are 是复数，用 Both。",
+   "hint": "both 两者都+复数。",
+   "link_category": "词法·限定词",
+   "options": [
+    "A. Both",
+    "B. Either",
+    "C. Neither",
+    "D. Each"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 26,
+   "no": 2,
+   "type": "choice",
+   "stem": "I have two brothers. One is a doctor, ____ is a teacher.",
+   "answer": "C",
+   "explanation": "两者中的另一个用 the other。",
+   "hint": "两者中另一个 the other。",
+   "link_category": "词法·限定词",
+   "options": [
+    "A. another",
+    "B. other",
+    "C. the other",
+    "D. others"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 26,
+   "no": 3,
+   "type": "choice",
+   "stem": "There is ____ water in the glass. Drink it.",
+   "answer": "C",
+   "explanation": "水不可数，且“有一点可以喝”，用 a little。",
+   "hint": "a little + 不可数。",
+   "link_category": "词法·限定词",
+   "options": [
+    "A. a few",
+    "B. few",
+    "C. a little",
+    "D. little"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 26,
+   "no": 4,
+   "type": "choice",
+   "stem": "It is ____ good news that everyone is excited.",
+   "answer": "B",
+   "explanation": "news 不可数，such + 形容词 + 不可数名词，不加 a。",
+   "hint": "such + 名词。",
+   "link_category": "词法·限定词",
+   "options": [
+    "A. so",
+    "B. such",
+    "C. such a",
+    "D. so a"
+   ],
+   "difficulty": 2
+  },
+  {
+   "tutorial_id": 26,
+   "no": 5,
+   "type": "fill",
+   "stem": "____ (Each/Every) of the students has a dictionary.",
+   "answer": "Each",
+   "explanation": "each 可接 of 短语，every 不能。",
+   "hint": "each + of。",
+   "link_category": "词法·限定词",
+   "options": [],
+   "difficulty": 2
+  },
+  {
+   "tutorial_id": 27,
+   "no": 1,
+   "type": "choice",
+   "stem": "There ____ a book and two pens on the desk.",
+   "answer": "A",
+   "explanation": "There be 就近原则，最近的名词 a book 是单数，用 is。",
+   "hint": "就近原则。",
+   "link_category": "句式·句型",
+   "options": [
+    "A. is",
+    "B. are",
+    "C. have",
+    "D. has"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 27,
+   "no": 2,
+   "type": "choice",
+   "stem": "It is important ____ English well.",
+   "answer": "C",
+   "explanation": "It is + adj + to do：真正主语是 to learn。",
+   "hint": "It is + adj + to do。",
+   "link_category": "句式·句型",
+   "options": [
+    "A. learn",
+    "B. learning",
+    "C. to learn",
+    "D. learned"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 27,
+   "no": 3,
+   "type": "choice",
+   "stem": "— I can play the piano. — ____.",
+   "answer": "B",
+   "explanation": "“我也会”用倒装：So can I。",
+   "hint": "So + 情态动词 + 主语。",
+   "link_category": "句式·句型",
+   "options": [
+    "A. So I can",
+    "B. So can I",
+    "C. Neither can I",
+    "D. So do I"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 27,
+   "no": 4,
+   "type": "fill",
+   "stem": "There ____ (be) many trees in the park.",
+   "answer": "are",
+   "explanation": "many trees 是复数，be 用 are。",
+   "hint": "复数用 are。",
+   "link_category": "句式·句型",
+   "options": [],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 27,
+   "no": 5,
+   "type": "choice",
+   "stem": "— I don't like coffee. — ____.",
+   "answer": "B",
+   "explanation": "“我也不”用 Neither + 助动词 + 主语：Neither do I。",
+   "hint": "Neither + 助动词 + 主语。",
+   "link_category": "句式·句型",
+   "options": [
+    "A. So do I",
+    "B. Neither do I",
+    "C. Neither I do",
+    "D. So don't I"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 28,
+   "no": 1,
+   "type": "choice",
+   "stem": "____ beautiful the flowers are!",
+   "answer": "B",
+   "explanation": "How + 形容词 + 主语+谓语！",
+   "hint": "感叹句 How + 形容词。",
+   "link_category": "句式·特殊",
+   "options": [
+    "A. What",
+    "B. How",
+    "C. What a",
+    "D. How a"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 28,
+   "no": 2,
+   "type": "choice",
+   "stem": "I had my watch ____ yesterday.",
+   "answer": "C",
+   "explanation": "have sth done：让别人修手表，用过去分词。",
+   "hint": "have sth done。",
+   "link_category": "句式·特殊",
+   "options": [
+    "A. repair",
+    "B. to repair",
+    "C. repaired",
+    "D. repairing"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 28,
+   "no": 3,
+   "type": "choice",
+   "stem": "The teacher made the students ____ the classroom.",
+   "answer": "A",
+   "explanation": "make sb do：后接不带 to 的原形。",
+   "hint": "make sb do 原形。",
+   "link_category": "句式·特殊",
+   "options": [
+    "A. clean",
+    "B. to clean",
+    "C. cleaning",
+    "D. cleaned"
+   ],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 28,
+   "no": 4,
+   "type": "fill",
+   "stem": "____ (What/How) a lovely day it is!",
+   "answer": "What",
+   "explanation": "What + a/an + 形容词 + 名词！",
+   "hint": "感叹句 What + 名词。",
+   "link_category": "句式·特殊",
+   "options": [],
+   "difficulty": 1
+  },
+  {
+   "tutorial_id": 28,
+   "no": 5,
+   "type": "choice",
+   "stem": "He was made ____ overtime last night.",
+   "answer": "B",
+   "explanation": "使役动词被动语态要加 to：was made to work。",
+   "hint": "被动加 to。",
+   "link_category": "句式·特殊",
+   "options": [
+    "A. work",
+    "B. to work",
+    "C. working",
+    "D. worked"
+   ],
+   "difficulty": 2
+  }
+ ]
+}

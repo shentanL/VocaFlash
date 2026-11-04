@@ -1,0 +1,2861 @@
+[
+ {
+  "phrase": "It takes sb some time to do sth",
+  "meaning": "花某人时间做某事",
+  "example": "It took me a week to finish the book.",
+  "example_cn": "我花了一周读完这本书。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "all the time",
+  "meaning": "一直；始终",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "at the same time",
+  "meaning": "同时",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "by the time",
+  "meaning": "到…的时候",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "for a long time",
+  "meaning": "长时间",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "for the first time",
+  "meaning": "第一次",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "for the last time",
+  "meaning": "最后一次",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "for the time being",
+  "meaning": "暂时",
+  "example": "You can stay here for the time being.",
+  "example_cn": "你可以暂时住在这里。",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "from time to time",
+  "meaning": "不时；偶尔",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "have a good time",
+  "meaning": "玩得开心",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "in time",
+  "meaning": "及时；迟早",
+  "example": "We arrived just in time for the show.",
+  "example_cn": "我们正好及时赶到看演出。",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "on time",
+  "meaning": "准时",
+  "example": "The train arrived on time.",
+  "example_cn": "火车准时到达。",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "once upon a time",
+  "meaning": "从前",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "spend time (in) doing sth",
+  "meaning": "花时间做某事",
+  "example": "He spent two hours doing homework.",
+  "example_cn": "他花了两小时做作业。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "spend time in doing",
+  "meaning": "花时间做",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "spend time on",
+  "meaning": "在…上花时间",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take one's time",
+  "meaning": "慢慢来",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "waste time doing",
+  "meaning": "浪费时间做",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work full-time",
+  "meaning": "做全职",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work part-time",
+  "meaning": "做兼职",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make a choice",
+  "meaning": "做选择",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make a decision",
+  "meaning": "做决定",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make a difference",
+  "meaning": "有影响；起作用",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make a guess at",
+  "meaning": "对…进行猜测",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make a living",
+  "meaning": "谋生",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make a mistake",
+  "meaning": "犯错误",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make a plan",
+  "meaning": "制定计划",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make a profit",
+  "meaning": "获利",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make a promise",
+  "meaning": "许下承诺",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make a request",
+  "meaning": "提出请求",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make a speech",
+  "meaning": "发表演讲",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make a suggestion",
+  "meaning": "提建议",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make an appointment",
+  "meaning": "预约",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make an attempt at doing sth.",
+  "meaning": "试图做…",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make an effort",
+  "meaning": "努力",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make for",
+  "meaning": "走向；有助于",
+  "example": "The ship made for the harbour.",
+  "example_cn": "船驶向港口。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make friends with",
+  "meaning": "与…交朋友",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make full use of",
+  "meaning": "充分利用",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make good use of",
+  "meaning": "充分利用",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make it + adj + to do sth",
+  "meaning": "使做某事变得…",
+  "example": "The app makes it fun to learn words.",
+  "example_cn": "这个应用让背单词变得有趣。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "make money",
+  "meaning": "赚钱",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make one's way to",
+  "meaning": "前往",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make out",
+  "meaning": "辨认出；理解；填写",
+  "example": "I could hardly make out his handwriting.",
+  "example_cn": "我几乎认不出他的笔迹。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make peace with",
+  "meaning": "与…和解",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make progress",
+  "meaning": "取得进步",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make room for",
+  "meaning": "为…腾出空间",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make sb do sth",
+  "meaning": "使某人做某事(省to)",
+  "example": "The movie made me cry.",
+  "example_cn": "这部电影让我哭了。",
+  "cat": "使役/感官动词"
+ },
+ {
+  "phrase": "make sense",
+  "meaning": "有意义；讲得通",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make sure",
+  "meaning": "确保；查明",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make the best of",
+  "meaning": "充分利用",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make the most of",
+  "meaning": "充分利用",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make up",
+  "meaning": "编造；组成；化妆；和好",
+  "example": "The story is made up; don't believe it.",
+  "example_cn": "这个故事是编造的，别信。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make up for",
+  "meaning": "弥补；补偿",
+  "example": "Hard work can make up for lack of talent.",
+  "example_cn": "勤奋可以弥补天赋的不足。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make up one's mind",
+  "meaning": "下定决心",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make use of",
+  "meaning": "利用",
+  "example": "We should make full use of our time.",
+  "example_cn": "我们应该充分利用时间。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "make way for",
+  "meaning": "给…让路",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get a chance",
+  "meaning": "得到机会",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get along",
+  "meaning": "相处；进展",
+  "example": "How are you getting along with your classmates?",
+  "example_cn": "你和同学们相处得怎么样？",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get away",
+  "meaning": "逃脱；离开",
+  "example": "The thief got away with the money.",
+  "example_cn": "小偷带着钱逃走了。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get down",
+  "meaning": "下来；记下；使沮丧",
+  "example": "Write down the key points before you get down to details.",
+  "example_cn": "在着手细节前先记下要点。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get down to doing sth",
+  "meaning": "开始认真做某事",
+  "example": "Let's get down to business.",
+  "example_cn": "让我们开始谈正事。",
+  "cat": "to doing 易混"
+ },
+ {
+  "phrase": "get full marks",
+  "meaning": "得满分",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get in the way of",
+  "meaning": "妨碍",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get in touch with",
+  "meaning": "与…取得联系",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get into the habit of",
+  "meaning": "养成…的习惯",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get into trouble",
+  "meaning": "陷入麻烦",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get off",
+  "meaning": "下车；出发",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get on",
+  "meaning": "上车；进展",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get on well with",
+  "meaning": "与…相处融洽",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get out of the habit of",
+  "meaning": "改掉…的习惯",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get over",
+  "meaning": "克服；恢复",
+  "example": "It took him a month to get over the illness.",
+  "example_cn": "他花了一个月才从病中恢复。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get ready for",
+  "meaning": "为…做好准备",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get rid of",
+  "meaning": "摆脱；除去",
+  "example": "It's hard to get rid of bad habits.",
+  "example_cn": "坏习惯很难改掉。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get sb to do sth",
+  "meaning": "让/使某人做某事",
+  "example": "I got him to fix the car.",
+  "example_cn": "我让他修车。",
+  "cat": "动词+sb+to do"
+ },
+ {
+  "phrase": "get sth done",
+  "meaning": "把某事做完/让别人做",
+  "example": "I must get the work done today.",
+  "example_cn": "我必须今天把工作做完。",
+  "cat": "使役/感官动词"
+ },
+ {
+  "phrase": "get the better of",
+  "meaning": "胜过；占上风",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get through",
+  "meaning": "通过；接通电话；度过",
+  "example": "I finally got through to the manager.",
+  "example_cn": "我终于接通了经理的电话。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get to know",
+  "meaning": "逐渐认识",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get to the point",
+  "meaning": "谈到要点",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get together",
+  "meaning": "聚会",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get up",
+  "meaning": "起床；起身；组织",
+  "example": "She gets up at six every morning.",
+  "example_cn": "她每天早上六点起床。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get used to",
+  "meaning": "习惯于",
+  "example": "You'll soon get used to the climate.",
+  "example_cn": "你很快就会适应这里的气候。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "get used to doing sth",
+  "meaning": "逐渐习惯做某事",
+  "example": "You'll get used to the new school.",
+  "example_cn": "你会逐渐习惯新学校。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "out of work",
+  "meaning": "失业",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "work against",
+  "meaning": "对…不利",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work against the clock",
+  "meaning": "争分夺秒",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work as",
+  "meaning": "担任",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work as a team",
+  "meaning": "团队合作",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work at",
+  "meaning": "致力于；钻研",
+  "example": "She works hard at her English.",
+  "example_cn": "她努力学习英语。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work for",
+  "meaning": "为…工作",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work for a living",
+  "meaning": "谋生",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work hard at",
+  "meaning": "努力学习",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work miracles",
+  "meaning": "创造奇迹",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work on",
+  "meaning": "从事；致力于",
+  "example": "He is working on a new novel.",
+  "example_cn": "他正在写一部新小说。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work one's way up",
+  "meaning": "一步步晋升",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work out",
+  "meaning": "解决；算出；锻炼；制定出",
+  "example": "We worked out a plan together.",
+  "example_cn": "我们一起制定了一个计划。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work out a plan",
+  "meaning": "制定计划",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work out a problem",
+  "meaning": "解决问题",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work towards",
+  "meaning": "朝着…努力",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work under pressure",
+  "meaning": "在压力下工作",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work up the courage",
+  "meaning": "鼓起勇气",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "work wonders",
+  "meaning": "创造奇迹",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "on the other hand",
+  "meaning": "另一方面",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "all the way",
+  "meaning": "一路上；一直",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "ask the way",
+  "meaning": "问路",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "by the way",
+  "meaning": "顺便说",
+  "example": "By the way, have you seen Tom?",
+  "example_cn": "顺便问一下，你见过汤姆吗？",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "give way to",
+  "meaning": "让位于；被…取代",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "go out of one's way",
+  "meaning": "特地；不怕麻烦",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "in a way",
+  "meaning": "在某种程度上",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "in no way",
+  "meaning": "决不",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "in the way",
+  "meaning": "挡道；妨碍",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "in the way of",
+  "meaning": "在…方面",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "lose one's way",
+  "meaning": "迷路",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "on the way",
+  "meaning": "在路上；即将到来",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "break new ground",
+  "meaning": "开辟新天地",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "from day to day",
+  "meaning": "日复一日",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "according to",
+  "meaning": "根据；按照",
+  "example": "According to the report, prices will rise.",
+  "example_cn": "根据报道，物价将会上涨。",
+  "cat": "复杂介词"
+ },
+ {
+  "phrase": "at first sight",
+  "meaning": "乍一看",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "come first",
+  "meaning": "优先",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "win first prize",
+  "meaning": "获得一等奖",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "It's no good doing sth",
+  "meaning": "做某事没有好处",
+  "example": "It's no good arguing with him.",
+  "example_cn": "和他争吵没用。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "be good at",
+  "meaning": "擅长",
+  "cat": "be+形+介词"
+ },
+ {
+  "phrase": "be good at doing sth",
+  "meaning": "擅长做某事",
+  "example": "She is good at singing.",
+  "example_cn": "她擅长唱歌。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "be good for",
+  "meaning": "对…有益",
+  "cat": "be+形+介词"
+ },
+ {
+  "phrase": "be good to",
+  "meaning": "对…友好",
+  "cat": "be+形+介词"
+ },
+ {
+  "phrase": "do good to",
+  "meaning": "对…有益",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "for good",
+  "meaning": "永远",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "for good and all",
+  "meaning": "永远",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "for the good of",
+  "meaning": "为了…的好处",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "have a good command of",
+  "meaning": "熟练掌握",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "in good condition",
+  "meaning": "状况良好",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "in good health",
+  "meaning": "身体健康",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "keep in good health",
+  "meaning": "保持健康",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "set a good example for",
+  "meaning": "为…树立好榜样",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "all over the world",
+  "meaning": "全世界",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "in bad health",
+  "meaning": "健康状况差",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "ask for help",
+  "meaning": "求助",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "call for help",
+  "meaning": "呼救",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "can't help doing sth",
+  "meaning": "忍不住做某事",
+  "example": "I can't help laughing.",
+  "example_cn": "我忍不住笑。",
+  "cat": "只接 doing"
+ },
+ {
+  "phrase": "can't help doing sth",
+  "meaning": "忍不住做某事",
+  "example": "I can't help worrying about you.",
+  "example_cn": "我忍不住担心你。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "help (to) do sth",
+  "meaning": "帮助做某事",
+  "example": "I helped (to) clean the room.",
+  "example_cn": "我帮忙打扫房间。",
+  "cat": "只接 to do"
+ },
+ {
+  "phrase": "help sb (to) do sth",
+  "meaning": "帮助某人做某事",
+  "example": "Can you help me (to) carry the box?",
+  "example_cn": "你能帮我搬箱子吗？",
+  "freq": 15,
+  "cat": "动词+sb+to do"
+ },
+ {
+  "phrase": "help sb (to) do sth",
+  "meaning": "帮助某人做某事",
+  "example": "She helped me (to) carry the bag.",
+  "example_cn": "她帮我拿包。",
+  "cat": "使役/感官动词"
+ },
+ {
+  "phrase": "turn to sb for help",
+  "meaning": "向某人求助",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "with one's help",
+  "meaning": "在某人的帮助下",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "with the help of",
+  "meaning": "在…的帮助下",
+  "cat": "复杂介词"
+ },
+ {
+  "phrase": "It's no use doing sth",
+  "meaning": "做某事没有用",
+  "example": "It's no use crying over spilt milk.",
+  "example_cn": "覆水难收，哭也没用。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "come into use",
+  "meaning": "开始使用",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "out of use",
+  "meaning": "不再使用",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "put into use",
+  "meaning": "投入使用",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "use up",
+  "meaning": "用完；耗尽",
+  "example": "We have used up all the paper.",
+  "example_cn": "我们用完了所有的纸。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "go to sleep",
+  "meaning": "入睡",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "had better do sth",
+  "meaning": "最好做某事",
+  "example": "You'd better take an umbrella.",
+  "example_cn": "你最好带把伞。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "bring to life",
+  "meaning": "使生动",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come back to life",
+  "meaning": "复活",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come to life",
+  "meaning": "苏醒；活跃起来",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "give one's life to",
+  "meaning": "献身于",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "give one's life to doing sth",
+  "meaning": "毕生致力于做某事",
+  "example": "She gave her life to saving children.",
+  "example_cn": "她毕生致力于救助儿童。",
+  "cat": "to doing 易混"
+ },
+ {
+  "phrase": "be used to",
+  "meaning": "习惯于",
+  "example": "He is used to getting up early.",
+  "example_cn": "他习惯了早起。",
+  "cat": "be+形+介词"
+ },
+ {
+  "phrase": "be used to doing sth",
+  "meaning": "习惯于做某事",
+  "example": "I'm used to getting up early.",
+  "example_cn": "我习惯早起。",
+  "cat": "to doing 易混"
+ },
+ {
+  "phrase": "be used to doing sth",
+  "meaning": "习惯于做某事",
+  "example": "He is used to living alone.",
+  "example_cn": "他习惯独居。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "used to do sth",
+  "meaning": "过去常常做某事",
+  "example": "I used to get up late.",
+  "example_cn": "我过去常常晚起。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "in person",
+  "meaning": "亲自；本人",
+  "example": "You'd better sign the paper in person.",
+  "example_cn": "你最好亲自签署这份文件。",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "by now",
+  "meaning": "到现在为止",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "from now on",
+  "meaning": "从现在起",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "now and then",
+  "meaning": "不时；偶尔",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "up to now",
+  "meaning": "到目前为止",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "be different from",
+  "meaning": "与…不同",
+  "cat": "be+形+介词"
+ },
+ {
+  "phrase": "be important to",
+  "meaning": "对…重要",
+  "cat": "be+形+介词"
+ },
+ {
+  "phrase": "feel like doing sth",
+  "meaning": "想要做某事",
+  "example": "I feel like going for a walk.",
+  "example_cn": "我想去散步。",
+  "cat": "只接 doing"
+ },
+ {
+  "phrase": "feel like doing sth",
+  "meaning": "想要做某事",
+  "example": "I don't feel like eating now.",
+  "example_cn": "我现在不想吃。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "feel sb do sth",
+  "meaning": "感觉某人做了某事",
+  "example": "I felt something touch my shoulder.",
+  "example_cn": "我感觉有东西碰我的肩膀。",
+  "cat": "使役/感官动词"
+ },
+ {
+  "phrase": "feel sb doing sth",
+  "meaning": "感觉某人正在做某事",
+  "example": "I felt my heart beating fast.",
+  "example_cn": "我感觉心跳加速。",
+  "cat": "使役/感官动词"
+ },
+ {
+  "phrase": "find it + adj + to do sth",
+  "meaning": "发现做某事很…",
+  "example": "I find it easy to learn English.",
+  "example_cn": "我觉得学英语很容易。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "find out",
+  "meaning": "查明；发现",
+  "example": "We must find out the truth.",
+  "example_cn": "我们必须查明真相。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "find sb doing sth",
+  "meaning": "发现某人正在做某事",
+  "example": "I found him reading in the library.",
+  "example_cn": "我发现他在图书馆看书。",
+  "cat": "使役/感官动词"
+ },
+ {
+  "phrase": "do research on",
+  "meaning": "对…进行研究",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "all the best",
+  "meaning": "一切顺利",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "do one's best",
+  "meaning": "尽力",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "to the best of one's ability",
+  "meaning": "尽某人最大努力",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "spend money on",
+  "meaning": "花钱买",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "waste money on",
+  "meaning": "浪费钱在…上",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take a break",
+  "meaning": "休息一下",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take a chance",
+  "meaning": "冒险一试",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take a look at",
+  "meaning": "看一看",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take a photo",
+  "meaning": "拍照",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take a rest",
+  "meaning": "休息",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take a seat",
+  "meaning": "就座",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take a shower",
+  "meaning": "洗淋浴",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take a trip",
+  "meaning": "旅行",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take a walk",
+  "meaning": "散步",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take account of",
+  "meaning": "考虑到",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take action",
+  "meaning": "采取行动",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take advantage of",
+  "meaning": "利用；占…的便宜",
+  "example": "He took advantage of the opportunity.",
+  "example_cn": "他利用了这个机会。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take after",
+  "meaning": "长得像；模仿",
+  "example": "She takes after her mother.",
+  "example_cn": "她长得像她妈妈。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take an active part in",
+  "meaning": "积极参加",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take an exam",
+  "meaning": "参加考试",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take an interest in",
+  "meaning": "对…产生兴趣",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take away",
+  "meaning": "拿走；带走；消除",
+  "example": "Take away the empty plates, please.",
+  "example_cn": "请把空盘子收走。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take back",
+  "meaning": "收回；退货；使回忆起",
+  "example": "I take back what I said.",
+  "example_cn": "我收回我说过的话。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take care of",
+  "meaning": "照顾；处理",
+  "example": "Take care of yourself while I'm away.",
+  "example_cn": "我不在时要照顾好自己。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take charge of",
+  "meaning": "负责；掌管",
+  "example": "She took charge of the project.",
+  "example_cn": "她负责这个项目。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take delight in",
+  "meaning": "以…为乐",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take down",
+  "meaning": "记下；拆除",
+  "example": "The reporter took down every word.",
+  "example_cn": "记者记下了每一句话。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take effect",
+  "meaning": "生效",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take exercise",
+  "meaning": "锻炼",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take for",
+  "meaning": "误认为；把…当作",
+  "example": "I took him for his brother.",
+  "example_cn": "我把他误认为他哥哥了。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take for granted",
+  "meaning": "想当然",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take hold of",
+  "meaning": "抓住",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take in",
+  "meaning": "吸收；欺骗；收留",
+  "example": "Don't be taken in by his lies.",
+  "example_cn": "别被他的谎言欺骗。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take into consideration",
+  "meaning": "考虑到",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take it easy",
+  "meaning": "别紧张；放轻松",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take measures",
+  "meaning": "采取措施",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take notes",
+  "meaning": "记笔记",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take notice of",
+  "meaning": "注意到",
+  "example": "Take notice of the warning signs.",
+  "example_cn": "注意警示标志。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take off",
+  "meaning": "起飞；脱下；迅速成功",
+  "example": "The plane took off on time.",
+  "example_cn": "飞机准时起飞。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take office",
+  "meaning": "就职",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take on",
+  "meaning": "承担；呈现；雇用",
+  "example": "She took on more responsibility at work.",
+  "example_cn": "她承担了更多工作责任。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take over",
+  "meaning": "接管；接任",
+  "example": "The new manager took over last week.",
+  "example_cn": "新经理上周上任。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take part in",
+  "meaning": "参加",
+  "example": "Everyone took part in the discussion.",
+  "example_cn": "每个人都参加了讨论。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take pity on",
+  "meaning": "怜悯",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take place",
+  "meaning": "发生；举行",
+  "example": "The meeting will take place next Monday.",
+  "example_cn": "会议将于下周一举行。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take pride in",
+  "meaning": "以…为豪",
+  "example": "She takes pride in her work.",
+  "example_cn": "她为自己的工作感到自豪。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take responsibility for",
+  "meaning": "对…负责",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take risks",
+  "meaning": "冒险",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take root",
+  "meaning": "扎根",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take shape",
+  "meaning": "成形",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take steps",
+  "meaning": "采取措施",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take the lead",
+  "meaning": "领先；带头",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take the opportunity",
+  "meaning": "抓住机会",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take the place of",
+  "meaning": "代替",
+  "example": "Computers have taken the place of typewriters.",
+  "example_cn": "电脑已取代了打字机。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take the trouble to do sth.",
+  "meaning": "费力做某事，不辞劳苦做某事",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take to doing sth",
+  "meaning": "开始喜欢做某事",
+  "example": "He took to playing chess.",
+  "example_cn": "他开始喜欢上下棋。",
+  "cat": "to doing 易混"
+ },
+ {
+  "phrase": "take turns",
+  "meaning": "轮流",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "take up",
+  "meaning": "开始从事；占用；占据",
+  "example": "This table takes up too much space.",
+  "example_cn": "这张桌子占了太多空间。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "on the increase",
+  "meaning": "在增加",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "see sb do sth",
+  "meaning": "看见某人做了某事",
+  "example": "I saw him enter the room.",
+  "example_cn": "我看见他进了房间。",
+  "cat": "使役/感官动词"
+ },
+ {
+  "phrase": "see sb doing sth",
+  "meaning": "看见某人正在做某事",
+  "example": "I saw him playing basketball.",
+  "example_cn": "我看见他在打篮球。",
+  "cat": "使役/感官动词"
+ },
+ {
+  "phrase": "see to doing sth",
+  "meaning": "负责/处理做某事",
+  "example": "I'll see to booking the tickets.",
+  "example_cn": "我来负责订票。",
+  "cat": "to doing 易混"
+ },
+ {
+  "phrase": "as well",
+  "meaning": "也；同样地",
+  "example": "She speaks English and French as well.",
+  "example_cn": "她会说英语，也会说法语。",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "as well as",
+  "meaning": "以及；和",
+  "example": "He is kind as well as smart.",
+  "example_cn": "他既善良又聪明。",
+  "cat": "复杂介词"
+ },
+ {
+  "phrase": "do well in",
+  "meaning": "在…方面做得好",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "speak well of",
+  "meaning": "称赞",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "by name",
+  "meaning": "名叫；凭名字",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "in the name of",
+  "meaning": "以…的名义",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "break one's word",
+  "meaning": "食言",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "have a word with",
+  "meaning": "与…说句话",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "in public",
+  "meaning": "公开地；当众",
+  "example": "He seldom speaks in public.",
+  "example_cn": "他很少在公共场合讲话。",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "keep one's word",
+  "meaning": "遵守诺言",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "keep a diary",
+  "meaning": "写日记",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "keep a record of",
+  "meaning": "记录",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "keep a secret",
+  "meaning": "保守秘密",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "keep an eye on",
+  "meaning": "照看；留意",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "keep doing sth",
+  "meaning": "一直做某事",
+  "example": "Keep trying and you'll succeed.",
+  "example_cn": "不断尝试你就会成功。",
+  "cat": "只接 doing"
+ },
+ {
+  "phrase": "keep down",
+  "meaning": "控制；压制；压低",
+  "example": "Keep your voice down in the library.",
+  "example_cn": "在图书馆里请压低声音。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "keep in mind",
+  "meaning": "牢记",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "keep in touch with",
+  "meaning": "与…保持联系",
+  "example": "We still keep in touch with each other.",
+  "example_cn": "我们仍然保持联系。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "keep off",
+  "meaning": "远离；避开；不提及",
+  "example": "Keep off the grass, please.",
+  "example_cn": "请勿践踏草坪。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "keep on",
+  "meaning": "继续；反复",
+  "example": "He kept on asking the same question.",
+  "example_cn": "他反复问同一个问题。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "keep on doing sth",
+  "meaning": "坚持做某事",
+  "example": "Keep on working until you finish.",
+  "example_cn": "坚持干到完成。",
+  "cat": "只接 doing"
+ },
+ {
+  "phrase": "keep one's balance",
+  "meaning": "保持平衡",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "keep one's promise",
+  "meaning": "遵守承诺",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "keep out",
+  "meaning": "阻止进入；挡住",
+  "example": "Warm clothes keep out the cold.",
+  "example_cn": "暖和的衣服可以御寒。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "keep pace with",
+  "meaning": "跟上…的步伐",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "keep sb doing sth",
+  "meaning": "使某人一直做某事",
+  "example": "Sorry to keep you waiting.",
+  "example_cn": "抱歉让你久等。",
+  "cat": "使役/感官动词"
+ },
+ {
+  "phrase": "keep silence",
+  "meaning": "保持沉默",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "keep track of",
+  "meaning": "跟踪；掌握…的动态",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "keep up",
+  "meaning": "保持；维持；跟上",
+  "example": "Keep up the good work!",
+  "example_cn": "继续保持良好的表现！",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "keep up with",
+  "meaning": "跟上；不落后",
+  "example": "She walks fast; I can't keep up with her.",
+  "example_cn": "她走得快，我跟不上她。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "go to college",
+  "meaning": "上大学",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "in the long run",
+  "meaning": "从长远来看",
+  "example": "Reading benefits you in the long run.",
+  "example_cn": "从长远来看，阅读对你有益。",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "in the long term",
+  "meaning": "从长远看",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "long for",
+  "meaning": "渴望",
+  "example": "She longed for a quiet life.",
+  "example_cn": "她渴望平静的生活。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "give a lecture",
+  "meaning": "作讲座",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "give a performance",
+  "meaning": "表演",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "give a report",
+  "meaning": "作报告",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "give an example",
+  "meaning": "举例",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "give away",
+  "meaning": "赠送；泄露；分发",
+  "example": "He gave away all his old books.",
+  "example_cn": "他把旧书都送人了。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "give birth to",
+  "meaning": "生(孩子)；产生",
+  "example": "She gave birth to a baby boy.",
+  "example_cn": "她生了一个男孩。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "give in",
+  "meaning": "屈服；让步；交上",
+  "example": "Never give in to difficulties.",
+  "example_cn": "永远不要向困难屈服。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "give off",
+  "meaning": "发出(气味/光/热)",
+  "example": "The flowers give off a sweet smell.",
+  "example_cn": "这些花散发出香味。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "give out",
+  "meaning": "分发；耗尽；宣布",
+  "example": "The teacher gave out the test papers.",
+  "example_cn": "老师分发试卷。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "give rise to",
+  "meaning": "引起；导致",
+  "example": "The speech gave rise to much debate.",
+  "example_cn": "这次演讲引发了许多争论。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "give sb a hand",
+  "meaning": "帮某人一把",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "give up",
+  "meaning": "放弃；戒除",
+  "example": "Don't give up hope; things will improve.",
+  "example_cn": "别放弃希望，情况会好转的。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "give up doing sth",
+  "meaning": "放弃做某事",
+  "example": "Never give up learning English.",
+  "example_cn": "永远别放弃学英语。",
+  "cat": "只接 doing"
+ },
+ {
+  "phrase": "have a look",
+  "meaning": "看一看",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "look after",
+  "meaning": "照顾；照看",
+  "example": "Who will look after the baby?",
+  "example_cn": "谁来照看婴儿？",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "look at sb doing sth",
+  "meaning": "看着某人做某事",
+  "example": "Look at the birds flying.",
+  "example_cn": "看那些鸟在飞。",
+  "cat": "使役/感官动词"
+ },
+ {
+  "phrase": "look back",
+  "meaning": "回顾；回头看",
+  "example": "He looked back on his school days with joy.",
+  "example_cn": "他愉快地回忆学生时代。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "look back on",
+  "meaning": "回顾",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "look down on",
+  "meaning": "看不起",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "look down upon",
+  "meaning": "看不起；轻视",
+  "example": "Don't look down upon the poor.",
+  "example_cn": "不要看不起穷人。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "look forward to",
+  "meaning": "期待；盼望",
+  "example": "I look forward to hearing from you.",
+  "example_cn": "我期待收到你的来信。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "look forward to doing sth",
+  "meaning": "期待做某事",
+  "example": "I look forward to hearing from you.",
+  "example_cn": "我期待你的来信。",
+  "cat": "to doing 易混"
+ },
+ {
+  "phrase": "look in",
+  "meaning": "顺路看望",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "look into",
+  "meaning": "调查；研究",
+  "example": "The police are looking into the case.",
+  "example_cn": "警方正在调查此案。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "look on",
+  "meaning": "旁观",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "look on as",
+  "meaning": "把…看作",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "look out",
+  "meaning": "当心；留神",
+  "example": "Look out! A car is coming.",
+  "example_cn": "小心！有车来了。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "look out for",
+  "meaning": "当心；留意",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "look over",
+  "meaning": "检查；翻阅",
+  "example": "Please look over the report before signing.",
+  "example_cn": "签署前请仔细检查这份报告。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "look through",
+  "meaning": "浏览；翻阅",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "look to",
+  "meaning": "指望；注意",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "look up",
+  "meaning": "查找；向上看；好转",
+  "example": "Look up the word in the dictionary.",
+  "example_cn": "在词典里查一下这个单词。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "look up to",
+  "meaning": "尊敬；钦佩",
+  "example": "Young people look up to him as a hero.",
+  "example_cn": "年轻人把他当作英雄来尊敬。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come around",
+  "meaning": "拜访；苏醒；转变看法",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come around/round",
+  "meaning": "拜访；探访；苏醒",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come to know",
+  "meaning": "逐渐了解",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "have no idea",
+  "meaning": "不知道；无能为力",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "in want of",
+  "meaning": "需要",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "think highly of",
+  "meaning": "高度评价；器重",
+  "example": "The boss thinks highly of her work.",
+  "example_cn": "老板高度评价她的工作。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "think of",
+  "meaning": "想到；考虑；想起",
+  "example": "I can't think of his name.",
+  "example_cn": "我想不起他的名字。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "think over",
+  "meaning": "仔细考虑",
+  "example": "Think it over before you decide.",
+  "example_cn": "做决定前仔细考虑一下。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "want sb to do sth",
+  "meaning": "想要某人做某事",
+  "example": "I want you to finish it today.",
+  "example_cn": "我要你今天完成它。",
+  "freq": 4,
+  "cat": "动词+sb+to do"
+ },
+ {
+  "phrase": "want to do sth",
+  "meaning": "想要做某事",
+  "example": "I want to travel around China.",
+  "example_cn": "我想环游中国。",
+  "cat": "只接 to do"
+ },
+ {
+  "phrase": "say goodbye to",
+  "meaning": "向…告别",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "say hello to",
+  "meaning": "向…问好",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "say no to",
+  "meaning": "拒绝",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "say nothing of",
+  "meaning": "更不用说",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "say sorry to",
+  "meaning": "向…道歉",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "say thanks to",
+  "meaning": "向…道谢",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "say to oneself",
+  "meaning": "自言自语",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "say yes to",
+  "meaning": "同意",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "in part",
+  "meaning": "部分地；在某种程度上",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "play a part in",
+  "meaning": "在…中起作用",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "ask a question",
+  "meaning": "提问",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "ask about",
+  "meaning": "询问",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "ask after",
+  "meaning": "问候",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "ask for",
+  "meaning": "要求，请求，要价",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "ask for advice",
+  "meaning": "征求意见",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "ask for leave",
+  "meaning": "请假",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "ask sb to do sth",
+  "meaning": "请求/叫某人做某事",
+  "example": "He asked me to help him.",
+  "example_cn": "他请求我帮他。",
+  "freq": 9,
+  "cat": "动词+sb+to do"
+ },
+ {
+  "phrase": "ask to do sth",
+  "meaning": "请求做某事",
+  "example": "She asked to see the manager.",
+  "example_cn": "她要求见经理。",
+  "cat": "只接 to do"
+ },
+ {
+  "phrase": "by means of",
+  "meaning": "借助；通过…方式",
+  "example": "He explained the idea by means of a diagram.",
+  "example_cn": "他借助图表解释了这个想法。",
+  "cat": "复杂介词"
+ },
+ {
+  "phrase": "catch fire",
+  "meaning": "着火",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "on fire",
+  "meaning": "着火",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "set fire to",
+  "meaning": "放火烧",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come about",
+  "meaning": "发生；产生",
+  "example": "How did the accident come about?",
+  "example_cn": "事故是怎么发生的？",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come across",
+  "meaning": "偶然遇到；被理解",
+  "example": "I came across an old friend in the street.",
+  "example_cn": "我在街上偶遇一位老朋友。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come along",
+  "meaning": "一起来；进展",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come back",
+  "meaning": "回来；恢复",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come by",
+  "meaning": "(顺路)造访；获得(稀有或很难得到的事物)",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come close to doing sth",
+  "meaning": "差点做某事",
+  "example": "He came close to winning.",
+  "example_cn": "他差点就赢了。",
+  "cat": "to doing 易混"
+ },
+ {
+  "phrase": "come down",
+  "meaning": "下降；下落",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come down with",
+  "meaning": "患上(病)",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come from",
+  "meaning": "出生于；来自",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come into being",
+  "meaning": "形成；产生",
+  "example": "The city came into being in the 19th century.",
+  "example_cn": "这座城市形成于19世纪。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come into effect",
+  "meaning": "生效",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come into existence",
+  "meaning": "出现；产生",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come into fashion",
+  "meaning": "流行起来",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come into power",
+  "meaning": "执政；就职",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come into sight/view",
+  "meaning": "进入视野；被看见",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come into view",
+  "meaning": "进入视野",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come on",
+  "meaning": "快点；加油",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come out",
+  "meaning": "出版；显露；结果是",
+  "example": "Her new book came out last month.",
+  "example_cn": "她的新书上个月出版了。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come over",
+  "meaning": "来访；拜访",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come to",
+  "meaning": "总计；苏醒；谈到",
+  "example": "The bill comes to 200 yuan.",
+  "example_cn": "账单共计200元。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come to a conclusion",
+  "meaning": "得出结论",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come to an agreement",
+  "meaning": "达成协议",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come to an end",
+  "meaning": "结束",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come to light",
+  "meaning": "真相大白",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come to nothing",
+  "meaning": "毫无结果",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come to one's mind",
+  "meaning": "想起",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come to oneself",
+  "meaning": "苏醒",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come to power",
+  "meaning": "上台执政",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come to realize",
+  "meaning": "逐渐意识到",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come to terms with",
+  "meaning": "接受；妥协",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come to the point",
+  "meaning": "切入正题",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come to the rescue",
+  "meaning": "来救援",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come to understand",
+  "meaning": "逐渐理解",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come true",
+  "meaning": "实现",
+  "example": "His dream of going to college came true.",
+  "example_cn": "他上大学的梦想实现了。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come under attack",
+  "meaning": "受到攻击",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come up",
+  "meaning": "出现；走近；被提出",
+  "example": "The question came up at the meeting.",
+  "example_cn": "这个问题在会上被提了出来。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come up against",
+  "meaning": "遇到(困难)",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come up to",
+  "meaning": "达到；接近",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "come up with",
+  "meaning": "想出；提出",
+  "example": "She came up with a clever idea.",
+  "example_cn": "她想出了一个巧妙的主意。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "learn by heart",
+  "meaning": "记熟；背诵",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "learn from",
+  "meaning": "向…学习",
+  "example": "We should learn from our mistakes.",
+  "example_cn": "我们应该从错误中学习。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "learn to do sth",
+  "meaning": "学会做某事",
+  "example": "You must learn to say no.",
+  "example_cn": "你必须学会拒绝。",
+  "cat": "只接 to do"
+ },
+ {
+  "phrase": "live on",
+  "meaning": "以…为生；靠…生活",
+  "example": "They live on a small income.",
+  "example_cn": "他们靠微薄的收入生活。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "put a stop to",
+  "meaning": "制止",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "put an end to",
+  "meaning": "结束",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "put aside",
+  "meaning": "搁置；储蓄",
+  "example": "Put aside some money for the future.",
+  "example_cn": "为将来存一些钱。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "put away",
+  "meaning": "放好；收拾；储存",
+  "example": "Put away your toys before dinner.",
+  "example_cn": "晚饭前把玩具收好。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "put down",
+  "meaning": "放下；记下；镇压",
+  "example": "Put down your name and address here.",
+  "example_cn": "在这里写下你的姓名和地址。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "put emphasis on",
+  "meaning": "强调",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "put forward",
+  "meaning": "提出；推荐",
+  "example": "He put forward a new plan at the meeting.",
+  "example_cn": "他在会上提出了一个新计划。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "put into effect",
+  "meaning": "实施；生效",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "put into practice",
+  "meaning": "付诸实践",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "put off",
+  "meaning": "推迟；使反感",
+  "example": "Never put off till tomorrow what you can do today.",
+  "example_cn": "今日事今日毕。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "put off doing sth",
+  "meaning": "推迟做某事",
+  "example": "Never put off what you can do today.",
+  "example_cn": "今日事今日毕。",
+  "cat": "只接 doing"
+ },
+ {
+  "phrase": "put on",
+  "meaning": "穿上；上演；增加(体重)",
+  "example": "She put on weight during the winter.",
+  "example_cn": "她冬天长胖了。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "put one's heart into",
+  "meaning": "全身心投入",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "put oneself in sb.'s place",
+  "meaning": "设身处地替某人着想",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "put out",
+  "meaning": "扑灭；熄灭；出版",
+  "example": "The fire was put out quickly.",
+  "example_cn": "火很快被扑灭了。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "put pressure on",
+  "meaning": "给…施加压力",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "put up",
+  "meaning": "建造；张贴；举起；留宿",
+  "example": "They put up a tent by the lake.",
+  "example_cn": "他们在湖边搭起帐篷。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "put up with",
+  "meaning": "忍受；容忍",
+  "example": "I can't put up with the noise anymore.",
+  "example_cn": "我再也无法忍受这噪音了。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "be short of",
+  "meaning": "缺乏；短缺",
+  "cat": "be+形+介词"
+ },
+ {
+  "phrase": "cut short",
+  "meaning": "缩短；打断",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "in short",
+  "meaning": "简言之；总之",
+  "example": "In short, we must act now.",
+  "example_cn": "简言之，我们必须立即行动。",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "in the short run",
+  "meaning": "从短期看",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "in the short term",
+  "meaning": "从短期看",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "reduce sb to doing sth",
+  "meaning": "使某人沦落到做某事",
+  "example": "Poverty reduced him to begging.",
+  "example_cn": "贫穷使他沦为乞丐。",
+  "cat": "to doing 易混"
+ },
+ {
+  "phrase": "be able to do sth",
+  "meaning": "能够做某事",
+  "example": "He is able to speak three languages.",
+  "example_cn": "他会说三种语言。",
+  "cat": "只接 to do"
+ },
+ {
+  "phrase": "by bus/train/air",
+  "meaning": "乘公交/火车/飞机",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "in the open air",
+  "meaning": "在户外",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "in place",
+  "meaning": "在适当位置",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "in place of",
+  "meaning": "代替",
+  "cat": "复杂介词"
+ },
+ {
+  "phrase": "out of place",
+  "meaning": "不合适的；格格不入",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "have a try",
+  "meaning": "试一试",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "one another",
+  "meaning": "互相",
+  "example": "We should help one another.",
+  "example_cn": "我们应该互相帮助。",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "try on",
+  "meaning": "试穿",
+  "example": "She tried on several dresses.",
+  "example_cn": "她试穿了几件连衣裙。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "try out",
+  "meaning": "试验；试用",
+  "example": "The new machine is being tried out.",
+  "example_cn": "新机器正在试用中。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "try to do sth",
+  "meaning": "努力做某事",
+  "example": "Try to finish it before noon.",
+  "example_cn": "尽量中午前完成。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "face to face",
+  "meaning": "面对面",
+  "example": "Let's discuss it face to face.",
+  "example_cn": "我们面对面地谈谈吧。",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "face up to",
+  "meaning": "勇敢面对",
+  "example": "You must face up to the truth.",
+  "example_cn": "你必须勇敢面对事实。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "in face of",
+  "meaning": "面对",
+  "cat": "复杂介词"
+ },
+ {
+  "phrase": "in the course of",
+  "meaning": "在…过程中",
+  "example": "In the course of the discussion, new ideas came up.",
+  "example_cn": "在讨论过程中出现了新想法。",
+  "cat": "复杂介词"
+ },
+ {
+  "phrase": "in the face of",
+  "meaning": "面对；面临",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "plan to do sth",
+  "meaning": "计划做某事",
+  "example": "They plan to open a shop.",
+  "example_cn": "他们计划开一家店。",
+  "cat": "只接 to do"
+ },
+ {
+  "phrase": "answer a letter",
+  "meaning": "回信",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "answer back",
+  "meaning": "顶嘴",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "answer for",
+  "meaning": "对…负责",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "answer the door",
+  "meaning": "开门",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "answer the phone",
+  "meaning": "接电话",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "be popular with",
+  "meaning": "受…欢迎",
+  "example": "The song is popular with young people.",
+  "example_cn": "这首歌很受年轻人欢迎。",
+  "cat": "be+形+介词"
+ },
+ {
+  "phrase": "in answer to",
+  "meaning": "作为对…的回答",
+  "cat": "复杂介词"
+ },
+ {
+  "phrase": "be likely to do sth",
+  "meaning": "很可能做某事",
+  "example": "It is likely to rain tomorrow.",
+  "example_cn": "明天很可能下雨。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "be sure about",
+  "meaning": "对…有把握",
+  "cat": "be+形+介词"
+ },
+ {
+  "phrase": "be sure of",
+  "meaning": "确信",
+  "cat": "be+形+介词"
+ },
+ {
+  "phrase": "be sure to do sth",
+  "meaning": "一定会做某事",
+  "example": "Be sure to come on time.",
+  "example_cn": "务必准时来。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "on show",
+  "meaning": "展出",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "show off",
+  "meaning": "炫耀；卖弄",
+  "example": "He likes to show off his new car.",
+  "example_cn": "他喜欢炫耀他的新车。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "show up",
+  "meaning": "出现；露面",
+  "example": "He didn't show up at the party.",
+  "example_cn": "他没有出现在聚会上。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "attitude to/toward",
+  "meaning": "对…的态度，看法",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "cause sb to do sth",
+  "meaning": "导致/使某人做某事",
+  "example": "The news caused her to cry.",
+  "example_cn": "这个消息使她哭了。",
+  "freq": 6,
+  "cat": "动词+sb+to do"
+ },
+ {
+  "phrase": "lead to",
+  "meaning": "导致；通向",
+  "example": "Hard work leads to success.",
+  "example_cn": "勤奋通向成功。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "lead to doing sth",
+  "meaning": "导致做某事",
+  "example": "Smoking leads to getting cancer.",
+  "example_cn": "吸烟导致患癌。",
+  "cat": "to doing 易混"
+ },
+ {
+  "phrase": "mean sb to do sth",
+  "meaning": "打算让某人做某事",
+  "example": "I meant you to read it.",
+  "example_cn": "我本打算让你读它。",
+  "cat": "动词+sb+to do"
+ },
+ {
+  "phrase": "mean to do sth",
+  "meaning": "打算做某事",
+  "example": "I mean to finish it tonight.",
+  "example_cn": "我打算今晚完成。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "prepare for",
+  "meaning": "为…做准备",
+  "example": "She is preparing for the exam.",
+  "example_cn": "她正在备考。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "prepare to do sth",
+  "meaning": "准备做某事",
+  "example": "I'm preparing to leave.",
+  "example_cn": "我正准备离开。",
+  "cat": "只接 to do"
+ },
+ {
+  "phrase": "go on holiday",
+  "meaning": "去度假",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "in the interest of",
+  "meaning": "为了…的利益",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "lose interest in",
+  "meaning": "对…失去兴趣",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "on holiday",
+  "meaning": "度假",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "at the cost of",
+  "meaning": "以…为代价",
+  "example": "He saved the child at the cost of his life.",
+  "example_cn": "他以生命为代价救了孩子。",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "be famous as",
+  "meaning": "作为…而著名",
+  "cat": "be+形+介词"
+ },
+ {
+  "phrase": "be famous for",
+  "meaning": "因…而著名",
+  "cat": "be+形+介词"
+ },
+ {
+  "phrase": "behind one's back",
+  "meaning": "背着某人(说坏话)",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "break the record",
+  "meaning": "打破纪录",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "cut the cost",
+  "meaning": "降低成本",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "hold a record",
+  "meaning": "保持纪录",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "set a record",
+  "meaning": "创造纪录",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "turn inside out",
+  "meaning": "翻过来",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "with the development of",
+  "meaning": "随着…的发展",
+  "cat": "复杂介词"
+ },
+ {
+  "phrase": "would rather do A than do B",
+  "meaning": "宁愿做A也不做B",
+  "example": "I'd rather walk than take a bus.",
+  "example_cn": "我宁愿走路也不坐公交。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "would rather do sth",
+  "meaning": "宁愿做某事",
+  "example": "I'd rather stay at home.",
+  "example_cn": "我宁愿待在家里。",
+  "cat": "固定句式"
+ },
+ {
+  "phrase": "as a matter of fact",
+  "meaning": "事实上",
+  "example": "As a matter of fact, I don't like it.",
+  "example_cn": "事实上，我不喜欢它。",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "at the thought of",
+  "meaning": "一想到",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "be late for",
+  "meaning": "迟到",
+  "cat": "be+形+介词"
+ },
+ {
+  "phrase": "be true of",
+  "meaning": "适用于",
+  "cat": "be+形+介词"
+ },
+ {
+  "phrase": "call at",
+  "meaning": "访问(某地)，拜访(某地)",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "call back",
+  "meaning": "回电话",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "call for",
+  "meaning": "要求；需要；去接",
+  "example": "This task calls for great patience.",
+  "example_cn": "这项任务需要极大的耐心。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "call in",
+  "meaning": "请来；召集；来访；打电话",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "call off",
+  "meaning": "取消",
+  "example": "The match was called off because of rain.",
+  "example_cn": "比赛因下雨被取消。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "call on",
+  "meaning": "拜访；号召",
+  "example": "The teacher called on him to answer.",
+  "example_cn": "老师请他回答。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "call on/upon",
+  "meaning": "号召；要求；拜访(某人)",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "call out",
+  "meaning": "大声呼喊；叫喊",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "call sb. names",
+  "meaning": "谩骂某人",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "call up",
+  "meaning": "打电话；征召；唤起",
+  "example": "The song calls up memories of my youth.",
+  "example_cn": "这首歌唤起我年轻时的回忆。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "care about",
+  "meaning": "关心；在乎",
+  "example": "He only cares about money.",
+  "example_cn": "他只在乎钱。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "care for",
+  "meaning": "照顾；喜欢",
+  "example": "She cared for her sick mother.",
+  "example_cn": "她照顾生病的母亲。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "cut across",
+  "meaning": "抄近路穿过",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "cut away",
+  "meaning": "切除；剪去；砍掉",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "cut back",
+  "meaning": "缩减；削减",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "cut back on",
+  "meaning": "削减",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "cut corners",
+  "meaning": "走捷径；偷工减料",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "cut down",
+  "meaning": "削减；砍倒",
+  "example": "You should cut down on sugar.",
+  "example_cn": "你应该减少糖的摄入。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "cut down on",
+  "meaning": "减少",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "cut in",
+  "meaning": "插嘴；插队",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "cut off",
+  "meaning": "切断；中断；隔绝",
+  "example": "The village was cut off by the flood.",
+  "example_cn": "村庄被洪水隔绝了。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "cut out",
+  "meaning": "删除；戒掉；裁剪",
+  "example": "Cut out the unimportant parts.",
+  "example_cn": "删去不重要的部分。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "cut up",
+  "meaning": "切碎",
+  "example": "She cut up the vegetables for the soup.",
+  "example_cn": "她把蔬菜切碎做汤。",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "in fact",
+  "meaning": "事实上",
+  "example": "In fact, he knew nothing about it.",
+  "example_cn": "事实上，他对此一无所知。",
+  "cat": "副词短语"
+ },
+ {
+  "phrase": "in the care of",
+  "meaning": "由…照顾",
+  "cat": "复杂介词"
+ },
+ {
+  "phrase": "in the center of",
+  "meaning": "在…中心",
+  "cat": "介词短语"
+ },
+ {
+  "phrase": "tell a lie",
+  "meaning": "说谎",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "tell a story",
+  "meaning": "讲故事",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "tell apart",
+  "meaning": "区分",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "tell lies",
+  "meaning": "说谎",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "tell off",
+  "meaning": "责备；数落",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "tell on",
+  "meaning": "告发",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "tell sb about",
+  "meaning": "告诉某人关于",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "tell sb from",
+  "meaning": "把某人同…区分",
+  "cat": "动词短语"
+ },
+ {
+  "phrase": "tell sb to do sth",
+  "meaning": "告诉某人做某事",
+  "example": "She told me to wait for her.",
+  "example_cn": "她叫我等她。",
+  "freq": 3,
+  "cat": "动词+sb+to do"
+ },
+ {
+  "phrase": "tell the difference",
+  "meaning": "分辨区别",
+  "cat": "动词短语"
+ }
+]

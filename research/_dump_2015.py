@@ -1,0 +1,15 @@
+import re, sys, io, html as h
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+html = open(r'research/2015_renrendoc.html', encoding='utf-8', errors='ignore').read()
+text = re.sub(r'<script.*?</script>', '', html, flags=re.S)
+text = re.sub(r'<style.*?</style>', '', text, flags=re.S)
+text = re.sub(r'<br\s*/?>', '\n', text, flags=re.I)
+text = re.sub(r'</p>', '\n', text, flags=re.I)
+text = re.sub(r'<[^>]+>', '', text)
+text = h.unescape(text)
+text = re.sub(r'[ \t\u00a0]+', ' ', text)
+text = re.sub(r'\n\s*\n+', '\n', text)
+open(r'research/2015_renrendoc.txt','w',encoding='utf-8').write(text)
+print('chars:', len(text))
+for kw in ['61','Translation','Writing','56','Short Answer','汉译英','英译汉']:
+    print(kw, len(re.findall(re.escape(kw), text)))

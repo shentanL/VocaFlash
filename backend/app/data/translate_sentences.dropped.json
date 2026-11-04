@@ -1,0 +1,2022 @@
+[
+ {
+  "en": "The media says this job can come with a great change.",
+  "zh": "媒体报道说这份工作可能带来巨大的变化。",
+  "reason": "job与change搭配牵强"
+ },
+ {
+  "en": "Humans are able to live well without daylight for short nights.",
+  "zh": "人类能够在短暂的黑夜里没有日光也生活得很好。",
+  "reason": "short nights语义怪异"
+ },
+ {
+  "en": "Fire can still be a great problem for people in old rooms.",
+  "zh": "火灾对住在旧房间里的人来说仍然可能是个大问题。",
+  "reason": "old rooms与fire逻辑牵强"
+ },
+ {
+  "en": "Please put away your phone and stay able to learn in class.",
+  "zh": "请把手机收起来，保持能在课堂上学习的状态。",
+  "reason": "stay able to learn不自然"
+ },
+ {
+  "en": "The next class will ask whether media can change our country.",
+  "zh": "下一节课将探讨媒体是否能改变我们的国家。",
+  "reason": "class不会ask，主语怪异"
+ },
+ {
+  "en": "This job always asks me to put water in the old room.",
+  "zh": "这份工作总是要求我把水放在那个旧房间里。",
+  "reason": "job要求放水逻辑怪异"
+ },
+ {
+  "en": "We can reduce air problems if we stay away from fire.",
+  "zh": "如果我们远离火，就能减少空气问题。",
+  "reason": "远离火与空气问题牵强"
+ },
+ {
+  "en": "The media says this great change can come next night.",
+  "zh": "媒体说这个巨大的变化可能明晚到来。",
+  "reason": "next night搭配change牵强"
+ },
+ {
+  "en": "Something always asks us whether we can put away old problems.",
+  "zh": "总有某种东西问我们是否能放下旧问题。",
+  "reason": "something asks whether怪异"
+ },
+ {
+  "en": "Human problems can still come if we put fire in the room.",
+  "zh": "如果我们把火放在房间里，人类的问题仍然可能出现。",
+  "reason": "put fire in room表达生硬"
+ },
+ {
+  "en": "Several students plan to try the popular international company.",
+  "zh": "几名学生计划去尝试这家受欢迎的国际公司。",
+  "reason": "try company搭配不当"
+ },
+ {
+  "en": "I am sure the teacher will answer your question until dinner.",
+  "zh": "我确信老师会在晚饭前回答你的问题。",
+  "reason": "answer until dinner逻辑怪"
+ },
+ {
+  "en": "A million people will try to face the big problem this spring.",
+  "zh": "今年春天，一百万人将努力面对这个重大问题。",
+  "reason": "face problem搭配尚可但牵强"
+ },
+ {
+  "en": "The writer will give a speech about the main cause of tax.",
+  "zh": "这位作家将就税收的主要原因发表演讲。",
+  "reason": "cause of tax搭配怪异"
+ },
+ {
+  "en": "Five teachers already plan to show the small American company.",
+  "zh": "五名老师已经计划参观这家小型美国公司。",
+  "reason": "show company语义不明"
+ },
+ {
+  "en": "The French professor will answer several questions until dinner.",
+  "zh": "这位法国教授将在晚饭前回答几个问题。",
+  "reason": "answer until dinner不自然"
+ },
+ {
+  "en": "Another man will try to report the international interview.",
+  "zh": "另一个人将尝试报道这次国际采访。",
+  "reason": "report interview搭配生硬"
+ },
+ {
+  "en": "The teacher will show the possible meaning of the small system.",
+  "zh": "老师将展示这个小体系可能的意义。",
+  "reason": "possible meaning搭配牵强"
+ },
+ {
+  "en": "Today we must shift our interest toward the right things for our future.",
+  "zh": "今天我们必须把兴趣转向对未来正确的事情。",
+  "reason": "shift interest toward things牵强"
+ },
+ {
+  "en": "Please cut the phrase from the record and continue the hearing inside.",
+  "zh": "请从录音中删掉这个短语，并在里面继续听证。",
+  "reason": "cut the phrase from the record语义不明"
+ },
+ {
+  "en": "The blue book behind the computer is about nuclear development last century.",
+  "zh": "电脑后面那本蓝色的书是关于上世纪核发展的。",
+  "reason": "nuclear development last century搭配生硬"
+ },
+ {
+  "en": "Today I will buy food and prepare for the holiday with a lot of care.",
+  "zh": "今天我会买食物并非常用心地为假期做准备。",
+  "reason": "with a lot of care与prepare搭配牵强"
+ },
+ {
+  "en": "She set an early time to practice music before she had to leave.",
+  "zh": "她定了一个很早的时间练习音乐，然后才不得不离开。",
+  "reason": "set an early time搭配不自然"
+ },
+ {
+  "en": "Many students travel across the city to save money on their train tickets.",
+  "zh": "许多学生穿越城市去省下火车票的钱。",
+  "reason": "travel across city为省火车票逻辑怪"
+ },
+ {
+  "en": "I look forward to the free music show in our school house.",
+  "zh": "我期待在我们学校礼堂举办的免费音乐演出。",
+  "reason": "school house指演出场地不自然"
+ },
+ {
+  "en": "Everyone in particular should support the plan to run a reading club.",
+  "zh": "每个人尤其应该支持开办读书俱乐部的计划。",
+  "reason": "Everyone in particular搭配语义怪异"
+ },
+ {
+  "en": "She set a clear order for the class to play music and practice speaking.",
+  "zh": "她为班级定了一个清晰的顺序：播放音乐并练习口语。",
+  "reason": "set a clear order for class语义牵强"
+ },
+ {
+  "en": "Everyone should remember to save time and eat breakfast before the early train.",
+  "zh": "每个人都应该记得节省时间，并在早班火车前吃早餐。",
+  "reason": "save time与eat breakfast并列逻辑怪"
+ },
+ {
+  "en": "Ago, few people had the power to fight anxiety in their daily life.",
+  "zh": "很久以前，很少有人有能力在日常生活中对抗焦虑。",
+  "reason": "Ago不能单独作状语"
+ },
+ {
+  "en": "I lost my memory of that cold month, but my friend helped me later.",
+  "zh": "我失去了那个寒冷月份的记忆，但我的朋友后来帮助了我。",
+  "reason": "lost my memory of that month语义怪"
+ },
+ {
+  "en": "The dog is a strong natural animal with a good brain.",
+  "zh": "狗是一种强壮、天生且大脑聪明的动物。",
+  "reason": "strong natural animal搭配生硬"
+ },
+ {
+  "en": "The organization will present a game about heart disease.",
+  "zh": "该组织将展示一个关于心脏病的游戏。",
+  "reason": "游戏与心脏病主题牵强"
+ },
+ {
+  "en": "Nothing is difficult except the loss of information.",
+  "zh": "除了信息的丢失，没有什么困难。",
+  "reason": "信息丢失与困难无逻辑关联"
+ },
+ {
+  "en": "The primary door is open for the second audience.",
+  "zh": "主要的门为第二批观众敞开。",
+  "reason": "primary door与second audience搭配怪异"
+ },
+ {
+  "en": "We must deal with everything about the environment.",
+  "zh": "我们必须处理关于环境的一切事情。",
+  "reason": "everything about环境语义空泛牵强"
+ },
+ {
+  "en": "The history example can influence our knowledge of the game.",
+  "zh": "这个历史例子会影响我们对这个游戏的知识。",
+  "reason": "历史例子影响游戏知识逻辑怪"
+ },
+ {
+  "en": "The male dog can develop a strong ability for the game.",
+  "zh": "这只公狗能为这个游戏培养出很强的能力。",
+  "reason": "公狗为游戏发展能力牵强"
+ },
+ {
+  "en": "We present the news to the audience at the second door.",
+  "zh": "我们在第二扇门向观众展示新闻。",
+  "reason": "在第二扇门向观众播新闻怪异"
+ },
+ {
+  "en": "Medical knowledge can deal with the loss of the poor.",
+  "zh": "医学知识可以应对穷人的损失。",
+  "reason": "医学知识处理穷人损失牵强"
+ },
+ {
+  "en": "Nothing is difficult except the major information.",
+  "zh": "除了主要信息外，没有什么困难。",
+  "reason": "主要信息与困难无逻辑关联"
+ },
+ {
+  "en": "Mobile games can influence the brain of the poor male.",
+  "zh": "手机游戏会影响这个可怜男性的大脑。",
+  "reason": "poor male指代不清且牵强"
+ },
+ {
+  "en": "We develop our ability to deal with everything in history.",
+  "zh": "我们发展自己处理历史上一切事情的能力。",
+  "reason": "处理历史中一切能力语义空泛"
+ },
+ {
+  "en": "In winter, students sometimes feel asleep in morning classes.",
+  "zh": "冬天，学生们有时在早课上感到昏昏欲睡。",
+  "reason": "feel asleep应为fall asleep"
+ },
+ {
+  "en": "You should act towards success and teach yourself well.",
+  "zh": "你应该朝着成功行动，并好好教导自己。",
+  "reason": "act towards success搭配不自然"
+ },
+ {
+  "en": "The cloud form changed in the past seven weeks.",
+  "zh": "云层形态在过去七周里发生了变化。",
+  "reason": "cloud form搭配生硬"
+ },
+ {
+  "en": "The student acted well and had a successful appearance.",
+  "zh": "这名学生表现很好，有了成功的外在表现。",
+  "reason": "successful appearance语义含糊牵强"
+ },
+ {
+  "en": "The city heard about the emergency and acted towards success.",
+  "zh": "城市听说了紧急情况，并朝着成功行动。",
+  "reason": "acted towards success搭配不自然"
+ },
+ {
+  "en": "I saw a plane light up the whole sky.",
+  "zh": "我看见一架飞机照亮了整片天空。",
+  "reason": "飞机照亮整个天空，语义夸张牵强"
+ },
+ {
+  "en": "Her attitude towards study is quite unique and real.",
+  "zh": "她的学习态度相当独特而真实。",
+  "reason": "unique与real并列生硬，语义牵强"
+ },
+ {
+  "en": "We can supply fun and drinks at the level of half.",
+  "zh": "我们能以一半的水平提供娱乐和饮品。",
+  "reason": "at the level of half搭配怪异不通"
+ },
+ {
+  "en": "This kind of clothes is close to my real need.",
+  "zh": "这种衣服贴近我的真实需求。",
+  "reason": "close to my real need表达生硬"
+ },
+ {
+  "en": "The government will provide light and water for the park.",
+  "zh": "政府将为公园提供照明和水。",
+  "reason": "为公园提供光和水，逻辑怪异"
+ },
+ {
+  "en": "We celebrate the national day with a unique voice.",
+  "zh": "我们用独特的声音庆祝国庆。",
+  "reason": "用独特声音庆祝国庆，搭配牵强"
+ },
+ {
+  "en": "The recent war created a real waste of local supply.",
+  "zh": "最近的战争造成了当地物资的真正浪费。",
+  "reason": "created a real waste of supply搭配生硬"
+ },
+ {
+  "en": "Have fun at the park and notice the light there.",
+  "zh": "在公园玩得开心，注意那里的灯光。",
+  "reason": "notice the light there指令生硬牵强"
+ },
+ {
+  "en": "The whole government hopes the situation will soon move on.",
+  "zh": "整个政府希望形势很快会有所进展。",
+  "reason": "政府希望局势move on，搭配不当"
+ },
+ {
+  "en": "Almost half of my clothes are from a local supply.",
+  "zh": "我几乎一半的衣服来自当地供应。",
+  "reason": "衣服来自local supply表达不自然"
+ },
+ {
+  "en": "Studying abroad has one clear advantage: it can build a strong friendship.",
+  "zh": "出国留学有一个明显的优势：它能建立牢固的友谊。",
+  "reason": "留学优势是建立友谊，逻辑牵强"
+ },
+ {
+  "en": "My junior brother is a basketball player and drives me to the gym.",
+  "zh": "我弟弟是一名篮球运动员，他开车送我去体育馆。",
+  "reason": "junior brother非地道表达，语义混乱"
+ },
+ {
+  "en": "I often protect myself from the sun, especially in usual summer weather.",
+  "zh": "我经常保护自己免受阳光照射，尤其是在常见的夏季天气里。",
+  "reason": "usual summer weather搭配不自然"
+ },
+ {
+  "en": "The view from our classroom is wonderful and the busy street is easy to see.",
+  "zh": "我们教室外的景色很美，繁忙的街道很容易看到。",
+  "reason": "busy street easy to see表达牵强"
+ },
+ {
+  "en": "We must consider the question of security before we sign the daily report.",
+  "zh": "在签署日常报告之前，我们必须考虑安全问题。",
+  "reason": "security与daily report逻辑无关"
+ },
+ {
+  "en": "Transportation in this industrial city is busy, so communication between workers is necessary.",
+  "zh": "这座工业城市的交通很繁忙，因此工人之间的沟通是必要的。",
+  "reason": "交通繁忙与工人沟通无逻辑关联"
+ },
+ {
+  "en": "Please turn right along the road and meet me near the castle bathroom.",
+  "zh": "请沿路右转，在城堡洗手间附近与我会合。",
+  "reason": "castle bathroom搭配怪异牵强"
+ },
+ {
+  "en": "Yes, I will return before six and complete the daily communication task.",
+  "zh": "是的，我会在六点前回来并完成日常沟通任务。",
+  "reason": "语义牵强，日常交际任务搭配生硬"
+ },
+ {
+  "en": "This type of exercise is easy, so students can meet the health rate.",
+  "zh": "这种类型的锻炼很容易，所以学生们能达到健康标准。",
+  "reason": "meet the health rate搭配不自然"
+ },
+ {
+  "en": "We should consider the rate of communication against the busy daily schedule.",
+  "zh": "我们应该结合繁忙的日常安排来考虑沟通的速度。",
+  "reason": "rate of communication against schedule语义怪异"
+ },
+ {
+  "en": "Please turn off the loud kitchen machine and complete the security sign.",
+  "zh": "请关掉厨房里响亮的机器，并完成安全标志。",
+  "reason": "complete the security sign搭配不合理"
+ },
+ {
+  "en": "The industrial restaurant is busy, but the bathroom is easy to find.",
+  "zh": "这家工业区餐厅很忙，但洗手间很容易找到。",
+  "reason": "industrial restaurant与bathroom easy to find逻辑牵强"
+ },
+ {
+  "en": "Yes, the transportation sign is necessary for daily security and communication.",
+  "zh": "是的，交通标志对日常安全和沟通是必要的。",
+  "reason": "transportation sign与security communication搭配牵强"
+ },
+ {
+  "en": "It is easy to exercise along the road and meet the healthy rate.",
+  "zh": "沿路锻炼并达到健康标准是容易的。",
+  "reason": "meet the healthy rate搭配不自然"
+ },
+ {
+  "en": "Please consider this type of communication before you return to the castle.",
+  "zh": "在你回到城堡之前，请考虑这种沟通方式。",
+  "reason": "return to the castle与communication逻辑突兀"
+ },
+ {
+  "en": "The six students will complete the daily exercise against the busy schedule.",
+  "zh": "这六名学生将不顾繁忙的安排完成日常锻炼。",
+  "reason": "against the busy schedule语义牵强"
+ },
+ {
+  "en": "My husband enjoys physical action on the weekend.",
+  "zh": "我丈夫周末喜欢进行体育活动。",
+  "reason": "physical action搭配不自然"
+ },
+ {
+  "en": "She can sing and speak French twice a week.",
+  "zh": "她每周能唱歌和说法语两次。",
+  "reason": "sing与speak French并列逻辑怪异"
+ },
+ {
+  "en": "We can prevent the harmful action and enjoy the weekend.",
+  "zh": "我们可以防止这种有害行为，并享受周末。",
+  "reason": "prevent harmful action与enjoy weekend逻辑牵强"
+ },
+ {
+  "en": "The pair of students raised a secret question about the size of the ocean.",
+  "zh": "这两个学生提出了一个关于海洋大小的秘密问题。",
+  "reason": "raised a secret question语义怪异"
+ },
+ {
+  "en": "Otherwise, the noisy stage will make it hard for us to maintain our goal.",
+  "zh": "否则，嘈杂的舞台会让我们很难保持目标。",
+  "reason": "noisy stage与maintain goal逻辑牵强"
+ },
+ {
+  "en": "The town raised money to transport oil and maintain the roads in the rural area.",
+  "zh": "镇上筹集资金，用于运输石油和维护农村地区的道路。",
+  "reason": "运油与修路逻辑不相关"
+ },
+ {
+  "en": "Unless you resist the noisy pair, you will suffer trouble throughout the whole season.",
+  "zh": "除非你抵制那对吵闹的人，否则整个季节你都会遭遇麻烦。",
+  "reason": "resist the noisy pair语义怪异"
+ },
+ {
+  "en": "The Japanese doctor will cycle to the field event and respond to the secret call.",
+  "zh": "那位日本医生将骑车去参加野外活动，并回应那个秘密电话。",
+  "reason": "骑车去田赛并回应秘密电话牵强"
+ },
+ {
+  "en": "The hot topic is beyond anything we learned in class.",
+  "zh": "这个热门话题超出了我们在课堂上学到的任何内容。",
+  "reason": "beyond anything we learned搭配不当"
+ },
+ {
+  "en": "The lost line on the sheet is a symbol of hope.",
+  "zh": "纸上那条丢失的线是希望的象征。",
+  "reason": "纸上丢失的线象征希望牵强"
+ },
+ {
+  "en": "Smoking can harm you, so please respect the rule.",
+  "zh": "吸烟会伤害你，所以请遵守规则。",
+  "reason": "吸烟有害与尊重规则逻辑脱节"
+ },
+ {
+  "en": "This magazine copy is mostly about traditional fish.",
+  "zh": "这本杂志的副本大多是讲传统鱼类的。",
+  "reason": "杂志副本关于传统鱼语义怪异"
+ },
+ {
+  "en": "The chance to ride is available for the third group.",
+  "zh": "第三组有机会骑车。",
+  "reason": "第三组可骑车机会表达生硬"
+ },
+ {
+  "en": "The alarm is a symbol of the hot summer moment.",
+  "zh": "警报声是炎热夏日时刻的一个象征。",
+  "reason": "闹钟象征炎热夏日牵强"
+ },
+ {
+  "en": "The underground is fast, so I visit my grandparents every Friday.",
+  "zh": "地铁很快，所以我每周五都去看望我的祖父母。",
+  "reason": "地铁快与每周看祖父母无因果"
+ },
+ {
+  "en": "She was highly happy after the accident on Friday afternoon.",
+  "zh": "周五下午那场事故后，她非常高兴。",
+  "reason": "事故后高度高兴逻辑矛盾"
+ },
+ {
+  "en": "I imagine the female fly is far from the tree.",
+  "zh": "我想象那只雌蝇离树很远。",
+  "reason": "想象雌蝇远离树语义怪异"
+ },
+ {
+  "en": "The extra vitamin in the ice is good for your blood.",
+  "zh": "冰里的额外维生素对你的血液有好处。",
+  "reason": "冰中额外维生素对血液好牵强"
+ },
+ {
+  "en": "The key to limited success is trust and hard work.",
+  "zh": "有限成功的关键是信任和努力工作。",
+  "reason": "limited success搭配不自然"
+ },
+ {
+  "en": "Please list the prices before we sell these old movies.",
+  "zh": "在我们出售这些老电影之前，请列出价格。",
+  "reason": "卖旧电影前列价格逻辑牵强"
+ },
+ {
+  "en": "Multiple students outside the office attend the network class.",
+  "zh": "办公室外的多名学生参加网络课程。",
+  "reason": "办公室外学生上网课语义牵强"
+ },
+ {
+  "en": "The pressure of production can limit our simple thinking.",
+  "zh": "生产压力会限制我们简单的思考。",
+  "reason": "生产压力限制简单思维牵强"
+ },
+ {
+  "en": "We agree that the price needs protection from wild changes.",
+  "zh": "我们同意价格需要保护，以免发生剧烈变化。",
+  "reason": "价格需要保护搭配不当"
+ },
+ {
+  "en": "This province has amazing access to western musical shows.",
+  "zh": "这个省份有很好的机会接触西方音乐演出。",
+  "reason": "access to演出搭配牵强"
+ },
+ {
+  "en": "Students on this side can afford a simple apartment.",
+  "zh": "这一侧的学生能负担得起一套简单的公寓。",
+  "reason": "on this side语义不明"
+ },
+ {
+  "en": "Britain and this province share a limited period of pressure.",
+  "zh": "英国和这个省份共同经历了一段有限的压力时期。",
+  "reason": "share a period of pressure生造"
+ },
+ {
+  "en": "The office network can speed up our simple production work.",
+  "zh": "办公室网络可以加快我们简单的生产工作。",
+  "reason": "simple production work搭配怪"
+ },
+ {
+  "en": "I trust that this ancient museum is worth a wild visit.",
+  "zh": "我相信这座古老的博物馆值得一次狂热的参观。",
+  "reason": "wild visit搭配不自然"
+ },
+ {
+  "en": "Our simple list shows amazing access to western movies.",
+  "zh": "我们简单的清单显示出接触西方电影的绝佳机会。",
+  "reason": "list shows access逻辑怪"
+ },
+ {
+  "en": "We attend a simple class on ancient protection and production.",
+  "zh": "我们参加了一门关于古代保护和生产的简单课程。",
+  "reason": "ancient protection and production生造"
+ },
+ {
+  "en": "The staff on the street can speed up the network access.",
+  "zh": "街上的工作人员可以加快网络接入速度。",
+  "reason": "staff speed up network access牵强"
+ },
+ {
+  "en": "The brown paper on page ten notes the rapid growth of our college.",
+  "zh": "第十页上的棕色纸张记录了我们学院的快速发展。",
+  "reason": "brown paper on page ten生造"
+ },
+ {
+  "en": "Europe and Mexico share a rich growth in plant science this year.",
+  "zh": "今年欧洲和墨西哥在植物科学方面都有着丰富的增长。",
+  "reason": "share a rich growth搭配怪"
+ },
+ {
+  "en": "We note the growth of the plant and check its gravity on paper.",
+  "zh": "我们记录这株植物的生长，并在纸上核查它的重力。",
+  "reason": "check gravity on paper牵强"
+ },
+ {
+  "en": "The funeral guide let the girl think about the low value of money.",
+  "zh": "葬礼指南让这个女孩思考金钱的低价值。",
+  "reason": "funeral guide与low value of money牵强"
+ },
+ {
+  "en": "The flu decline in Mexico is an interesting note for the central office.",
+  "zh": "墨西哥流感病例的下降对中央办公室来说是一个有趣的记录。",
+  "reason": "decline is a note搭配怪"
+ },
+ {
+  "en": "Her expression of fear greatly declined after the excellent graduation guide.",
+  "zh": "在接受了极好的毕业指导后，她恐惧的表情大大减少了。",
+  "reason": "expression declined搭配错"
+ },
+ {
+  "en": "Besides the ballet, the airport also showed the beauty of our city.",
+  "zh": "除了芭蕾舞，机场也展示了我们城市的美。",
+  "reason": "机场展示城市美，逻辑怪异"
+ },
+ {
+  "en": "Therefore, we should store enough food and wash our hands before meals.",
+  "zh": "因此，我们应该储存足够的食物并在饭前洗手。",
+  "reason": "因此连接存粮与洗手，逻辑牵强"
+ },
+ {
+  "en": "The leader will carry the post to the north hotel himself.",
+  "zh": "这位领导将亲自把邮件送到北边的酒店。",
+  "reason": "carry the post语义不明，搭配怪异"
+ },
+ {
+  "en": "Please choose a perfect position in the front of the clock.",
+  "zh": "请在钟的前面选一个完美的位置。",
+  "reason": "in the front of the clock表达不通"
+ },
+ {
+  "en": "It is impossible to identify the exact mistake in his imagination.",
+  "zh": "在他想象中找出确切的错误是不可能的。",
+  "reason": "在想象中找错误，语义牵强"
+ },
+ {
+  "en": "I hate the carbon waste, and I hope to choose a direct way.",
+  "zh": "我讨厌碳浪费，我希望选择一条直接的方式。",
+  "reason": "hate carbon waste与direct way不搭"
+ },
+ {
+  "en": "The leader will hold a post about the birth of a new plan.",
+  "zh": "这位领导将举办一个关于新计划诞生的职位活动。",
+  "reason": "hold a post about birth搭配怪异"
+ },
+ {
+  "en": "She will gently pick the medicine and carry it to the hotel.",
+  "zh": "她会轻轻地拿起药，把它带到酒店。",
+  "reason": "pick medicine搭配不自然"
+ },
+ {
+  "en": "The disaster caused death, but people still hope for a perfect match.",
+  "zh": "这场灾难造成了死亡，但人们仍然希望有一场完美的比赛。",
+  "reason": "灾难死亡与perfect match逻辑突兀"
+ },
+ {
+  "en": "The overseas leader will contribute to the earth and the carbon plan.",
+  "zh": "那位海外领导将为地球和碳计划作贡献。",
+  "reason": "contribute to earth and carbon plan牵强"
+ },
+ {
+  "en": "I hope to collect the post and join the front position.",
+  "zh": "我希望收集邮件并加入前面的位置。",
+  "reason": "collect the post与join position不通"
+ },
+ {
+  "en": "The clock shows the exact time for the birth of the new leader.",
+  "zh": "时钟显示新领导人诞生的确切时间。",
+  "reason": "钟表显示领袖诞生的时间，逻辑怪"
+ },
+ {
+  "en": "It is impossible to perform the match without a calm feeling.",
+  "zh": "没有平静的情绪，要完成这场比赛是不可能的。",
+  "reason": "perform the match搭配不当"
+ },
+ {
+  "en": "The leader will gently identify the mistake and pick the perfect medicine.",
+  "zh": "领导会轻轻地找出错误并挑选出完美的药。",
+  "reason": "identify mistake与pick medicine拼凑"
+ },
+ {
+  "en": "I hate the disaster, but I hope to join the overseas match.",
+  "zh": "我讨厌这场灾难，但我希望参加那场海外比赛。",
+  "reason": "hate disaster与join overseas match无关"
+ },
+ {
+  "en": "The theory sounds reliable, but we still need to touch the real data apart from books.",
+  "zh": "这个理论听起来可靠，但除了书本之外，我们仍需要接触真实的数据。",
+  "reason": "touch the real data搭配不自然"
+ },
+ {
+  "en": "The article says that the potential of agriculture should not be apart from safety.",
+  "zh": "这篇文章说，农业的潜力不应与安全分开。",
+  "reason": "potential与apart from safety逻辑牵强"
+ },
+ {
+  "en": "Please scan the statement and stop at every step that may touch the safety rules.",
+  "zh": "请浏览这份声明，并在每一个可能涉及安全规则的步骤处停下。",
+  "reason": "stop at step与touch safety rules不通"
+ },
+ {
+  "en": "The survey on traffic safety shows that we should not purchase a car without reliable data.",
+  "zh": "这项关于交通安全的调查表明，我们不应该在没有可靠数据的情况下购买汽车。",
+  "reason": "购车与可靠数据关联牵强"
+ },
+ {
+  "en": "We should take his consideration into content of our plan.",
+  "zh": "我们应该把他的考虑纳入我们计划的内容中。",
+  "reason": "into content of plan语法语义不通"
+ },
+ {
+  "en": "Many students dream of studying abroad with great effort.",
+  "zh": "许多学生梦想通过巨大努力出国留学。",
+  "reason": "with great effort修饰dream of牵强"
+ },
+ {
+  "en": "The heat in the classroom included a fairly boring feeling.",
+  "zh": "教室里的热气包含一种相当无聊的感觉。",
+  "reason": "热度包含感觉，逻辑怪异"
+ },
+ {
+  "en": "We can communicate our ideas through a simple bridge of words.",
+  "zh": "我们可以通过简单的语言桥梁来交流想法。",
+  "reason": "bridge of words 生造牵强"
+ },
+ {
+  "en": "Near the library, a quiet nearby room is proper for private review.",
+  "zh": "在图书馆附近，一个安静的近处房间适合私下复习。",
+  "reason": "nearby与near语义重复"
+ },
+ {
+  "en": "My son lacks luck, but his saving is a miracle to me.",
+  "zh": "我儿子缺少运气，但他的储蓄对我来说是个奇迹。",
+  "reason": "lacks luck与saving搭配牵强"
+ },
+ {
+  "en": "Meanwhile, the king of the club explained his management strategy.",
+  "zh": "与此同时，俱乐部之王解释了他的管理策略。",
+  "reason": "club king 搭配怪异"
+ },
+ {
+  "en": "Nowadays more students participate in sport for better output.",
+  "zh": "如今更多学生参加体育运动以获得更好的成果。",
+  "reason": "sport for output 语义牵强"
+ },
+ {
+  "en": "His salary is low, so his saving lacks a proper solution.",
+  "zh": "他的工资很低，所以他的储蓄缺少一个合适的解决办法。",
+  "reason": "saving lacks solution 逻辑怪"
+ },
+ {
+  "en": "A regular sport strategy can be a miracle for your private study.",
+  "zh": "规律的运动策略对你的私人学习来说可能是个奇迹。",
+  "reason": "sport strategy是miracle牵强"
+ },
+ {
+  "en": "Perhaps the internet is a nice source of joy and message sharing.",
+  "zh": "也许互联网是快乐和消息分享的一个不错来源。",
+  "reason": "message sharing作joy来源牵强"
+ },
+ {
+  "en": "Near the plastic mirror, I listen to a quiet religious ring.",
+  "zh": "在塑料镜子附近，我听着一个安静的宗教铃声。",
+  "reason": "listen to a ring 逻辑怪异"
+ },
+ {
+  "en": "My son lacks luck, but his management output is a miracle.",
+  "zh": "我儿子缺少运气，但他的管理成果是个奇迹。",
+  "reason": "management output是miracle牵强"
+ },
+ {
+  "en": "Meanwhile, private saving can stand as a shelter for the family.",
+  "zh": "与此同时，私人储蓄可以作为家庭的庇护。",
+  "reason": "saving作shelter比喻牵强"
+ },
+ {
+  "en": "Wherever you are, correct understanding conveys value clearly.",
+  "zh": "无论你在哪里，正确的理解都能清楚地传递价值。",
+  "reason": "understanding conveys value牵强"
+ },
+ {
+  "en": "I am worried about the accuracy of his cash.",
+  "zh": "我担心他现金数额的准确性。",
+  "reason": "cash的accuracy搭配怪异"
+ },
+ {
+  "en": "A cheap concert can convey joy to the bank.",
+  "zh": "一场便宜的音乐会能把欢乐传递给银行。",
+  "reason": "convey joy to the bank怪"
+ },
+ {
+  "en": "The conference is convenient for every awake volunteer.",
+  "zh": "这次会议对每位醒着的志愿者都很方便。",
+  "reason": "awake volunteer搭配牵强"
+ },
+ {
+  "en": "Bamboo tea can help survival in the sun.",
+  "zh": "竹茶能在阳光下帮助生存。",
+  "reason": "tea help survival牵强"
+ },
+ {
+  "en": "Thus, top students associate value with accuracy.",
+  "zh": "因此，顶尖学生把价值与准确性联系在一起。",
+  "reason": "associate value with accuracy牵强"
+ },
+ {
+  "en": "The tourist added coal to the village fire.",
+  "zh": "游客往村里的火里加了煤。",
+  "reason": "tourist加coal语义突兀"
+ },
+ {
+  "en": "Correct belief tends to survive in any village.",
+  "zh": "正确的信念往往能在任何村庄中存续。",
+  "reason": "belief survive in village怪"
+ },
+ {
+  "en": "The volunteer used cash to cover the top value.",
+  "zh": "志愿者用现金支付了最高价值。",
+  "reason": "cash cover top value牵强"
+ },
+ {
+  "en": "The concert added value to our understanding of tea.",
+  "zh": "这场音乐会增添了我们对于茶的理解价值。",
+  "reason": "音乐会与理解茶无逻辑关联"
+ },
+ {
+  "en": "Wherever I go, I chat with awake volunteers.",
+  "zh": "无论我去哪里，我都和醒着的志愿者聊天。",
+  "reason": "awake volunteers搭配生硬牵强"
+ },
+ {
+  "en": "Thus, the top tourist tends to survive the sun.",
+  "zh": "因此，顶尖游客往往能在阳光下生存下来。",
+  "reason": "语义混乱，逻辑不通"
+ },
+ {
+  "en": "The old tree gradually died because it lacked water and electricity.",
+  "zh": "那棵老树因为缺水和缺电而逐渐枯死。",
+  "reason": "树缺电不合常理"
+ },
+ {
+  "en": "The firm grows fruit and sells it at a genuine low price.",
+  "zh": "这家公司种植水果，并以真正的低价出售。",
+  "reason": "genuine low price搭配不自然"
+ },
+ {
+  "en": "The creative student used electricity to draw a giant picture.",
+  "zh": "那个有创造力的学生用电画了一幅巨大的画。",
+  "reason": "用电画画逻辑怪异"
+ },
+ {
+  "en": "Do not drop dirty fruit on the empty table during the experiment.",
+  "zh": "实验期间不要把脏水果掉在空桌子上。",
+  "reason": "为凑词而生硬堆砌"
+ },
+ {
+  "en": "The lawyer received a prize for his project on railway safety.",
+  "zh": "这位律师因他的铁路安全项目获得了一个奖项。",
+  "reason": "律师与铁路安全项目牵强"
+ },
+ {
+  "en": "The optimistic lawyer packed a red lunch for the long journey.",
+  "zh": "那位乐观的律师为长途旅行打包了一份红色午餐。",
+  "reason": "red lunch搭配不自然"
+ },
+ {
+  "en": "I recommend this book to nobody but the new member in our lab.",
+  "zh": "我只把这本书推荐给我们实验室的新成员。",
+  "reason": "to nobody but表达生硬"
+ },
+ {
+  "en": "A piece of red paper on the machine was missing for a lifetime.",
+  "zh": "机器上的一张红纸消失了一辈子那么久。",
+  "reason": "missing for a lifetime逻辑荒谬"
+ },
+ {
+  "en": "Nobody in the library could pull the red book from the machine.",
+  "zh": "图书馆里没有人能把那本红色的书从机器里拉出来。",
+  "reason": "从机器拉红书语义怪异"
+ },
+ {
+  "en": "The library received a rare piece of red newspaper from the island.",
+  "zh": "图书馆收到了一份来自该岛的罕见的红色报纸。",
+  "reason": "red newspaper搭配不自然"
+ },
+ {
+  "en": "The lawyer used a machine to pull the product into the lab.",
+  "zh": "律师用一台机器把产品拉进了实验室。",
+  "reason": "用机器拉产品进实验室牵强"
+ },
+ {
+  "en": "We should seek a separate account for the activity to remain safe.",
+  "zh": "我们应该为这项活动另开一个账户以保持安全。",
+  "reason": "separate account与safe逻辑牵强"
+ },
+ {
+  "en": "We must sort the souvenirs and keep them somewhere near the toilet.",
+  "zh": "我们必须整理这些纪念品，把它们放在厕所附近的某个地方。",
+  "reason": "纪念品放厕所附近不合逻辑"
+ },
+ {
+  "en": "She used a wide scale to weigh the rock for her science activity.",
+  "zh": "她用一把宽量程的秤为科学活动称那块石头的重量。",
+  "reason": "wide scale搭配不当"
+ },
+ {
+  "en": "The unexpected storm forced us to remain in the toilet for an hour.",
+  "zh": "这场意外的暴风雨迫使我们在厕所里待了一个小时。",
+  "reason": "躲厕所一小时不合常理"
+ },
+ {
+  "en": "You must sort out the specific account for the stock before this April.",
+  "zh": "你必须在这个四月之前整理好这批存货的专用账户。",
+  "reason": "sort out the specific account for the stock 搭配生硬"
+ },
+ {
+  "en": "Students can use credit cards to pay for their courses, which brings them much comfort.",
+  "zh": "学生可以用信用卡支付课程费用，这给他们带来了很多便利。",
+  "reason": "brings them much comfort 语义牵强"
+ },
+ {
+  "en": "Fortunately, my final fee is not too high.",
+  "zh": "幸运的是，我最后的费用不太高。",
+  "reason": "final fee 表达不自然"
+ },
+ {
+  "en": "My native teacher is gentle and has a flexible mood.",
+  "zh": "我的本土老师很温柔，而且情绪灵活。",
+  "reason": "flexible mood 搭配怪异"
+ },
+ {
+  "en": "My nose is normal, but my ear feels a little lonely.",
+  "zh": "我的鼻子正常，但我的耳朵感觉有点孤独。",
+  "reason": "ear feels lonely 逻辑怪异"
+ },
+ {
+  "en": "I expect everybody to lean and nod in the gentle wind.",
+  "zh": "我期望每个人在微风中倾斜并点头。",
+  "reason": "lean and nod in wind 语义怪异"
+ },
+ {
+  "en": "Fortunately, my native friend gained a gift from the master.",
+  "zh": "幸运的是，我的本土朋友从大师那里得到了一份礼物。",
+  "reason": "native friend gained a gift 生硬"
+ },
+ {
+  "en": "Fortunately, the instant invention eased our endless factory work.",
+  "zh": "幸运的是，这项即时发明减轻了我们无休止的工厂工作。",
+  "reason": "instant invention eased work 牵强"
+ },
+ {
+  "en": "My mood is normal, so I expect to gain a flexible ear.",
+  "zh": "我的情绪正常，所以我期望获得一只灵活的耳朵。",
+  "reason": "gain a flexible ear 逻辑怪异"
+ },
+ {
+  "en": "The sole object of the party is to satisfy everyone.",
+  "zh": "这个聚会的唯一目的是让每个人都满意。",
+  "reason": "sole object of party 表达牵强"
+ },
+ {
+  "en": "We are aware that an unhealthy diet is widely considered unnecessary.",
+  "zh": "我们意识到不健康的饮食被广泛认为是不必要的。",
+  "reason": "不健康饮食被普遍认为不必要，逻辑荒谬"
+ },
+ {
+  "en": "The superior structure of the stove helps store additional storage.",
+  "zh": "这个炉子的优越结构有助于增加额外的储存空间。",
+  "reason": "炉子结构帮助储存储存，语义重复怪异"
+ },
+ {
+  "en": "The atmosphere in Asia makes many students anxious about studying abroad.",
+  "zh": "亚洲的氛围让许多学生对出国留学感到焦虑。",
+  "reason": "亚洲的气氛令学生焦虑，搭配牵强"
+ },
+ {
+  "en": "Altogether, the whale moved slowly in the stream near the window.",
+  "zh": "总而言之，那头鲸鱼在窗边的小溪里缓慢移动。",
+  "reason": "鲸在窗边小溪游动，场景荒诞"
+ },
+ {
+  "en": "The strict agency will analyze the structure of the unemployment problem.",
+  "zh": "这家严格的机构将分析失业问题的结构。",
+  "reason": "严格机构分析失业结构，搭配牵强"
+ },
+ {
+  "en": "It is unnecessary to attach additional storage to the warm stove.",
+  "zh": "没必要给温暖的炉子附加额外的储存空间。",
+  "reason": "给暖炉附加储存，语义生硬"
+ },
+ {
+  "en": "Students abroad must adjust to a strict structure and active tasks.",
+  "zh": "海外学生必须适应严格的结构和积极的任务。",
+  "reason": "适应严格结构和积极任务，搭配怪异"
+ },
+ {
+  "en": "The basic basis of a healthy diet is clean food and water.",
+  "zh": "健康饮食的基本基础是干净的食物和水。",
+  "reason": "basic basis 语义重复冗余"
+ },
+ {
+  "en": "The chart shows that this chemical can destroy clean water.",
+  "zh": "图表显示这种化学物质会破坏干净的水。",
+  "reason": "化学物质破坏干净水，图表显示牵强"
+ },
+ {
+  "en": "He was curious about the code and decided to join the debate.",
+  "zh": "他对这个代码感到好奇，决定参加辩论。",
+  "reason": "对代码好奇却决定参加辩论，逻辑跳跃"
+ },
+ {
+  "en": "The contrary view is that this campaign may burn too much money.",
+  "zh": "相反的观点是，这场活动可能会烧掉太多钱。",
+  "reason": "运动烧钱，contrary view 搭配牵强"
+ },
+ {
+  "en": "The dark crossing is a danger, so the police debate a new campaign.",
+  "zh": "这个黑暗的十字路口很危险，所以警方讨论了一项新活动。",
+  "reason": "警察辩论新运动，与黑暗路口无关"
+ },
+ {
+  "en": "This casual creature loves chips and cream more than any clean diet.",
+  "zh": "这个随性的家伙爱薯片和奶油胜过任何干净的饮食。",
+  "reason": "生物爱薯片胜过干净饮食，语义怪异"
+ },
+ {
+  "en": "We decided to consider the basic cost before we date the bride.",
+  "zh": "我们决定在和新娘约会前先考虑基本费用。",
+  "reason": "考虑成本后决定与新娘约会，逻辑荒谬"
+ },
+ {
+  "en": "The counter shows that this crime belongs to a new category.",
+  "zh": "柜台显示这起犯罪属于一个新类别。",
+  "reason": "柜台显示犯罪属于新类别，搭配牵强"
+ },
+ {
+  "en": "In December, he will decide to cook bread for the whole department.",
+  "zh": "十二月，他将决定为整个系做面包。",
+  "reason": "决定为全系烤面包，语境生硬"
+ },
+ {
+  "en": "The blow was a constant burn to his pride in the code competition.",
+  "zh": "这次打击对他在代码比赛中的自尊是持续的灼伤。",
+  "reason": "打击是自尊的持续灼烧，比喻牵强"
+ },
+ {
+  "en": "The curious bride decided to debate the custom with a clever smile.",
+  "zh": "好奇的新娘带着聪明的微笑决定辩论这个习俗。",
+  "reason": "新娘微笑辩论习俗，语义牵强"
+ },
+ {
+  "en": "The driver fixed the engine before the long flight to France.",
+  "zh": "司机在飞往法国的长途航班前修好了发动机。",
+  "reason": "修引擎后飞往法国，逻辑不连贯"
+ },
+ {
+  "en": "The elementary course is due to start at the entrance of the hall.",
+  "zh": "这门基础课程定于在大厅入口处开始。",
+  "reason": "课程在大厅入口开课，搭配怪异"
+ },
+ {
+  "en": "He hurt his foot on a hole near the highway last week.",
+  "zh": "上周他在高速公路附近的一个洞上伤了脚。",
+  "reason": "在洞上伤脚，介词搭配不当"
+ },
+ {
+  "en": "The humorous journalist introduced a magic model to the majority of students.",
+  "zh": "那位幽默的记者向大多数学生介绍了一个神奇的模式。",
+  "reason": "幽默记者、魔法模型、多数学生拼凑无逻辑"
+ },
+ {
+  "en": "His initial instruction inspired me to manage the movement on the mountain.",
+  "zh": "他最初的指导激励我去管理山上的这场运动。",
+  "reason": "指令启发管理山上运动，语义牵强"
+ },
+ {
+  "en": "The lady indicated that the leftover junk was a serious internal problem.",
+  "zh": "那位女士指出，剩下的垃圾是一个严重的内部问题。",
+  "reason": "剩余垃圾是内部问题，逻辑怪异"
+ },
+ {
+  "en": "The ideal individual can manage the modem and kick the old model.",
+  "zh": "理想的个人能够管理调制解调器并淘汰旧模式。",
+  "reason": "管理调制解调器并踢旧模型，生造"
+ },
+ {
+  "en": "She laughed loudly at the humorous image on the neat map of London.",
+  "zh": "她对着伦敦整洁地图上那个幽默的图像大声笑了起来。",
+  "reason": "对伦敦地图上的幽默图像大笑，牵强"
+ },
+ {
+  "en": "A mild joke can introduce immediate joy to the whole industry.",
+  "zh": "一个温和的笑话能给整个行业带来即时的欢乐。",
+  "reason": "温和笑话给整个行业带来快乐，牵强"
+ },
+ {
+  "en": "The lady introduced the internal law to the ideal individual.",
+  "zh": "那位女士向这位理想的个人介绍了这条内部法律。",
+  "reason": "向理想个人介绍内部法律，语义怪异"
+ },
+ {
+  "en": "A magic model on the map inspired the majority of the movement.",
+  "zh": "地图上的一个神奇模型激励了这场运动中的大多数人。",
+  "reason": "地图上的魔法模型启发运动多数，生造"
+ },
+ {
+  "en": "The leftover junk near the lake was an immediate problem for London.",
+  "zh": "湖边剩下的垃圾对伦敦来说是一个紧迫的问题。",
+  "reason": "湖边垃圾成伦敦紧迫问题，逻辑牵强"
+ },
+ {
+  "en": "The minister managed to kick the old modem and introduce a new model.",
+  "zh": "部长设法淘汰了旧调制解调器，并推出了一款新模型。",
+  "reason": "踢旧调制解调器引新模型，生造"
+ },
+ {
+  "en": "His immediate joke indicated that the internal image was not ideal.",
+  "zh": "他即兴的笑话表明这个内部形象并不理想。",
+  "reason": "即时笑话表明内部形象不理想，牵强"
+ },
+ {
+  "en": "He turned on the radio to relax and enjoy a poem read by a famous Russian writer.",
+  "zh": "他打开收音机放松一下，欣赏一位著名俄罗斯作家朗读的一首诗。",
+  "reason": "诗人被称作家，且听诗放松稍牵强"
+ },
+ {
+  "en": "The Spanish team will win the tour next twenty days.",
+  "zh": "西班牙队将在接下来的二十天里赢得这次巡回赛。",
+  "reason": "win the tour搭配不当，时间表达怪异"
+ },
+ {
+  "en": "My toothbrush is soft, but my toothpaste smells thick and strong.",
+  "zh": "我的牙刷很软，但我的牙膏闻起来又浓又冲。",
+  "reason": "牙膏闻起来厚而浓，搭配怪异"
+ },
+ {
+  "en": "The wealthy man will treat us to wine and soft silk.",
+  "zh": "那位富人将用葡萄酒和柔软的丝绸招待我们。",
+  "reason": "请喝葡萄酒和软丝绸，逻辑不通"
+ },
+ {
+  "en": "Please shut the door and withdraw your silly ticket.",
+  "zh": "请关上门，并收回你那张愚蠢的票。",
+  "reason": "撤回愚蠢的票，语义生造"
+ },
+ {
+  "en": "The truth is that this trend will truly help our soul.",
+  "zh": "事实是，这一趋势将真正帮助我们的心灵。",
+  "reason": "趋势真正帮助灵魂，语义牵强"
+ },
+ {
+  "en": "The tale says a soft soul can smell the truth.",
+  "zh": "这个故事说，柔软的心灵能闻到真相。",
+  "reason": "柔软灵魂闻到真相，生造"
+ },
+ {
+  "en": "I will shanghai him into buying a single ticket.",
+  "zh": "我会哄骗他买一张单程票。",
+  "reason": "shanghai作动词用法生僻牵强"
+ },
+ {
+  "en": "The Spanish wine can treat a truly tired soul.",
+  "zh": "西班牙葡萄酒能慰藉真正疲惫的心灵。",
+  "reason": "葡萄酒治疗疲惫灵魂，语义牵强"
+ },
+ {
+  "en": "This thick text will solve the problem via a new trend.",
+  "zh": "这本厚厚的教材将通过一种新趋势解决这个问题。",
+  "reason": "厚书通过新趋势解决问题，生造"
+ },
+ {
+  "en": "The slave will win a ticket and some soft silk.",
+  "zh": "那个奴隶将赢得一张票和一些柔软的丝绸。",
+  "reason": "奴隶中奖得丝绸，语义荒谬"
+ },
+ {
+  "en": "The silly tale truly shows a variety of stuff and truth.",
+  "zh": "这个傻气的故事真正展示了各种各样的东西和真相。",
+  "reason": "stuff与truth并列，语义牵强"
+ },
+ {
+  "en": "The authority will appoint a new worker beside the bar.",
+  "zh": "当局将在酒吧旁边任命一名新工人。",
+  "reason": "在酒吧旁任命工人，逻辑怪异"
+ },
+ {
+  "en": "I adore the Atlantic view aside from the busy workplace.",
+  "zh": "除了繁忙的工作场所，我还喜欢大西洋的景色。",
+  "reason": "aside from用法生硬牵强"
+ },
+ {
+  "en": "His accent and manner are alike in the actual workplace.",
+  "zh": "他的口音和举止在实际工作场所很相似。",
+  "reason": "口音与举止alike，搭配不当"
+ },
+ {
+  "en": "I advise you to attempt the actual analysis anyway.",
+  "zh": "我建议你无论如何都尝试一下实际分析。",
+  "reason": "attempt analysis搭配生硬"
+ },
+ {
+  "en": "The African architecture attracts me aside from its strange accent.",
+  "zh": "除了奇怪的口音，非洲建筑也吸引着我。",
+  "reason": "建筑与口音并列，逻辑怪异"
+ },
+ {
+  "en": "We advocate an arrangement to accept every aspect of autumn.",
+  "zh": "我们主张做出安排，接受秋天的每个方面。",
+  "reason": "accept every aspect of autumn牵强"
+ },
+ {
+  "en": "The angry authority will appoint an Asian to alter the accommodation.",
+  "zh": "愤怒的当局将任命一名亚洲人来改变住宿安排。",
+  "reason": "愤怒当局任命亚洲人改住宿，怪异"
+ },
+ {
+  "en": "The cinema customer put butter on a cube of bread.",
+  "zh": "电影院顾客在一块方包上涂了黄油。",
+  "reason": "影院顾客给面包抹黄油，场景怪异"
+ },
+ {
+  "en": "The cat will conduct a brief tour of the countryside.",
+  "zh": "这只猫将进行一次简短的乡村之旅。",
+  "reason": "猫带队游览乡村，不合常理"
+ },
+ {
+  "en": "The brand boss will chop the box into a cube.",
+  "zh": "品牌老板会把盒子砍成一个立方体。",
+  "reason": "品牌老板把盒子砍成方块，荒谬"
+ },
+ {
+  "en": "The cattle camp near the border is a heavy burden.",
+  "zh": "边境附近的牛群营地是一个沉重的负担。",
+  "reason": "牛营是沉重负担，逻辑牵强"
+ },
+ {
+  "en": "Our cuisine class will catalogue every cup and box.",
+  "zh": "我们的烹饪课将把每个杯子和盒子编入目录。",
+  "reason": "烹饪课编目杯盒，语义牵强"
+ },
+ {
+  "en": "The cleaner will commit to a camp contribution.",
+  "zh": "清洁工将承诺为营地做出贡献。",
+  "reason": "清洁工承诺营地贡献，语义牵强"
+ },
+ {
+  "en": "The boss will chop butter into the canteen cup.",
+  "zh": "老板会把黄油切碎放进食堂的杯子里。",
+  "reason": "老板把黄油砍进食堂杯子，荒谬"
+ },
+ {
+  "en": "A businessman in the countryside will conduct a brief camp.",
+  "zh": "乡下的一位商人将主持一次短暂的露营。",
+  "reason": "商人conduct a camp搭配不当"
+ },
+ {
+  "en": "The church chair is certainly a burden for the cleaner.",
+  "zh": "教堂的椅子对清洁工来说确实是个负担。",
+  "reason": "教堂椅子是清洁工负担，牵强"
+ },
+ {
+  "en": "My digital diary helps me examine how my study habits decrease each week.",
+  "zh": "我的电子日记帮我审视我的学习习惯如何每周下降。",
+  "reason": "学习习惯每周减少，语义怪异"
+ },
+ {
+  "en": "The director used an elegant description to expose the extreme expense.",
+  "zh": "主任用优雅的描述揭露了这笔极端高昂的费用。",
+  "reason": "expose expense搭配牵强"
+ },
+ {
+  "en": "The director will examine the electrical system and defend its safety.",
+  "zh": "主任将检查电力系统并为其安全性辩护。",
+  "reason": "defend safety语义牵强"
+ },
+ {
+  "en": "Please declare whether these digital factors still exist in your diary.",
+  "zh": "请说明这些数字因素是否仍存在于你的日记中。",
+  "reason": "digital factors exist in diary逻辑怪"
+ },
+ {
+  "en": "The drum and drill were too dull to make the party enjoyable.",
+  "zh": "鼓和钻头太乏味了，无法让聚会变得愉快。",
+  "reason": "drum and drill并列生硬"
+ },
+ {
+  "en": "The expert will expose how to establish a digital diary for study.",
+  "zh": "专家将揭示如何为学习建立一个数字日记。",
+  "reason": "expose how to establish搭配不当"
+ },
+ {
+  "en": "Fortunately, the harvest filled the flat with fresh ham.",
+  "zh": "幸运的是，这次收获让公寓里装满了新鲜火腿。",
+  "reason": "harvest填满火腿逻辑怪"
+ },
+ {
+  "en": "Hey, hello! My grammar homework has a big gap.",
+  "zh": "嘿，你好！我的语法作业有一个很大的空缺。",
+  "reason": "grammar homework有gap语义怪"
+ },
+ {
+  "en": "My fortune tells me a Frenchman will feed the holy fire.",
+  "zh": "我的命运告诉我，一个法国人将会给那圣火添柴。",
+  "reason": "fortune告诉、喂圣火荒诞"
+ },
+ {
+  "en": "The fierce fellow hurt his handbag in the hall.",
+  "zh": "那个凶猛的家伙在大厅里弄坏了他的手提包。",
+  "reason": "hurt handbag搭配怪异"
+ },
+ {
+  "en": "Fate filled my flat with a hundred fresh folk songs.",
+  "zh": "命运让我的公寓里充满了上百首新鲜民歌。",
+  "reason": "fate填满民歌荒诞"
+ },
+ {
+  "en": "Frankly, her finance homework filled the whole floor.",
+  "zh": "坦率地说，她的金融作业铺满了整个地板。",
+  "reason": "作业填满地板逻辑怪"
+ },
+ {
+  "en": "A fresh Frenchman will finish the formal frame for free.",
+  "zh": "一个刚来的法国人将免费完成这个正式的框架。",
+  "reason": "Frenchman免费做框牵强"
+ },
+ {
+  "en": "Hey, my grammar gap often frightens my fellow students.",
+  "zh": "嘿，我的语法漏洞经常让我的同学们害怕。",
+  "reason": "grammar gap吓人牵强"
+ },
+ {
+  "en": "Forty folk songs filled the hall and hurt my headache.",
+  "zh": "四十首民歌充满了大厅，也加重了我的头痛。",
+  "reason": "hurt headache搭配错误"
+ },
+ {
+  "en": "The introduction of the new issue was largely a legal matter.",
+  "zh": "新问题的引入在很大程度上是一个法律问题。",
+  "reason": "issue与legal matter关联牵强"
+ },
+ {
+  "en": "The military ministry will issue a letter about the jail.",
+  "zh": "军事部门将就监狱一事发出一封信。",
+  "reason": "ministry发监狱信件逻辑怪"
+ },
+ {
+  "en": "The loose leg of the chair needs a lift to the lodge.",
+  "zh": "椅子松动的腿需要抬到小屋去。",
+  "reason": "椅腿需抬到小屋牵强"
+ },
+ {
+  "en": "Our motive to link the mass market is largely legal.",
+  "zh": "我们连接大众市场的动机在很大程度上是合法的。",
+  "reason": "link market与legal无关"
+ },
+ {
+  "en": "The lecture on the military jail was largely a legal issue.",
+  "zh": "关于军事监狱的讲座在很大程度上是一个法律问题。",
+  "reason": "军事监狱讲座属法律牵强"
+ },
+ {
+  "en": "The introduction of the leather manufacture was a legal issue.",
+  "zh": "皮革制造的引入是一个法律问题。",
+  "reason": "皮革制造业引入是法律问题，逻辑牵强"
+ },
+ {
+  "en": "Our motive to invest in the mass market was largely legal.",
+  "zh": "我们投资大众市场的动机在很大程度上是合法的。",
+  "reason": "投资动机是合法的，搭配生硬"
+ },
+ {
+  "en": "The lucky infant will imitate the lively monkey indoors.",
+  "zh": "这个幸运的婴儿将在室内模仿那只活泼的猴子。",
+  "reason": "婴儿模仿猴子，语义怪异"
+ },
+ {
+  "en": "The origin of this mystery is nowhere to be found, so we must observe it ourselves.",
+  "zh": "这个谜团的起源无处可寻，所以我们必须自己去观察。",
+  "reason": "谜团起源找不到却要自己观察，逻辑矛盾"
+ },
+ {
+  "en": "The physician asked the nurse to observe the patient and record the phenomenon per hour.",
+  "zh": "医生让护士观察病人，并每小时记录这一现象。",
+  "reason": "每小时记录现象，表达不自然"
+ },
+ {
+  "en": "In this phase, the personnel will observe the original painting with great patience.",
+  "zh": "在这个阶段，全体人员将非常有耐心地观察那幅原画。",
+  "reason": "人员耐心观察原画，场景牵强"
+ },
+ {
+  "en": "The nurse put a soft pillow on the bed and turned on the portable pop music.",
+  "zh": "护士把柔软的枕头放在床上，并打开了便携式流行音乐。",
+  "reason": "打开便携流行音乐，搭配不当"
+ },
+ {
+  "en": "It is okay for the personnel to take a picnic break in this busy phase.",
+  "zh": "在这个忙碌的阶段，全体人员休息一下去野餐是可以的。",
+  "reason": "忙碌阶段野餐休息，语义牵强"
+ },
+ {
+  "en": "The secretary promised to repair the screen after the reception.",
+  "zh": "秘书答应在接待之后修理屏幕。",
+  "reason": "秘书承诺修屏幕，语境不自然"
+ },
+ {
+  "en": "A scientist proposed a robot to replace workers on the rough rail.",
+  "zh": "一位科学家提议用机器人替代在崎岖铁轨上的工人。",
+  "reason": "粗糙铁轨上用机器人替代工人，牵强"
+ },
+ {
+  "en": "The reporter rushed to recover the precious publication before the rush.",
+  "zh": "记者赶在高峰前匆忙取回那份珍贵的出版物。",
+  "reason": "匆忙前恢复珍贵出版物，逻辑怪异"
+ },
+ {
+  "en": "The puzzled student used scissors to repair the remote screen.",
+  "zh": "那位困惑的学生用剪刀修理那台遥控屏幕。",
+  "reason": "用剪刀修遥控屏幕，不合常理"
+ },
+ {
+  "en": "A robot can practically replace a scientist on a remote rocket.",
+  "zh": "机器人实际上可以在遥远的火箭上替代科学家。",
+  "reason": "机器人实际替代远程火箭上的科学家，牵强"
+ },
+ {
+  "en": "The publication proved that radioactive radiation was a precious discovery.",
+  "zh": "这份出版物证明放射性辐射是一项珍贵的发现。",
+  "reason": "出版物证明辐射是珍贵发现，逻辑怪异"
+ },
+ {
+  "en": "The scientist proposed a revolution to replace the scarce protein.",
+  "zh": "科学家提议进行一场革命来替代稀缺的蛋白质。",
+  "reason": "提议革命替代稀缺蛋白质，语义荒谬"
+ },
+ {
+  "en": "The puzzled secretary proposed to repair the rail with a robot.",
+  "zh": "困惑的秘书提议用机器人修理铁轨。",
+  "reason": "用机器人修铁轨，场景生造"
+ },
+ {
+  "en": "A rocket can prove that remote radiation is practically scarce.",
+  "zh": "火箭可以证明遥远的辐射实际上很稀少。",
+  "reason": "火箭证明远程辐射稀缺，逻辑怪异"
+ },
+ {
+  "en": "The reporter rushed to recover the precious scissors and screen.",
+  "zh": "记者匆忙去取回珍贵的剪刀和屏幕。",
+  "reason": "匆忙恢复珍贵剪刀和屏幕，牵强"
+ },
+ {
+  "en": "She proposed a reservation and promised to represent the reception.",
+  "zh": "她提议预订并答应代表接待处。",
+  "reason": "代表接待处，搭配不当"
+ },
+ {
+  "en": "The scientist scolded the robot for the rough and rude repair.",
+  "zh": "科学家因粗糙而粗鲁的修理责骂了机器人。",
+  "reason": "因粗糙粗鲁的修理责骂机器人，生硬"
+ },
+ {
+  "en": "Prior to the publication, the secretary proved her responsibility with a reward.",
+  "zh": "在出版之前，秘书用一份奖励证明了她的责任心。",
+  "reason": "用奖励证明责任，逻辑牵强"
+ },
+ {
+  "en": "The seminar series will settle the question of selection.",
+  "zh": "这一系列研讨会将解决选拔的问题。",
+  "reason": "研讨会系列解决选择问题，搭配生硬"
+ },
+ {
+  "en": "Please sketch the significance of this skilled work.",
+  "zh": "请概述这项技术性工作的重要性。",
+  "reason": "概述熟练工作的重要性，搭配牵强"
+ },
+ {
+  "en": "A snake can sneeze when it smells the soil.",
+  "zh": "蛇闻到泥土的气味时可能会打喷嚏。",
+  "reason": "蛇闻土壤打喷嚏，荒谬"
+ },
+ {
+  "en": "The clock will strike soon; please stay stable.",
+  "zh": "钟马上就要敲响了；请保持稳定。",
+  "reason": "钟快敲响请保持稳定，逻辑不搭"
+ },
+ {
+  "en": "Spray the soil, then sit in the shade.",
+  "zh": "给土壤喷点水，然后坐在阴凉处。",
+  "reason": "两句无逻辑关联，生硬拼凑"
+ },
+ {
+  "en": "The ship left the southeast supermarket at noon.",
+  "zh": "那艘船中午离开了东南超市。",
+  "reason": "超市不在海上，轮船出发地怪异"
+ },
+ {
+  "en": "Tomorrow we will tap the web for a new version.",
+  "zh": "明天我们将在网上寻找一个新版本。",
+  "reason": "tap the web搭配不自然"
+ },
+ {
+  "en": "The urgent track work caused a suspension of classes today.",
+  "zh": "紧急的跑道施工导致今天停课。",
+  "reason": "track work致停课逻辑牵强"
+ },
+ {
+  "en": "Please translate this valuable textbook into a simple version.",
+  "zh": "请把这本珍贵的课本翻译成一个简单的版本。",
+  "reason": "把教材译成简易版说法怪异"
+ },
+ {
+  "en": "It is unsafe to go out without an umbrella tonight.",
+  "zh": "今晚不带伞出门是不安全的。",
+  "reason": "无伞与不安全逻辑牵强"
+ },
+ {
+  "en": "She is unwilling to taste the sweet soup in the valley.",
+  "zh": "她不愿意品尝山谷里的甜汤。",
+  "reason": "不愿尝汤与山谷无关联"
+ },
+ {
+  "en": "The universal urge for peace is vital to all teenagers.",
+  "zh": "对和平的普遍渴望对所有青少年都至关重要。",
+  "reason": "和平渴望与青少年无必然联系"
+ },
+ {
+  "en": "He waved the tobacco away and cleaned with a vacuum.",
+  "zh": "他把烟草挥开，然后用吸尘器打扫。",
+  "reason": "挥手驱烟与吸尘器拼接生硬"
+ },
+ {
+  "en": "The upper volume of the web page shows a violence warning.",
+  "zh": "网页的上部显示了一条暴力警告。",
+  "reason": "网页上部显示暴力警告搭配怪"
+ },
+ {
+  "en": "My waist is tense after carrying the heavy textbook.",
+  "zh": "搬着沉重的课本后，我的腰部很紧张。",
+  "reason": "腰部紧张与拿书因果牵强"
+ },
+ {
+  "en": "Tomorrow the theatre will translate the video for teenagers.",
+  "zh": "明天剧院将为青少年翻译这段视频。",
+  "reason": "剧院为青少年翻译视频不合逻辑"
+ },
+ {
+  "en": "Teamwork can tap the valuable taste of a tasty dish.",
+  "zh": "团队合作能挖掘出美味菜肴的珍贵味道。",
+  "reason": "团队合作与菜肴味道无关联"
+ },
+ {
+  "en": "The universal version of the textbook is vital for teenagers.",
+  "zh": "这本课本的通用版本对青少年至关重要。",
+  "reason": "教材通用版对青少年至关重要牵强"
+ },
+ {
+  "en": "The administration adopted an aggressive agreement to advance student success.",
+  "zh": "管理层通过了一项激进的协议来推进学生的成功。",
+  "reason": "aggressive agreement搭配不当"
+ },
+ {
+  "en": "The agent accused the alcoholic of damaging the yellow wood aboard the ship.",
+  "zh": "代理人指控那个酗酒者损坏了船上的黄色木材。",
+  "reason": "多个词堆砌，语义混乱"
+ },
+ {
+  "en": "Whenever we study in wet weather, accurate notes are hard to acquire.",
+  "zh": "每当我们在潮湿天气学习时，准确的笔记很难获得。",
+  "reason": "潮湿天气与记笔记无逻辑关联"
+ },
+ {
+  "en": "Afterward, the actor acquired an acre of wood near Africa.",
+  "zh": "后来，这位演员在非洲附近获得了一英亩的林地。",
+  "reason": "获得一英亩木材说法荒谬"
+ },
+ {
+  "en": "Whenever the administration advances, the youth feel less afraid.",
+  "zh": "每当管理层取得进展时，年轻人就没那么害怕了。",
+  "reason": "政府前进与青年不害怕无关联"
+ },
+ {
+  "en": "The absence of accurate AIDS data was the worst worldwide problem.",
+  "zh": "准确艾滋病数据的缺失是最严重的全球问题。",
+  "reason": "数据缺失是最糟全球问题牵强"
+ },
+ {
+  "en": "The actress accomplished an admirable achievement in the abstract adaptation.",
+  "zh": "这位女演员在抽象改编中取得了令人钦佩的成就。",
+  "reason": "accomplish achievement语义重复"
+ },
+ {
+  "en": "Afterward, the youth adopted adequate wood to advance the wet acre.",
+  "zh": "后来，这位年轻人采用了足够的木材来改良这块潮湿的土地。",
+  "reason": "用木材推进湿地逻辑荒谬"
+ },
+ {
+  "en": "The brave army announced a broad base beneath the bush.",
+  "zh": "勇敢的军队宣布在灌木丛下有一个宽阔的基地。",
+  "reason": "军队在灌木下宣布基地怪异"
+ },
+ {
+  "en": "Anybody with ambition can beat the block and win an award.",
+  "zh": "任何有雄心的人都能击败障碍并获奖。",
+  "reason": "beat the block搭配不自然"
+ },
+ {
+  "en": "The awesome angel will announce the appropriate application today.",
+  "zh": "那位很棒的天使今天将宣布合适的申请。",
+  "reason": "天使宣布申请逻辑怪异"
+ },
+ {
+  "en": "The athlete assumed the august army would appeal to anybody.",
+  "zh": "那位运动员以为这支威严的军队会吸引任何人。",
+  "reason": "语义牵强，逻辑怪异"
+ },
+ {
+  "en": "The brave angel baked bacon beneath the broad bush.",
+  "zh": "勇敢的天使在宽阔的灌木丛下烤培根。",
+  "reason": "为凑首字母而生造"
+ },
+ {
+  "en": "My aunt will brush the armchair and announce the appointment.",
+  "zh": "我姑姑会刷扶手椅并宣布这个预约。",
+  "reason": "刷扶手椅并宣布预约，逻辑牵强"
+ },
+ {
+  "en": "The clerk was careful with the crowd and the clothing in the centre.",
+  "zh": "这名职员在中心对待人群和衣物都很小心。",
+  "reason": "搭配生硬，语义不自然"
+ },
+ {
+  "en": "My comprehension of the circuit in chemistry is still not concrete.",
+  "zh": "我对化学中电路的理解仍然不够具体。",
+  "reason": "circuit与concrete搭配牵强"
+ },
+ {
+  "en": "The conflict may confuse the citizen and the clerk in the centre.",
+  "zh": "这场冲突可能会使中心的市民和职员感到困惑。",
+  "reason": "冲突使职员困惑，逻辑牵强"
+ },
+ {
+  "en": "A cheerful clerk can cheer the crowd with a candy and a cookie.",
+  "zh": "一位愉快的职员可以用一颗糖果和一块饼干让人群振作起来。",
+  "reason": "用糖果饼干鼓舞人群，生造"
+ },
+ {
+  "en": "This challenging chemistry course can count toward your comprehension of the circuit.",
+  "zh": "这门具有挑战性的化学课程可以计入你对电路的理解。",
+  "reason": "课程计入电路理解，逻辑怪异"
+ },
+ {
+  "en": "A careful clerk will comment on the concrete decision of the citizen.",
+  "zh": "一位细心的职员会评论这位市民的具体决定。",
+  "reason": "评论公民的具体决定，语义牵强"
+ },
+ {
+  "en": "We can conclude that the continent consists of many crowded centres.",
+  "zh": "我们可以得出结论，这个大陆由许多拥挤的中心组成。",
+  "reason": "大陆由拥挤中心组成，逻辑怪异"
+ },
+ {
+  "en": "The clerk used a database to count the clothing and the currency.",
+  "zh": "这名职员使用数据库来清点衣物和货币。",
+  "reason": "用数据库数衣物和货币，牵强"
+ },
+ {
+  "en": "Her eyesight is poor, so she sits near the front and takes notes with deep faith.",
+  "zh": "她视力不好，所以坐在前排，并怀着坚定的信念做笔记。",
+  "reason": "with deep faith记笔记，搭配牵强"
+ },
+ {
+  "en": "The distinction between the two drafts is clear, but the fare for the trip is not.",
+  "zh": "两份草稿之间的区别很清楚，但旅行的费用却不是。",
+  "reason": "草稿区别与车费并列，逻辑牵强"
+ },
+ {
+  "en": "The electronic document explains how to expand the dictionary and improve eyesight.",
+  "zh": "这份电子文件解释了如何扩充词典并改善视力。",
+  "reason": "扩展词典并改善视力，逻辑怪异"
+ },
+ {
+  "en": "We firmly believe that guidance can fit every student.",
+  "zh": "我们坚信指导能适合每一位学生。",
+  "reason": "指导适合每个学生，语义牵强"
+ },
+ {
+  "en": "The forecast says the flow of the river is freezing.",
+  "zh": "预报说河水的流动正在结冰。",
+  "reason": "河流流动结冰，逻辑错误"
+ },
+ {
+  "en": "A foreigner watched football in the forest with us.",
+  "zh": "一位外国人和我们一起在森林里看足球。",
+  "reason": "森林里看足球，场景牵强"
+ },
+ {
+  "en": "They glare at the green golf course nearby.",
+  "zh": "他们怒视着附近的绿色高尔夫球场。",
+  "reason": "瞪高尔夫球场，语义怪异"
+ },
+ {
+  "en": "Please grind the grocery items before the gym class.",
+  "zh": "请在体育课前把杂货物品磨碎。",
+  "reason": "课前磨碎杂货，逻辑牵强"
+ },
+ {
+  "en": "Hang your coat here; it is harmless and dry.",
+  "zh": "把你的外套挂在这里；它无害且干燥。",
+  "reason": "外套无害且干燥，语义牵强"
+ },
+ {
+  "en": "His golden gesture showed a harmless kind of pride.",
+  "zh": "他高尚的姿态显示出一种无害的骄傲。",
+  "reason": "golden gesture搭配怪异，语义牵强"
+ },
+ {
+  "en": "The fifth foreigner will file the forecast tomorrow.",
+  "zh": "第五位外国人明天将提交预报。",
+  "reason": "为凑首字母生造，逻辑怪异"
+ },
+ {
+  "en": "The headmaster will handle the grocery list with guidance.",
+  "zh": "校长将在指导下处理杂货清单。",
+  "reason": "handle grocery list with guidance语义牵强"
+ },
+ {
+  "en": "The index can illustrate the improvement in your reading.",
+  "zh": "这个指数可以说明你阅读方面的进步。",
+  "reason": "index与reading improvement搭配牵强"
+ },
+ {
+  "en": "She is honest and keen to involve everyone in the labour.",
+  "zh": "她很诚实，并且热衷于让每个人都参与这项劳动。",
+  "reason": "为凑词堆砌，语义生硬"
+ },
+ {
+  "en": "The mouse in the lab is merely a medium.",
+  "zh": "实验室里的那只老鼠仅仅是一种媒介。",
+  "reason": "mouse与medium无逻辑关联"
+ },
+ {
+  "en": "The moral lesson is that we should not murder time.",
+  "zh": "这个道德教训是我们不应该谋杀时间。",
+  "reason": "murder time搭配不自然"
+ },
+ {
+  "en": "His motivation for mathematics is the minimum for me.",
+  "zh": "他学数学的动力对我来说是最低要求。",
+  "reason": "motivation与minimum逻辑不通"
+ },
+ {
+  "en": "The latter mode of study can leak your time.",
+  "zh": "后一种学习模式会泄露你的时间。",
+  "reason": "leak your time搭配错误"
+ },
+ {
+  "en": "Mine is a lame excuse for missing the lesson.",
+  "zh": "我的缺课理由是个蹩脚的借口。",
+  "reason": "Mine指代不清，语义怪异"
+ },
+ {
+  "en": "The manager is mistaken about the length of the leaf.",
+  "zh": "经理对这片叶子的长度判断错了。",
+  "reason": "manager与leaf length无关联"
+ },
+ {
+  "en": "The miserable man had no meat at midday.",
+  "zh": "那个悲惨的人中午没有肉吃。",
+  "reason": "为凑m音堆砌，语义牵强"
+ },
+ {
+  "en": "A mere mouth can not express my motivation.",
+  "zh": "仅凭一张嘴无法表达我的动力。",
+  "reason": "mouth与motivation逻辑不通"
+ },
+ {
+  "en": "The musician merely wants to memorize that lesson.",
+  "zh": "这位音乐家只是想记住那个教训。",
+  "reason": "merely memorize lesson语义牵强"
+ },
+ {
+  "en": "The noun in this sentence is not the opposite of that one.",
+  "zh": "这个句子里的名词不是那个的反义词。",
+  "reason": "noun与opposite逻辑混乱"
+ },
+ {
+  "en": "He obtained a pen and a pad for his occasional oral practice.",
+  "zh": "他获得了一支笔和一个本子，用于偶尔的口语练习。",
+  "reason": "为凑词生造，语义牵强"
+ },
+ {
+  "en": "The pianist paused to outline the pattern of the picture.",
+  "zh": "钢琴家停下来概述这幅画的图案。",
+  "reason": "钢琴家暂停勾勒图画，逻辑怪异"
+ },
+ {
+  "en": "My occupation will occupy most of my time on that occasion.",
+  "zh": "在那个场合，我的职业将占据我大部分时间。",
+  "reason": "为凑同根词，语义重复牵强"
+ },
+ {
+  "en": "The pension is only a penny more than the nylon pet.",
+  "zh": "养老金只比那只尼龙宠物贵一便士。",
+  "reason": "养老金与尼龙宠物比价，荒谬"
+ },
+ {
+  "en": "We organize an occasional oral test to improve nutrition.",
+  "zh": "我们组织偶尔的口语测试来改善营养。",
+  "reason": "口语测试改善营养，逻辑不通"
+ },
+ {
+  "en": "The noun and the opposite word occur in the same opening.",
+  "zh": "这个名词和反义词出现在同一个开头。",
+  "reason": "名词与反义词同现，语义费解"
+ },
+ {
+  "en": "He will occupy the pad and outline the pattern for October.",
+  "zh": "他将占用这个本子，为十月概述这个图案。",
+  "reason": "为凑词堆砌，语义牵强"
+ },
+ {
+  "en": "The pianist obtained a penny and a pen at nine.",
+  "zh": "钢琴家在九点获得了一便士和一支笔。",
+  "reason": "为凑词生造，毫无逻辑"
+ },
+ {
+  "en": "It is a necessity to pause and picture the Pacific.",
+  "zh": "停下来想象太平洋是必要的。",
+  "reason": "暂停想象太平洋，牵强生硬"
+ },
+ {
+  "en": "On that occasion, the pet and the nylon pad were a pity.",
+  "zh": "在那个场合，宠物和尼龙垫子真是可惜。",
+  "reason": "宠物尼龙垫是遗憾，逻辑怪异"
+ },
+ {
+  "en": "Our teacher asked us to polish the programme before we possibly rent a hall.",
+  "zh": "老师让我们在可能租用礼堂之前把节目润色一下。",
+  "reason": "润色节目与租厅关系牵强"
+ },
+ {
+  "en": "We must properly relate the new policy to the needs of the whole platform.",
+  "zh": "我们必须恰当地把新政策与整个平台的需求联系起来。",
+  "reason": "政策与平台需求关联牵强"
+ },
+ {
+  "en": "The teacher asked somebody to spell the word and give a short signature.",
+  "zh": "老师让某个人拼写这个单词并签个简短的名字。",
+  "reason": "拼写单词与签名无关，牵强"
+ },
+ {
+  "en": "Do not scratch the seal on the rubber boat with your shell.",
+  "zh": "不要用你的贝壳刮橡皮船上的密封处。",
+  "reason": "用贝壳刮海豹，逻辑怪异"
+ },
+ {
+  "en": "If you skip breakfast, you may feel sick and slip in class.",
+  "zh": "如果你不吃早饭，你可能会难受，还会在课上走神。",
+  "reason": "不吃饭滑倒，因果牵强"
+ },
+ {
+  "en": "In September, the sexual topic may appear in a social study class.",
+  "zh": "在九月，性相关话题可能会出现在社会研究课上。",
+  "reason": "性话题出现在社会课，牵强"
+ },
+ {
+  "en": "The statistics show that a sudden tendency to steal is a terrible thing for students.",
+  "zh": "统计数据显示，突然产生偷窃的倾向对学生来说是一件糟糕的事。",
+  "reason": "偷窃倾向与统计，逻辑牵强"
+ },
+ {
+  "en": "We must strengthen our strength through swimming, though we struggle with tension.",
+  "zh": "我们必须通过游泳来增强力量，尽管我们要与紧张情绪作斗争。",
+  "reason": "为凑同根词，语义重复牵强"
+ },
+ {
+  "en": "My suggestion is that you squeeze the steel box into your suitcase this Sunday.",
+  "zh": "我的建议是，这个星期天你把那个钢盒塞进你的手提箱里。",
+  "reason": "钢箱塞进行李箱，不合逻辑"
+ },
+ {
+  "en": "I suppose the sum of a thousand stamps is enough for the term.",
+  "zh": "我想一千张邮票的总数对这学期来说足够了。",
+  "reason": "邮票总和与学期费用逻辑牵强"
+ },
+ {
+  "en": "We watched a television program about a swift star who could swim with great strength.",
+  "zh": "我们看了一个电视节目，讲的是一位能凭巨大力量快速游泳的明星。",
+  "reason": "swift star与swim搭配语义怪异"
+ },
+ {
+  "en": "Please tidy your suitcase and squeeze the tag into the small box this Sunday.",
+  "zh": "请在这个星期天整理好你的手提箱，并把标签塞进这个小盒子里。",
+  "reason": "挤标签进盒子逻辑生硬"
+ },
+ {
+  "en": "The surgeon used a telephone to ask about the statistics of the tall star.",
+  "zh": "外科医生用电话询问了那位高个子明星的统计数据。",
+  "reason": "外科医生打电话问明星统计牵强"
+ },
+ {
+  "en": "I suppose the sunny sunlight will strengthen my tendency to study this term.",
+  "zh": "我想这学期明媚的阳光会增强我学习的倾向。",
+  "reason": "阳光增强学习倾向逻辑怪异"
+ },
+ {
+  "en": "Please waken me before the whistle on our vacation day.",
+  "zh": "请在我们假期的哨声响起前叫醒我。",
+  "reason": "假期吹哨前叫醒语义牵强"
+ },
+ {
+  "en": "The union warned that our wage was still too weak.",
+  "zh": "工会警告说我们的工资仍然太低。",
+  "reason": "工资用weak形容搭配不当"
+ },
+ {
+  "en": "The tortoise turned and walked till the vacation ended.",
+  "zh": "乌龟转过身，一直走到假期结束。",
+  "reason": "乌龟走到假期结束逻辑怪异"
+ },
+ {
+  "en": "The whistle wakened the victim before the turning point.",
+  "zh": "哨声在转折点之前唤醒了受害者。",
+  "reason": "哨声在转折点前唤醒受害者牵强"
+ },
+ {
+  "en": "My accountant will accompany me to the bank yard.",
+  "zh": "我的会计将陪我去银行院子。",
+  "reason": "bank yard搭配不自然"
+ },
+ {
+  "en": "The acid in the lab is an abuse of safety rules.",
+  "zh": "实验室里的酸是对安全规则的滥用。",
+  "reason": "酸是安全规则的滥用逻辑不通"
+ },
+ {
+  "en": "The admission of an abnormal student surprised the whole academy.",
+  "zh": "录取一名异常学生让整个学院感到惊讶。",
+  "reason": "录取异常学生令学院惊讶牵强"
+ },
+ {
+  "en": "The workforce absorbed an above average number of adolescents.",
+  "zh": "劳动力吸收了高于平均数量的青少年。",
+  "reason": "劳动力吸收青少年搭配不当"
+ },
+ {
+  "en": "Yours is an absolute zero chance of an academy admission.",
+  "zh": "你被学院录取的机会是绝对的零。",
+  "reason": "Yours is an absolute zero chance语法不通"
+ },
+ {
+  "en": "The ambassador will allocate an allowance for the ambulance.",
+  "zh": "大使将为救护车分配一笔津贴。",
+  "reason": "为救护车拨津贴逻辑牵强"
+ },
+ {
+  "en": "The aircraft will analyse the airspace alongside the airport.",
+  "zh": "这架飞机将沿着机场分析空域。",
+  "reason": "飞机分析空域，语义牵强"
+ },
+ {
+  "en": "Afterwards, the ambassadress read the alphabet aloud again.",
+  "zh": "之后，大使夫人又大声朗读了一遍字母表。",
+  "reason": "为凑字母A词而生造"
+ },
+ {
+  "en": "The aluminium anchor also provides ample amusement for us.",
+  "zh": "这个铝制锚也为我们提供了充足的娱乐。",
+  "reason": "铝锚带来娱乐，逻辑怪异"
+ },
+ {
+  "en": "An alternative airplane is among the aircraft in airspace.",
+  "zh": "一架替代飞机在空域的飞机之中。",
+  "reason": "替代飞机在空域中，语义牵强"
+ },
+ {
+  "en": "The advertisement also allows an allowance for the aeroplane.",
+  "zh": "这则广告也为飞机允许了一笔津贴。",
+  "reason": "广告给飞机补贴，逻辑怪异"
+ },
+ {
+  "en": "After the ambulance left, the aggression ended again.",
+  "zh": "救护车离开后，侵略再次结束。",
+  "reason": "救护车走后侵略结束，牵强"
+ },
+ {
+  "en": "All amateurs are allergic to the ambiguous agenda.",
+  "zh": "所有业余爱好者都对这份模棱两可的议程过敏。",
+  "reason": "业余者都过敏于议程，生造"
+ },
+ {
+  "en": "Although the album amazes us, the anchor is aluminium.",
+  "zh": "尽管这本相册让我们惊叹，但锚是铝制的。",
+  "reason": "专辑与铝锚无逻辑关联"
+ },
+ {
+  "en": "The ambassador will allocate an album for the airmail.",
+  "zh": "大使将为航空邮件分配一本相册。",
+  "reason": "大使分配专辑给航空信，牵强"
+ },
+ {
+  "en": "The ambassadress showed ample affection alongside the alley.",
+  "zh": "大使夫人沿着小巷表现出充足的情感。",
+  "reason": "女大使在巷边示爱，牵强"
+ },
+ {
+  "en": "All students analyse the advertisement after the agenda again.",
+  "zh": "所有学生在议程结束后再次分析这则广告。",
+  "reason": "为凑A词堆砌，语义生硬"
+ },
+ {
+  "en": "Although the anchor is aluminium, the amusement allows all.",
+  "zh": "尽管锚是铝制的，但这娱乐允许所有人。",
+  "reason": "铝锚与娱乐允许所有人，怪异"
+ },
+ {
+  "en": "Any student can approve the plan, and the announcement is apparent.",
+  "zh": "任何学生都可以批准这个计划，而且这个通知是显而易见的。",
+  "reason": "批准计划与公告明显，逻辑弱"
+ },
+ {
+  "en": "The anniversary announcement will annoy any applicant in the hall.",
+  "zh": "周年纪念通知会惹恼大厅里的任何申请人。",
+  "reason": "公告惹恼申请人，语义牵强"
+ },
+ {
+  "en": "An ant can arise near the antique arch and annoy the architect.",
+  "zh": "一只蚂蚁可能出现在古老拱门附近，并惹恼建筑师。",
+  "reason": "蚂蚁惹恼建筑师，生造"
+ },
+ {
+  "en": "Please arrange the appendix and the apron as the teacher approved.",
+  "zh": "请按照老师批准的方式整理附录和围裙。",
+  "reason": "按老师批准安排附录围裙，牵强"
+ },
+ {
+  "en": "The assessment will assess whether any applicant can approve the announcement.",
+  "zh": "这次评估将评估是否有任何申请人能批准该通知。",
+  "reason": "评估评估申请人能否批准，怪异"
+ },
+ {
+  "en": "The Antarctic architect will arrange an anniversary assessment and applaud.",
+  "zh": "这位南极建筑师将安排一次周年评估并鼓掌。",
+  "reason": "南极建筑师安排周年评估，生造"
+ },
+ {
+  "en": "Any apology is better than anger, and the approval is apparent.",
+  "zh": "任何道歉都比愤怒好，而且批准是显而易见的。",
+  "reason": "道歉与批准明显，逻辑牵强"
+ },
+ {
+  "en": "The applicant will apologize, and his apology will arise anyhow.",
+  "zh": "申请人会道歉，而他的道歉无论如何都会出现。",
+  "reason": "道歉会以任何方式出现，怪异"
+ },
+ {
+  "en": "Approximately any applicant can arrange the appendix as the architect approved.",
+  "zh": "大约任何申请人都能按照建筑师批准的方式整理附录。",
+  "reason": "大约任何申请人可安排附录，牵强"
+ },
+ {
+  "en": "The arithmetic assessment will assess any applicant and his appendix.",
+  "zh": "算术评估将评估任何申请人及其附录。",
+  "reason": "评估评估申请人和附录，怪异"
+ },
+ {
+  "en": "The antique arrow will arise near the ash and the old arch.",
+  "zh": "那支古董箭将出现在灰烬和旧拱门附近。",
+  "reason": "古箭出现在灰烬旁，生造"
+ },
+ {
+  "en": "Any apology and appreciation can approve the applicant as apparent.",
+  "zh": "任何道歉和感激都能明显地认可那位申请人。",
+  "reason": "道歉和感激批准申请人，逻辑怪"
+ },
+ {
+  "en": "The architect will arrange an apron and an appendix for the Arabic applicant.",
+  "zh": "建筑师将为那位阿拉伯申请人安排一条围裙和一份附录。",
+  "reason": "为阿拉伯申请人安排围裙附录，牵强"
+ }
+]

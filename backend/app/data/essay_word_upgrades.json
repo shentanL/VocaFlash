@@ -1,0 +1,364 @@
+{
+ "upgrades": [
+  {
+   "common": "good",
+   "advanced": "beneficial / advantageous",
+   "zh": "好的 → 有益的",
+   "example": "Regular exercise is beneficial to health. 规律运动有益健康。"
+  },
+  {
+   "common": "bad",
+   "advanced": "harmful / detrimental",
+   "zh": "坏的 → 有害的",
+   "example": "Smoking is harmful to your health. 吸烟有害健康。"
+  },
+  {
+   "common": "important",
+   "advanced": "vital / crucial / significant",
+   "zh": "重要 → 至关重要",
+   "example": "Education plays a vital role in our life. 教育在生活中至关重要。"
+  },
+  {
+   "common": "big",
+   "advanced": "enormous / considerable",
+   "zh": "大 → 巨大的",
+   "example": "The project has an enormous impact. 这个项目影响巨大。"
+  },
+  {
+   "common": "small",
+   "advanced": "tiny / minor",
+   "zh": "小 → 微小的",
+   "example": "A minor mistake can cause trouble. 小错误也会惹麻烦。"
+  },
+  {
+   "common": "many",
+   "advanced": "a large number of / numerous",
+   "zh": "许多 → 大量的",
+   "example": "Numerous students take part in it. 许多学生参与其中。"
+  },
+  {
+   "common": "more and more",
+   "advanced": "increasingly",
+   "zh": "越来越多 → 日益",
+   "example": "The Internet is increasingly important. 互联网日益重要。"
+  },
+  {
+   "common": "very",
+   "advanced": "extremely / remarkably",
+   "zh": "非常 → 极其",
+   "example": "The result is extremely satisfying. 结果极其令人满意。"
+  },
+  {
+   "common": "happy",
+   "advanced": "delighted / joyful",
+   "zh": "开心 → 欣喜的",
+   "example": "I am delighted to hear the news. 听到消息我很欣喜。"
+  },
+  {
+   "common": "sad",
+   "advanced": "depressed / sorrowful",
+   "zh": "难过 → 沮丧的",
+   "example": "He felt depressed about the failure. 他为失败感到沮丧。"
+  },
+  {
+   "common": "angry",
+   "advanced": "furious / annoyed",
+   "zh": "生气 → 愤怒的",
+   "example": "She was furious with the delay. 她对延误非常愤怒。"
+  },
+  {
+   "common": "tired",
+   "advanced": "exhausted / worn out",
+   "zh": "累 → 精疲力竭",
+   "example": "After work I was exhausted. 下班后我精疲力竭。"
+  },
+  {
+   "common": "help",
+   "advanced": "assist / support",
+   "zh": "帮助 → 协助",
+   "example": "We should assist those in need. 我们应帮助有需要的人。"
+  },
+  {
+   "common": "buy",
+   "advanced": "purchase",
+   "zh": "买 → 购买",
+   "example": "I purchased a new laptop. 我买了一台新笔记本电脑。"
+  },
+  {
+   "common": "use",
+   "advanced": "utilize / employ",
+   "zh": "用 → 利用",
+   "example": "We should utilize time wisely. 我们应善用时间。"
+  },
+  {
+   "common": "get",
+   "advanced": "obtain / acquire",
+   "zh": "得到 → 获得",
+   "example": "He obtained a good job. 他得到了一份好工作。"
+  },
+  {
+   "common": "think",
+   "advanced": "consider / hold the view",
+   "zh": "想 → 认为",
+   "example": "I hold the view that practice matters. 我认为实践很重要。"
+  },
+  {
+   "common": "show",
+   "advanced": "demonstrate / indicate",
+   "zh": "显示 → 表明",
+   "example": "The data indicates a clear trend. 数据表明了一个明显的趋势。"
+  },
+  {
+   "common": "like",
+   "advanced": "be fond of / be keen on",
+   "zh": "喜欢 → 喜爱",
+   "example": "I am fond of reading. 我喜欢读书。"
+  },
+  {
+   "common": "dislike",
+   "advanced": "be tired of / be fed up with",
+   "zh": "讨厌 → 厌倦",
+   "example": "I am tired of waiting. 我等得不耐烦了。"
+  },
+  {
+   "common": "try",
+   "advanced": "make an effort to / endeavor to",
+   "zh": "尝试 → 努力",
+   "example": "We should endeavor to improve. 我们应努力改进。"
+  },
+  {
+   "common": "finish",
+   "advanced": "accomplish / complete",
+   "zh": "完成 → 达成",
+   "example": "She accomplished the task on time. 她按时完成了任务。"
+  },
+  {
+   "common": "begin",
+   "advanced": "commence / set out to",
+   "zh": "开始 → 着手",
+   "example": "He set out to write the report. 他开始写报告。"
+  },
+  {
+   "common": "end",
+   "advanced": "conclude / come to an end",
+   "zh": "结束 → 告一段落",
+   "example": "The meeting concluded successfully. 会议圆满结束。"
+  },
+  {
+   "common": "choose",
+   "advanced": "select / opt for",
+   "zh": "选择 → 挑选",
+   "example": "You can opt for a better plan. 你可以选择更好的方案。"
+  },
+  {
+   "common": "problem",
+   "advanced": "issue / challenge",
+   "zh": "问题 → 挑战",
+   "example": "We face many challenges today. 我们今天面临许多挑战。"
+  },
+  {
+   "common": "way",
+   "advanced": "approach / method",
+   "zh": "方法 → 途径",
+   "example": "This is an effective approach. 这是一个有效的方法。"
+  },
+  {
+   "common": "result",
+   "advanced": "outcome / consequence",
+   "zh": "结果 → 后果",
+   "example": "The outcome was beyond expectation. 结果出乎意料。"
+  },
+  {
+   "common": "reason",
+   "advanced": "cause / factor",
+   "zh": "原因 → 因素",
+   "example": "Many factors lead to this result. 许多因素导致了这一结果。"
+  },
+  {
+   "common": "idea",
+   "advanced": "viewpoint / perspective",
+   "zh": "想法 → 观点",
+   "example": "From my perspective, it is wise. 在我看来这是明智的。"
+  },
+  {
+   "common": "people",
+   "advanced": "individuals / citizens",
+   "zh": "人们 → 个体",
+   "example": "Individuals should take responsibility. 个人应承担责任。"
+  },
+  {
+   "common": "child",
+   "advanced": "the younger generation",
+   "zh": "孩子 → 年轻一代",
+   "example": "The younger generation needs guidance. 年轻一代需要引导。"
+  },
+  {
+   "common": "place",
+   "advanced": "location / spot",
+   "zh": "地方 → 地点",
+   "example": "This is a perfect spot for rest. 这是休息的好地方。"
+  },
+  {
+   "common": "job",
+   "advanced": "career / occupation",
+   "zh": "工作 → 职业",
+   "example": "She has a promising career. 她有前途光明的职业。"
+  },
+  {
+   "common": "money",
+   "advanced": "funds / resources",
+   "zh": "钱 → 资金",
+   "example": "We need more funds for education. 我们需要更多教育资金。"
+  },
+  {
+   "common": "time",
+   "advanced": "the present moment / nowadays",
+   "zh": "时间 → 当下",
+   "example": "Nowadays people live faster. 如今人们生活节奏更快。"
+  },
+  {
+   "common": "now",
+   "advanced": "at present / currently",
+   "zh": "现在 → 目前",
+   "example": "Currently, the situation is changing. 目前形势正在变化。"
+  },
+  {
+   "common": "before",
+   "advanced": "previously / in the past",
+   "zh": "以前 → 过去",
+   "example": "Previously, life was simpler. 过去生活更简单。"
+  },
+  {
+   "common": "soon",
+   "advanced": "in the near future",
+   "zh": "很快 → 不久的将来",
+   "example": "We will see changes in the near future. 不久的将来我们会看到变化。"
+  },
+  {
+   "common": "always",
+   "advanced": "constantly / without exception",
+   "zh": "总是 → 始终",
+   "example": "She constantly improves herself. 她始终在提升自己。"
+  },
+  {
+   "common": "often",
+   "advanced": "frequently / regularly",
+   "zh": "经常 → 频繁地",
+   "example": "He regularly reviews his notes. 他经常复习笔记。"
+  },
+  {
+   "common": "hard",
+   "advanced": "diligently / with great effort",
+   "zh": "努力 → 勤奋地",
+   "example": "She works diligently every day. 她每天勤奋工作。"
+  },
+  {
+   "common": "carefully",
+   "advanced": "with great care / meticulously",
+   "zh": "仔细 → 一丝不苟地",
+   "example": "He checked the report meticulously. 他一丝不苟地检查报告。"
+  },
+  {
+   "common": "clearly",
+   "advanced": "obviously / evidently",
+   "zh": "清楚地 → 显然",
+   "example": "Obviously, this needs attention. 显然这需要关注。"
+  },
+  {
+   "common": "slowly",
+   "advanced": "gradually / step by step",
+   "zh": "慢慢地 → 逐渐",
+   "example": "The city is gradually changing. 城市在逐渐变化。"
+  },
+  {
+   "common": "quickly",
+   "advanced": "rapidly / at a fast pace",
+   "zh": "快地 → 迅速地",
+   "example": "The industry is developing rapidly. 该行业正在迅速发展。"
+  },
+  {
+   "common": "a lot of",
+   "advanced": "a considerable amount of",
+   "zh": "大量 → 相当多",
+   "example": "It takes a considerable amount of time. 这需要相当多的时间。"
+  },
+  {
+   "common": "rich",
+   "advanced": "wealthy / well-off",
+   "zh": "富有的 → 富裕的",
+   "example": "The wealthy should help the poor. 富人应帮助穷人。"
+  },
+  {
+   "common": "poor",
+   "advanced": "needy / underprivileged",
+   "zh": "贫穷的 → 贫困的",
+   "example": "We should care for the underprivileged. 我们应关心贫困者。"
+  },
+  {
+   "common": "beautiful",
+   "advanced": "gorgeous / splendid",
+   "zh": "漂亮 → 绚丽的",
+   "example": "The view is absolutely splendid. 景色壮丽极了。"
+  },
+  {
+   "common": "delicious",
+   "advanced": "tasty / appetizing",
+   "zh": "好吃 → 美味的",
+   "example": "The dish is very appetizing. 这道菜很开胃。"
+  },
+  {
+   "common": "easy",
+   "advanced": "effortless / simple",
+   "zh": "容易 → 轻松的",
+   "example": "It is not an effortless task. 这不是轻松的任务。"
+  },
+  {
+   "common": "difficult",
+   "advanced": "challenging / demanding",
+   "zh": "难 → 有挑战性的",
+   "example": "It is a challenging task. 这是一项有挑战的任务。"
+  },
+  {
+   "common": "interesting",
+   "advanced": "fascinating / appealing",
+   "zh": "有趣 → 迷人的",
+   "example": "The story is fascinating. 这个故事引人入胜。"
+  },
+  {
+   "common": "boring",
+   "advanced": "dull / monotonous",
+   "zh": "无聊 → 单调的",
+   "example": "The lecture was monotonous. 讲座很单调。"
+  },
+  {
+   "common": "useful",
+   "advanced": "valuable / beneficial",
+   "zh": "有用 → 有价值的",
+   "example": "This book is valuable for study. 这本书对学习很有价值。"
+  },
+  {
+   "common": "famous",
+   "advanced": "well-known / renowned",
+   "zh": "有名 → 著名的",
+   "example": "He is a renowned expert. 他是著名专家。"
+  },
+  {
+   "common": "careful",
+   "advanced": "cautious / prudent",
+   "zh": "小心 → 谨慎的",
+   "example": "Be prudent with your decisions. 做决定要谨慎。"
+  },
+  {
+   "common": "certain",
+   "advanced": "definite / assured",
+   "zh": "确定 → 肯定的",
+   "example": "There is no definite answer. 没有确定的答案。"
+  },
+  {
+   "common": "different",
+   "advanced": "various / diverse",
+   "zh": "不同 → 多样的",
+   "example": "People have diverse opinions. 人们意见多样。"
+  }
+ ]
+}

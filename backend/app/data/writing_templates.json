@@ -1,0 +1,792 @@
+{
+  "templates": [
+    {
+      "id": 1,
+      "category": "议论文",
+      "name": "现象说明型（现象 → 原因 → 看法）",
+      "scenario": "题目给出现象，让说明现象并谈看法。如「网上购物为什么流行」。",
+      "mnemonic": "现象开头引话题，原因写两三条，最后亮观点收尾。",
+      "est_minutes": 6,
+      "structure": [
+        {
+          "title": "第一段 · 引入现象",
+          "frames": [
+            {
+              "en": "With the rapid development of ____, ____ has become increasingly popular among ____.",
+              "cn": "随着____的快速发展，____在____中变得越来越流行。"
+            },
+            {
+              "en": "Nowadays, more and more people are ____.",
+              "cn": "如今，越来越多的人正在____。"
+            }
+          ]
+        },
+        {
+          "title": "第二段 · 分析原因",
+          "frames": [
+            {
+              "en": "There are several reasons for this phenomenon. First, ____. Second, ____. Most importantly, ____.",
+              "cn": "这个现象有几个原因。第一，____。第二，____。最重要的是，____。"
+            },
+            {
+              "en": "On the one hand, ____. On the other hand, ____.",
+              "cn": "一方面，____。另一方面，____。"
+            }
+          ]
+        },
+        {
+          "title": "第三段 · 我的看法",
+          "frames": [
+            {
+              "en": "As far as I am concerned, ____ is a double-edged sword.",
+              "cn": "在我看来，____是一把双刃剑。"
+            },
+            {
+              "en": "Only in this way can we ____.",
+              "cn": "只有这样我们才能____。"
+            }
+          ]
+        }
+      ],
+      "phrases": [
+        {
+          "en": "play an important role in",
+          "cn": "在……中起重要作用"
+        },
+        {
+          "en": "benefit a lot from",
+          "cn": "从……中获益很多"
+        },
+        {
+          "en": "due to / owing to",
+          "cn": "由于"
+        },
+        {
+          "en": "as a result",
+          "cn": "结果，因此"
+        },
+        {
+          "en": "in my opinion",
+          "cn": "在我看来"
+        }
+      ],
+      "sample": {
+        "title": "Why Is Online Shopping So Popular?",
+        "essay": "With the rapid development of the Internet, online shopping has become increasingly popular among young people. More and more people prefer to buy things on Taobao or Amazon.\nThere are several reasons for this phenomenon. First, online shopping is convenient: people can buy almost anything without leaving home. Second, goods online are often cheaper than those in stores. Most importantly, the express delivery service makes shopping faster than ever.\nAs far as I am concerned, online shopping is a double-edged sword. We should enjoy its convenience but stay careful about product quality and personal information."
+      },
+      "practice": [
+        {
+          "stem": "With the rapid development of ____, online shopping has become increasingly popular.",
+          "answer": "the Internet",
+          "cn": "随着互联网的快速发展，网上购物变得越来越流行。"
+        },
+        {
+          "stem": "There are several reasons for this phenomenon. First, ____. Second, ____. Most importantly, ____.",
+          "answer": "it is convenient; goods are cheaper",
+          "cn": "这个现象有几个原因。第一，方便；第二，便宜；最重要的是，送货快。"
+        },
+        {
+          "stem": "As far as I am concerned, online shopping is a ____.",
+          "answer": "double-edged sword",
+          "cn": "在我看来，网上购物是一把双刃剑。"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "category": "议论文",
+      "name": "利弊分析型（优点 → 缺点 → 我的选择）",
+      "scenario": "题目问某事物/做法有什么好处和坏处，如「手机对大学生的影响」。",
+      "mnemonic": "好处三条顶住，坏处两条翻转，最后一句表态选边。",
+      "est_minutes": 6,
+      "structure": [
+        {
+          "title": "第一段 · 引入",
+          "frames": [
+            {
+              "en": "Nowadays, ____ has become a hot topic among college students.",
+              "cn": "如今，____已成为大学生中的热门话题。"
+            },
+            {
+              "en": "Like everything else, ____ has both advantages and disadvantages.",
+              "cn": "和其他事物一样，____既有优点也有缺点。"
+            }
+          ]
+        },
+        {
+          "title": "第二段 · 优点 + 缺点",
+          "frames": [
+            {
+              "en": "On the one hand, ____ brings us great benefits. For example, ____. Besides, ____.",
+              "cn": "一方面，____给我们带来很大好处。例如，____。此外，____。"
+            },
+            {
+              "en": "On the other hand, it also causes some problems. For instance, ____. What is worse, ____.",
+              "cn": "另一方面，它也带来一些问题。例如，____。更糟糕的是，____。"
+            }
+          ]
+        },
+        {
+          "title": "第三段 · 我的选择",
+          "frames": [
+            {
+              "en": "As far as I am concerned, the advantages outweigh the disadvantages, so ____.",
+              "cn": "在我看来，利大于弊，所以____。"
+            },
+            {
+              "en": "We should make good use of ____ and avoid its bad effects.",
+              "cn": "我们应该好好利用____，避免它的不良影响。"
+            }
+          ]
+        }
+      ],
+      "phrases": [
+        {
+          "en": "on the one hand... on the other hand",
+          "cn": "一方面……另一方面……"
+        },
+        {
+          "en": "for example / for instance",
+          "cn": "例如"
+        },
+        {
+          "en": "what is worse",
+          "cn": "更糟糕的是"
+        },
+        {
+          "en": "outweigh",
+          "cn": "超过，胜过"
+        },
+        {
+          "en": "make good use of",
+          "cn": "充分利用"
+        }
+      ],
+      "sample": {
+        "title": "The Influence of the Smartphone on College Students",
+        "essay": "Nowadays, the smartphone has become a hot topic among college students. Like everything else, it has both advantages and disadvantages.\nOn the one hand, the smartphone brings us great benefits. For example, we can search for learning materials and communicate with friends at any time. Besides, it offers us endless entertainment.\nOn the other hand, it also causes some problems. For instance, many students are addicted to games and waste too much time. What is worse, staring at the screen all day hurts our eyes.\nAs far as I am concerned, the advantages outweigh the disadvantages. We should make good use of the smartphone and avoid its bad effects."
+      },
+      "practice": [
+        {
+          "stem": "Like everything else, ____ has both advantages and disadvantages.",
+          "answer": "the smartphone",
+          "cn": "和其他事物一样，手机既有优点也有缺点。"
+        },
+        {
+          "stem": "On the one hand, it brings us great benefits. On the other hand, ____.",
+          "answer": "it also causes some problems",
+          "cn": "一方面它带来很大好处；另一方面它也带来一些问题。"
+        },
+        {
+          "stem": "As far as I am concerned, the advantages ____ the disadvantages.",
+          "answer": "outweigh",
+          "cn": "在我看来，利大于弊。"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "category": "议论文",
+      "name": "观点对比型（一些人…另一些人… → 我的观点）",
+      "scenario": "题目给出两种对立观点，让你比较并表态，如「大学生是否应该做兼职」。",
+      "mnemonic": "有人这样想，有人那样想，最后我站中间讲道理。",
+      "est_minutes": 6,
+      "structure": [
+        {
+          "title": "第一段 · 引出两种观点",
+          "frames": [
+            {
+              "en": "When it comes to ____, people hold different opinions.",
+              "cn": "说到____，人们持不同看法。"
+            },
+            {
+              "en": "Some people think that ____, while others argue that ____.",
+              "cn": "一些人认为____，而另一些人主张____。"
+            }
+          ]
+        },
+        {
+          "title": "第二段 · 分别说明理由",
+          "frames": [
+            {
+              "en": "Those who support it believe that ____. For one thing, ____. For another, ____.",
+              "cn": "支持它的人认为____。一方面，____。另一方面，____。"
+            },
+            {
+              "en": "However, others hold the opposite view. They point out that ____.",
+              "cn": "然而，另一些人持相反观点。他们指出____。"
+            }
+          ]
+        },
+        {
+          "title": "第三段 · 我的观点",
+          "frames": [
+            {
+              "en": "Personally, I am in favor of ____, because ____.",
+              "cn": "就个人而言，我赞成____，因为____。"
+            },
+            {
+              "en": "In a word, ____ is more reasonable and practical.",
+              "cn": "总之，____更合理、更实际。"
+            }
+          ]
+        }
+      ],
+      "phrases": [
+        {
+          "en": "when it comes to",
+          "cn": "说到，谈到"
+        },
+        {
+          "en": "hold different opinions",
+          "cn": "持不同看法"
+        },
+        {
+          "en": "in favor of",
+          "cn": "赞成"
+        },
+        {
+          "en": "for one thing... for another",
+          "cn": "一方面……另一方面……"
+        },
+        {
+          "en": "in a word",
+          "cn": "总之"
+        }
+      ],
+      "sample": {
+        "title": "Should College Students Take Part-Time Jobs?",
+        "essay": "When it comes to taking part-time jobs, college students hold different opinions. Some think that part-time jobs help them gain working experience, while others argue that they take up too much study time.\nThose who support it believe that students can earn money and learn social skills. For one thing, they become more independent. For another, working experience benefits their future jobs. However, others hold the opposite view. They point out that some students even skip classes for part-time jobs.\nPersonally, I am in favor of taking part-time jobs, because a proper one makes our life richer. In a word, part-time jobs are more reasonable when they do not affect our study."
+      },
+      "practice": [
+        {
+          "stem": "When it comes to ____, people hold different opinions.",
+          "answer": "taking part-time jobs",
+          "cn": "说到兼职，人们持不同看法。"
+        },
+        {
+          "stem": "Some people think that ____, while others argue that ____.",
+          "answer": "it helps gain experience; it wastes study time",
+          "cn": "一些人认为能积累经验，另一些人认为浪费时间。"
+        },
+        {
+          "stem": "Personally, I am ____ favor of taking part-time jobs.",
+          "answer": "in",
+          "cn": "就个人而言，我赞成做兼职。"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "category": "议论文",
+      "name": "问题解决型（问题 → 原因 → 办法）",
+      "scenario": "题目给出一个社会/校园问题，让你分析原因并提出解决办法，如「大学生沉迷手机」。",
+      "mnemonic": "先摆问题，再挖原因，最后给出两三条对策。",
+      "est_minutes": 6,
+      "structure": [
+        {
+          "title": "第一段 · 提出问题",
+          "frames": [
+            {
+              "en": "Nowadays, ____ has become a serious problem that we cannot ignore.",
+              "cn": "如今，____已成为我们不能忽视的严重问题。"
+            },
+            {
+              "en": "More and more people are suffering from ____.",
+              "cn": "越来越多的人正受到____的困扰。"
+            }
+          ]
+        },
+        {
+          "title": "第二段 · 分析原因",
+          "frames": [
+            {
+              "en": "There are several reasons behind this problem. To begin with, ____. In addition, ____.",
+              "cn": "这个问题背后有几个原因。首先，____。此外，____。"
+            }
+          ]
+        },
+        {
+          "title": "第三段 · 解决办法",
+          "frames": [
+            {
+              "en": "To solve the problem, effective measures should be taken. For one thing, ____. For another, ____.",
+              "cn": "为了解决这个问题，应该采取有效措施。一方面，____。另一方面，____。"
+            },
+            {
+              "en": "Only when everyone makes efforts can the problem be solved.",
+              "cn": "只有当每个人都努力时，问题才能被解决。"
+            }
+          ]
+        }
+      ],
+      "phrases": [
+        {
+          "en": "cannot be ignored",
+          "cn": "不能忽视"
+        },
+        {
+          "en": "to begin with / in addition",
+          "cn": "首先 / 此外"
+        },
+        {
+          "en": "take effective measures",
+          "cn": "采取有效措施"
+        },
+        {
+          "en": "as far as ... is concerned",
+          "cn": "就……而言"
+        },
+        {
+          "en": "only when... can...",
+          "cn": "只有当……才……"
+        }
+      ],
+      "sample": {
+        "title": "How to Solve the Problem of Mobile Phone Addiction",
+        "essay": "Nowadays, mobile phone addiction has become a serious problem that we cannot ignore. More and more college students spend hours on their phones every day.\nThere are several reasons behind this problem. To begin with, phones provide endless entertainment such as games and short videos. In addition, some students use phones to escape from pressure in real life.\nTo solve the problem, effective measures should be taken. For one thing, schools can organize more outdoor activities to attract students. For another, students themselves should learn to control their screen time. Only when everyone makes efforts can the problem be solved."
+      },
+      "practice": [
+        {
+          "stem": "Nowadays, ____ has become a serious problem that we cannot ignore.",
+          "answer": "mobile phone addiction",
+          "cn": "如今，手机成瘾已成为我们不能忽视的严重问题。"
+        },
+        {
+          "stem": "To solve the problem, effective ____ should be taken.",
+          "answer": "measures",
+          "cn": "为了解决这个问题，应该采取有效措施。"
+        },
+        {
+          "stem": "Only when everyone makes efforts ____ the problem be solved.",
+          "answer": "can",
+          "cn": "只有当每个人都努力时，问题才能被解决。"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "category": "书信",
+      "name": "建议信（帮朋友出主意）",
+      "scenario": "朋友/同学来信求助，你回信给建议，如「如何学好英语」。",
+      "mnemonic": "开头表同情，中间给三条建议，结尾祝好。",
+      "est_minutes": 6,
+      "structure": [
+        {
+          "title": "开头 · 表明回信目的",
+          "frames": [
+            {
+              "en": "Dear ____,",
+              "cn": "亲爱的____："
+            },
+            {
+              "en": "I am sorry to hear that ____. I am writing to offer you some advice.",
+              "cn": "听说____我很难过。我写信是想给你一些建议。"
+            }
+          ]
+        },
+        {
+          "title": "中间 · 给出建议",
+          "frames": [
+            {
+              "en": "First of all, I suggest that you should ____. Besides, it is a good idea to ____. Last but not least, ____.",
+              "cn": "首先，我建议你应该____。此外，____是个好主意。最后但同样重要的是，____。"
+            }
+          ]
+        },
+        {
+          "title": "结尾 · 祝福",
+          "frames": [
+            {
+              "en": "I hope my advice will be of some help to you. If you have any questions, please do not hesitate to write to me.",
+              "cn": "希望我的建议对你有帮助。如果你有任何问题，请随时给我写信。"
+            },
+            {
+              "en": "Best wishes!",
+              "cn": "祝好！"
+            }
+          ]
+        }
+      ],
+      "phrases": [
+        {
+          "en": "I am writing to",
+          "cn": "我写信是为了"
+        },
+        {
+          "en": "it is a good idea to",
+          "cn": "……是个好主意"
+        },
+        {
+          "en": "last but not least",
+          "cn": "最后但同样重要的是"
+        },
+        {
+          "en": "do not hesitate to",
+          "cn": "不要犹豫，尽管"
+        },
+        {
+          "en": "be of some help",
+          "cn": "有帮助"
+        }
+      ],
+      "sample": {
+        "title": "A Letter of Advice on Learning English",
+        "essay": "Dear Li Hua,\nI am sorry to hear that you have trouble learning English. I am writing to offer you some advice.\nFirst of all, I suggest that you should read English aloud every morning. Besides, it is a good idea to watch English movies with subtitles, which helps you improve your listening. Last but not least, try to write an English diary every day.\nI hope my advice will be of some help to you. If you have any questions, please do not hesitate to write to me.\nBest wishes!\nYours,\nWang Ming"
+      },
+      "practice": [
+        {
+          "stem": "I am writing to ____ you some advice.",
+          "answer": "offer",
+          "cn": "我写信是想给你一些建议。"
+        },
+        {
+          "stem": "I suggest that you ____ read English aloud every morning.",
+          "answer": "should",
+          "cn": "我建议你应该每天早晨大声读英语。"
+        },
+        {
+          "stem": "I hope my advice will be of some ____ to you.",
+          "answer": "help",
+          "cn": "希望我的建议对你有帮助。"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "category": "书信",
+      "name": "申请信（申请职位/机会）",
+      "scenario": "申请实习、职位、交换生、奖学金等，如「申请暑期实习」。",
+      "mnemonic": "表明申请什么，亮出自己优势，期待回复。",
+      "est_minutes": 6,
+      "structure": [
+        {
+          "title": "开头 · 表明申请",
+          "frames": [
+            {
+              "en": "I am writing to apply for the position of ____ advertised in ____.",
+              "cn": "我写信是为了申请在____上刊登的____职位。"
+            }
+          ]
+        },
+        {
+          "title": "中间 · 展示优势",
+          "frames": [
+            {
+              "en": "I am a ____ student majoring in ____. I have ____ years of experience in ____.",
+              "cn": "我是____专业的学生。我有____年____方面的经验。"
+            },
+            {
+              "en": "Besides, I am good at ____ and I am always willing to learn.",
+              "cn": "此外，我擅长____，并且我总是乐于学习。"
+            }
+          ]
+        },
+        {
+          "title": "结尾 · 期待回复",
+          "frames": [
+            {
+              "en": "I would appreciate it if you could give me this opportunity. I am looking forward to your reply.",
+              "cn": "如果您能给我这个机会，我将不胜感激。期待您的回复。"
+            }
+          ]
+        }
+      ],
+      "phrases": [
+        {
+          "en": "apply for",
+          "cn": "申请"
+        },
+        {
+          "en": "major in",
+          "cn": "主修"
+        },
+        {
+          "en": "be good at",
+          "cn": "擅长"
+        },
+        {
+          "en": "be willing to",
+          "cn": "愿意"
+        },
+        {
+          "en": "look forward to",
+          "cn": "期待"
+        }
+      ],
+      "sample": {
+        "title": "A Letter of Application",
+        "essay": "Dear Sir or Madam,\nI am writing to apply for the position of summer intern advertised on the school website.\nI am a junior student majoring in English. I have two years of experience in helping foreign teachers, so I can communicate with foreigners fluently. Besides, I am good at office software and I am always willing to learn.\nI would appreciate it if you could give me this opportunity. I am looking forward to your reply.\nYours sincerely,\nWang Ming"
+      },
+      "practice": [
+        {
+          "stem": "I am writing to ____ for the position of summer intern.",
+          "answer": "apply",
+          "cn": "我写信是为了申请暑期实习生职位。"
+        },
+        {
+          "stem": "I am a junior student ____ in English.",
+          "answer": "majoring",
+          "cn": "我是一名主修英语的大三学生。"
+        },
+        {
+          "stem": "I would appreciate it if you could ____ me this opportunity.",
+          "answer": "give",
+          "cn": "如果您能给我这个机会，我将不胜感激。"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "category": "书信",
+      "name": "邀请信（请人来参加活动）",
+      "scenario": "邀请朋友/外教参加晚会、讲座、比赛等。",
+      "mnemonic": "发出邀请，说明时间地点，期待到场。",
+      "est_minutes": 5,
+      "structure": [
+        {
+          "title": "开头 · 发出邀请",
+          "frames": [
+            {
+              "en": "I am writing to invite you to ____, which will be held at ____ on ____.",
+              "cn": "我写信是想邀请你参加____，活动将于____在____举行。"
+            }
+          ]
+        },
+        {
+          "title": "中间 · 活动安排",
+          "frames": [
+            {
+              "en": "The activity will start at ____ and last about ____ hours. There will be ____, and I am sure you will enjoy it.",
+              "cn": "活动将于____开始，持续大约____小时。将会有____，我相信你会喜欢的。"
+            }
+          ]
+        },
+        {
+          "title": "结尾 · 期待到来",
+          "frames": [
+            {
+              "en": "I would be delighted if you could come. Please let me know whether you can make it.",
+              "cn": "如果你能来我会很高兴。请告诉我你是否能来。"
+            },
+            {
+              "en": "I am looking forward to your arrival.",
+              "cn": "期待你的到来。"
+            }
+          ]
+        }
+      ],
+      "phrases": [
+        {
+          "en": "invite you to",
+          "cn": "邀请你参加"
+        },
+        {
+          "en": "be held at",
+          "cn": "在……举行"
+        },
+        {
+          "en": "last about ... hours",
+          "cn": "持续大约……小时"
+        },
+        {
+          "en": "be delighted to",
+          "cn": "很高兴"
+        },
+        {
+          "en": "make it",
+          "cn": "能来，能到场"
+        }
+      ],
+      "sample": {
+        "title": "A Letter of Invitation",
+        "essay": "Dear Professor Smith,\nI am writing to invite you to the English Speech Contest, which will be held in the school hall on Friday afternoon.\nThe contest will start at 2:30 p.m. and last about two hours. There will be twenty contestants, and I am sure you will enjoy their wonderful performances. After the contest, we would like to hear your comments.\nI would be delighted if you could come. Please let me know whether you can make it.\nI am looking forward to your arrival.\nYours sincerely,\nWang Ming"
+      },
+      "practice": [
+        {
+          "stem": "I am writing to ____ you to the English Speech Contest.",
+          "answer": "invite",
+          "cn": "我写信是想邀请你参加英语演讲比赛。"
+        },
+        {
+          "stem": "The contest will be ____ in the school hall.",
+          "answer": "held",
+          "cn": "比赛将在学校礼堂举行。"
+        },
+        {
+          "stem": "I would be ____ if you could come.",
+          "answer": "delighted",
+          "cn": "如果你能来我会很高兴。"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "category": "通知",
+      "name": "通知 Notice（写给大家看）",
+      "scenario": "学生会/学校发布活动通知，如「英语角活动通知」。",
+      "mnemonic": "标题 Notice，时间地点要写清，参加方式最后说。",
+      "est_minutes": 5,
+      "structure": [
+        {
+          "title": "标题 + 开头",
+          "frames": [
+            {
+              "en": "Notice",
+              "cn": "通知"
+            },
+            {
+              "en": "In order to ____, our school will hold ____ on ____.",
+              "cn": "为了____，我校将于____举办____。"
+            }
+          ]
+        },
+        {
+          "title": "中间 · 具体安排",
+          "frames": [
+            {
+              "en": "The activity will be held at ____ from ____ to ____. Anyone who is interested is warmly welcome.",
+              "cn": "活动将于____在____举行，从____到____。欢迎任何感兴趣的人参加。"
+            }
+          ]
+        },
+        {
+          "title": "结尾 · 落款",
+          "frames": [
+            {
+              "en": "Please contact ____ for more information.",
+              "cn": "如需了解更多信息，请联系____。"
+            },
+            {
+              "en": "The Students' Union",
+              "cn": "学生会"
+            }
+          ]
+        }
+      ],
+      "phrases": [
+        {
+          "en": "in order to",
+          "cn": "为了"
+        },
+        {
+          "en": "be warmly welcome",
+          "cn": "受到热烈欢迎"
+        },
+        {
+          "en": "for more information",
+          "cn": "了解更多信息"
+        },
+        {
+          "en": "contact",
+          "cn": "联系"
+        }
+      ],
+      "sample": {
+        "title": "Notice",
+        "essay": "Notice\nIn order to help students improve their spoken English, the English Corner will be held on Friday evening.\nThe activity will be held in the school garden from 7:00 p.m. to 9:00 p.m. Anyone who is interested is warmly welcome. A foreign teacher will join us to talk about interesting topics.\nPlease contact the Students' Union for more information.\nThe Students' Union"
+      },
+      "practice": [
+        {
+          "stem": "In order to help students improve their spoken English, the English Corner will be ____ on Friday evening.",
+          "answer": "held",
+          "cn": "为了帮助学生提高英语口语，英语角将于周五晚上举行。"
+        },
+        {
+          "stem": "Anyone who is interested is warmly ____.",
+          "answer": "welcome",
+          "cn": "欢迎任何感兴趣的人参加。"
+        },
+        {
+          "stem": "Please ____ the Students' Union for more information.",
+          "answer": "contact",
+          "cn": "如需了解更多信息，请联系学生会。"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "category": "图表",
+      "name": "图表作文（看图说话）",
+      "scenario": "题目给柱状图/饼图/表格，让你描述数据并分析，如「大学生每月生活费统计」。",
+      "mnemonic": "总趋势一句话，数字变化列两条，原因分析收个尾。",
+      "est_minutes": 6,
+      "structure": [
+        {
+          "title": "第一段 · 总述图表",
+          "frames": [
+            {
+              "en": "The chart above shows that ____ has increased / decreased steadily from ____ to ____.",
+              "cn": "上图显示____从____到____一直在稳步上升/下降。"
+            },
+            {
+              "en": "As is shown in the chart, the number of ____ rose by ____ percent.",
+              "cn": "如图所示，____的数量上升了百分之____。"
+            }
+          ]
+        },
+        {
+          "title": "第二段 · 具体数据",
+          "frames": [
+            {
+              "en": "To be specific, ____ accounted for ____ percent, while ____ only took up ____ percent.",
+              "cn": "具体来说，____占____%，而____只占____%。"
+            }
+          ]
+        },
+        {
+          "title": "第三段 · 原因与结论",
+          "frames": [
+            {
+              "en": "The reasons behind the trend are obvious. First, ____. Second, ____.",
+              "cn": "这一趋势背后的原因很明显。第一，____。第二，____。"
+            }
+          ]
+        }
+      ],
+      "phrases": [
+        {
+          "en": "as is shown in the chart",
+          "cn": "如图所示"
+        },
+        {
+          "en": "account for",
+          "cn": "占（比例）"
+        },
+        {
+          "en": "take up",
+          "cn": "占（比例）"
+        },
+        {
+          "en": "increase / decrease steadily",
+          "cn": "稳步上升 / 下降"
+        },
+        {
+          "en": "behind the trend",
+          "cn": "趋势背后"
+        }
+      ],
+      "sample": {
+        "title": "Monthly Spending of College Students",
+        "essay": "As is shown in the chart, the monthly spending of college students has increased steadily from 800 yuan in 2018 to 1500 yuan in 2023.\nTo be specific, food accounted for 45 percent of the total, while clothing took up 15 percent. Besides, study materials and entertainment each took up about 20 percent.\nThe reasons behind the trend are obvious. First, prices of daily goods have risen over the years. Second, students now spend more on entertainment and online shopping. Therefore, it is important for us to form a good habit of saving money."
+      },
+      "practice": [
+        {
+          "stem": "____ is shown in the chart, the monthly spending has increased steadily.",
+          "answer": "As",
+          "cn": "如图所示，月支出一直在稳步上升。"
+        },
+        {
+          "stem": "Food accounted ____ 45 percent of the total.",
+          "answer": "for",
+          "cn": "食物占总数的 45%。"
+        },
+        {
+          "stem": "It is important for us to form a good habit of ____ money.",
+          "answer": "saving",
+          "cn": "对我们来说养成存钱的好习惯很重要。"
+        }
+      ]
+    }
+  ]
+}

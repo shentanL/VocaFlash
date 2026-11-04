@@ -1,0 +1,12 @@
+fastapi>=0.115
+uvicorn>=0.30
+edge-tts>=6.1
+librosa>=0.10
+numpy>=1.26
+soundfile>=0.12
+python-multipart>=0.0.9
+httpx>=0.27
+pytest>=8.0
+rapidocr>=2.0
+onnxruntime>=1.17
+fsrs>=6.3

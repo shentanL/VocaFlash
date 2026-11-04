@@ -1,0 +1,166 @@
+{
+ "sentences": [
+  {
+   "id": "open1",
+   "cat": "开头·引出",
+   "name": "万能引出话题句",
+   "en": "Recently, the issue of ... has aroused wide concern.",
+   "cn": "近来，……的问题引起了广泛关注。",
+   "use": "作文第一句，填主题词即可",
+   "score": "高分亮点：arouse wide concern 比 cause attention 高级"
+  },
+  {
+   "id": "open2",
+   "cat": "开头·现象",
+   "name": "现象描述句",
+   "en": "It is commonly believed that ... plays an increasingly important role in our daily life.",
+   "cn": "人们普遍认为，……在我们的日常生活中扮演着越来越重要的角色。",
+   "use": "开头描述现象/重要性",
+   "score": "被动+状语，句式高级"
+  },
+  {
+   "id": "open3",
+   "cat": "开头·图表",
+   "name": "图表描述句",
+   "en": "As is shown in the chart, the number of ... has risen steadily over the past few years.",
+   "cn": "如图所示，……的数量在过去几年稳步上升。",
+   "use": "图表作文第一段",
+   "score": "as is shown 是标准图表句型"
+  },
+  {
+   "id": "body1",
+   "cat": "主体·原因",
+   "name": "万能原因句",
+   "en": "There are several reasons for this phenomenon. To begin with, ...; besides, ...",
+   "cn": "造成这一现象有几个原因。首先……；此外……",
+   "use": "主体段第一句引出原因",
+   "score": "there be + to begin with/besides 结构清晰"
+  },
+  {
+   "id": "body2",
+   "cat": "主体·影响",
+   "name": "影响分析句",
+   "en": "It has both positive and negative effects on our life.",
+   "cn": "它给我们的生活带来积极和消极两方面的影响。",
+   "use": "分析利弊",
+   "score": "both...and 平衡句"
+  },
+  {
+   "id": "body3",
+   "cat": "主体·举例",
+   "name": "万能举例句",
+   "en": "Take ... as an example, ...",
+   "cn": "以……为例，……",
+   "use": "论证举例",
+   "score": "短小有力，衔接自然"
+  },
+  {
+   "id": "body4",
+   "cat": "主体·递进",
+   "name": "递进强调句",
+   "en": "What's more, ...; in addition, ...",
+   "cn": "而且……；此外……",
+   "use": "补充第二个论点",
+   "score": "what's more / in addition 加分衔接词"
+  },
+  {
+   "id": "body5",
+   "cat": "主体·对比",
+   "name": "对比转折句",
+   "en": "However, every coin has two sides. On the one hand, ...; on the other hand, ...",
+   "cn": "然而，凡事都有两面。一方面……；另一方面……",
+   "use": "转折到另一面",
+   "score": "on the one hand...on the other hand 经典对比"
+  },
+  {
+   "id": "body6",
+   "cat": "主体·让步",
+   "name": "让步观点句",
+   "en": "Although it has some drawbacks, the advantages far outweigh the disadvantages.",
+   "cn": "尽管它有一些缺点，但优点远大于缺点。",
+   "use": "先让步再立论",
+   "score": "although 从句 + far outweigh 高分词"
+  },
+  {
+   "id": "end1",
+   "cat": "结尾·总结",
+   "name": "万能总结句",
+   "en": "In conclusion, it is high time that we took effective measures to deal with the problem.",
+   "cn": "总之，现在是我们采取有效措施解决这个问题的时候了。",
+   "use": "结尾总结+呼吁",
+   "score": "it is high time that + 虚拟语气（加分项）"
+  },
+  {
+   "id": "end2",
+   "cat": "结尾·建议",
+   "name": "建议措施句",
+   "en": "Only in this way can we create a better future.",
+   "cn": "只有这样，我们才能创造更美好的未来。",
+   "use": "结尾收尾",
+   "score": "only+状语倒装（加分项）"
+  },
+  {
+   "id": "end3",
+   "cat": "结尾·展望",
+   "name": "展望未来句",
+   "en": "I am firmly convinced that our life will become better and better.",
+   "cn": "我坚信我们的生活将越来越好。",
+   "use": "结尾展望",
+   "score": "be convinced that 比 think 高级"
+  },
+  {
+   "id": "opinion1",
+   "cat": "观点·个人",
+   "name": "个人观点句",
+   "en": "As far as I am concerned, ...",
+   "cn": "就我而言，……",
+   "use": "表达个人观点",
+   "score": "标准个人观点句"
+  },
+  {
+   "id": "opinion2",
+   "cat": "观点·强调",
+   "name": "强调重要性句",
+   "en": "It is ... that really matters in our life.",
+   "cn": "在我们的生活中，真正重要的是……。",
+   "use": "强调观点",
+   "score": "强调句型 It is...that"
+  },
+  {
+   "id": "opinion3",
+   "cat": "观点·相信",
+   "name": "坚持信念句",
+   "en": "Nothing is more important than ... in our daily life.",
+   "cn": "在我们的日常生活中，没有什么比……更重要。",
+   "use": "强调重要性",
+   "score": "否定比较级表最高级（加分项）"
+  },
+  {
+   "id": "link1",
+   "cat": "衔接·通用",
+   "name": "万能过渡句",
+   "en": "It goes without saying that ...",
+   "cn": "不言而喻，……",
+   "use": "段间过渡",
+   "score": "it goes without saying 地道表达"
+  },
+  {
+   "id": "link2",
+   "cat": "衔接·转折",
+   "name": "转折过渡句",
+   "en": "Nevertheless, we should not turn a blind eye to ...",
+   "cn": "然而，我们不应忽视……",
+   "use": "转折到问题面",
+   "score": "turn a blind eye to 高级短语"
+  },
+  {
+   "id": "link3",
+   "cat": "衔接·强调",
+   "name": "数据/事实过渡句",
+   "en": "According to a recent survey, ...",
+   "cn": "根据最近的一项调查，……",
+   "use": "引出数据/事实",
+   "score": "survey 数据句显得有依据"
+  }
+ ]
+}

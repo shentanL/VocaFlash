@@ -1,0 +1,6 @@
+{
+ "old1": "      if (!r.correct) {\n        toast(\"记不住没关系，这轮还会再见它一次，看着答案再记一遍\", \"gold\", 2600);\n      }",
+ "new1": "      if (!r.correct) {\n        toast(\"记不住没关系，这轮还会再见它一次\" + (r.collected ? \"（已自动加入生词本）\" : \"\") + \"，看着答案再记一遍\", \"gold\", 2600);\n      } else if (r.collected) {\n        toast(\"模糊也收进生词本了，复习时再见它\", \"gold\", 1800);\n      }",
+ "old2": "        + (r.meaning ? '<div class=\"fb-row dim\">' + esc(r.meaning) + \"</div>\" : \"\")\n        + \"</div>\";",
+ "new2": "        + (r.meaning ? '<div class=\"fb-row dim\">' + esc(r.meaning) + \"</div>\" : \"\")\n        + (r.collected ? '<div class=\"fb-row dim\">' + icon(\"book\", 12) + \" 已自动加入生词本</div>\" : \"\")\n        + \"</div>\";"
+}

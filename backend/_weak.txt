@@ -1,0 +1,6 @@
+main done: False weak ids: [1498, 1805]
+main finish OK: 2
+weak session: 2 cards: 2
+  answer 1498 q 5 -> correct True done False
+  answer 1805 q 1 -> correct False done False
+weak finish OK: {'session_id': 2, 'correct': 1, 'wrong': 1, 'total': 2, 'new_learned': 0, 'accuracy': 0.5, 'streak_best': 1, 'streak_days': 1, 'duration_s': 691200}

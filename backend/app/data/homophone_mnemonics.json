@@ -1,0 +1,2484 @@
+{
+ "mnemonics": [
+  {
+   "word": "ambulance",
+   "phon": "俺不能死",
+   "text": "救护车开过来你喊「俺不能死」→ ambulance 救护车"
+  },
+  {
+   "word": "pest",
+   "phon": "拍死它",
+   "text": "见到害虫就「拍死它」→ pest 害虫"
+  },
+  {
+   "word": "pregnant",
+   "phon": "扑来个男的",
+   "text": "扑来个男的 → 怀孕了 → pregnant 怀孕的"
+  },
+  {
+   "word": "chaos",
+   "phon": "吵死",
+   "text": "乱成一团吵死人了 → chaos 混乱"
+  },
+  {
+   "word": "economy",
+   "phon": "一抠没有",
+   "text": "经济不好，一抠（钱包）没有 → economy 经济"
+  },
+  {
+   "word": "ambition",
+   "phon": "俺必胜",
+   "text": "有野心的人喊「俺必胜」→ ambition 野心/抱负"
+  },
+  {
+   "word": "abandon",
+   "phon": "阿爸荡",
+   "text": "阿爸荡着秋千，把孩子丢在一边 → abandon 抛弃/放弃"
+  },
+  {
+   "word": "curse",
+   "phon": "克死",
+   "text": "诅咒别人「克死你」→ curse 诅咒"
+  },
+  {
+   "word": "balance",
+   "phon": "摆弄死",
+   "text": "天秤两边摆弄来摆弄去求平衡 → balance 平衡"
+  },
+  {
+   "word": "colleague",
+   "phon": "靠里个",
+   "text": "同事就是「靠」得近的那个 → colleague 同事"
+  },
+  {
+   "word": "famine",
+   "phon": "饭没",
+   "text": "没饭吃了 → famine 饥荒"
+  },
+  {
+   "word": "genius",
+   "phon": "鸡你死",
+   "text": "天才研究「鸡」把「你」琢磨「死」→ genius 天才"
+  },
+  {
+   "word": "harbor",
+   "phon": "哈勃",
+   "text": "哈勃望远镜在港口观测 → harbor 港口"
+  },
+  {
+   "word": "litter",
+   "phon": "力挺",
+   "text": "环保标语「力挺」不乱扔垃圾 → litter 垃圾/乱扔"
+  },
+  {
+   "word": "manner",
+   "phon": "曼娜",
+   "text": "淑女曼娜很有礼貌 → manner 礼貌/方式"
+  },
+  {
+   "word": "mature",
+   "phon": "摸出",
+   "text": "成熟的果实一「摸」就「出」汁 → mature 成熟的"
+  },
+  {
+   "word": "merchant",
+   "phon": "摸钱",
+   "text": "商人整天「摸钱」→ merchant 商人"
+  },
+  {
+   "word": "nonsense",
+   "phon": "南森死",
+   "text": "南森说的话全是废话没人听，急得要死 → nonsense 胡说/废话"
+  },
+  {
+   "word": "obey",
+   "phon": "欧比",
+   "text": "欧比旺是绝地武士，服从命令 → obey 服从"
+  },
+  {
+   "word": "obstacle",
+   "phon": "不是扣",
+   "text": "障碍物卡住，不是「扣」分的事 → obstacle 障碍"
+  },
+  {
+   "word": "panda",
+   "phon": "胖达",
+   "text": "胖达 = 圆滚滚的熊猫 → panda 熊猫"
+  },
+  {
+   "word": "robust",
+   "phon": "肉搏死",
+   "text": "壮汉能「肉搏」到「死」→ robust 强壮的"
+  },
+  {
+   "word": "schedule",
+   "phon": "时刻度",
+   "text": "时间表就是「时刻」安排的「度」→ schedule 日程表"
+  },
+  {
+   "word": "shark",
+   "phon": "鲨克",
+   "text": "鲨鱼是海洋里的「杀手」→ shark 鲨鱼"
+  },
+  {
+   "word": "stumble",
+   "phon": "石头绊",
+   "text": "被石头绊倒 → stumble 绊倒/踉跄"
+  },
+  {
+   "word": "swallow",
+   "phon": "死挖楼",
+   "text": "燕子低飞（死挖楼里的燕）→ swallow 燕子/吞咽"
+  },
+  {
+   "word": "talent",
+   "phon": "太能",
+   "text": "太有能耐了 → talent 天赋"
+  },
+  {
+   "word": "temper",
+   "phon": "弹破",
+   "text": "脾气一点就炸（弹破）→ temper 脾气"
+  },
+  {
+   "word": "tremble",
+   "phon": "颤步",
+   "text": "吓得腿「颤」、步子乱 → tremble 颤抖"
+  },
+  {
+   "word": "vehicle",
+   "phon": "微扣",
+   "text": "车辆（交通工具）→ vehicle 车辆"
+  },
+  {
+   "word": "vivid",
+   "phon": "惟妙惟肖",
+   "text": "描绘得惟妙惟肖 → vivid 生动的"
+  },
+  {
+   "word": "worship",
+   "phon": "我须扑",
+   "text": "崇拜到扑倒跪拜 → worship 崇拜"
+  },
+  {
+   "word": "wisdom",
+   "phon": "为子道",
+   "text": "智慧是为子孙指路 → wisdom 智慧"
+  },
+  {
+   "word": "scholar",
+   "phon": "思过啦",
+   "text": "学者爱思考，常反省「思过啦」→ scholar 学者"
+  },
+  {
+   "word": "candidate",
+   "phon": "肯弟特",
+   "text": "候选人要肯当弟弟、特别拼 → candidate 候选人"
+  },
+  {
+   "word": "climate",
+   "phon": "克莱美",
+   "text": "克莱的气候很美 → climate 气候"
+  },
+  {
+   "word": "cushion",
+   "phon": "靠身",
+   "text": "靠垫让你靠着身 → cushion 靠垫"
+  },
+  {
+   "word": "discipline",
+   "phon": "迪士尼",
+   "text": "迪士尼讲规矩守纪律 → discipline 纪律/学科"
+  },
+  {
+   "word": "energy",
+   "phon": "爱那劲",
+   "text": "爱那股劲头 = 精力充沛 → energy 能量"
+  },
+  {
+   "word": "fragile",
+   "phon": "福拉脚",
+   "text": "易碎品轻拿轻放，别碰脚 → fragile 易碎的"
+  },
+  {
+   "word": "garbage",
+   "phon": "嘎贝",
+   "text": "垃圾袋「嘎贝」一声扔进桶 → garbage 垃圾"
+  },
+  {
+   "word": "horizon",
+   "phon": "好来送",
+   "text": "太阳从地平线「好来」送走黑夜 → horizon 地平线"
+  },
+  {
+   "word": "island",
+   "phon": "爱死兰",
+   "text": "爱死这座「兰」色海岛 → island 岛屿"
+  },
+  {
+   "word": "justice",
+   "phon": "就是死",
+   "text": "正义面前「就是死」也要坚持 → justice 正义"
+  },
+  {
+   "word": "knowledge",
+   "phon": "脑里知",
+   "text": "知识都装在脑子里 → knowledge 知识"
+  },
+  {
+   "word": "luxury",
+   "phon": "拉客色",
+   "text": "豪华酒店门口拉客有排面 → luxury 奢华"
+  },
+  {
+   "word": "memory",
+   "phon": "麦墨",
+   "text": "记忆像墨水写在麦田里 → memory 记忆"
+  },
+  {
+   "word": "nature",
+   "phon": "内扯",
+   "text": "大自然里万物「内」在「扯」着关联 → nature 自然"
+  },
+  {
+   "word": "opinion",
+   "phon": "哦陪你",
+   "text": "意见不合就「哦，陪你」敷衍 → opinion 意见"
+  },
+  {
+   "word": "patient",
+   "phon": "陪身",
+   "text": "病人需要人陪在身边 → patient 病人/耐心的"
+  },
+  {
+   "word": "quality",
+   "phon": "夸力替",
+   "text": "夸它质量好，力量可替 → quality 质量"
+  },
+  {
+   "word": "sentence",
+   "phon": "森疼死",
+   "text": "森被罚抄句子抄得疼死 → sentence 句子/判刑"
+  },
+  {
+   "word": "traffic",
+   "phon": "穿飞",
+   "text": "车流穿梭如飞 → traffic 交通"
+  },
+  {
+   "word": "volunteer",
+   "phon": "我栏提尔",
+   "text": "我主动拦下活、自己上 → volunteer 志愿者/自愿"
+  },
+  {
+   "word": "weapon",
+   "phon": "歪盆",
+   "text": "武器歪着放在盆里 → weapon 武器"
+  },
+  {
+   "word": "zeal",
+   "phon": "西奥",
+   "text": "西奥对学习充满热情 → zeal 热情"
+  },
+  {
+   "word": "yield",
+   "phon": "一欧的",
+   "text": "一亩地「欧」出「的」收成 → yield 产量/屈服"
+  },
+  {
+   "word": "witness",
+   "phon": "为特斯",
+   "text": "目击者为特斯作证 → witness 目击者/见证"
+  },
+  {
+   "word": "victory",
+   "phon": "维克多利",
+   "text": "维克多赢得胜利 → victory 胜利"
+  },
+  {
+   "word": "unique",
+   "phon": "有你可",
+   "text": "有你才独特 → unique 独一无二的"
+  },
+  {
+   "word": "tutor",
+   "phon": "透特",
+   "text": "家庭教师把知识「透」给你 → tutor 家庭教师/导师"
+  },
+  {
+   "word": "superior",
+   "phon": "苏皮睿",
+   "text": "苏皮很睿智，高人一等 → superior 优越的"
+  },
+  {
+   "word": "strategy",
+   "phon": "死抓特急",
+   "text": "策略就是死死抓住关键、特别紧急的事 → strategy 策略"
+  },
+  {
+   "word": "scheme",
+   "phon": "死磕",
+   "text": "阴谋/计划要死磕到底 → scheme 阴谋/计划"
+  },
+  {
+   "word": "relief",
+   "phon": "瑞丽服",
+   "text": "压力卸下，像穿了瑞丽的舒服衣服 → relief 宽慰/缓解"
+  },
+  {
+   "word": "rebel",
+   "phon": "瑞贝儿",
+   "text": "瑞贝儿不服管，爱反抗 → rebel 反抗者"
+  },
+  {
+   "word": "pursue",
+   "phon": "泼四",
+   "text": "追求梦想不惜泼出一切 → pursue 追求"
+  },
+  {
+   "word": "prejudice",
+   "phon": "普瑞加死",
+   "text": "偏见让普瑞吃亏到死 → prejudice 偏见"
+  },
+  {
+   "word": "predict",
+   "phon": "普瑞迪克特",
+   "text": "普瑞预测迪克特会赢 → predict 预测"
+  },
+  {
+   "word": "precious",
+   "phon": "普瑞舍死",
+   "text": "珍贵的东西宁舍命也要护 → precious 珍贵的"
+  },
+  {
+   "word": "ordinary",
+   "phon": "噢丁内",
+   "text": "噢，丁内就是个普通人 → ordinary 普通的"
+  },
+  {
+   "word": "observe",
+   "phon": "哦不色",
+   "text": "观察时「哦」一声不「色」变 → observe 观察"
+  },
+  {
+   "word": "negative",
+   "phon": "乃个提夫",
+   "text": "乃个提夫整天消极 → negative 消极的/否定的"
+  },
+  {
+   "word": "mystery",
+   "phon": "米斯特瑞",
+   "text": "米斯特瑞是个神秘人物 → mystery 神秘"
+  },
+  {
+   "word": "motivate",
+   "phon": "摸提为",
+   "text": "摸到痛点才能「提」起「为」之奋斗的劲 → motivate 激励"
+  },
+  {
+   "word": "luxurious",
+   "phon": "拉克斯瑞",
+   "text": "拉克斯瑞过奢侈生活 → luxurious 奢侈的"
+  },
+  {
+   "word": "influence",
+   "phon": "因付路斯",
+   "text": "因为付出了，路子才通 → influence 影响"
+  },
+  {
+   "word": "imagine",
+   "phon": "依卖真",
+   "text": "想象自己「依」然「卖」力、成「真」→ imagine 想象"
+  },
+  {
+   "word": "grateful",
+   "phon": "鬼特福",
+   "text": "鬼门关走一遭特幸运，心怀感激 → grateful 感激的"
+  },
+  {
+   "word": "fortune",
+   "phon": "佛特呢",
+   "text": "拜佛求好运 → fortune 财富/运气"
+  },
+  {
+   "word": "flexible",
+   "phon": "福来可保",
+   "text": "福来能屈能伸，可保灵活 → flexible 灵活的"
+  },
+  {
+   "word": "estimate",
+   "phon": "爱死提妹",
+   "text": "爱死提妹了，估算一下追她的成本 → estimate 估计"
+  },
+  {
+   "word": "educate",
+   "phon": "爱丢开特",
+   "text": "教育把「丢开」的毛病「特」意改掉 → educate 教育"
+  },
+  {
+   "word": "diligent",
+   "phon": "地里整",
+   "text": "在地里整天整活的人很勤奋 → diligent 勤奋的"
+  },
+  {
+   "word": "courage",
+   "phon": "卡瑞几",
+   "text": "面对卡瑞的难关，鼓起几分勇气 → courage 勇气"
+  },
+  {
+   "word": "conquer",
+   "phon": "抗克",
+   "text": "克服困难、攻克难关 → conquer 征服"
+  },
+  {
+   "word": "comfort",
+   "phon": "卡姆佛特",
+   "text": "卡姆佛特让人舒服 → comfort 舒适/安慰"
+  },
+  {
+   "word": "brilliant",
+   "phon": "不如亮",
+   "text": "聪明绝顶，脑袋不如灯泡亮 → brilliant 杰出的/明亮的"
+  },
+  {
+   "word": "benefit",
+   "phon": "白内费",
+   "text": "白捡的好处不用内费心 → benefit 好处/受益"
+  },
+  {
+   "word": "available",
+   "phon": "饿为乐宝",
+   "text": "饿的时候有乐宝薯片可用 → available 可获得的/有空的"
+  },
+  {
+   "word": "argument",
+   "phon": "啊个门特",
+   "text": "啊，就为个门特（小事）吵架 → argument 争论"
+  },
+  {
+   "word": "annual",
+   "phon": "按牛",
+   "text": "按牛每年的生日送礼 → annual 每年的"
+  },
+  {
+   "word": "amuse",
+   "phon": "爱妙思",
+   "text": "爱妙思，让人开心 → amuse 使发笑/娱乐"
+  },
+  {
+   "word": "abstract",
+   "phon": "爱不死抓",
+   "text": "抽象的东西爱抓不住 → abstract 抽象的"
+  },
+  {
+   "word": "volume",
+   "phon": "窝流",
+   "text": "音量/体积像窝里流出的一股 → volume 音量/体积"
+  },
+  {
+   "word": "characteristic",
+   "phon": "查理斯提克",
+   "text": "character(角色)+istic → 角色的标志 = 特征"
+  },
+  {
+   "word": "controversial",
+   "phon": "康绰沃秀",
+   "text": "contro(对立)+vers(转)+ial → 观点转来转去对着干 = 有争议的"
+  },
+  {
+   "word": "congratulation",
+   "phon": "康格瑞丘雷申",
+   "text": "con(一起)+grat(高兴)→ 大家一起高兴 = 祝贺"
+  },
+  {
+   "word": "enthusiastic",
+   "phon": "因休斯阿斯提克",
+   "text": "像被神(thus)附体一样狂热 = 热情的"
+  },
+  {
+   "word": "acknowledge",
+   "phon": "阿克诺利之",
+   "text": "ac+knowledge(知道) → 承认自己知道 = 承认"
+  },
+  {
+   "word": "agriculture",
+   "phon": "阿格瑞卡秋",
+   "text": "agri(田地)+culture(文化) → 种田的学问 = 农业"
+  },
+  {
+   "word": "appropriate",
+   "phon": "阿普罗普瑞特",
+   "text": "ap+propri(自己的)+ate → 像给自己定做的一样 = 合适的"
+  },
+  {
+   "word": "catastrophe",
+   "phon": "卡斯特罗菲",
+   "text": "cat(猫)+astrophe → 猫从楼上摔下来 = 大灾难"
+  },
+  {
+   "word": "certificate",
+   "phon": "瑟提菲凯特",
+   "text": "cert(确定)+ificate → 证明你资格的纸 = 证书"
+  },
+  {
+   "word": "communicate",
+   "phon": "科缪尼凯特",
+   "text": "com(共同)+municate → 说同一种话 = 交流"
+  },
+  {
+   "word": "concentrate",
+   "phon": "康森崔特",
+   "text": "con(共同)+centr(中心)+ate → 都聚到中心 = 集中"
+  },
+  {
+   "word": "distinguish",
+   "phon": "迪斯汀贵",
+   "text": "dis(分开)+tinguish → 分开看 = 区分"
+  },
+  {
+   "word": "environment",
+   "phon": "因外荣门特",
+   "text": "environ(周围)+ment → 周围的一切 = 环境"
+  },
+  {
+   "word": "immediately",
+   "phon": "伊米迪特利",
+   "text": "im(不)+mediate(中间)+ly → 中间不隔 = 立刻"
+  },
+  {
+   "word": "opportunity",
+   "phon": "奥坡丘尼提",
+   "text": "op(打开)+port(港口)+unity → 港口打开迎来机会 = 机会"
+  },
+  {
+   "word": "temperature",
+   "phon": "坦普瑞秋",
+   "text": "temper(脾气)+ature → 天气太热人会烦躁 = 温度"
+  },
+  {
+   "word": "investigate",
+   "phon": "因外斯提盖特",
+   "text": "穿马甲(vest)去查案 = 调查"
+  },
+  {
+   "word": "magnificent",
+   "phon": "马格尼菲森特",
+   "text": "magni(大)+ficent → 特别大特别壮观 = 壮丽的"
+  },
+  {
+   "word": "participate",
+   "phon": "帕提西佩特",
+   "text": "part(部分)+icipate → 成为其中一部分 = 参加"
+  },
+  {
+   "word": "preliminary",
+   "phon": "普利米那里",
+   "text": "pre(预先)+limin(门槛) → 进门之前的 = 初步的"
+  },
+  {
+   "word": "outstanding",
+   "phon": "奥特斯坦丁",
+   "text": "out(出)+standing(站) → 站出来鹤立鸡群 = 杰出的"
+  },
+  {
+   "word": "satisfactory",
+   "phon": "萨提斯法克特瑞",
+   "text": "satisfy(满足)+factory(工厂) → 产品让你满足 = 满意的"
+  },
+  {
+   "word": "thunderstorm",
+   "phon": "桑德斯多姆",
+   "text": "thunder(雷)+storm(暴风雨) → 雷雨"
+  },
+  {
+   "word": "accelerate",
+   "phon": "阿克塞勒瑞特",
+   "text": "ac+celer(快)+ate → 越来越快 = 加速"
+  },
+  {
+   "word": "accountant",
+   "phon": "阿康特恩特",
+   "text": "account(账目)+ant(人) → 管账的人 = 会计"
+  },
+  {
+   "word": "accumulate",
+   "phon": "阿克缪雷特",
+   "text": "ac+cumul(堆)+ate → 一点点堆起来 = 积累"
+  },
+  {
+   "word": "adolescent",
+   "phon": "阿多莱森特",
+   "text": "adolesc(成长)+ent → 正在长大的人 = 青少年"
+  },
+  {
+   "word": "afterwards",
+   "phon": "阿夫特沃兹",
+   "text": "after(之后)+wards(向) = 后来"
+  },
+  {
+   "word": "altogether",
+   "phon": "奥图盖则",
+   "text": "all(全部)+together(一起) = 总共"
+  },
+  {
+   "word": "ambassador",
+   "phon": "俺把塞得",
+   "text": "「俺把」消息带过去的外交官 = 大使"
+  },
+  {
+   "word": "appreciate",
+   "phon": "阿普瑞谢特",
+   "text": "ap+preci(价值)+ate → 看到你的价值 = 欣赏/感激"
+  },
+  {
+   "word": "arithmetic",
+   "phon": "阿瑞斯美提克",
+   "text": "数字加减乘除的学问 = 算术"
+  },
+  {
+   "word": "artificial",
+   "phon": "阿提菲秀",
+   "text": "art(人工)+ificial → 人工做出来的 = 人造的"
+  },
+  {
+   "word": "astronomer",
+   "phon": "阿斯特罗诺默",
+   "text": "astro(星星)+nomer → 研究星星的人 = 天文学家"
+  },
+  {
+   "word": "atmosphere",
+   "phon": "阿特莫斯菲尔",
+   "text": "atmo(气)+sphere(球) → 包着地球的气层 = 大气"
+  },
+  {
+   "word": "beneficial",
+   "phon": "本尼菲秀",
+   "text": "benefit(好处)+ial → 有好处的 = 有益的"
+  },
+  {
+   "word": "commercial",
+   "phon": "科默秀",
+   "text": "commerce(商业)+ial → 商业的"
+  },
+  {
+   "word": "compensate",
+   "phon": "康盆塞特",
+   "text": "com+pens(钱)+ate → 赔钱补上 = 补偿"
+  },
+  {
+   "word": "compulsory",
+   "phon": "康帕尔索瑞",
+   "text": "com+puls(推)+ory → 推着你必须做 = 强制的"
+  },
+  {
+   "word": "competitor",
+   "phon": "康佩提特",
+   "text": "compete(竞争)+itor(人) → 竞争者"
+  },
+  {
+   "word": "consistent",
+   "phon": "康西斯滕特",
+   "text": "con+sist(站)+ent → 站在一起步调一致 = 一致的"
+  },
+  {
+   "word": "consultant",
+   "phon": "康萨尔滕特",
+   "text": "consult(咨询)+ant(人) → 顾问"
+  },
+  {
+   "word": "contribute",
+   "phon": "康崔比尤特",
+   "text": "con+tribut(给予) → 大家一起给 = 贡献"
+  },
+  {
+   "word": "convenient",
+   "phon": "康维尼恩特",
+   "text": "con+ven(来)+ient → 一起来就省事 = 方便的"
+  },
+  {
+   "word": "correspond",
+   "phon": "科瑞斯庞德",
+   "text": "cor+respond(回应) → 互相回应 = 通信/相符"
+  },
+  {
+   "word": "curriculum",
+   "phon": "卡瑞克尤拉姆",
+   "text": "cur(跑)+riculum → 一学期跑完的课程 = 课程"
+  },
+  {
+   "word": "dictionary",
+   "phon": "迪克逊内瑞",
+   "text": "dict(说)+ionary → 教你怎么说的书 = 词典"
+  },
+  {
+   "word": "distribute",
+   "phon": "迪斯崔比尤特",
+   "text": "dis(分开)+tribut(给) → 分开发给大家 = 分发"
+  },
+  {
+   "word": "earthquake",
+   "phon": "厄斯奎克",
+   "text": "earth(地球)+quake(震动) = 地震"
+  },
+  {
+   "word": "eventually",
+   "phon": "伊文秋利",
+   "text": "event(事件)+ually → 事件到最后发生 = 最终"
+  },
+  {
+   "word": "especially",
+   "phon": "伊斯佩秀利",
+   "text": "especial(特别)+ly → 尤其"
+  },
+  {
+   "word": "fertilizer",
+   "phon": "弗提莱泽",
+   "text": "fertil(肥沃)+izer → 让土地肥沃的东西 = 肥料"
+  },
+  {
+   "word": "gymnastics",
+   "phon": "基姆纳斯提克斯",
+   "text": "gym(健身房)+nastics → 在健身房练的 = 体操"
+  },
+  {
+   "word": "helicopter",
+   "phon": "海里科普特",
+   "text": "helico(螺旋)+pter → 带螺旋桨的飞机 = 直升机"
+  },
+  {
+   "word": "illustrate",
+   "phon": "伊拉斯垂特",
+   "text": "il+lustr(光)+ate → 用光照亮点明 = 举例说明"
+  },
+  {
+   "word": "individual",
+   "phon": "因地维久",
+   "text": "in+divid(分)+ual → 不能再分的一个 = 个人"
+  },
+  {
+   "word": "inhabitant",
+   "phon": "因哈比特恩特",
+   "text": "inhabit(居住)+ant(人) → 居民"
+  },
+  {
+   "word": "laboratory",
+   "phon": "拉伯瑞托瑞",
+   "text": "labor(劳动)+atory → 做实验劳动的地方 = 实验室"
+  },
+  {
+   "word": "literature",
+   "phon": "利特瑞秋",
+   "text": "liter(文字)+ature → 用文字写的作品 = 文学"
+  },
+  {
+   "word": "millionaire",
+   "phon": "米利欧奈尔",
+   "text": "million(百万)+aire(人) → 百万富翁"
+  },
+  {
+   "word": "optimistic",
+   "phon": "奥普提米斯提克",
+   "text": "optim(最好)+istic → 总往最好处想 = 乐观的"
+  },
+  {
+   "word": "particular",
+   "phon": "帕提克尤拉",
+   "text": "part(部分)+icular → 单独拎出来的部分 = 特别的"
+  },
+  {
+   "word": "pedestrian",
+   "phon": "佩德斯垂恩",
+   "text": "ped(脚)+estrian → 用脚走路的人 = 行人"
+  },
+  {
+   "word": "phenomenon",
+   "phon": "菲诺米农",
+   "text": "显现出来让你看见的东西 = 现象"
+  },
+  {
+   "word": "philosophy",
+   "phon": "菲洛索菲",
+   "text": "philo(爱)+sophy(智慧) → 爱智慧 = 哲学"
+  },
+  {
+   "word": "photographer",
+   "phon": "佛托格瑞佛",
+   "text": "photo(照片)+grapher(写画的人) → 摄影师"
+  },
+  {
+   "word": "politician",
+   "phon": "波利提申",
+   "text": "politics(政治)+ian(人) → 政客"
+  },
+  {
+   "word": "psychology",
+   "phon": "赛科洛基",
+   "text": "psycho(心理)+logy(学) → 心理学"
+  },
+  {
+   "word": "restaurant",
+   "phon": "瑞斯托朗特",
+   "text": "rest(休息)+aurant → 吃饭歇脚的地方 = 餐馆"
+  },
+  {
+   "word": "satellite",
+   "phon": "萨特莱特",
+   "text": "绕着大行星转的小东西 = 卫星"
+  },
+  {
+   "word": "skyscraper",
+   "phon": "斯凯斯克瑞佩",
+   "text": "sky(天)+scraper(刮) → 刮到天的高楼 = 摩天楼"
+  },
+  {
+   "word": "statistics",
+   "phon": "斯塔提斯提克斯",
+   "text": "stat(站)+istics → 站成一排数数 = 统计"
+  },
+  {
+   "word": "stewardess",
+   "phon": "斯图尔德斯",
+   "text": "steward(乘务员)+ess(女性) → 空姐"
+  },
+  {
+   "word": "substitute",
+   "phon": "萨布斯提图特",
+   "text": "sub(下)+stitute(站) → 站到下面替班 = 代替"
+  },
+  {
+   "word": "sufficient",
+   "phon": "萨菲森特",
+   "text": "suf+fic(做)+ient → 做得够了 = 足够的"
+  },
+  {
+   "word": "technology",
+   "phon": "泰克诺洛基",
+   "text": "techn(技艺)+ology(学) → 技术"
+  },
+  {
+   "word": "throughout",
+   "phon": "斯鲁奥特",
+   "text": "through(穿过)+out(出) → 一直穿到底 = 遍及"
+  },
+  {
+   "word": "umbrella",
+   "phon": "俺不瑞拉",
+   "text": "「俺不」怕淋，有它挡着 → umbrella 雨伞"
+  },
+  {
+   "word": "vocabulary",
+   "phon": "沃卡比尤拉瑞",
+   "text": "vocab(词)+ulary → 词汇"
+  },
+  {
+   "word": "anniversary",
+   "phon": "安妮沃瑟瑞",
+   "text": "anni(年)+vers(转)+ary → 转满一年的日子 = 周年纪念"
+  },
+  {
+   "word": "businessman",
+   "phon": "比兹尼斯曼",
+   "text": "business(生意)+man → 商人"
+  },
+  {
+   "word": "challenging",
+   "phon": "查林金",
+   "text": "challenge(挑战)+ing → 有挑战性的"
+  },
+  {
+   "word": "countryside",
+   "phon": "康垂赛德",
+   "text": "country(乡村)+side(边) → 乡下"
+  },
+  {
+   "word": "firefighter",
+   "phon": "法耶法伊特",
+   "text": "fire(火)+fighter(战斗者) → 消防员"
+  },
+  {
+   "word": "fundamental",
+   "phon": "范达门托",
+   "text": "fund(基础)+amental → 最基础的 = 基本的"
+  },
+  {
+   "word": "intelligent",
+   "phon": "因泰利真特",
+   "text": "intel(在中间)+ligent(选) → 会在中间挑最优 = 聪明的"
+  },
+  {
+   "word": "manufacture",
+   "phon": "曼纽法克秋",
+   "text": "manu(手)+fact(做)+ure → 用手做出来 = 制造"
+  },
+  {
+   "word": "stomachache",
+   "phon": "斯达马克艾克",
+   "text": "stomach(胃)+ache(痛) → 胃痛"
+  },
+  {
+   "word": "theoretical",
+   "phon": "西尔瑞提克",
+   "text": "theory(理论)+etical → 理论上的"
+  },
+  {
+   "word": "windbreaker",
+   "phon": "温德布雷克",
+   "text": "wind(风)+breaker(挡住者) → 挡风衣"
+  },
+  {
+   "word": "accomplish",
+   "phon": "阿康普利西",
+   "text": "ac+complish → 完全做完 = 完成"
+  },
+  {
+   "word": "background",
+   "phon": "拜克格朗德",
+   "text": "back(后)+ground(地) → 背景"
+  },
+  {
+   "word": "barbershop",
+   "phon": "巴伯肖普",
+   "text": "barber(理发师)+shop(店) → 理发店"
+  },
+  {
+   "word": "basketball",
+   "phon": "巴斯凯特波",
+   "text": "basket(篮子)+ball(球) → 篮球"
+  },
+  {
+   "word": "birthplace",
+   "phon": "伯斯普雷斯",
+   "text": "birth(出生)+place(地方) → 出生地"
+  },
+  {
+   "word": "blackboard",
+   "phon": "布莱克波德",
+   "text": "black(黑)+board(板) → 黑板"
+  },
+  {
+   "word": "bridegroom",
+   "phon": "布莱德格鲁姆",
+   "text": "bride(新娘)+groom(新郎的旧称) → 新郎"
+  },
+  {
+   "word": "centigrade",
+   "phon": "森提格瑞德",
+   "text": "centi(百)+grade(度) → 百分度 = 摄氏"
+  },
+  {
+   "word": "centimetre",
+   "phon": "森提米特",
+   "text": "centi(百分之一)+metre(米) → 厘米"
+  },
+  {
+   "word": "chopsticks",
+   "phon": "乔普斯提克斯",
+   "text": "chop(切)+sticks(棍) → 切饭的棍 = 筷子"
+  },
+  {
+   "word": "flashlight",
+   "phon": "弗拉什莱特",
+   "text": "flash(闪)+light(光) → 手电筒"
+  },
+  {
+   "word": "glasshouse",
+   "phon": "格拉斯豪斯",
+   "text": "glass(玻璃)+house(房) → 玻璃房 = 温室"
+  },
+  {
+   "word": "grandchild",
+   "phon": "格朗德柴尔德",
+   "text": "grand+child → 孙辈"
+  },
+  {
+   "word": "headmaster",
+   "phon": "海德马斯特",
+   "text": "head(头)+master(主人) → 校长"
+  },
+  {
+   "word": "horsepower",
+   "phon": "霍斯帕瓦",
+   "text": "horse(马)+power(力) → 马力"
+  },
+  {
+   "word": "millimetre",
+   "phon": "米利米特",
+   "text": "milli(千分之一)+metre(米) → 毫米"
+  },
+  {
+   "word": "motherland",
+   "phon": "马泽兰",
+   "text": "mother(母亲)+land(土地) → 祖国"
+  },
+  {
+   "word": "motorcycle",
+   "phon": "摩托赛克",
+   "text": "motor(发动机)+cycle(轮子) → 摩托车"
+  },
+  {
+   "word": "nationwide",
+   "phon": "内申外德",
+   "text": "nation(国家)+wide(宽广) → 全国范围的"
+  },
+  {
+   "word": "northwards",
+   "phon": "诺斯沃兹",
+   "text": "north(北)+wards(向) → 向北"
+  },
+  {
+   "word": "photograph",
+   "phon": "佛托格拉夫",
+   "text": "photo(光)+graph(写画) → 用光画出来 = 照片"
+  },
+  {
+   "word": "playground",
+   "phon": "普雷格朗德",
+   "text": "play(玩)+ground(场地) → 操场"
+  },
+  {
+   "word": "roundabout",
+   "phon": "朗德阿鲍特",
+   "text": "round(圆)+about(周围) → 环岛/绕圈子"
+  },
+  {
+   "word": "salesgirl",
+   "phon": "塞尔斯格",
+   "text": "sales(销售)+girl(女孩) → 女售货员"
+  },
+  {
+   "word": "schoolmate",
+   "phon": "斯库尔梅特",
+   "text": "school(学校)+mate(伙伴) → 同学"
+  },
+  {
+   "word": "scientific",
+   "phon": "赛恩提菲克",
+   "text": "science(科学)+tific → 科学的"
+  },
+  {
+   "word": "secondhand",
+   "phon": "塞肯德汉德",
+   "text": "second(第二)+hand(手) → 二手的"
+  },
+  {
+   "word": "shopkeeper",
+   "phon": "肖普基普",
+   "text": "shop(店)+keeper(看守人) → 店主"
+  },
+  {
+   "word": "skateboard",
+   "phon": "斯凯特波德",
+   "text": "skate(滑)+board(板) → 滑板"
+  },
+  {
+   "word": "strawberry",
+   "phon": "斯卓贝瑞",
+   "text": "straw(稻草)+berry(浆果) → 草莓"
+  },
+  {
+   "word": "sunglasses",
+   "phon": "桑格拉斯斯",
+   "text": "sun(太阳)+glasses(眼镜) → 太阳镜"
+  },
+  {
+   "word": "systematic",
+   "phon": "西斯提马提克",
+   "text": "system(系统)+atic → 有系统的"
+  },
+  {
+   "word": "themselves",
+   "phon": "泽姆塞尔夫斯",
+   "text": "them(他们)+selves(自己) → 他们自己"
+  },
+  {
+   "word": "toothbrush",
+   "phon": "图斯布拉什",
+   "text": "tooth(牙)+brush(刷) → 牙刷"
+  },
+  {
+   "word": "toothpaste",
+   "phon": "图斯佩斯特",
+   "text": "tooth(牙)+paste(膏) → 牙膏"
+  },
+  {
+   "word": "trolleybus",
+   "phon": "绰利巴斯",
+   "text": "trolley(电车)+bus(公交) → 无轨电车"
+  },
+  {
+   "word": "typewriter",
+   "phon": "泰普瑞特",
+   "text": "type(打字)+writer(写手) → 打字机"
+  },
+  {
+   "word": "unexpected",
+   "phon": "安伊克斯佩克提德",
+   "text": "un(不)+expected(预料) → 没料到的"
+  },
+  {
+   "word": "up-to-date",
+   "phon": "阿普图戴特",
+   "text": "up(上)+to+date(日期) → 到最新日期 = 最新的"
+  },
+  {
+   "word": "videophone",
+   "phon": "维迪欧丰",
+   "text": "video(视频)+phone(电话) → 可视电话"
+  },
+  {
+   "word": "volleyball",
+   "phon": "沃利波",
+   "text": "volley(凌空截击)+ball(球) → 排球"
+  },
+  {
+   "word": "watermelon",
+   "phon": "沃特梅伦",
+   "text": "water(水)+melon(瓜) → 西瓜"
+  },
+  {
+   "word": "weatherman",
+   "phon": "威泽曼",
+   "text": "weather(天气)+man → 天气预报员"
+  },
+  {
+   "word": "widespread",
+   "phon": "外德斯普瑞德",
+   "text": "wide(宽)+spread(铺开) → 广泛传播的"
+  },
+  {
+   "word": "worthwhile",
+   "phon": "沃斯怀尔",
+   "text": "worth(价值)+while(时间) → 花时间值得 = 值得的"
+  },
+  {
+   "word": "abnormal",
+   "phon": "阿布诺默",
+   "text": "ab(不)+normal(正常) → 不正常的"
+  },
+  {
+   "word": "absolute",
+   "phon": "阿布索鲁特",
+   "text": "ab+solute → 绝对到底 = 绝对的"
+  },
+  {
+   "word": "abundant",
+   "phon": "阿邦登特",
+   "text": "ab+und(波浪)+ant → 像波浪一样多 = 丰富的"
+  },
+  {
+   "word": "accident",
+   "phon": "阿克西登特",
+   "text": "ac+cid(落下)+ent → 东西砸下来 = 事故"
+  },
+  {
+   "word": "accurate",
+   "phon": "阿克尤瑞特",
+   "text": "ac+cur(关心)+ate → 认真关心细节 = 准确的"
+  },
+  {
+   "word": "addicted",
+   "phon": "阿迪克提德",
+   "text": "ad+dict(说)+ed → 整天说离不开 = 上瘾的"
+  },
+  {
+   "word": "adequate",
+   "phon": "阿迪克维特",
+   "text": "ad+equ(相等)+ate → 量正好够 = 充足的"
+  },
+  {
+   "word": "advanced",
+   "phon": "阿德万斯特",
+   "text": "advance(前进)+ed → 领先的 = 高级的"
+  },
+  {
+   "word": "advocate",
+   "phon": "阿德沃凯特",
+   "text": "ad+voc(声音)+ate → 为你发声 = 提倡"
+  },
+  {
+   "word": "aircraft",
+   "phon": "艾尔克拉夫特",
+   "text": "air(空气)+craft(工具) → 航空器"
+  },
+  {
+   "word": "airplane",
+   "phon": "艾尔普雷恩",
+   "text": "air(空气)+plane(飞机) → 飞机"
+  },
+  {
+   "word": "airspace",
+   "phon": "艾尔斯佩斯",
+   "text": "air(空气)+space(空间) → 领空"
+  },
+  {
+   "word": "allergic",
+   "phon": "阿勒吉克",
+   "text": "allergy(过敏)+ic → 过敏的"
+  },
+  {
+   "word": "allocate",
+   "phon": "阿勒凯特",
+   "text": "al+loc(地方)+ate → 分到各自地方 = 分配"
+  },
+  {
+   "word": "alphabet",
+   "phon": "阿尔法贝特",
+   "text": "alpha(α)+bet(β) → 字母表"
+  },
+  {
+   "word": "although",
+   "phon": "奥勒索",
+   "text": "all+though → 虽然"
+  },
+  {
+   "word": "altitude",
+   "phon": "阿尔提图德",
+   "text": "alti(高)+tude → 高度"
+  },
+  {
+   "word": "analysis",
+   "phon": "阿纳勒西斯",
+   "text": "ana(分开)+lysis(解开) → 拆开分析 = 分析"
+  },
+  {
+   "word": "ancestor",
+   "phon": "安塞斯特",
+   "text": "an(前)+cestor → 前面的人 = 祖先"
+  },
+  {
+   "word": "anecdote",
+   "phon": "安尼克多特",
+   "text": "没发表过的小故事 = 轶事"
+  },
+  {
+   "word": "announce",
+   "phon": "阿囊斯",
+   "text": "an+nounce(宣布) → 大声宣布 = 通告"
+  },
+  {
+   "word": "apparent",
+   "phon": "阿帕伦特",
+   "text": "ap+par(出现)+ent → 一出现就看出来 = 明显的"
+  },
+  {
+   "word": "appendix",
+   "phon": "阿彭迪克斯",
+   "text": "书末尾的附加部分 = 附录"
+  },
+  {
+   "word": "appetite",
+   "phon": "阿佩泰特",
+   "text": "想吃东西的欲望 = 胃口"
+  },
+  {
+   "word": "approach",
+   "phon": "阿普罗奇",
+   "text": "ap+proach(靠近) → 走近 = 接近/方法"
+  },
+  {
+   "word": "approval",
+   "phon": "阿普鲁沃",
+   "text": "approve(批准)+al → 批准/赞成"
+  },
+  {
+   "word": "armchair",
+   "phon": "阿姆切尔",
+   "text": "arm(手臂)+chair(椅子) → 扶手椅"
+  },
+  {
+   "word": "astonish",
+   "phon": "阿斯托尼西",
+   "text": "as+ton(雷)+ish → 像被雷劈到 = 使惊讶"
+  },
+  {
+   "word": "athletic",
+   "phon": "阿斯莱提克",
+   "text": "athlete(运动员)+ic → 运动的"
+  },
+  {
+   "word": "attitude",
+   "phon": "阿提图德",
+   "text": "att(朝向)+itude → 你朝外表现的态度 = 态度"
+  },
+  {
+   "word": "bachelor",
+   "phon": "巴切勒",
+   "text": "单身汉/学士"
+  },
+  {
+   "word": "barbecue",
+   "phon": "巴比克尤",
+   "text": "BBQ → 户外烧烤"
+  },
+  {
+   "word": "bathrobe",
+   "phon": "巴斯罗布",
+   "text": "bath(洗澡)+robe(袍) → 浴袍"
+  },
+  {
+   "word": "bathroom",
+   "phon": "巴斯鲁姆",
+   "text": "bath(洗澡)+room(房间) → 浴室"
+  },
+  {
+   "word": "beancurd",
+   "phon": "宾科德",
+   "text": "bean(豆)+curd(凝乳) → 豆腐"
+  },
+  {
+   "word": "bedding",
+   "phon": "贝丁",
+   "text": "bed(床)+ding → 床上用品"
+  },
+  {
+   "word": "birdcage",
+   "phon": "伯德凯奇",
+   "text": "bird(鸟)+cage(笼子) → 鸟笼"
+  },
+  {
+   "word": "birthday",
+   "phon": "伯斯代",
+   "text": "birth(出生)+day(天) → 生日"
+  },
+  {
+   "word": "bookcase",
+   "phon": "布克凯斯",
+   "text": "book(书)+case(柜) → 书柜"
+  },
+  {
+   "word": "bookmark",
+   "phon": "布克马克",
+   "text": "book(书)+mark(标记) → 书签"
+  },
+  {
+   "word": "bookshop",
+   "phon": "布克肖普",
+   "text": "book(书)+shop(店) → 书店"
+  },
+  {
+   "word": "boundary",
+   "phon": "邦德瑞",
+   "text": "bound(边界)+ary → 边界"
+  },
+  {
+   "word": "brochure",
+   "phon": "布罗修",
+   "text": "介绍用的小册子"
+  },
+  {
+   "word": "campaign",
+   "phon": "坎佩恩",
+   "text": "camp(营地)+aign → 一起行动 = 运动/活动"
+  },
+  {
+   "word": "Canadian",
+   "phon": "卡内迪安",
+   "text": "Canada(加拿大)+ian → 加拿大的"
+  },
+  {
+   "word": "carriage",
+   "phon": "卡瑞奇",
+   "text": "carry(运载)+age → 马车/车厢"
+  },
+  {
+   "word": "cassette",
+   "phon": "卡塞特",
+   "text": "装磁带的盒子 = 磁带盒"
+  },
+  {
+   "word": "category",
+   "phon": "凯特格瑞",
+   "text": "cate(分类)+gory → 分类/类别"
+  },
+  {
+   "word": "ceremony",
+   "phon": "塞瑞摩尼",
+   "text": "正式场合的仪式"
+  },
+  {
+   "word": "champion",
+   "phon": "钱皮恩",
+   "text": "第一名 = 冠军"
+  },
+  {
+   "word": "chairman",
+   "phon": "切尔曼",
+   "text": "chair(椅子)+man → 主持会议的人 = 主席"
+  },
+  {
+   "word": "chemical",
+   "phon": "凯米考",
+   "text": "chem(化学)+ical → 化学的"
+  },
+  {
+   "word": "civilian",
+   "phon": "西维利安",
+   "text": "civil(公民)+ian → 平民"
+  },
+  {
+   "word": "classify",
+   "phon": "克拉西法伊",
+   "text": "class(类别)+ify(使) → 分类"
+  },
+  {
+   "word": "complete",
+   "phon": "康普利特",
+   "text": "com+plete(满) → 全满 = 完成/完整的"
+  },
+  {
+   "word": "computer",
+   "phon": "康皮尤特",
+   "text": "compute(计算)+er(物) → 计算机"
+  },
+  {
+   "word": "conclude",
+   "phon": "康克鲁德",
+   "text": "con+clude(关闭) → 一起关上总结 = 得出结论"
+  },
+  {
+   "word": "concrete",
+   "phon": "康克瑞特",
+   "text": "con+crete(生长) → 长在一起变实 = 具体的/混凝土"
+  },
+  {
+   "word": "conflict",
+   "phon": "康弗利克特",
+   "text": "con+flict(打) → 打起来 = 冲突"
+  },
+  {
+   "word": "constant",
+   "phon": "康斯坦特",
+   "text": "con+stant(站) → 一直站着不变 = 持续的"
+  },
+  {
+   "word": "continue",
+   "phon": "康提纽",
+   "text": "con+tin(握)+ue → 握住不放手 = 继续"
+  },
+  {
+   "word": "contrary",
+   "phon": "康崔瑞",
+   "text": "contra(相反)+ry → 相反的"
+  },
+  {
+   "word": "convince",
+   "phon": "康文斯",
+   "text": "con+vince(征服) → 说征服对方 = 说服"
+  },
+  {
+   "word": "creature",
+   "phon": "克瑞秋",
+   "text": "create(创造)+ure → 被创造出来的 = 生物"
+  },
+  {
+   "word": "criminal",
+   "phon": "克瑞米诺",
+   "text": "crime(犯罪)+inal → 罪犯/犯罪的"
+  },
+  {
+   "word": "cupboard",
+   "phon": "卡波德",
+   "text": "cup(杯)+board(板) → 放杯子的柜 = 橱柜"
+  },
+  {
+   "word": "currency",
+   "phon": "卡瑞恩西",
+   "text": "current(流通)+cy → 流通的钱 = 货币"
+  },
+  {
+   "word": "database",
+   "phon": "戴特贝斯",
+   "text": "data(数据)+base(基地) → 数据库"
+  },
+  {
+   "word": "daughter",
+   "phon": "多特",
+   "text": "「多特」宠爱的女儿 = 女儿"
+  },
+  {
+   "word": "deadline",
+   "phon": "戴德莱恩",
+   "text": "dead(死)+line(线) → 过了线就死 = 截止日期"
+  },
+  {
+   "word": "December",
+   "phon": "迪森伯",
+   "text": "一年第十二个月 = 十二月"
+  },
+  {
+   "word": "decorate",
+   "phon": "德克瑞特",
+   "text": "decor(装饰)+ate → 装饰"
+  },
+  {
+   "word": "delicate",
+   "phon": "德利凯特",
+   "text": "精巧易碎的 = 精致的"
+  },
+  {
+   "word": "dialogue",
+   "phon": "戴尔洛格",
+   "text": "dia(对)+logue(说) → 对话"
+  },
+  {
+   "word": "dinosaur",
+   "phon": "戴诺索",
+   "text": "dino(可怕的)+saur(蜥蜴) → 恐龙"
+  },
+  {
+   "word": "disabled",
+   "phon": "迪斯埃布德",
+   "text": "dis(不)+abled(能) → 残障的"
+  },
+  {
+   "word": "disaster",
+   "phon": "迪扎斯特",
+   "text": "dis(不)+aster(星) → 星象不好 = 灾难"
+  },
+  {
+   "word": "district",
+   "phon": "迪斯垂克特",
+   "text": "行政区 = 地区"
+  },
+  {
+   "word": "drawback",
+   "phon": "卓拜克",
+   "text": "draw(拉)+back(回) → 拉后腿的 = 缺点"
+  },
+  {
+   "word": "dumpling",
+   "phon": "当普林",
+   "text": "包起来煮的 = 饺子"
+  },
+  {
+   "word": "educator",
+   "phon": "埃杜凯特",
+   "text": "educate(教育)+or(人) → 教育者"
+  },
+  {
+   "word": "elephant",
+   "phon": "埃利芬特",
+   "text": "鼻子长长的 = 大象"
+  },
+  {
+   "word": "envelope",
+   "phon": "恩沃洛普",
+   "text": "en(使)+velope(包) → 包信的东西 = 信封"
+  },
+  {
+   "word": "European",
+   "phon": "尤若皮恩",
+   "text": "Europe(欧洲)+an → 欧洲的"
+  },
+  {
+   "word": "evaluate",
+   "phon": "伊瓦柳特",
+   "text": "e+valu(价值)+ate → 看价值 = 评估"
+  },
+  {
+   "word": "everyday",
+   "phon": "埃夫瑞代",
+   "text": "every(每)+day(天) → 日常的"
+  },
+  {
+   "word": "everyone",
+   "phon": "埃夫瑞万",
+   "text": "every(每)+one(人) → 每个人"
+  },
+  {
+   "word": "explorer",
+   "phon": "伊克斯普罗",
+   "text": "explore(探索)+er(人) → 探险家"
+  },
+  {
+   "word": "eyesight",
+   "phon": "艾赛特",
+   "text": "eye(眼)+sight(视力) → 视力"
+  },
+  {
+   "word": "familiar",
+   "phon": "法米利尔",
+   "text": "family(家庭)+iar → 像家人一样熟 = 熟悉的"
+  },
+  {
+   "word": "farewell",
+   "phon": "法尔威尔",
+   "text": "fare(走)+well(好) → 一路走好 = 告别"
+  },
+  {
+   "word": "February",
+   "phon": "法布瑞瑞",
+   "text": "一年第二个月 = 二月"
+  },
+  {
+   "word": "festival",
+   "phon": "费斯提沃",
+   "text": "fest(节日)+ival → 节日"
+  },
+  {
+   "word": "firework",
+   "phon": "法耶沃克",
+   "text": "fire(火)+work(作品) → 烟花"
+  },
+  {
+   "word": "football",
+   "phon": "富特波",
+   "text": "foot(脚)+ball(球) → 足球"
+  },
+  {
+   "word": "footstep",
+   "phon": "富特斯泰普",
+   "text": "foot(脚)+step(步) → 脚步声"
+  },
+  {
+   "word": "fountain",
+   "phon": "方坦",
+   "text": "喷水的 = 喷泉"
+  },
+  {
+   "word": "fourteen",
+   "phon": "佛提恩",
+   "text": "four(四)+teen(十) → 十四"
+  },
+  {
+   "word": "fragrant",
+   "phon": "弗瑞格伦特",
+   "text": "香喷喷的 = 芳香的"
+  },
+  {
+   "word": "frequent",
+   "phon": "弗瑞昆特",
+   "text": "经常发生的 = 频繁的"
+  },
+  {
+   "word": "freezing",
+   "phon": "弗瑞金",
+   "text": "freeze(结冰)+ing → 极冷的"
+  },
+  {
+   "word": "frontier",
+   "phon": "弗朗提尔",
+   "text": "front(前)+ier → 最前线 = 边境"
+  },
+  {
+   "word": "gasoline",
+   "phon": "盖索林",
+   "text": "gas(气)+oline → 汽油"
+  },
+  {
+   "word": "generate",
+   "phon": "杰内瑞特",
+   "text": "gen(产生)+erate → 产生/发电"
+  },
+  {
+   "word": "geometry",
+   "phon": "吉奥美崔",
+   "text": "geo(地球)+metry(测量) → 几何"
+  },
+  {
+   "word": "graduate",
+   "phon": "格瑞丢特",
+   "text": "grad(步)+uate → 走完学业 = 毕业"
+  },
+  {
+   "word": "grandson",
+   "phon": "格朗德桑",
+   "text": "grand+son → 孙子"
+  },
+  {
+   "word": "hardware",
+   "phon": "哈德威尔",
+   "text": "hard(硬)+ware(器) → 硬件"
+  },
+  {
+   "word": "headache",
+   "phon": "海德艾克",
+   "text": "head(头)+ache(痛) → 头痛"
+  },
+  {
+   "word": "headline",
+   "phon": "海德莱恩",
+   "text": "head(头)+line(行) → 头条"
+  },
+  {
+   "word": "hesitate",
+   "phon": "海西泰特",
+   "text": "he+si+ta+te 一个音节一个音节地拖 → 犹豫"
+  },
+  {
+   "word": "hillside",
+   "phon": "希尔赛德",
+   "text": "hill(山)+side(边) → 山坡"
+  },
+  {
+   "word": "homeland",
+   "phon": "霍姆兰",
+   "text": "home(家)+land(土地) → 祖国"
+  },
+  {
+   "word": "homework",
+   "phon": "霍姆沃克",
+   "text": "home(家)+work(作业) → 家庭作业"
+  },
+  {
+   "word": "hospital",
+   "phon": "霍斯皮托",
+   "text": "治病的地方 = 医院"
+  },
+  {
+   "word": "hydrogen",
+   "phon": "海德罗真",
+   "text": "hydro(水)+gen(产生) → 氢"
+  },
+  {
+   "word": "identify",
+   "phon": "艾登提法伊",
+   "text": "id(身份)+entify → 认出身份 = 识别"
+  },
+  {
+   "word": "incident",
+   "phon": "因西登特",
+   "text": "in+cid(落下)+ent → 落下来的事 = 事件"
+  },
+  {
+   "word": "industry",
+   "phon": "因达斯特瑞",
+   "text": "工业/产业"
+  },
+  {
+   "word": "innocent",
+   "phon": "因诺森特",
+   "text": "in(不)+noc(害)+ent → 无害的 = 无辜的"
+  },
+  {
+   "word": "interest",
+   "phon": "因崔斯特",
+   "text": "inter(之间)+est → 引起注意 = 兴趣/利益"
+  },
+  {
+   "word": "internal",
+   "phon": "因特诺",
+   "text": "inter(之间)+nal → 内部的"
+  },
+  {
+   "word": "interval",
+   "phon": "因特沃",
+   "text": "中间隔开的一段时间 = 间隔"
+  },
+  {
+   "word": "intimate",
+   "phon": "因提梅特",
+   "text": "关系很近的 = 亲密的"
+  },
+  {
+   "word": "irrigate",
+   "phon": "伊瑞盖特",
+   "text": "给田地浇水 = 灌溉"
+  },
+  {
+   "word": "Japanese",
+   "phon": "贾帕尼斯",
+   "text": "Japan(日本)+ese → 日本的"
+  },
+  {
+   "word": "kangaroo",
+   "phon": "坎加鲁",
+   "text": "肚子上有口袋 = 袋鼠"
+  },
+  {
+   "word": "keyboard",
+   "phon": "基波德",
+   "text": "key(键)+board(板) → 键盘"
+  },
+  {
+   "word": "kilogram",
+   "phon": "基洛格拉姆",
+   "text": "kilo(千)+gram(克) → 千克"
+  },
+  {
+   "word": "landlord",
+   "phon": "兰洛德",
+   "text": "land(地)+lord(主人) → 地主/房东"
+  },
+  {
+   "word": "language",
+   "phon": "兰桂之",
+   "text": "lang(舌)+uage → 用舌头说的话 = 语言"
+  },
+  {
+   "word": "laughter",
+   "phon": "拉夫特",
+   "text": "laugh(笑)+ter → 笑声"
+  },
+  {
+   "word": "lavatory",
+   "phon": "拉沃托瑞",
+   "text": "洗手间"
+  },
+  {
+   "word": "leftover",
+   "phon": "莱夫特欧沃",
+   "text": "left(留下)+over(多) → 剩下的 = 剩菜"
+  },
+  {
+   "word": "lemonade",
+   "phon": "莱莫内德",
+   "text": "lemon(柠檬)+ade(饮料) → 柠檬水"
+  },
+  {
+   "word": "liberate",
+   "phon": "利伯瑞特",
+   "text": "liber(自由)+ate → 解放"
+  },
+  {
+   "word": "lifetime",
+   "phon": "莱夫泰姆",
+   "text": "life(生命)+time(时间) → 一生"
+  },
+  {
+   "word": "literary",
+   "phon": "利特瑞瑞",
+   "text": "liter(文字)+ary → 文学的"
+  },
+  {
+   "word": "magazine",
+   "phon": "马格金",
+   "text": "杂志"
+  },
+  {
+   "word": "mainland",
+   "phon": "梅因兰",
+   "text": "main(主要)+land(陆地) → 大陆"
+  },
+  {
+   "word": "maintain",
+   "phon": "梅因坦",
+   "text": "main(保持)+tain(握) → 保持 = 维护"
+  },
+  {
+   "word": "marathon",
+   "phon": "马瑞桑",
+   "text": "马拉松长跑"
+  },
+  {
+   "word": "marriage",
+   "phon": "马瑞奇",
+   "text": "marry(结婚)+age → 婚姻"
+  },
+  {
+   "word": "material",
+   "phon": "马提瑞尔",
+   "text": "mater(物质)+ial → 材料/物质的"
+  },
+  {
+   "word": "meantime",
+   "phon": "米恩泰姆",
+   "text": "mean(中间)+time(时间) → 与此同时"
+  },
+  {
+   "word": "mechanic",
+   "phon": "梅卡尼克",
+   "text": "修机器的工人 = 机械师"
+  },
+  {
+   "word": "medicine",
+   "phon": "梅迪森",
+   "text": "治病的药 = 药/医学"
+  },
+  {
+   "word": "memorial",
+   "phon": "梅莫瑞尔",
+   "text": "memor(记忆)+ial → 纪念的"
+  },
+  {
+   "word": "military",
+   "phon": "米利特瑞",
+   "text": "军队的 = 军事的"
+  },
+  {
+   "word": "minister",
+   "phon": "米尼斯特",
+   "text": "部长/大臣"
+  },
+  {
+   "word": "ministry",
+   "phon": "米尼斯特瑞",
+   "text": "政府部门 = 部"
+  },
+  {
+   "word": "mistaken",
+   "phon": "米斯泰肯",
+   "text": "mistake(错)+en → 弄错的"
+  },
+  {
+   "word": "moderate",
+   "phon": "莫德瑞特",
+   "text": "mod(尺度)+erate → 适中的"
+  },
+  {
+   "word": "molecule",
+   "phon": "莫利克尤",
+   "text": "分子"
+  },
+  {
+   "word": "moreover",
+   "phon": "莫尔欧沃",
+   "text": "more(更多)+over(在上) → 此外"
+  },
+  {
+   "word": "mosquito",
+   "phon": "莫斯基托",
+   "text": "嗡嗡嗡咬人的 = 蚊子"
+  },
+  {
+   "word": "mountain",
+   "phon": "芒坦",
+   "text": "很高的山"
+  },
+  {
+   "word": "multiple",
+   "phon": "马尔提普",
+   "text": "multi(多)+ple → 多个的"
+  },
+  {
+   "word": "multiply",
+   "phon": "马尔提普莱",
+   "text": "multi(多)+ply → 乘/增多"
+  },
+  {
+   "word": "mushroom",
+   "phon": "马什鲁姆",
+   "text": "蘑菇"
+  },
+  {
+   "word": "musician",
+   "phon": "缪兹申",
+   "text": "music(音乐)+ian(人) → 音乐家"
+  },
+  {
+   "word": "necklace",
+   "phon": "内克雷斯",
+   "text": "neck(脖子)+lace(带子) → 项链"
+  },
+  {
+   "word": "nineteen",
+   "phon": "奈因提恩",
+   "text": "nine(九)+teen(十) → 十九"
+  },
+  {
+   "word": "November",
+   "phon": "诺文伯",
+   "text": "十一月"
+  },
+  {
+   "word": "notebook",
+   "phon": "诺特布克",
+   "text": "note(笔记)+book(本) → 笔记本"
+  },
+  {
+   "word": "observer",
+   "phon": "奥布泽沃",
+   "text": "observe(观察)+er(人) → 观察者"
+  },
+  {
+   "word": "occasion",
+   "phon": "奥凯申",
+   "text": "特殊的时刻 = 场合/时机"
+  },
+  {
+   "word": "official",
+   "phon": "奥菲秀",
+   "text": "office(办公室)+ial → 官方的"
+  },
+  {
+   "word": "offshore",
+   "phon": "奥夫肖",
+   "text": "off(离开)+shore(岸) → 近海的"
+  },
+  {
+   "word": "oilfield",
+   "phon": "奥伊菲尔德",
+   "text": "oil(油)+field(田) → 油田"
+  },
+  {
+   "word": "omelette",
+   "phon": "奥姆莱特",
+   "text": "煎蛋饼"
+  },
+  {
+   "word": "operator",
+   "phon": "奥佩瑞特",
+   "text": "operate(操作)+or(人) → 操作员"
+  },
+  {
+   "word": "opposite",
+   "phon": "奥珀兹特",
+   "text": "op+pos(放)+ite → 放在对面 = 相反的/对面"
+  },
+  {
+   "word": "outdoors",
+   "phon": "奥特多斯",
+   "text": "out(外)+doors(门) → 户外"
+  },
+  {
+   "word": "outgoing",
+   "phon": "奥特高英",
+   "text": "out(外)+going(去) → 爱往外跑 = 外向的"
+  },
+  {
+   "word": "outwards",
+   "phon": "奥特沃兹",
+   "text": "out(外)+wards(向) → 向外"
+  },
+  {
+   "word": "particle",
+   "phon": "帕提考",
+   "text": "part(部分)+icle(小) → 微粒"
+  },
+  {
+   "word": "passport",
+   "phon": "帕斯波特",
+   "text": "pass(过)+port(港口) → 过关的文件 = 护照"
+  },
+  {
+   "word": "peculiar",
+   "phon": "皮克尤利尔",
+   "text": "古怪的 = 特殊的"
+  },
+  {
+   "word": "persuade",
+   "phon": "珀斯韦德",
+   "text": "per(完全)+suade(劝) → 说服"
+  },
+  {
+   "word": "physical",
+   "phon": "菲兹考",
+   "text": "physi(身体)+cal → 身体的/物理的"
+  },
+  {
+   "word": "platform",
+   "phon": "普拉特福姆",
+   "text": "plat(平)+form(形状) → 站台/平台"
+  },
+  {
+   "word": "playmate",
+   "phon": "普雷梅特",
+   "text": "play(玩)+mate(伙伴) → 玩伴"
+  },
+  {
+   "word": "playroom",
+   "phon": "普雷鲁姆",
+   "text": "play(玩)+room(房间) → 游戏室"
+  },
+  {
+   "word": "pleasant",
+   "phon": "普莱森特",
+   "text": "please(高兴)+ant → 令人愉快的"
+  },
+  {
+   "word": "pleasure",
+   "phon": "普莱热",
+   "text": "please(高兴)+ure → 快乐"
+  },
+  {
+   "word": "politics",
+   "phon": "波利提克斯",
+   "text": "政治"
+  },
+  {
+   "word": "porridge",
+   "phon": "波瑞奇",
+   "text": "粥"
+  },
+  {
+   "word": "possibly",
+   "phon": "波瑟布里",
+   "text": "possible(可能)+ly → 可能地"
+  },
+  {
+   "word": "practice",
+   "phon": "普瑞克提斯",
+   "text": "反复做 = 练习"
+  },
+  {
+   "word": "probably",
+   "phon": "普罗伯布里",
+   "text": "prob(证明)+ably → 很可能"
+  },
+  {
+   "word": "prohibit",
+   "phon": "普罗希比特",
+   "text": "pro(向前)+hibit(拿) → 挡在前面不让 = 禁止"
+  },
+  {
+   "word": "property",
+   "phon": "普罗珀提",
+   "text": "proper(自己的)+ty → 自己的东西 = 财产"
+  },
+  {
+   "word": "proposal",
+   "phon": "普罗波佐",
+   "text": "propose(提议)+al → 建议/求婚"
+  },
+  {
+   "word": "province",
+   "phon": "普罗文斯",
+   "text": "省"
+  },
+  {
+   "word": "punctual",
+   "phon": "庞克秋",
+   "text": "punct(点)+ual → 卡着点 = 守时的"
+  },
+  {
+   "word": "purchase",
+   "phon": "珀切斯",
+   "text": "买 = 购买"
+  },
+  {
+   "word": "raincoat",
+   "phon": "瑞恩科特",
+   "text": "rain(雨)+coat(外套) → 雨衣"
+  },
+  {
+   "word": "rainfall",
+   "phon": "瑞恩福",
+   "text": "rain(雨)+fall(落) → 降雨"
+  },
+  {
+   "word": "receiver",
+   "phon": "瑞西沃",
+   "text": "receive(接收)+er(物) → 接收器/听筒"
+  },
+  {
+   "word": "register",
+   "phon": "瑞吉斯特",
+   "text": "登记/注册"
+  },
+  {
+   "word": "relevant",
+   "phon": "瑞勒文特",
+   "text": "re+lev(举)+ant → 举出来相关的 = 相关的"
+  },
+  {
+   "word": "religion",
+   "phon": "瑞利真",
+   "text": "宗教"
+  },
+  {
+   "word": "resemble",
+   "phon": "瑞森布尔",
+   "text": "re+sembl(相似) → 像 = 相似"
+  },
+  {
+   "word": "salesman",
+   "phon": "塞尔斯曼",
+   "text": "sales(销售)+man → 推销员"
+  },
+  {
+   "word": "sandwich",
+   "phon": "桑德维奇",
+   "text": "两片面包夹东西 = 三明治"
+  },
+  {
+   "word": "Saturday",
+   "phon": "萨特代",
+   "text": "星期六"
+  },
+  {
+   "word": "scissors",
+   "phon": "西泽斯",
+   "text": "剪东西的 = 剪刀"
+  },
+  {
+   "word": "Scotland",
+   "phon": "斯科特兰",
+   "text": "苏格兰"
+  },
+  {
+   "word": "Scottish",
+   "phon": "斯科提西",
+   "text": "苏格兰的"
+  },
+  {
+   "word": "seashell",
+   "phon": "西谢尔",
+   "text": "sea(海)+shell(壳) → 贝壳"
+  },
+  {
+   "word": "seaside",
+   "phon": "西赛德",
+   "text": "sea(海)+side(边) → 海边"
+  },
+  {
+   "word": "separate",
+   "phon": "塞帕瑞特",
+   "text": "se(分开)+par(准备)+ate → 分开 = 分离"
+  },
+  {
+   "word": "Shanghai",
+   "phon": "上海",
+   "text": "上海"
+  },
+  {
+   "word": "shopping",
+   "phon": "肖平",
+   "text": "shop(购物)+ping → 购物"
+  },
+  {
+   "word": "sideways",
+   "phon": "赛德威兹",
+   "text": "side(边)+ways(向) → 向旁边"
+  },
+  {
+   "word": "simplify",
+   "phon": "辛普利法伊",
+   "text": "simple(简单)+ify(使) → 简化"
+  },
+  {
+   "word": "snowball",
+   "phon": "斯诺波",
+   "text": "snow(雪)+ball(球) → 雪球"
+  },
+  {
+   "word": "softball",
+   "phon": "索夫特波",
+   "text": "soft(软)+ball(球) → 垒球"
+  },
+  {
+   "word": "software",
+   "phon": "索夫特威尔",
+   "text": "soft(软)+ware(件) → 软件"
+  },
+  {
+   "word": "somebody",
+   "phon": "萨姆伯迪",
+   "text": "some(某)+body(人) → 某人"
+  },
+  {
+   "word": "southern",
+   "phon": "萨泽恩",
+   "text": "south(南)+ern → 南方的"
+  },
+  {
+   "word": "specific",
+   "phon": "斯佩西菲克",
+   "text": "speci(种类)+fic → 特定的"
+  },
+  {
+   "word": "splendid",
+   "phon": "斯普兰迪德",
+   "text": "光彩夺目的 = 极好的"
+  },
+  {
+   "word": "squirrel",
+   "phon": "斯奎瑞尔",
+   "text": "尾巴蓬松的 = 松鼠"
+  },
+  {
+   "word": "standard",
+   "phon": "斯坦达德",
+   "text": "stand(站)+ard → 站得住的标准 = 标准"
+  },
+  {
+   "word": "straight",
+   "phon": "斯垂特",
+   "text": "笔直的"
+  },
+  {
+   "word": "stranger",
+   "phon": "斯特兰哲",
+   "text": "strange(陌生)+er(人) → 陌生人"
+  },
+  {
+   "word": "strength",
+   "phon": "斯特伦斯",
+   "text": "力量"
+  },
+  {
+   "word": "struggle",
+   "phon": "斯特拉格",
+   "text": "挣扎/奋斗"
+  },
+  {
+   "word": "stubborn",
+   "phon": "斯塔伯恩",
+   "text": "倔强的 = 固执的"
+  },
+  {
+   "word": "suitcase",
+   "phon": "苏特凯斯",
+   "text": "suit(套装)+case(箱) → 行李箱"
+  },
+  {
+   "word": "sunburnt",
+   "phon": "桑伯恩特",
+   "text": "sun(太阳)+burnt(晒伤) → 晒黑的"
+  },
+  {
+   "word": "sunlight",
+   "phon": "桑莱特",
+   "text": "sun(太阳)+light(光) → 阳光"
+  },
+  {
+   "word": "sunshine",
+   "phon": "桑夏恩",
+   "text": "sun(太阳)+shine(照耀) → 阳光"
+  },
+  {
+   "word": "survival",
+   "phon": "瑟瓦伊沃",
+   "text": "survive(幸存)+al → 生存"
+  },
+  {
+   "word": "swimming",
+   "phon": "斯维明",
+   "text": "swim(游泳)+ming → 游泳"
+  },
+  {
+   "word": "sympathy",
+   "phon": "辛珀西",
+   "text": "sym(共同)+pathy(感情) → 同感 = 同情"
+  },
+  {
+   "word": "symphony",
+   "phon": "辛佛尼",
+   "text": "交响乐"
+  },
+  {
+   "word": "taxpayer",
+   "phon": "泰克斯佩耶",
+   "text": "tax(税)+payer(付钱者) → 纳税人"
+  },
+  {
+   "word": "teamwork",
+   "phon": "提姆沃克",
+   "text": "team(团队)+work(工作) → 团队合作"
+  },
+  {
+   "word": "teenager",
+   "phon": "提尼哲",
+   "text": "teen(十几)+ager(人) → 青少年"
+  },
+  {
+   "word": "tendency",
+   "phon": "坦登西",
+   "text": "tend(倾向)+ency → 趋势"
+  },
+  {
+   "word": "terminal",
+   "phon": "特米诺",
+   "text": "termin(界限)+al → 终点/终端"
+  },
+  {
+   "word": "textbook",
+   "phon": "泰克斯特布克",
+   "text": "text(课文)+book(书) → 课本"
+  },
+  {
+   "word": "thirteen",
+   "phon": "瑟提恩",
+   "text": "thir(三)+teen(十) → 十三"
+  },
+  {
+   "word": "thousand",
+   "phon": "骚桑德",
+   "text": "一千"
+  },
+  {
+   "word": "Thursday",
+   "phon": "瑟斯代",
+   "text": "星期四"
+  },
+  {
+   "word": "together",
+   "phon": "图盖则",
+   "text": "一起"
+  },
+  {
+   "word": "tolerate",
+   "phon": "托勒瑞特",
+   "text": "容忍"
+  },
+  {
+   "word": "tomorrow",
+   "phon": "图莫柔",
+   "text": "明天"
+  },
+  {
+   "word": "treasure",
+   "phon": "崔热",
+   "text": "金银财宝 = 宝藏"
+  },
+  {
+   "word": "trousers",
+   "phon": "超泽斯",
+   "text": "裤子"
+  },
+  {
+   "word": "universe",
+   "phon": "尤尼沃斯",
+   "text": "uni(一)+verse(转) → 万物转成一个 = 宇宙"
+  },
+  {
+   "word": "vertical",
+   "phon": "沃提考",
+   "text": "vert(转)+ical → 垂直的"
+  },
+  {
+   "word": "villager",
+   "phon": "维利哲",
+   "text": "village(村庄)+r(人) → 村民"
+  },
+  {
+   "word": "waitress",
+   "phon": "韦特瑞斯",
+   "text": "wait(服务)+ress(女性) → 女服务员"
+  },
+  {
+   "word": "washroom",
+   "phon": "沃什鲁姆",
+   "text": "wash(洗)+room(房间) → 洗手间"
+  },
+  {
+   "word": "whatever",
+   "phon": "沃特埃沃",
+   "text": "what(什么)+ever(无论) → 无论什么"
+  },
+  {
+   "word": "whenever",
+   "phon": "文埃沃",
+   "text": "when(何时)+ever(无论) → 无论何时"
+  },
+  {
+   "word": "wherever",
+   "phon": "威尔埃沃",
+   "text": "where(哪里)+ever(无论) → 无论哪里"
+  },
+  {
+   "word": "wildlife",
+   "phon": "外尔德莱夫",
+   "text": "wild(野)+life(生命) → 野生动物"
+  },
+  {
+   "word": "withdraw",
+   "phon": "威斯卓",
+   "text": "with(向后)+draw(拉) → 拉回 = 取款/撤回"
+  },
+  {
+   "word": "workmate",
+   "phon": "沃克梅特",
+   "text": "work(工作)+mate(伙伴) → 工友"
+  },
+  {
+   "word": "workshop",
+   "phon": "沃克肖普",
+   "text": "work(工作)+shop(坊) → 车间/工作坊"
+  },
+  {
+   "word": "yourself",
+   "phon": "尤尔塞尔夫",
+   "text": "you(你)+self(自己) → 你自己"
+  }
+ ]
+}

@@ -1,0 +1,343 @@
+{
+ "sentences": [
+  {
+   "id": 1,
+   "level": "入门",
+   "sentence": "The boy who is standing under the tree is my best friend, and he has helped me a lot since we met in middle school.",
+   "cn": "站在树下的那个男孩是我最好的朋友，自从我们在初中认识以来他帮了我很多。",
+   "stem": "The boy is my best friend, and he has helped me a lot.",
+   "parts": [
+    {
+     "role": "主句1",
+     "en": "The boy who is standing under the tree is my best friend",
+     "cn": "站在树下的那个男孩是我最好的朋友",
+     "point": "who 引导定语从句修饰 the boy"
+    },
+    {
+     "role": "并列句",
+     "en": "and he has helped me a lot",
+     "cn": "而且他帮了我很多",
+     "point": "and 连接两个并列分句"
+    },
+    {
+     "role": "时间状语从句",
+     "en": "since we met in middle school",
+     "cn": "自从我们在初中认识以来",
+     "point": "since + 过去式 = 现在完成的时间起点"
+    }
+   ],
+   "points": [
+    "定语从句(who)",
+    "并列连词(and)",
+    "现在完成时+since"
+   ]
+  },
+  {
+   "id": 2,
+   "level": "入门",
+   "sentence": "Although it was raining heavily, the students still went to school on time, because they knew the importance of learning.",
+   "cn": "虽然雨下得很大，学生们仍然按时到校，因为他们知道学习的重要性。",
+   "stem": "The students still went to school on time.",
+   "parts": [
+    {
+     "role": "让步状语从句",
+     "en": "Although it was raining heavily",
+     "cn": "虽然雨下得很大",
+     "point": "although 表让步，不与 but 连用"
+    },
+    {
+     "role": "主句",
+     "en": "the students still went to school on time",
+     "cn": "学生们仍然按时到校",
+     "point": "still 加强语气"
+    },
+    {
+     "role": "原因状语从句",
+     "en": "because they knew the importance of learning",
+     "cn": "因为他们知道学习的重要性",
+     "point": "because 表原因"
+    }
+   ],
+   "points": [
+    "让步状语从句(although)",
+    "原因状语从句(because)"
+   ]
+  },
+  {
+   "id": 3,
+   "level": "入门",
+   "sentence": "If you want to succeed in the exam, you should not only study hard but also learn from your mistakes.",
+   "cn": "如果你想在考试中成功，你不仅要努力学习，还要从错误中学习。",
+   "stem": "You should not only study hard but also learn from your mistakes.",
+   "parts": [
+    {
+     "role": "条件状语从句",
+     "en": "If you want to succeed in the exam",
+     "cn": "如果你想在考试中成功",
+     "point": "if 条件句"
+    },
+    {
+     "role": "主句",
+     "en": "you should not only study hard but also learn from your mistakes",
+     "cn": "你不仅要努力学习，还要从错误中学习",
+     "point": "not only...but also 并列结构"
+    }
+   ],
+   "points": [
+    "条件状语从句(if)",
+    "not only...but also"
+   ]
+  },
+  {
+   "id": 4,
+   "level": "初级",
+   "sentence": "The reason why he failed in the exam was that he had spent too much time playing computer games.",
+   "cn": "他考试失败的原因是他花了太多时间玩电脑游戏。",
+   "stem": "The reason was that he had spent too much time playing computer games.",
+   "parts": [
+    {
+     "role": "定语从句",
+     "en": "why he failed in the exam",
+     "cn": "他考试失败",
+     "point": "why 引导定语从句修饰 the reason"
+    },
+    {
+     "role": "表语从句",
+     "en": "that he had spent too much time playing computer games",
+     "cn": "是他花了太多时间玩电脑游戏",
+     "point": "that 引导表语从句，spend time doing"
+    },
+    {
+     "role": "过去完成时",
+     "en": "had spent",
+     "cn": "已经花费",
+     "point": "had done 过去的过去"
+    }
+   ],
+   "points": [
+    "定语从句(why)",
+    "表语从句(that)",
+    "spend time doing"
+   ]
+  },
+  {
+   "id": 5,
+   "level": "初级",
+   "sentence": "It is well known that English plays an important role in our daily life, so we should do our best to learn it well.",
+   "cn": "众所周知，英语在我们的日常生活中扮演着重要角色，所以我们应该尽最大努力学好它。",
+   "stem": "English plays an important role in our daily life, so we should do our best to learn it well.",
+   "parts": [
+    {
+     "role": "形式主语",
+     "en": "It is well known that English plays an important role",
+     "cn": "众所周知英语扮演重要角色",
+     "point": "it 形式主语 + that 主语从句"
+    },
+    {
+     "role": "结果并列句",
+     "en": "so we should do our best to learn it well",
+     "cn": "所以我们应尽最大努力学好它",
+     "point": "so 表结果，do one's best to do"
+    }
+   ],
+   "points": [
+    "形式主语(it is...that)",
+    "结果连词(so)"
+   ]
+  },
+  {
+   "id": 6,
+   "level": "初级",
+   "sentence": "Only when we realize the importance of health can we live a happy and meaningful life.",
+   "cn": "只有当我们意识到健康的重要性，我们才能过上幸福而有意义的生活。",
+   "stem": "We can live a happy and meaningful life when we realize the importance of health.",
+   "parts": [
+    {
+     "role": "only+状语从句",
+     "en": "Only when we realize the importance of health",
+     "cn": "只有当我们意识到健康的重要性",
+     "point": "only+when 从句"
+    },
+    {
+     "role": "主句（部分倒装）",
+     "en": "can we live a happy and meaningful life",
+     "cn": "我们才能过上幸福而有意义的生活",
+     "point": "can 提到主语前 = 部分倒装"
+    }
+   ],
+   "points": [
+    "only+状语倒装"
+   ]
+  },
+  {
+   "id": 7,
+   "level": "初级",
+   "sentence": "The more books we read, the more knowledge we can gain, which will benefit us throughout our lives.",
+   "cn": "我们读的书越多，获得的知识就越多，这将使我们终身受益。",
+   "stem": "The more books we read, the more knowledge we can gain.",
+   "parts": [
+    {
+     "role": "比较结构",
+     "en": "The more books we read, the more knowledge we can gain",
+     "cn": "读的书越多，获得的知识就越多",
+     "point": "the more...the more 越…越…"
+    },
+    {
+     "role": "非限制性定语从句",
+     "en": "which will benefit us throughout our lives",
+     "cn": "这将使我们终身受益",
+     "point": "which 指代整个主句"
+    }
+   ],
+   "points": [
+    "the+比较级,the+比较级",
+    "非限制性定语从句(which)"
+   ]
+  },
+  {
+   "id": 8,
+   "level": "中级",
+   "sentence": "What impressed me most was that he managed to finish the task without any help from others.",
+   "cn": "最让我印象深刻的是，他设法在没有任何人帮助的情况下完成了任务。",
+   "stem": "What impressed me most was that he managed to finish the task.",
+   "parts": [
+    {
+     "role": "主语从句",
+     "en": "What impressed me most",
+     "cn": "最让我印象深刻的",
+     "point": "what 引导主语从句做主语"
+    },
+    {
+     "role": "表语从句",
+     "en": "that he managed to finish the task",
+     "cn": "是他设法完成了任务",
+     "point": "that 表语从句"
+    },
+    {
+     "role": "介词短语",
+     "en": "without any help from others",
+     "cn": "没有别人的任何帮助",
+     "point": "without + 名词短语做方式状语"
+    }
+   ],
+   "points": [
+    "主语从句(what)",
+    "表语从句(that)",
+    "manage to do"
+   ]
+  },
+  {
+   "id": 9,
+   "level": "中级",
+   "sentence": "As is known to all, the environment is being destroyed by human activities, so it is high time that we took action to protect it.",
+   "cn": "众所周知，环境正被人类活动破坏，所以现在是我们采取行动保护它的时候了。",
+   "stem": "The environment is being destroyed by human activities, so it is high time that we took action to protect it.",
+   "parts": [
+    {
+     "role": "非限制性定语从句",
+     "en": "As is known to all",
+     "cn": "众所周知",
+     "point": "as 引导的非限制性定语从句"
+    },
+    {
+     "role": "主句（被动+进行）",
+     "en": "the environment is being destroyed",
+     "cn": "环境正被破坏",
+     "point": "is being done 被动进行时"
+    },
+    {
+     "role": "虚拟语气",
+     "en": "it is high time that we took action",
+     "cn": "是时候我们采取行动了",
+     "point": "it is high time that + 过去式(虚拟)"
+    }
+   ],
+   "points": [
+    "as 非限制性定语从句",
+    "被动进行时(is being done)",
+    "it is high time 虚拟"
+   ]
+  },
+  {
+   "id": 10,
+   "level": "中级",
+   "sentence": "No matter how difficult the task is, we should never give up, because persistence is the key to success.",
+   "cn": "无论任务多么困难，我们都不应放弃，因为坚持是成功的关键。",
+   "stem": "We should never give up.",
+   "parts": [
+    {
+     "role": "让步状语从句",
+     "en": "No matter how difficult the task is",
+     "cn": "无论任务多么困难",
+     "point": "no matter how + 形容词 + 主语 + 谓语"
+    },
+    {
+     "role": "主句",
+     "en": "we should never give up",
+     "cn": "我们不应放弃",
+     "point": "never 表否定强调"
+    },
+    {
+     "role": "原因状语从句",
+     "en": "because persistence is the key to success",
+     "cn": "因为坚持是成功的关键",
+     "point": "the key to 后接名词"
+    }
+   ],
+   "points": [
+    "no matter how 让步",
+    "the key to + 名词"
+   ]
+  },
+  {
+   "id": 11,
+   "level": "中级",
+   "sentence": "It was not until he explained it again that I understood what he really meant.",
+   "cn": "直到他又解释了一遍，我才明白他真正的意思。",
+   "stem": "I understood what he really meant after he explained it again.",
+   "parts": [
+    {
+     "role": "强调句型",
+     "en": "It was not until he explained it again that",
+     "cn": "直到他又解释了一遍才",
+     "point": "It was not until...that 强调句"
+    },
+    {
+     "role": "宾语从句",
+     "en": "what he really meant",
+     "cn": "他真正的意思",
+     "point": "what 引导宾语从句"
+    }
+   ],
+   "points": [
+    "强调句(not until)",
+    "宾语从句(what)"
+   ]
+  },
+  {
+   "id": 12,
+   "level": "高级",
+   "sentence": "Had I realized the value of time earlier, I would have achieved much more in my studies.",
+   "cn": "如果我早点意识到时间的价值，我本可以在学业上取得更大的成就。",
+   "stem": "If I had realized the value of time earlier, I would have achieved much more.",
+   "parts": [
+    {
+     "role": "虚拟条件句（倒装省略if）",
+     "en": "Had I realized the value of time earlier",
+     "cn": "如果我早点意识到时间的价值",
+     "point": "Had I done = If I had done（与过去相反的虚拟）"
+    },
+    {
+     "role": "虚拟主句",
+     "en": "I would have achieved much more",
+     "cn": "我本可以取得更大的成就",
+     "point": "would have done 对过去的虚拟"
+    }
+   ],
+   "points": [
+    "虚拟语气(与过去相反)",
+    "省略if倒装(Had I done)"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+  "note": "gramviz 动态演示配置。教程 lesson 卡流注入 dyn 卡: 命中 category 特化配置 → 用对应动画; 未命中 → 通用 T2 句子搭建兜底(取该篇首例句)。模板: t1 时态时间轴 / t2 句子搭建(通用) / t3 从句合并 / t4 词序拼装(倒装·疑问) / t5 动词变形链 / t6 逐词跟读",
+  "dyns": [
+    {
+      "cats": ["动词·时态"],
+      "template": "t1",
+      "title": "拨时间轴，看动词跟着时间变",
+      "sub": "动词是句子的秒针——时间一变，它就变形。点过去/现在/将来试试。",
+      "axis": ["过去", "现在", "将来"],
+      "states": [
+        { "label": "过去", "time": "yesterday", "verb": "played", "sentence": "I played basketball yesterday.", "cn": "我昨天打了篮球。", "mark": "played" },
+        { "label": "现在", "time": "every day", "verb": "play", "sentence": "I play basketball every day.", "cn": "我每天打篮球。", "mark": "play" },
+        { "label": "将来", "time": "tomorrow", "verb": "will play", "sentence": "I will play basketball tomorrow.", "cn": "我明天要打篮球。", "mark": "will play" }
+      ],
+      "footnote": "规律：三单一般现在加 s，过去一律 -ed(不规则另记)，将来 will + 原形。"
+    },
+    {
+      "cats": ["动词·语态", "动词·情态动词"],
+      "template": "t1",
+      "title": "主动 ↔ 被动：动作的镜头一转",
+      "sub": "把「做动作的人」挪到句尾 by 后面，动词就变成 be + 过去分词。",
+      "axis": ["主动", "被动"],
+      "states": [
+        { "label": "主动", "verb": "wrote", "sentence": "Lu Xun wrote this book.", "cn": "鲁迅写了这本书。", "mark": "wrote" },
+        { "label": "被动", "verb": "was written", "sentence": "This book was written by Lu Xun.", "cn": "这本书是鲁迅写的。", "mark": "was written" }
+      ],
+      "footnote": "被动公式：be(按时态变) + 过去分词。宾语变主语，主语变 by 宾语。"
+    },
+    {
+      "cats": ["从句·定语", "从句·名词性", "从句·状语"],
+      "template": "t3",
+      "title": "两句并一句：连接词就是焊条",
+      "sub": "两个简单句共用一个名词时，用 who/which/that 把第二句焊到名词后面。",
+      "frames": [
+        { "label": "第 1 句", "en": "The boy is my friend.", "cn": "这个男孩是我朋友。" },
+        { "label": "第 2 句", "en": "The boy is reading a book.", "cn": "这个男孩在看书。" },
+        { "label": "合并", "en": "The boy who is reading a book is my friend.", "cn": "那个正在看书的男孩是我朋友。", "join": "who", "hl": ["who is reading a book"] }
+      ],
+      "footnote": "口诀：人用 who，物用 which，都行用 that——从句紧跟被修饰的名词。"
+    },
+    {
+      "cats": ["句式·倒装", "句式·疑问", "句式·特殊"],
+      "template": "t4",
+      "title": "把词序打乱再拼回来（倒装）",
+      "sub": "否定词(never/not only…)一开头，助动词就要跑到主语前面——这叫部分倒装。",
+      "normal": "I have never been so happy.",
+      "invert": "Never have I been so happy.",
+      "cn": "我从未这么开心过。",
+      "hint": "先看正常序，再点「倒装」把词块按倒装顺序拼好：否定词开头 → 助动词 have 提到主语 I 前。"
+    },
+    {
+      "cats": ["动词·非谓语", "动词·分类"],
+      "template": "t5",
+      "title": "动词的 5 张脸：do→does→did→done→doing",
+      "sub": "一个动词有 5 种形态，考试最爱考 done 和 doing 的分工。点形态看它的岗位。",
+      "forms": ["do", "does", "did", "done", "doing"],
+      "map": {
+        "do": "原形：情态动词后、一般现在非三单用 → I do my homework.",
+        "does": "三单：he/she/it 一般现在 → She does her homework.",
+        "did": "过去式：一般过去 → I did my homework yesterday.",
+        "done": "过去分词：被动/完成 → The work was done. / I have done it.",
+        "doing": "现在分词：进行/主动 → He is doing homework. / the boy doing... "
+      }
+    }
+  ]
+}

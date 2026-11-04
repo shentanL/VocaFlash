@@ -1,0 +1,624 @@
+{
+ "groups": [
+  {
+   "words": [
+    "accept",
+    "except"
+   ],
+   "zh": "接受 / 除…之外",
+   "diff": "accept 是「接受」；except 是「除了」（表排除）。ex- 开头常表「外」：except = 排除在外。",
+   "tip": "记法：accept 有 c（收下），except 有 x（叉出去）"
+  },
+  {
+   "words": [
+    "affect",
+    "effect"
+   ],
+   "zh": "影响(动词) / 影响(名词)",
+   "diff": "affect 常做动词「影响」；effect 常做名词「影响/效果」。",
+   "tip": "记法：A 是动词(v)，E 是名词(n)"
+  },
+  {
+   "words": [
+    "quite",
+    "quiet"
+   ],
+   "zh": "相当 / 安静的",
+   "diff": "quite 相当、很；quiet 安静。",
+   "tip": "记法：qui-et 中间多了 e 音，安静时别出声"
+  },
+  {
+   "words": [
+    "desert",
+    "dessert"
+   ],
+   "zh": "沙漠/抛弃 / 甜点",
+   "diff": "desert 沙漠（重音在前）或抛弃；dessert 甜点（重音在后）。",
+   "tip": "记法：甜点 dessert 有两个 s，因为甜点想吃两份"
+  },
+  {
+   "words": [
+    "lose",
+    "loose"
+   ],
+   "zh": "失去 / 松的",
+   "diff": "lose 动词「丢失」；loose 形容词「松的」。",
+   "tip": "记法：loose 有两个 o，松松垮垮多出来一个"
+  },
+  {
+   "words": [
+    "principal",
+    "principle"
+   ],
+   "zh": "校长/主要的 / 原则",
+   "diff": "principal 校长/主要的；principle 原则。",
+   "tip": "记法：pal 是朋友=校长是人；ple 像 please=原则讲理"
+  },
+  {
+   "words": [
+    "stationary",
+    "stationery"
+   ],
+   "zh": "静止的 / 文具",
+   "diff": "stationary 静止不动；stationery 文具。",
+   "tip": "记法：stationery 有 e（envelope 信封=文具），stationary 有 a（stand 站立不动）"
+  },
+  {
+   "words": [
+    "weather",
+    "whether"
+   ],
+   "zh": "天气 / 是否",
+   "diff": "weather 天气；whether 是否（连词）。",
+   "tip": "记法：whether 常搭配 or not"
+  },
+  {
+   "words": [
+    "adapt",
+    "adopt"
+   ],
+   "zh": "适应 / 收养、采纳",
+   "diff": "adapt 适应（改变自己）；adopt 收养/采纳（拿过来）。",
+   "tip": "记法：adapt 的 a 像 Adjust 调整；adopt 的 o 像 Own 拥有"
+  },
+  {
+   "words": [
+    "angle",
+    "angel"
+   ],
+   "zh": "角度 / 天使",
+   "diff": "angle 角度；angel 天使。",
+   "tip": "记法：angle 是数学（几何角度），angel 有翅膀（天上）"
+  },
+  {
+   "words": [
+    "later",
+    "latter"
+   ],
+   "zh": "后来 / 后者",
+   "diff": "later 后来（时间）；latter 后者（顺序，与 former 相对）。",
+   "tip": "记法：latter 有 t（two 中的第二个）"
+  },
+  {
+   "words": [
+    "rise",
+    "raise"
+   ],
+   "zh": "上升(不及物) / 举起(及物)",
+   "diff": "rise 自己升（太阳升起）；raise 把别的东西举起。",
+   "tip": "记法：raise 及物要带宾语，rise 自己动"
+  },
+  {
+   "words": [
+    "lie",
+    "lay"
+   ],
+   "zh": "躺/说谎 / 放置",
+   "diff": "lie 躺（过去式 lay）或说谎；lay 放置/产卵。",
+   "tip": "记法：lay 是及物要放东西，lie 是自己躺"
+  },
+  {
+   "words": [
+    "assure",
+    "ensure"
+   ],
+   "zh": "向人保证 / 确保",
+   "diff": "assure sb 向某人保证；ensure 确保某事发生。",
+   "tip": "记法：assure 后面跟人，ensure 后面跟事"
+  },
+  {
+   "words": [
+    "historic",
+    "historical"
+   ],
+   "zh": "有历史意义的 / 历史的",
+   "diff": "historic 具有历史意义的；historical 与历史有关的。",
+   "tip": "记法：a historic event 大事；historical novel 历史小说"
+  },
+  {
+   "words": [
+    "economic",
+    "economical"
+   ],
+   "zh": "经济的 / 节俭的",
+   "diff": "economic 经济上的；economical 节省的。",
+   "tip": "记法：economical 多一个 al，多省钱"
+  },
+  {
+   "words": [
+    "sensible",
+    "sensitive"
+   ],
+   "zh": "明智的 / 敏感的",
+   "diff": "sensible 明智的；sensitive 敏感的。",
+   "tip": "记法：sensitive 有 tive（tender 温柔=敏感）"
+  },
+  {
+   "words": [
+    "continual",
+    "continuous"
+   ],
+   "zh": "断断续续的 / 连续不断的",
+   "diff": "continual 有间断的反复；continuous 不间断的连续。",
+   "tip": "记法：continuous 中间连着（ous 像贯穿）"
+  },
+  {
+   "words": [
+    "beside",
+    "besides"
+   ],
+   "zh": "在…旁边 / 除…之外还有",
+   "diff": "beside 在…旁边；besides 除…之外（还有）。",
+   "tip": "记法：besides 有 s（加号 plus 的谐音）= 还有"
+  },
+  {
+   "words": [
+    "alone",
+    "lonely"
+   ],
+   "zh": "独自的(客观) / 孤独的(主观)",
+   "diff": "alone 独自一人（客观状态）；lonely 孤独（心里感觉）。",
+   "tip": "记法：alone 是 alone，lonely 是心里 lonely"
+  },
+  {
+   "words": [
+    "altogether",
+    "all together"
+   ],
+   "zh": "总共 / 一起",
+   "diff": "altogether 总共、完全；all together 全体一起。",
+   "tip": "记法：all together 拆开=所有人在一起"
+  },
+  {
+   "words": [
+    "considerable",
+    "considerate"
+   ],
+   "zh": "相当大的 / 体贴的",
+   "diff": "considerable 相当大/多的；considerate 体贴周到的。",
+   "tip": "记法：considerate 有 rate（体贴别人加分）"
+  },
+  {
+   "words": [
+    "respectable",
+    "respectful"
+   ],
+   "zh": "可敬的 / 恭敬的",
+   "diff": "respectable 值得尊敬的；respectful 对人恭敬的。",
+   "tip": "记法：respectful 后面跟的对象是被尊敬的人"
+  },
+  {
+   "words": [
+    "injure",
+    "wound"
+   ],
+   "zh": "伤害(一般) / 受伤(伤口)",
+   "diff": "injure 伤害（健康/感情）；wound 使受伤（刀枪伤）。",
+   "tip": "记法：wound 有 wound 伤口；injure 更泛指"
+  },
+  {
+   "words": [
+    "amazed",
+    "amusing"
+   ],
+   "zh": "惊讶的 / 有趣的",
+   "diff": "amazed 感到惊讶的；amusing 令人发笑的。",
+   "tip": "记法：amazing 惊讶，amusing 有趣，都是形容词别混"
+  },
+  {
+   "words": [
+    "industrial",
+    "industrious"
+   ],
+   "zh": "工业的 / 勤奋的",
+   "diff": "industrial 工业的；industrious 勤奋的。",
+   "tip": "记法：industrious 有 ous（像 busy，勤奋）"
+  },
+  {
+   "words": [
+    "habit",
+    "hobby"
+   ],
+   "zh": "习惯 / 爱好",
+   "diff": "habit 习惯；hobby 业余爱好。",
+   "tip": "记法：habit 每天都做；hobby 有空才做"
+  },
+  {
+   "words": [
+    "staff",
+    "stuff"
+   ],
+   "zh": "员工 / 东西",
+   "diff": "staff 全体员工；stuff 东西、物品。",
+   "tip": "记法：staff 是 people，stuff 是 things"
+  },
+  {
+   "words": [
+    "stare",
+    "glare"
+   ],
+   "zh": "盯着看 / 怒视",
+   "diff": "stare 盯着看（好奇）；glare 怒视（生气）。",
+   "tip": "记法：glare 有 g（angry 怒）"
+  },
+  {
+   "words": [
+    "proceed",
+    "precede"
+   ],
+   "zh": "继续进行 / 先于",
+   "diff": "proceed 继续进行；precede 在…之前。",
+   "tip": "记法：precede 的 pre = 在前"
+  },
+  {
+   "words": [
+    "crash",
+    "crush"
+   ],
+   "zh": "撞击/崩溃 / 压碎、迷恋",
+   "diff": "crash 撞毁/崩溃；crush 压碎/暗恋。",
+   "tip": "记法：crash 撞车，crush 压碎"
+  },
+  {
+   "words": [
+    "complement",
+    "compliment"
+   ],
+   "zh": "补充 / 赞美",
+   "diff": "complement 补充、补足；compliment 赞美。",
+   "tip": "记法：compliment 有 i（I 我夸你）"
+  },
+  {
+   "words": [
+    "emigrate",
+    "immigrate"
+   ],
+   "zh": "移出 / 移入",
+   "diff": "emigrate 移居国外（e=exit 出）；immigrate 移入（im=in 入）。",
+   "tip": "记法：e=Exit 出去，im=In 进来"
+  },
+  {
+   "words": [
+    "personnel",
+    "personal"
+   ],
+   "zh": "人员 / 个人的",
+   "diff": "personnel 全体人员（名词）；personal 私人的（形容词）。",
+   "tip": "记法：personnel 多一个 n，人多（人员多）"
+  },
+  {
+   "words": [
+    "price",
+    "prize"
+   ],
+   "zh": "价格 / 奖品",
+   "diff": "price 价格；prize 奖品。",
+   "tip": "记法：prize 有 z（zing 惊喜=奖品）"
+  },
+  {
+   "words": [
+    "quiet",
+    "quit"
+   ],
+   "zh": "安静的 / 放弃",
+   "diff": "quiet 安静；quit 退出/放弃。",
+   "tip": "记法：quit 短促，quitting 是放弃"
+  },
+  {
+   "words": [
+    "thorough",
+    "through"
+   ],
+   "zh": "彻底的 / 穿过",
+   "diff": "thorough 彻底的；through 穿过。",
+   "tip": "记法：thorough 多一个 o（彻底多挖一层）"
+  },
+  {
+   "words": [
+    "conscience",
+    "conscious"
+   ],
+   "zh": "良心 / 有意识的",
+   "diff": "conscience 良心（名词）；conscious 清醒的/有意识的（形容词）。",
+   "tip": "记法：science 科学=良心要讲科学？不，conscience 名词结尾 ce"
+  },
+  {
+   "words": [
+    "extend",
+    "expand"
+   ],
+   "zh": "延伸 / 扩张",
+   "diff": "extend 延伸（长度/时间）；expand 扩张（面积/体积）。",
+   "tip": "记法：tend 拉长=extend；pand 摊开=expand"
+  },
+  {
+   "words": [
+    "ensure",
+    "insure"
+   ],
+   "zh": "确保 / 投保",
+   "diff": "ensure 确保；insure 给…上保险。",
+   "tip": "记法：insure 有 in（insurance 保险）"
+  },
+  {
+   "words": [
+    "special",
+    "particular"
+   ],
+   "zh": "特别的 / 特定的",
+   "diff": "special 特别的；particular 特定的、讲究的。",
+   "tip": "记法：particular 更强调「具体某一个」"
+  },
+  {
+   "words": [
+    "worth",
+    "worthy"
+   ],
+   "zh": "值得的 / 有价值的",
+   "diff": "worth 后接钱/代价；worthy 后接 of。",
+   "tip": "记法：be worth doing；be worthy of"
+  },
+  {
+   "words": [
+    "advice",
+    "advise"
+   ],
+   "zh": "建议(名词) / 建议(动词)",
+   "diff": "advice 名词；advise 动词。",
+   "tip": "记法：ice 是名词，ise 是动词"
+  },
+  {
+   "words": [
+    "practice",
+    "practise"
+   ],
+   "zh": "练习(名词) / 练习(动词)",
+   "diff": "practice 名词（美式也做动词）；practise 动词（英式）。",
+   "tip": "记法：同 advice/advise 规则"
+  },
+  {
+   "words": [
+    "peace",
+    "piece"
+   ],
+   "zh": "和平 / 一片",
+   "diff": "peace 和平；piece 一片/一块。",
+   "tip": "记法：piece 有 ie（a piece of 一片）"
+  },
+  {
+   "words": [
+    "borrow",
+    "lend"
+   ],
+   "zh": "借入 / 借出",
+   "diff": "borrow 向别人借（借进来）；lend 借给别人（借出去）。",
+   "tip": "记法：borrow 有 r（Receive 收到）；lend 有 l（Lend out 借出）"
+  },
+  {
+   "words": [
+    "bring",
+    "take",
+    "carry",
+    "fetch"
+   ],
+   "zh": "带来 / 带走 / 搬运 / 去取来",
+   "diff": "bring 从远处带来；take 从这里带走；carry 随身搬运；fetch 去取再回来。",
+   "tip": "记法：来 bring、走 take、扛 carry、跑腿 fetch"
+  },
+  {
+   "words": [
+    "cloth",
+    "clothes",
+    "clothing"
+   ],
+   "zh": "布 / 衣服 / 服装(总称)",
+   "diff": "cloth 布料（不可数）；clothes 具体衣服（复数）；clothing 服装总称（不可数）。",
+   "tip": "记法：cloth 一块布，clothes 一件件衣，clothing 全身上下行头"
+  },
+  {
+   "words": [
+    "die",
+    "dead",
+    "death",
+    "dying"
+   ],
+   "zh": "死(动词) / 死的(形容词) / 死亡(名词) / 垂死的",
+   "diff": "die 动词；dead 形容词；death 名词；dying 垂死的/快要死的。",
+   "tip": "记法：die 动作，dead 状态，death 名词，dying 正在死"
+  },
+  {
+   "words": [
+    "discover",
+    "invent"
+   ],
+   "zh": "发现(本来就有) / 发明(原来没有)",
+   "diff": "discover 发现本来存在的东西（哥伦布发现美洲）；invent 发明新东西（爱迪生发明电灯）。",
+   "tip": "记法：发现是找出来的，发明是造出来的"
+  },
+  {
+   "words": [
+    "wear",
+    "put on",
+    "dress"
+   ],
+   "zh": "穿着(状态) / 穿上(动作) / 给…穿衣",
+   "diff": "wear 表穿着状态；put on 表穿上动作；dress 后接人：dress the baby。",
+   "tip": "记法：wear 穿着，put on 穿上，dress 给人穿"
+  },
+  {
+   "words": [
+    "elder",
+    "older"
+   ],
+   "zh": "年长的(只作定语) / 更老的(可作表语)",
+   "diff": "elder 只作定语且不能与 than 连用：my elder brother；older 可作表语：He is older than me.",
+   "tip": "记法：elder 只站前面（定语），older 能站后面（表语）"
+  },
+  {
+   "words": [
+    "electric",
+    "electrical",
+    "electronic"
+   ],
+   "zh": "电的 / 电气的 / 电子的",
+   "diff": "electric 电动的（electric car）；electrical 与电相关的（electrical engineer）；electronic 电子的（electronic music）。",
+   "tip": "记法：electric 直接带电，electrical 电气工程，electronic 电子科技"
+  },
+  {
+   "words": [
+    "farther",
+    "further"
+   ],
+   "zh": "更远(距离) / 更进一步(抽象)",
+   "diff": "farther 指距离更远；further 指程度更进一步，也可表距离。",
+   "tip": "记法：further 有 fur（毛），越走毛越多 = 进一步"
+  },
+  {
+   "words": [
+    "formal",
+    "former"
+   ],
+   "zh": "正式的 / 前者、以前的",
+   "diff": "formal 正式、形式上的；former 以前的、前者（与 latter 相对）。",
+   "tip": "记法：former 是 form(形式) 的变体？不——formal 正式，former 以前"
+  },
+  {
+   "words": [
+    "hard",
+    "hardly"
+   ],
+   "zh": "努力地/硬的 / 几乎不",
+   "diff": "hard 努力地/坚硬；hardly 几乎不（含否定意义）。",
+   "tip": "记法：hard 努力工作，hardly 努力过头反而几乎干不动"
+  },
+  {
+   "words": [
+    "high",
+    "highly"
+   ],
+   "zh": "高的 / 高度地(抽象)",
+   "diff": "high 具体高度：The plane flies high.；highly 抽象程度：He is highly praised.",
+   "tip": "记法：high 飞得高，highly 评价高"
+  },
+  {
+   "words": [
+    "join",
+    "join in",
+    "take part in"
+   ],
+   "zh": "加入组织 / 加入活动 / 参加(正式)",
+   "diff": "join 加入组织/人群：join the army；join in 加入正在进行的活动：join in the game；take part in 正式参加：take part in the contest。",
+   "tip": "记法：join 组织、join in 凑热闹、take part in 正式上场"
+  },
+  {
+   "words": [
+    "journey",
+    "travel",
+    "trip",
+    "tour"
+   ],
+   "zh": "旅行(长途) / 旅行(泛指) / 短途 / 观光",
+   "diff": "journey 长途旅行；travel 旅行总称；trip 短途往返；tour 观光游览。",
+   "tip": "记法：journey 长途跋涉，trip 出门一趟，tour 到处逛逛"
+  },
+  {
+   "words": [
+    "likely",
+    "possible",
+    "probable"
+   ],
+   "zh": "很可能 / 可能 / 可能性大",
+   "diff": "likely 主语可为人：He is likely to come.；possible 客观可能：It is possible.；probable 可能性最大。",
+   "tip": "记法：possible 可能、probable 大概、likely 十有八九"
+  },
+  {
+   "words": [
+    "maybe",
+    "may be"
+   ],
+   "zh": "也许(副词) / 可能是(动词)",
+   "diff": "maybe 副词，放句首：Maybe he is right.；may be 情态动词+be：He may be right.",
+   "tip": "记法：may be 中间能拆开加词，maybe 不能"
+  },
+  {
+   "words": [
+    "other",
+    "another"
+   ],
+   "zh": "其他的 / 另一个",
+   "diff": "another 三者以上的另一个（泛指）；the other 两者中的另一个；other 其他的（+复数）。",
+   "tip": "记法：another = an + other，再一个"
+  },
+  {
+   "words": [
+    "remember",
+    "remind"
+   ],
+   "zh": "记得 / 提醒",
+   "diff": "remember 自己记得；remind 提醒别人：remind sb of sth。",
+   "tip": "记法：remember 记自己，remind 提别人"
+  },
+  {
+   "words": [
+    "say",
+    "speak",
+    "talk",
+    "tell"
+   ],
+   "zh": "说(内容) / 说(语言) / 交谈 / 告诉",
+   "diff": "say 强调说的内容：say sorry；speak 说语言：speak English；talk 交谈：talk to sb；tell 告诉：tell sb sth。",
+   "tip": "记法：say 内容、speak 语言、talk 聊天、tell 告诉"
+  },
+  {
+   "words": [
+    "see",
+    "watch",
+    "look",
+    "read"
+   ],
+   "zh": "看见 / 观看 / 看(动作) / 阅读",
+   "diff": "see 看见（结果）；watch 观看（比赛/电视）；look 看（动作，常+at）；read 阅读（书/报）。",
+   "tip": "记法：see 看见、watch 观赏、look 瞧、read 读书"
+  },
+  {
+   "words": [
+    "sometime",
+    "sometimes",
+    "some time"
+   ],
+   "zh": "某时 / 有时 / 一段时间",
+   "diff": "sometime 某时：I will call you sometime.；sometimes 有时：Sometimes I walk.；some time 一段时间：for some time。",
+   "tip": "记法：sometimes 带 s 常常出现；some time 拆开=一些时间"
+  },
+  {
+   "words": [
+    "used to",
+    "be used to",
+    "get used to"
+   ],
+   "zh": "过去常常 / 习惯于(状态) / 习惯于(过程)",
+   "diff": "used to do 过去常常做；be used to doing 习惯于；get used to doing 渐渐习惯；be used to do 被用来做。",
+   "tip": "记法：used to 过去式，be/get used to 后面接 doing"
+  }
+ ]
+}

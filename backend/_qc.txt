@@ -1,0 +1,11 @@
+choice | He finally found the highway to _________ his Engl | ans:  | Day 1
+choice | A. group | ans:  | Day 1
+choice | A. common | ans:  | Day 1
+choice | A. politically | ans:  | Day 1
+choice | A. house | ans:  | Day 1
+choice | A. to | ans:  | Day 1
+--- cloze with answer ---
+--- reading with context ---
+reading | Let them cry. It��s never helpful to tell | ans: A | ctx len: 1537
+reading | Ask what they need. They might want you  | ans: D | ctx len: 1537
+reading | Give them time. 4. _______________ Part  | ans: D | ctx len: 1537

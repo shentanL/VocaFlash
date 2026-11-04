@@ -1,0 +1,982 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VocaFlash 后端测试台</title>
+<style>
+  :root {
+    --bg: #0d1319; --panel: #151d26; --border: #24313f;
+    --text: #e6edf3; --dim: #8b98a5; --accent: #4ade80; --accent2: #38bdf8;
+    --warn: #fbbf24; --danger: #f87171;
+    --mono: "Cascadia Code", Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, "Microsoft YaHei", sans-serif; padding: 24px; }
+  h1 { font-size: 20px; letter-spacing: 1px; margin-bottom: 4px; }
+  .sub { color: var(--dim); font-size: 13px; margin-bottom: 20px; }
+  .status-bar { display: flex; gap: 16px; align-items: center; padding: 10px 14px; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 8px; margin-bottom: 20px; font-size: 13px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); display: inline-block; }
+  .dot.ok { background: var(--accent); }
+  .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card h2 { font-size: 15px; margin-bottom: 14px; color: var(--accent2); display: flex; align-items: center; gap: 8px; }
+  label { font-size: 12px; color: var(--dim); display: block; margin: 10px 0 4px; }
+  input[type=text], select {
+    width: 100%; padding: 8px 10px; background: #0b1016; color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px; font-size: 14px;
+  }
+  button {
+    padding: 8px 16px; border-radius: 6px; border: 1px solid var(--border);
+    background: #1c2733; color: var(--text); cursor: pointer; font-size: 13px;
+    transition: all .15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  button:hover { border-color: var(--accent2); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button.primary { background: #14532d; border-color: #22c55e; }
+  button.danger { background: #7f1d1d; border-color: #ef4444; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .word-display { font-size: 44px; font-weight: 800; letter-spacing: 1px; text-align: center;
+    padding: 18px 0 6px; font-family: var(--mono); }
+  .phonetic { text-align: center; color: var(--dim); font-family: var(--mono); font-size: 15px; }
+  .result { margin-top: 16px; padding: 14px; border: 1px solid var(--border); border-radius: 8px;
+    display: none; background: #0b1016; }
+  .result.show { display: block; }
+  .score-line { display: flex; align-items: center; gap: 18px; }
+  .score-num { font-size: 48px; font-weight: 800; font-family: var(--mono); }
+  .mics { display: flex; gap: 6px; }
+  .mics svg { width: 26px; height: 26px; opacity: .18; }
+  .mics svg.on { opacity: 1; filter: drop-shadow(0 0 6px rgba(74,222,128,.5)); }
+  .feedback { margin-top: 10px; font-size: 14px; }
+  .meta { margin-top: 8px; font-size: 12px; color: var(--dim); font-family: var(--mono); }
+  .rec-timer { font-family: var(--mono); font-size: 22px; text-align: center; color: var(--danger);
+    padding: 10px; display: none; }
+  .rec-timer.active { display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  th { color: var(--dim); font-weight: 500; }
+  td.word { font-family: var(--mono); font-weight: 600; }
+  .play-link { cursor: pointer; color: var(--accent2); }
+  .play-link:hover { text-decoration: underline; }
+  .card-list { margin-top: 12px; }
+  .session-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border); }
+  .streak-badge { color: var(--warn); font-weight: 700; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px;
+    background: #1c2733; border: 1px solid var(--border); }
+  .pill.ok { background: #14532d; border-color: #22c55e; color: var(--accent); }
+  .pill.bad { background: #7f1d1d; border-color: #ef4444; color: var(--danger); }
+  .log { margin-top: 14px; max-height: 160px; overflow-y: auto; font-family: var(--mono);
+    font-size: 12px; color: var(--dim); border-top: 1px dashed var(--border); padding-top: 8px; }
+  .log div::before { content: "› "; }
+  .progress { height: 6px; background: #1a2233; border-radius: 3px; margin: 10px 0; overflow: hidden; }
+  .progress > div { height: 100%; background: var(--accent); transition: width .3s; }
+  .tut-section { font-size: 17px; font-weight: 800; color: var(--accent); padding: 14px 0 8px; border-bottom: 2px solid var(--accent); margin-bottom: 10px; }
+  .tut-example { border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 12px; margin: 10px 0; background: #0e1524; }
+  .tut-en { font-size: 15px; font-weight: 600; line-height: 1.5; margin-bottom: 4px; }
+  .tut-cn { font-size: 13px; color: #9fb3d1; }
+  .tut-text { font-size: 13.5px; line-height: 1.9; color: #c3d0e5; margin: 8px 0; white-space: pre-wrap; }
+  #tutorialContent { max-width: 100%; overflow-x: auto; }
+  @media (max-width: 700px) {
+    #tutorialContent > div { margin: 12px 0 0 !important; }
+    .tut-en { font-size: 14px; }
+  }
+  .play-btn { background: #1a2233; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; cursor: pointer; color: var(--accent); flex-shrink: 0; }
+  .play-btn:hover { background: #22304a; }
+  .ph-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ph { width: 92px; padding: 10px 6px; text-align: center; border: 1px solid var(--border);
+    border-radius: 8px; cursor: pointer; transition: all .15s; background: #0b1016; }
+  .ph:hover { border-color: var(--accent2); transform: translateY(-2px); }
+  .ph .ph-ipa { font-size: 24px; font-weight: 800; font-family: var(--mono); }
+  .ph .ph-word { font-size: 12px; color: var(--accent2); font-family: var(--mono); margin-top: 2px; }
+  .ph .ph-zh { font-size: 11px; color: var(--dim); margin-top: 2px; }
+  .ph .ph-type { font-size: 10px; color: #64748b; margin-top: 2px; }
+  .ph-type-tag { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 11px;
+    background: #1c2733; border: 1px solid var(--border); color: var(--accent2); margin: 10px 0 8px; }
+</style>
+</head>
+<body>
+
+<h1>VocaFlash 后端测试台</h1>
+<div class="sub">英语单词背诵 + 发音练习 · 后端 API 联调 · ADHD 对症设计验证</div>
+
+<div class="status-bar">
+  <span><span class="dot" id="healthDot"></span> <span id="healthText">检查后端连接…</span></span>
+  <span id="statsText" style="margin-left:auto"></span>
+</div>
+
+<div class="grid">
+  <!-- 发音测试 -->
+  <div class="card">
+    <h2>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg>
+      发音测试（多邻国式：跟读 → 评分 → 麦克风分级）
+    </h2>
+    <div style="display:flex; gap:10px;">
+      <div style="flex:2">
+        <label>单词</label>
+        <input type="text" id="wordInput" value="ability" list="wordlist">
+      </div>
+      <div style="flex:1">
+        <label>音色</label>
+        <select id="voiceSelect"></select>
+      </div>
+    </div>
+    <div class="word-display" id="wordDisplay">ability</div>
+    <div class="phonetic" id="phoneticDisplay">加载音标…</div>
+    <div class="btn-row">
+      <button id="btnNormal" class="primary">▶ 常速发音</button>
+      <button id="btnSlow">▶ 慢速发音</button>
+      <button id="btnRec" class="danger">● 开始录音</button>
+      <button id="btnStop" disabled>■ 停止</button>
+      <button id="btnScore" disabled>评分</button>
+    </div>
+    <div class="rec-timer" id="recTimer">录音中… 0.0s</div>
+    <div class="result" id="scoreResult">
+      <div class="score-line">
+        <div class="score-num" id="scoreNum">--</div>
+        <div class="mics" id="micRow"></div>
+      </div>
+      <div class="feedback" id="scoreFeedback"></div>
+      <div class="meta" id="scoreMeta"></div>
+    </div>
+    <div class="log" id="speechLog"></div>
+  </div>
+
+  <!-- 会话速测 -->
+  <div class="card">
+    <h2>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+      学习会话速测（SM-2 + 心流）
+    </h2>
+    <div style="display:flex; gap:10px;">
+      <div style="flex:1">
+        <label>词库</label>
+        <select id="deckSelect"></select>
+      </div>
+      <div style="flex:1">
+        <label>模式</label>
+        <select id="sessionMode"><option value="normal">标准会话 (5新+复习)</option><option value="micro">微学习 (2分钟/3卡)</option></select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button id="btnStartSession" class="primary">开始会话</button>
+      <button id="btnFinishSession" disabled>完成会话 → 结算</button>
+    </div>
+    <div class="card-list" id="sessionArea"><div class="sub" style="padding:10px 0">尚未开始会话</div></div>
+  </div>
+</div>
+
+<!-- 考试倒计时 -->
+<div class="card" style="margin-top:20px">
+  <h2>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+    考试倒计时
+  </h2>
+  <div id="countdownArea"><div class="sub">加载中...</div></div>
+  <div style="display:flex; gap:10px; margin-top:12px; align-items:end;">
+    <div style="flex:2"><label>考试名称</label><input id="examName" placeholder="如：浙江专升本英语"></div>
+    <div style="flex:1"><label>日期</label><input id="examDate" type="date"></div>
+    <div style="flex:1"><label>类型</label>
+      <select id="examType"><option value="zhuanshengben">专升本</option><option value="cet4">四级</option><option value="cet6">六级</option><option value="other">其他</option></select>
+    </div>
+    <button id="btnAddExam" class="primary">添加考试</button>
+  </div>
+</div>
+
+<!-- 错题本 -->
+<div class="card" style="margin-top:20px">
+  <h2>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+    错题本 · 拍照上传 / 练习自动入库 / 重练掌握
+  </h2>
+  <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px">
+    <span id="wrongStats" class="pill">统计中...</span>
+    <button class="primary" onclick="loadWrongs(0)">待练错题</button>
+    <button onclick="loadWrongs(1)">已掌握</button>
+    <button onclick="loadWrongs(null)">全部</button>
+  </div>
+  <div style="display:flex; gap:10px; align-items:end; margin-bottom:10px">
+    <div style="flex:2"><label>拍照上传（选择题目照片）</label>
+      <input id="photoFile" type="file" accept="image/*"></div>
+    <div style="flex:2"><label>题干（可补录）</label><input id="photoQ" placeholder="题目文本（可选，OCR 后续）"></div>
+    <div style="flex:1"><label>正确答案</label><input id="photoAns" placeholder="如 A / 答案"></div>
+    <button id="btnPhoto" class="primary">上传错题照片</button>
+  </div>
+  <div style="display:flex; gap:10px; align-items:end; margin-bottom:10px">
+    <div style="flex:3"><label>手动添加错题</label><input id="manualQ" placeholder="题干"></div>
+    <div style="flex:1"><label>答案</label><input id="manualAns" placeholder="答案"></div>
+    <button id="btnManual" class="primary">添加</button>
+  </div>
+  <div id="wrongArea"><div class="sub">加载中...</div></div>
+</div>
+
+<!-- 语法学习教程 -->
+<div class="card" style="margin-top:20px">
+  <h2>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    语法学习教程 · 知识点讲解（倒装句/时态语态/考纲）
+  </h2>
+  <div id="tutorialList"><div class="sub">加载中...</div></div>
+  <div id="tutorialContent" style="margin-top:12px"></div>
+</div>
+
+<!-- 语法练习 -->
+<div class="card" style="margin-top:20px">
+  <h2>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    语法练习 · 专升本语法单选（真实题 + 答案解析）
+  </h2>
+  <div style="display:flex; gap:10px; align-items:end;">
+    <div style="flex:1">
+      <label>考点分类</label>
+      <select id="grammarCat"><option value="">全部</option></select>
+    </div>
+    <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
+      <select id="grammarMode" style="flex:1;min-width:150px">
+        <option value="micro">⚡ 迷你组（5题 · 约2分钟）</option>
+        <option value="normal" selected>常规组（10题 · 约4分钟）</option>
+      </select>
+      <button id="btnGrammarStart" class="primary">开始练习</button>
+    </div>
+  </div>
+  <div id="grammarArea" style="margin-top:14px"><div class="sub">未开始 · 先易后难 · 卡壳看提示 · 答完立刻解析 · 答错自动进错题本</div></div>
+</div>
+
+<!-- 真题练习 -->
+<div class="card" style="margin-top:20px">
+  <h2>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/></svg>
+    真题练习 · 专升本英语真题（新东方在线）
+  </h2>
+  <div style="display:flex; gap:10px; align-items:end;">
+    <div style="flex:1">
+      <label>真题</label>
+      <select id="examSelect"></select>
+    </div>
+    <div style="flex:1">
+      <label>题型</label>
+      <select id="examSection"><option value="vocabulary">词汇单选</option><option value="reading">阅读选择</option><option value="cloze">完形填空</option></select>
+    </div>
+    <button id="btnExamStart" class="primary">开始真题练习</button>
+  </div>
+  <div id="examArea" style="margin-top:14px"><div class="sub">未开始 · 真实专升本真题</div></div>
+</div>
+
+<!-- 音素发音（元音/辅音） -->
+<div class="card" style="margin-top:20px">
+  <h2>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg>
+    音素发音 · 44 个标准音素（点击播放例词）
+  </h2>
+  <div class="ph-type-tag">元音 20 · 单元音 12 + 双元音 8</div>
+  <div class="ph-grid" id="vowelGrid"></div>
+  <div class="ph-type-tag" style="margin-top:14px">辅音 24 · 清/浊爆破 · 摩擦 · 破擦 · 鼻音 · 边音 · 半元音</div>
+  <div class="ph-grid" id="consGrid"></div>
+</div>
+
+<!-- 词库浏览 -->
+<div class="card" style="margin-top:20px">
+  <h2>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    词库浏览（点击单词试听）
+  </h2>
+  <div style="display:flex; gap:10px; align-items:end;">
+    <div style="flex:1">
+      <label>词库</label>
+      <select id="browseDeck"></select>
+    </div>
+    <div style="flex:2">
+      <label>搜索（中英文）</label>
+      <input type="text" id="searchInput" placeholder="输入单词或中文释义…">
+    </div>
+    <button id="btnSearch">搜索</button>
+  </div>
+  <table style="margin-top:14px">
+    <thead><tr><th>单词</th><th>音标</th><th>释义</th><th>例句</th><th></th></tr></thead>
+    <tbody id="wordTable"></tbody>
+  </table>
+  <div class="btn-row">
+    <button id="btnPrev">← 上一页</button>
+    <span class="pill" id="pageInfo" style="align-self:center">0 / 0</span>
+    <button id="btnNext">下一页 →</button>
+  </div>
+</div>
+
+<datalist id="wordlist">
+  <option>ability</option><option>abandon</option><option>absorb</option>
+  <option>academic</option><option>access</option><option>accomplish</option>
+</datalist>
+
+<script>
+const API = "";
+const $ = (id) => document.getElementById(id);
+let currentVoice = "";
+let page = 0, pageLimit = 15, totalWords = 0;
+
+function log(el, msg) { const d = document.createElement("div"); d.textContent = msg; el.prepend(d); }
+function fmtRate(r) { return `${(r*1000).toFixed(0)}ms`; }
+
+/* ---------- 后端状态 ---------- */
+async function boot() {
+  try {
+    const r = await fetch(`${API}/api/health`); const d = await r.json();
+    $("healthDot").classList.add("ok");
+    $("healthText").textContent = `后端已连接 · ${d.decks} 词库 · ${d.words} 词 · 已学 ${d.learned}`;
+  } catch (e) { $("healthText").textContent = "后端未连接 — 请先启动 uvicorn"; }
+  const [v, decks, ov] = await Promise.all([
+    fetch(`${API}/api/speech/voices`).then(r => r.json()),
+    fetch(`${API}/api/decks`).then(r => r.json()),
+    fetch(`${API}/api/stats/overview`).then(r => r.json()).catch(() => null),
+  ]);
+  currentVoice = v.default;
+  const vSel = $("voiceSelect");
+  for (const [k, label] of Object.entries(v.voices))
+    vSel.innerHTML += `<option value="${k}">${label}</option>`;
+  const dSel = $("deckSelect"), bSel = $("browseDeck");
+  for (const d of decks.decks) {
+    dSel.innerHTML += `<option value="${d.key}">${d.name} (${d.total_words}词)</option>`;
+    bSel.innerHTML += `<option value="${d.key}">${d.name} (${d.total_words}词)</option>`;
+  }
+  if (ov) $("statsText").textContent = `打卡 ${ov.streak_days} 天 · 已掌握 ${ov.mastered_words} 词`;
+  loadPhonetic(); loadWords(); loadPhonetics(); loadGrammarCats(); loadExams(); loadCountdown(); loadWrongs(); loadTutorials();
+}
+
+/* ---------- 发音 ---------- */
+async function loadPhonetic() {
+  const w = $("wordInput").value.trim().toLowerCase();
+  $("wordDisplay").textContent = w || "—";
+  const r = await fetch(`${API}/api/words/${$("browseDeck").value}/search?q=${encodeURIComponent(w)}`);
+  const d = await r.json();
+  const hit = d.words.find(x => x.word.toLowerCase() === w);
+  $("phoneticDisplay").textContent = hit ? `/${hit.phonetic}/ · ${hit.meaning.slice(0, 60)}` : "未在词库命中（仍可试听/评分）";
+}
+
+function playWord(rate) {
+  const w = $("wordInput").value.trim();
+  if (!w) return;
+  const url = `${API}/api/speech/audio?word=${encodeURIComponent(w)}&voice=${encodeURIComponent(currentVoice)}&rate=${encodeURIComponent(rate)}`;
+  new Audio(url).play();
+  log($("speechLog"), `播放 ${w} @ ${rate}`);
+}
+
+/* 录音：Web Audio 编码 WAV（MediaRecorder 的 webm 后端读不了） */
+let audioCtx = null, mediaStream = null, processor = null, recChunks = [], recStart = 0, recTimerId = null;
+async function startRec() {
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) { alert("无法访问麦克风：" + e.message); return; }
+  recChunks = [];
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const src = audioCtx.createMediaStreamSource(mediaStream);
+  processor = audioCtx.createScriptProcessor(4096, 1, 1);
+  processor.onaudioprocess = (e) => recChunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  src.connect(processor); processor.connect(audioCtx.destination);
+  $("btnRec").disabled = true; $("btnStop").disabled = false; $("btnScore").disabled = true;
+  $("recTimer").classList.add("active");
+  recStart = performance.now();
+  recTimerId = setInterval(() => { $("recTimer").textContent = `录音中… ${((performance.now()-recStart)/1000).toFixed(1)}s`; }, 100);
+}
+function stopRec() {
+  if (!audioCtx) return;
+  clearInterval(recTimerId);
+  const sr = audioCtx.sampleRate;
+  const total = recChunks.reduce((s, c) => s + c.length, 0);
+  const merged = new Float32Array(total);
+  let off = 0; for (const c of recChunks) { merged.set(c, off); off += c.length; }
+  window.__recBlob = encodeWav(merged, sr);
+  window.__recDur = merged.length / sr;
+  processor.disconnect(); mediaStream.getTracks().forEach(t => t.stop());
+  audioCtx.close(); audioCtx = null;
+  $("btnRec").disabled = false; $("btnStop").disabled = true; $("btnScore").disabled = false;
+  $("recTimer").classList.remove("active");
+  log($("speechLog"), `录音 ${window.__recDur.toFixed(1)}s (${sr}Hz) → 就绪`);
+}
+function encodeWav(samples, sampleRate) {
+  const buf = new ArrayBuffer(44 + samples.length * 2), v = new DataView(buf);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, "RIFF"); v.setUint32(4, 36 + samples.length * 2, true); ws(8, "WAVE");
+  ws(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * 2, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, "data"); v.setUint32(40, samples.length * 2, true);
+  let o = 44;
+  for (let i = 0; i < samples.length; i++) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7FFF, true); o += 2;
+  }
+  return new Blob([buf], { type: "audio/wav" });
+}
+async function scoreRec() {
+  if (!window.__recBlob) { alert("先录音"); return; }
+  const fd = new FormData();
+  fd.append("word", $("wordInput").value.trim());
+  fd.append("voice", currentVoice);
+  fd.append("file", window.__recBlob, "rec.wav");
+  const t0 = performance.now();
+  const r = await fetch(`${API}/api/speech/score`, { method: "POST", body: fd });
+  const d = await r.json();
+  if (!r.ok) { alert("评分失败: " + (d.detail || r.status)); return; }
+  renderScore(d, performance.now() - t0);
+}
+function renderScore(d, ms) {
+  $("scoreResult").classList.add("show");
+  $("scoreNum").textContent = Math.round(d.score);
+  const mics = $("micRow"); mics.innerHTML = "";
+  const path = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg>';
+  for (let i = 1; i <= 5; i++) {
+    const wrap = document.createElement("div");
+    wrap.innerHTML = path;
+    wrap.firstChild.style.color = "#4ade80";
+    if (i <= d.mic_level) wrap.firstChild.classList.add("on");
+    mics.appendChild(wrap);
+  }
+  $("scoreFeedback").textContent = d.feedback;
+  $("scoreMeta").textContent = `评分耗时 ${fmtRate(ms)} · 你的录音 ${d.duration_s}s vs 参考 ${d.ref_duration_s}s · MFCC距离 ${d.mfcc_distance}`;
+  log($("speechLog"), `评分 ${d.score} 分 / mic_level ${d.mic_level} (${ms.toFixed(0)}ms)`);
+}
+
+/* ---------- 学习会话 ---------- */
+let session = null, sessionCards = [], curIdx = 0;
+async function startSession() {
+  const body = { deck_key: $("deckSelect").value, session_type: $("sessionMode").value };
+  const r = await fetch(`${API}/api/sessions/start`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const d = await r.json();
+  session = d; sessionCards = d.cards; curIdx = 0;
+  $("btnFinishSession").disabled = false;
+  const p = d.plan;
+  log($("sessionArea").parentElement.querySelector(".log") || $("sessionArea"),
+    `会话 #${d.session_id} · ${d.flow_state} · 新词${p.new_words}/复习${p.review_words}`);
+  renderSessionCard();
+}
+function renderSessionCard() {
+  const area = $("sessionArea");
+  if (!session) return;
+  if (curIdx >= sessionCards.length) {
+    area.innerHTML = `<div class="session-row"><span>全部 ${sessionCards.length} 张卡已作答</span><span class="streak-badge">streak ${session.streak_best || 0}</span></div>`;
+    return;
+  }
+  const c = sessionCards[curIdx];
+  area.innerHTML = `
+    <div class="session-row"><span><span class="pill ${c.is_new ? 'ok' : ''}">${c.is_new ? '新词' : '复习'}</span>
+      <span class="word" style="font-family:var(--mono);font-weight:700;font-size:20px">${c.word}</span>
+      <span style="color:var(--dim)">/${c.phonetic}/</span></span>
+      <span class="play-link" onclick="new Audio('${API}/api/speech/audio?word=${c.word}&voice=${currentVoice}').play()">试听</span></div>
+    <div class="session-row" style="color:var(--dim)">${c.meaning}</div>
+    <div class="session-row" style="color:var(--dim);font-size:12px">${c.example || ''} <span style="color:#64748b">${c.example_cn || ''}</span></div>
+    ${c.mnemonic ? `<div class="session-row" style="color:var(--accent);font-size:12px">🧠 ${c.mnemonic}</div>` : ''}
+    <div class="btn-row">
+      <button class="primary" onclick="answerCard(5)">认识 (5分)</button>
+      <button onclick="answerCard(4)">熟悉 (4)</button>
+      <button onclick="answerCard(3)">模糊 (3)</button>
+      <button style="border-color:#f87171" onclick="answerCard(2)">忘了 (2)</button>
+      <button style="border-color:#f87171" onclick="answerCard(0)">完全不会 (0)</button>
+    </div>
+    <div class="session-row"><span>进度 ${curIdx + 1} / ${sessionCards.length}</span><span class="streak-badge" id="streakNow">连胜 0</span></div>`;
+}
+async function answerCard(quality) {
+  const r = await fetch(`${API}/api/sessions/${session.session_id}/answer`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ word_id: sessionCards[curIdx].word_id, quality, response_time_ms: 800 }) });
+  const d = await r.json();
+  if (!r.ok) { alert(d.detail); return; }
+  $("streakNow").textContent = `连胜 ${d.streak}`;
+  curIdx++;
+  if (d.session_done) {
+    const fin = await (await fetch(`${API}/api/sessions/${session.session_id}/finish`, { method: "POST" })).json();
+    const area = $("sessionArea");
+    area.innerHTML = `<div style="padding:10px 0;font-size:14px">
+      <div class="score-line"><div class="score-num" style="font-size:32px">${fin.accuracy * 100}%</div>
+      <div>正确率 · 对 ${fin.correct} 错 ${fin.wrong}</div></div>
+      <div class="session-row"><span>新学 ${fin.new_learned} 词</span><span class="streak-badge">打卡 ${fin.streak_days} 天</span></div>
+      <div class="session-row" style="color:var(--dim)">时长 ${fin.duration_s}s · 最佳连胜 ${fin.streak_best}</div>
+    </div>`;
+    session = null;
+  } else renderSessionCard();
+}
+
+/* ---------- 考试倒计时 ---------- */
+async function loadCountdown() {
+  const d = await (await fetch(`${API}/api/exam-countdown`)).json();
+  const area = $("countdownArea");
+  if (!d.exams.length) { area.innerHTML = `<div class="sub">未配置考试 · 添加你的目标考试开始倒计时</div>`; return; }
+  area.innerHTML = d.exams.map(e => `
+    <div style="display:flex;align-items:center;gap:14px;padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px">
+      <div style="font-size:26px;font-weight:800;color:${e.passed ? "var(--danger)" : (e.days_left <= 30 ? "var(--danger)" : "var(--accent)")};min-width:110px">
+        ${e.passed ? "已考完" : (e.is_today ? "就是今天!" : `剩 ${e.days_left} 天`)}
+      </div>
+      <div style="flex:1">
+        <div style="font-weight:700">${e.name}</div>
+        <div class="meta">${e.exam_date} · ${e.exam_type}</div>
+      </div>
+      <button onclick="delExam(${e.id})" title="删除">✕</button>
+    </div>`).join("");
+}
+async function addExam() {
+  const name = $("examName").value.trim(), date = $("examDate").value;
+  if (!name || !date) { alert("名称和日期必填"); return; }
+  const r = await fetch(`${API}/api/exam-countdown`, { method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, exam_date: date, exam_type: $("examType").value }) });
+  if (!r.ok) { alert((await r.json()).detail); return; }
+  $("examName").value = ""; $("examDate").value = "";
+  loadCountdown();
+}
+async function delExam(id) {
+  await fetch(`${API}/api/exam-countdown/${id}`, { method: "DELETE" });
+  loadCountdown();
+}
+
+/* ---------- 错题本 ---------- */
+let wrongFilter = 0, wrongItems = [];
+async function loadWrongs(mastered) {
+  if (mastered !== undefined) wrongFilter = mastered;
+  const q = wrongFilter === null ? "" : `?mastered=${wrongFilter}`;
+  const d = await (await fetch(`${API}/api/wrongs${q}`)).json();
+  wrongItems = d.items;
+  const all = await (await fetch(`${API}/api/wrongs`)).json();
+  $("wrongStats").textContent = `待练 ${all.total - (await (await fetch(`${API}/api/wrongs?mastered=1`)).json()).total} · 已掌握 ${(await (await fetch(`${API}/api/wrongs?mastered=1`)).json()).total} · 共 ${all.total} 题`;
+  const area = $("wrongArea");
+  if (!d.items.length) { area.innerHTML = `<div class="sub">${wrongFilter === 1 ? "暂无已掌握错题" : "暂无待练错题 · 练习中答错的题会自动进来"}</div>`; return; }
+  area.innerHTML = d.items.map(w => `
+    <div style="border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px">
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="pill ${w.mastered ? "ok" : "bad"}">${w.mastered ? "已掌握" : "待练"}</span>
+        <span class="pill">错${w.wrong_count}次</span>
+        <span class="meta">${w.source_desc || w.source_type} · ${w.created_at || ""}</span>
+        <button style="margin-left:auto" onclick="delWrong(${w.id})" title="删除">✕</button>
+      </div>
+      <div style="margin-top:6px">${w.question}</div>
+      ${w.image_path ? `<a href="${API}/${w.image_path}" target="_blank" class="meta">查看题目照片 ↗</a>` : ""}
+      ${w.options ? `<div class="btn-row">${Object.entries(w.options).map(([k, v]) => `<button onclick="answerWrong(${w.id}, '${k}')">${k}. ${v}</button>`).join("")}</div>` : ""}
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button onclick="showAIWrong(wrongItems.find(x => x.id === ${w.id}), 'wa${w.id}')">AI 讲解</button>
+      </div>
+      <div id="wc${w.id}"></div>
+      <div id="wa${w.id}"></div>
+      <div id="wrongFb${w.id}"></div>
+    </div>`).join("");
+}
+async function answerWrong(id, choice) {
+  const r = await fetch(`${API}/api/wrongs/${id}/answer`, { method: "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify({ choice }) });
+  const d = await r.json();
+  if (!r.ok) { alert(d.detail); return; }
+  const color = d.correct ? "var(--accent)" : "var(--danger)";
+  $("wrongFb" + id).innerHTML = `
+    <div style="border:1px solid ${color};border-radius:8px;padding:8px;margin-top:8px">
+      <div style="color:${color};font-weight:700">${d.correct ? "✓ 答对" : "✗ 答错"} · 正确答案 ${d.correct_answer}${d.mastered ? " · 已掌握,移出待练!" : ""}</div>
+      <div class="meta" style="margin-top:4px">${d.explanation || ""}</div>
+    </div>`;
+  setTimeout(loadWrongs, 600);
+}
+async function addPhotoWrong() {
+  const file = $("photoFile").files[0];
+  if (!file) { alert("请选择照片"); return; }
+  const fd = new FormData();
+  fd.append("file", file); fd.append("question", $("photoQ").value);
+  fd.append("correct_answer", $("photoAns").value);
+  const r = await fetch(`${API}/api/wrongs/photo`, { method: "POST", body: fd });
+  if (!r.ok) { alert((await r.json()).detail); return; }
+  $("photoFile").value = ""; $("photoQ").value = ""; $("photoAns").value = "";
+  loadWrongs();
+}
+async function addManualWrong() {
+  const q = $("manualQ").value.trim(), a = $("manualAns").value.trim();
+  if (!q) { alert("题干必填"); return; }
+  const r = await fetch(`${API}/api/wrongs`, { method: "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q, correct_answer: a }) });
+  if (!r.ok) { alert((await r.json()).detail); return; }
+  $("manualQ").value = ""; $("manualAns").value = "";
+  loadWrongs();
+}
+async function delWrong(id) {
+  await fetch(`${API}/api/wrongs/${id}`, { method: "DELETE" });
+  loadWrongs();
+}
+
+async function showAIWord(word, phonetic, meaning, targetId) {
+  const el = $(targetId);
+  el.innerHTML = `<div class="sub">AI 讲解生成中...</div>`;
+  const r = await fetch(`${API}/api/ai/explain/word`, { method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ word, phonetic, meaning }) });
+  const d = await r.json();
+  el.innerHTML = `<div style="border:1px solid var(--accent);border-radius:8px;padding:10px;margin-top:6px;white-space:pre-wrap;font-size:13px;line-height:1.7">
+    <div class="meta" style="margin-bottom:4px">${d.source === "ai" ? "AI 讲解（DeepSeek）" : "本地讲解"}</div>${d.explain}</div>`;
+}
+async function showAIWrong(wrong, targetId) {
+  const el = $(targetId);
+  el.innerHTML = `<div class="sub">AI 讲解生成中...</div>`;
+  const r = await fetch(`${API}/api/ai/explain/wrong`, { method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question: wrong.question, options: wrong.options,
+      your_answer: wrong.user_answer || "", correct_answer: wrong.correct_answer }) });
+  const d = await r.json();
+  el.innerHTML = `<div style="border:1px solid var(--accent);border-radius:8px;padding:10px;margin-top:6px;white-space:pre-wrap;font-size:13px;line-height:1.7">${d.explain}</div>`;
+}
+
+/* ---------- 语法教程（ADHD 知识卡片流） ---------- */
+let tutCards = [], tutIdx = 0, tutSpeed = false;
+function tutDoneKey(id) { return "vf_tut_done_" + id; }
+async function loadTutorials() {
+  const d = await (await fetch(`${API}/api/grammar/tutorials`)).json();
+  $("tutorialList").innerHTML = `<div class="btn-row">` + d.tutorials.map(t => {
+    const done = localStorage.getItem(tutDoneKey(t.id)) === "1";
+    return `<button onclick="openTutorial(${t.id})">${done ? "✓ " : ""}${t.category} · ${t.title}（约${t.est_minutes || 5}分钟 · ${t.level || "入门"}）</button>`;
+  }).join("") + `</div>`;
+}
+async function openTutorial(id) {
+  const t = await (await fetch(`${API}/api/grammar/tutorials/${id}/lesson`)).json();
+  tutCards = t.cards; tutIdx = 0; tutSpeed = false;
+  const done = localStorage.getItem(tutDoneKey(t.id)) === "1";
+  $("tutorialContent").innerHTML = `
+    <div style="border:1px solid var(--border);border-radius:10px;padding:14px;max-width:960px;margin:12px auto 0">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="pill">${t.category}</span>
+        <span style="font-weight:700">${t.title}</span>
+        <span class="meta">${t.stats.sections} 节 · ${t.stats.examples} 条例句 · ${done ? "已学完" : "未学完"}</span>
+      </div>
+      <div class="progress"><div id="tutBar" style="width:0%"></div></div>
+      <div style="display:flex;gap:8px;margin:10px 0;align-items:center">
+        <button id="tutPrev" onclick="tutNav(-1)">← 上一条</button>
+        <button id="tutNext" class="primary" onclick="tutNav(1)">下一条 →</button>
+        <button onclick="tutSpeedMode()">${tutSpeed ? "完整模式" : "速览模式"}</button>
+        <span id="tutPos" class="meta"></span>
+      </div>
+      <div id="tutCard"></div>
+    </div>`;
+  tutNav(0);
+}
+function tutSpeedMode() {
+  tutSpeed = !tutSpeed;
+  const b = document.querySelector("#tutorialContent button:nth-child(3)");
+  if (b) b.textContent = tutSpeed ? "完整模式" : "速览模式";
+  tutNav(0);
+}
+function tutNav(step) {
+  let n = tutIdx;
+  if (step > 0) { do { n++; } while (n < tutCards.length && tutSpeed && tutCards[n].type === "text"); }
+  else if (step < 0) { do { n--; } while (n >= 0 && tutSpeed && tutCards[n].type === "text"); }
+  if (n < 0 || n >= tutCards.length) return;
+  tutIdx = n;
+  renderTutCard();
+}
+function renderTutCard() {
+  const c = tutCards[tutIdx];
+  const pos = $("tutPos");
+  $("tutBar").style.width = `${Math.round((tutIdx + 1) / tutCards.length * 100)}%`;
+  $("tutPrev").disabled = tutIdx === 0;
+  $("tutNext").disabled = tutIdx >= tutCards.length - 1;
+  pos.textContent = `${tutIdx + 1} / ${tutCards.length}`;
+  let html = "";
+  if (c.type === "section") {
+    html = `<div class="tut-section">${c.title}</div>`;
+  } else if (c.type === "example") {
+    html = `<div class="tut-example">
+      <div style="display:flex;gap:8px;align-items:flex-start">
+        <button onclick="playTut('${c.en.replace(/'/g, "\\'").slice(0, 80)}')" class="play-btn" title="听发音">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+        </button>
+        <div style="flex:1">
+          <div class="tut-en">${c.en}</div>
+          <div class="tut-cn">${c.cn || "（无译文）"}</div>
+        </div>
+      </div>
+    </div>`;
+  } else {
+    html = `<div class="tut-text">${c.content}</div>`;
+  }
+  if (tutIdx === tutCards.length - 1) {
+    html += `<div style="margin-top:14px;padding:12px;border:1px dashed var(--accent);border-radius:8px;text-align:center">
+      <div style="font-weight:700;color:var(--accent)">本节学完！</div>
+      <div class="meta">例句可以反复点听，语感是练出来的</div>
+      <button class="primary" style="margin-top:8px" onclick="markTutDone()">标记已学完</button>
+    </div>`;
+  }
+  $("tutCard").innerHTML = html;
+}
+function markTutDone() {
+  const m = location.pathname.match(/tutorials\/(\d+)/) || [];
+  const id = tutCards._id;
+  // 从 openTutorial 的闭包拿 id 不便——用当前教程列表第一个未完成
+  const btns = document.querySelectorAll("#tutorialList button");
+  btns.forEach(b => {
+    const txt = b.textContent;
+    if (txt.includes("未学完")) {
+      const m2 = b.getAttribute("onclick").match(/\d+/);
+      if (m2) { localStorage.setItem(tutDoneKey(Number(m2[0])), "1"); b.textContent = "✓ " + txt.replace("✓ ", ""); }
+    }
+  });
+  loadTutorials();
+  $("tutorialContent").querySelector(".pill:last-child").textContent = "已学完";
+}
+function playTut(text) {
+  new Audio(`${API}/api/speech/audio?word=${encodeURIComponent(text)}&voice=en-US-JennyNeural`).play();
+}
+
+/* ---------- 语法练习 ---------- */
+let gSession = null, gIdx = 0;
+async function loadGrammarCats() {
+  const d = await (await fetch(`${API}/api/practice/grammar/categories`)).json();
+  for (const c of d.categories)
+    $("grammarCat").innerHTML += `<option value="${c}">${c}</option>`;
+}
+async function startGrammar() {
+  const mode = ($("grammarMode") && $("grammarMode").value) || "normal";
+  const r = await fetch(`${API}/api/practice/grammar/session`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ category: $("grammarCat").value || null, mode }) });
+  if (!r.ok) { const d = await r.json(); alert(d.detail || "启动失败"); return; }
+  gSession = await r.json(); gIdx = 0;
+  const sum = document.getElementById("grammarSummary");
+  if (sum) sum.remove();
+  renderGrammarQ();
+}
+function renderGrammarQ() {
+  const area = $("grammarArea");
+  if (!gSession || gIdx >= gSession.total) {
+    area.innerHTML = `<div class="sub">练习完成，共 ${gSession ? gSession.total : 0} 题 · 点上方“开始练习”再来一组</div>`;
+    return;
+  }
+  const q = gSession.questions[gIdx];
+  const diffName = {1:"易",2:"中",3:"难"}[q.difficulty] || "中";
+  const diffColor = q.difficulty >= 3 ? "var(--danger)" : (q.difficulty === 2 ? "var(--accent)" : "var(--border)");
+  let opts = "";
+  for (const [k, v] of Object.entries(q.options))
+    opts += `<button style="display:block;width:100%;text-align:left;margin:6px 0" onclick="answerGrammar('${k}')">${k}. ${v}</button>`;
+  const hintHtml = q.hint
+    ? `<button style="margin-top:6px;font-size:12px" onclick="toggleHint(${gIdx})">💡 卡住了？看提示</button>
+       <div id="hintBox${gIdx}" class="meta" style="display:none;margin-top:4px;color:var(--accent)">${q.hint}</div>`
+    : "";
+  area.innerHTML = `<div class="session-row">
+      <span class="pill">${gIdx + 1}/${gSession.total}</span>
+      <span class="pill" style="border-color:${diffColor}">难度 ${diffName}</span>
+      <span style="flex:1">${q.question}</span>
+    </div>
+    <div class="btn-row" style="flex-direction:column;align-items:stretch">${opts}</div>
+    ${hintHtml}
+    <div id="grammarFeedback"></div>`;
+}
+function toggleHint(i) {
+  const el = document.getElementById("hintBox" + i);
+  if (el) el.style.display = el.style.display === "none" ? "block" : "none";
+}
+async function answerGrammar(choice) {
+  const q = gSession.questions[gIdx];
+  const r = await fetch(`${API}/api/practice/grammar/session/${gSession.session_id}/answer`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question_no: q.no, choice }) });
+  const d = await r.json();
+  if (!r.ok) { alert(d.detail); return; }
+  const color = d.correct ? "var(--accent)" : "var(--danger)";
+  const streakLine = d.streak >= 2
+    ? `<div style="color:var(--accent);font-weight:600;margin-top:4px">🔥 连胜 ${d.streak} 题</div>` : "";
+  const mnemonic = d.mnemonic
+    ? `<div style="font-size:13px;margin-top:6px;background:rgba(255,255,255,.05);padding:6px 8px;border-radius:6px">🧠 ${d.mnemonic}</div>` : "";
+  const tutLink = d.tutorial_id
+    ? `<button style="margin-top:8px;font-size:12px" onclick="openTutorial(${d.tutorial_id})">📖 回看这个考点的教程</button>` : "";
+  const doneBtns = d.done
+    ? `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+         <button class="primary" onclick="startGrammar()">再来一组</button>
+         <button onclick="loadWrongs(0)">📒 去错题本看看</button>
+       </div>`
+    : `<button class="primary" style="margin-top:8px" onclick="nextGrammar()">下一题 →</button>`;
+  $("grammarFeedback").innerHTML = `
+    <div style="border:1px solid ${color};border-radius:8px;padding:10px;margin-top:10px">
+      <div style="color:${color};font-weight:700">${d.correct ? "✓ 回答正确" : "✗ 回答错误 · 正确答案 " + d.correct_answer}</div>
+      ${streakLine}
+      <div style="color:var(--dim);font-size:13px;margin-top:4px">${d.encouragement || ""}</div>
+      <div class="meta" style="margin-top:6px">考点：${d.category} · 难度 ${d.difficulty_name || "中"} · 译文：${d.translation || "—"}</div>
+      <div style="font-size:13px;margin-top:6px">${d.explanation || ""}</div>
+      ${mnemonic}
+      ${d.correct ? tutLink : ""}
+      ${doneBtns}
+    </div>`;
+  if (d.done && d.summary) renderGrammarSummary(d.summary);
+  gIdx++;
+}
+function renderGrammarSummary(s) {
+  const old = document.getElementById("grammarSummary");
+  if (old) old.remove();
+  const weak = (s.weak_categories || []).length
+    ? s.weak_categories.map(w => `<span class="pill" style="border-color:var(--danger)">${w.category} ×${w.wrong}</span>`).join(" ")
+    : '<span class="meta">没有薄弱考点，太棒了！</span>';
+  const el = document.createElement("div");
+  el.id = "grammarSummary";
+  el.innerHTML = `
+    <div style="border:1px dashed var(--accent);border-radius:8px;padding:12px;margin-top:12px">
+      <div style="font-weight:700">🎉 本组完成！</div>
+      <div class="meta" style="margin-top:4px">正确 ${s.correct || 0} · 错误 ${s.wrong || 0} · 正确率 ${s.accuracy ?? 0}% · 最长连胜 ${s.best_streak || 0} 题</div>
+      <div style="font-size:13px;margin-top:6px">${s.message || ""}</div>
+      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="meta">薄弱考点：</span>${weak}</div>
+    </div>`;
+  const fb = document.getElementById("grammarFeedback");
+  if (fb && fb.parentNode) fb.parentNode.insertBefore(el, fb.nextSibling);
+}
+function nextGrammar() { renderGrammarQ(); }
+
+/* ---------- 真题练习 ---------- */
+let eSession = null, eIdx = 0;
+async function loadExams() {
+  const d = await (await fetch(`${API}/api/practice/exams`)).json();
+  const sel = $("examSelect");
+  for (const e of d.exams) {
+    const types = e.sections.map(s => s.type).join(",");
+    sel.innerHTML += `<option value="${e.source}">${e.title} ${e.year}年（${e.province}）[${types}]</option>`;
+  }
+}
+async function startExam() {
+  const r = await fetch(`${API}/api/practice/exams/session`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ source: $("examSelect").value, section_type: $("examSection").value }) });
+  const d = await r.json();
+  if (!r.ok) { alert(d.detail); return; }
+  eSession = d; eIdx = 0;
+  renderExamQ();
+}
+function renderExamQ() {
+  const area = $("examArea");
+  if (!eSession || eIdx >= eSession.total) {
+    area.innerHTML = `<div class="sub">练习完成，共 ${eSession ? eSession.total : 0} 题</div>`;
+    return;
+  }
+  let html = "";
+  // 完形：首题显示文章+选项池；阅读：首题显示文章（真题阅读题先读文章再作答）
+  if (eIdx === 0 && eSession.passage) {
+    const isCloze = eSession.section_type === "cloze";
+    html += `<div class="meta" style="margin-bottom:8px">${eSession.title} ${isCloze ? "· 完形填空（选词填空，从下方选项池选择）" : "· 阅读：先读文章，再逐题作答"}</div>`;
+    html += `<div style="padding:10px;border:1px solid var(--border);border-radius:8px;font-size:13px;margin-bottom:8px">${eSession.passage}</div>`;
+    if (isCloze) html += `<div class="meta" style="margin-bottom:8px">选项池：${eSession.options.map(o => `${o.key}. ${o.text}`).join("  ")}</div>`;
+  }
+  const q = eSession.questions[eIdx];
+  if (eSession.section_type === "cloze") {
+    html += `<div class="session-row"><span class="pill">第 ${q.no} 空</span><span>选择第 ${q.no} 空的正确选项</span></div>`;
+    html += `<div class="btn-row">${eSession.options.map(o => `<button onclick="answerExam('${o.key}')">${o.key}. ${o.text.slice(0, 18)}</button>`).join("")}</div>`;
+  } else {
+    html += `<div class="session-row"><span class="pill">${eIdx + 1}/${eSession.total}</span><span>${q.question}</span></div>`;
+    let opts = "";
+    for (const [k, v] of Object.entries(q.options))
+      opts += `<button style="display:block;width:100%;text-align:left;margin:6px 0" onclick="answerExam('${k}')">${k}. ${v}</button>`;
+    html += `<div class="btn-row" style="flex-direction:column;align-items:stretch">${opts}</div>`;
+  }
+  html += `<div id="examFeedback"></div>`;
+  area.innerHTML = html;
+}
+async function answerExam(choice) {
+  const q = eSession.questions[eIdx];
+  const r = await fetch(`${API}/api/practice/exams/session/${eSession.session_id}/answer`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question_no: q.no, choice }) });
+  const d = await r.json();
+  if (!r.ok) { alert(d.detail); return; }
+  const color = d.correct ? "var(--accent)" : "var(--danger)";
+  $("examFeedback").innerHTML = `
+    <div style="border:1px solid ${color};border-radius:8px;padding:10px;margin-top:10px">
+      <div style="color:${color};font-weight:700">${d.correct ? "✓ 正确" : "✗ 错误"} · 正确答案 ${d.correct_answer}</div>
+      <div class="meta" style="margin-top:6px">进度 ${d.progress.answered}/${d.progress.total}</div>
+      ${d.done ? '<button class="primary" style="margin-top:8px" onclick="startExam()">再做一组</button>'
+               : '<button class="primary" style="margin-top:8px" onclick="nextExam()">下一题 →</button>'}
+    </div>`;
+  eIdx++;
+}
+function nextExam() { renderExamQ(); }
+
+/* ---------- 音素 ---------- */
+async function loadPhonetics() {
+  const d = await (await fetch(`${API}/api/phonetics`)).json();
+  const wrap = (list) => list.map(p => `
+    <div class="ph" onclick="playPhoneme('${p.ipa.replace(/'/g, "\\'")}')" title="/${p.ipa}/ ${p.word}">
+      <div class="ph-ipa">${p.ipa}</div>
+      <div class="ph-word">${p.word}</div>
+      <div class="ph-zh">${p.zh}</div>
+      <div class="ph-type">${p.type}</div>
+    </div>`).join("");
+  $("vowelGrid").innerHTML = wrap(d.vowels);
+  $("consGrid").innerHTML = wrap(d.consonants);
+  log($("speechLog"), `已加载 ${d.total} 个音素（元音${d.vowel_count}/辅音${d.consonant_count}）`);
+}
+function playPhoneme(ipa) {
+  const url = `${API}/api/phonetics/audio?ipa=${encodeURIComponent(ipa)}&voice=${encodeURIComponent(currentVoice)}`;
+  new Audio(url).play();
+  log($("speechLog"), `音素 /${ipa}/`);
+}
+
+/* ---------- 词库浏览 ---------- */
+async function loadWords() {
+  const deck = $("browseDeck").value;
+  const r = await fetch(`${API}/api/words/${deck}?limit=${pageLimit}&offset=${page * pageLimit}`);
+  const d = await r.json();
+  totalWords = d.total;
+  const tb = $("wordTable"); tb.innerHTML = "";
+  for (const w of d.words) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="word">${w.word}</td><td>/${w.phonetic}/</td>
+      <td style="max-width:260px">${w.meaning}</td><td style="max-width:260px;color:var(--dim)">${(w.example || '').slice(0, 40)}</td>
+      <td style="max-width:200px;color:var(--accent);font-size:12px">${w.mnemonic ? '🧠 ' + w.mnemonic : ''}</td>
+      <td><span class="play-link" onclick="new Audio('${API}/api/speech/audio?word=${w.word}&voice=${currentVoice}').play()">▶ 试听</span>
+      <span class="play-link" onclick="toggleWordPanel('${w.word}','${w.phonetic}','${w.meaning}','ai')">AI</span></td>`;
+    tb.appendChild(tr);
+  }
+  $("pageInfo").textContent = `${page + 1} / ${Math.max(1, Math.ceil(totalWords / pageLimit))} 页`;
+}
+async function searchWords() {
+  const q = $("searchInput").value.trim();
+  if (!q) { loadWords(); return; }
+  const deck = $("browseDeck").value;
+  const r = await fetch(`${API}/api/words/${deck}/search?q=${encodeURIComponent(q)}`);
+  const d = await r.json();
+  const tb = $("wordTable"); tb.innerHTML = "";
+  for (const w of d.words) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="word">${w.word}</td><td>/${w.phonetic}/</td>
+      <td>${w.meaning}</td><td style="color:var(--dim)">${(w.example || '').slice(0, 40)}</td>
+      <td><span class="play-link" onclick="new Audio('${API}/api/speech/audio?word=${w.word}&voice=${currentVoice}').play()">▶ 试听</span>
+      <span class="play-link" onclick="toggleWordPanel('${w.word}','${w.phonetic}','${w.meaning}','ai')">AI</span></td>`;
+    tb.appendChild(tr);
+  }
+  $("pageInfo").textContent = `搜索: ${d.count} 条`;
+}
+function toggleWordPanel(word, phonetic, meaning, kind) {
+  const tr = event.target.closest("tr");
+  let next = tr.nextElementSibling;
+  if (next && next.classList.contains("word-panel")) { next.remove(); return; }
+  if (next) next.remove();
+  const panel = document.createElement("tr");
+  panel.className = "word-panel";
+  const tid = "wp" + word.replace(/[^a-zA-Z0-9]/g, "");
+  panel.innerHTML = `<td colspan="5"><div id="${tid}"></div></td>`;
+  tr.after(panel);
+  if (kind === "cartoon") { panel.remove(); return; }
+  showAIWord(word, phonetic, meaning, tid);
+}
+
+/* ---------- 事件绑定 ---------- */
+$("btnNormal").onclick = () => playWord("+0%");
+$("btnSlow").onclick = () => playWord("-30%");
+$("btnRec").onclick = startRec;
+$("btnStop").onclick = stopRec;
+$("btnScore").onclick = scoreRec;
+$("btnStartSession").onclick = startSession;
+$("btnGrammarStart").onclick = startGrammar;
+$("btnExamStart").onclick = startExam;
+$("btnAddExam").onclick = addExam;
+$("btnPhoto").onclick = addPhotoWrong;
+$("btnManual").onclick = addManualWrong;
+$("btnFinishSession").onclick = async () => {
+  const fin = await (await fetch(`${API}/api/sessions/${session.session_id}/finish`, { method: "POST" })).json();
+  $("sessionArea").innerHTML = `<div>会话 #${fin.session_id} 已结算 · 正确率 ${fin.accuracy * 100}% · 打卡 ${fin.streak_days} 天</div>`;
+  session = null; $("btnFinishSession").disabled = true;
+};
+$("btnSearch").onclick = searchWords;
+$("searchInput").onkeydown = (e) => { if (e.key === "Enter") searchWords(); };
+$("btnPrev").onclick = () => { if (page > 0) { page--; loadWords(); } };
+$("btnNext").onclick = () => { if ((page + 1) * pageLimit < totalWords) { page++; loadWords(); } };
+$("browseDeck").onchange = () => { page = 0; loadWords(); };
+$("wordInput").onchange = loadPhonetic;
+$("voiceSelect").onchange = (e) => { currentVoice = e.target.value; };
+boot();
+</script>
+</body>
+</html>
+

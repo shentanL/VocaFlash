@@ -1,0 +1,347 @@
+{
+ "text": "夯实基础\nC)1.\nmy father wants to achieve after he retires is to write a book.\nA. Which\nB. That\nC. What\nD. Those\ncle\n(()2. After hearing\nhe said, I didn't want to help him.\nA. when\nB. which\nC. what\nD. that\nted\n( B )3. Up to now, I haven't known\nthat company will buy the machine\nBO\nor not.\nat.\nA. unless\nB. whether\nC. though\nD. why\nB)4. They received orders\nthe work must be done right away.\nA. which\nB. that\nC./\nD. when\nyou are coming to Beijing is the best news I have heard.\nbe\nA. That\nB. What\nC. Which\nD. How\n() )6. The result is\nwe have lots of good but not very happy employees.\nA. When\nB. why\nC. what\nD. that\n()7. The reason why I didn't attend the lecture was simply\nI got a bad cold\nite\nthat day.\nA. because\nB.as\nC. that\nD. for\nter\n()8. One of them held the view\nthe book said was right.\nA. what that\nB. that what\nC. that\nD. whether\n()9. The reason\nhe has to go is\nhis mother is ill in bed.\nA. why; why\nB. why; because C. why; that\nD. that; because\nas\nA)10. The fact is\nwe don't know the person at all.\nA. that\nB. where\nC. what\nD. /\nas\nD11. We all wondered\nTom broke up with his girlfriend.\nA. that\nB. what\nC. who\nD. why\nng\nwe'll go camping tomorrow depends on the weather.\n(B)12.\nB. Whether\nC. That\nD. Where\nA. If\nut",
+ "confidence": 0.972,
+ "lines": [
+  {
+   "text": "夯实基础",
+   "score": 0.999
+  },
+  {
+   "text": "C)1.",
+   "score": 0.835
+  },
+  {
+   "text": "my father wants to achieve after he retires is to write a book.",
+   "score": 0.987
+  },
+  {
+   "text": "A. Which",
+   "score": 0.963
+  },
+  {
+   "text": "B. That",
+   "score": 0.945
+  },
+  {
+   "text": "C. What",
+   "score": 0.993
+  },
+  {
+   "text": "D. Those",
+   "score": 0.971
+  },
+  {
+   "text": "cle",
+   "score": 0.998
+  },
+  {
+   "text": "(()2. After hearing",
+   "score": 0.973
+  },
+  {
+   "text": "he said, I didn't want to help him.",
+   "score": 0.987
+  },
+  {
+   "text": "A. when",
+   "score": 0.998
+  },
+  {
+   "text": "B. which",
+   "score": 0.986
+  },
+  {
+   "text": "C. what",
+   "score": 0.995
+  },
+  {
+   "text": "D. that",
+   "score": 0.986
+  },
+  {
+   "text": "ted",
+   "score": 0.999
+  },
+  {
+   "text": "( B )3. Up to now, I haven't known",
+   "score": 0.947
+  },
+  {
+   "text": "that company will buy the machine",
+   "score": 1.0
+  },
+  {
+   "text": "BO",
+   "score": 0.797
+  },
+  {
+   "text": "or not.",
+   "score": 0.999
+  },
+  {
+   "text": "at.",
+   "score": 0.908
+  },
+  {
+   "text": "A. unless",
+   "score": 0.998
+  },
+  {
+   "text": "B. whether",
+   "score": 0.996
+  },
+  {
+   "text": "C. though",
+   "score": 0.999
+  },
+  {
+   "text": "D. why",
+   "score": 0.947
+  },
+  {
+   "text": "B)4. They received orders",
+   "score": 0.991
+  },
+  {
+   "text": "the work must be done right away.",
+   "score": 0.997
+  },
+  {
+   "text": "A. which",
+   "score": 0.988
+  },
+  {
+   "text": "B. that",
+   "score": 0.999
+  },
+  {
+   "text": "C./",
+   "score": 0.891
+  },
+  {
+   "text": "D. when",
+   "score": 0.999
+  },
+  {
+   "text": "you are coming to Beijing is the best news I have heard.",
+   "score": 0.983
+  },
+  {
+   "text": "be",
+   "score": 1.0
+  },
+  {
+   "text": "A. That",
+   "score": 0.981
+  },
+  {
+   "text": "B. What",
+   "score": 0.996
+  },
+  {
+   "text": "C. Which",
+   "score": 0.994
+  },
+  {
+   "text": "D. How",
+   "score": 0.918
+  },
+  {
+   "text": "() )6. The result is",
+   "score": 0.95
+  },
+  {
+   "text": "we have lots of good but not very happy employees.",
+   "score": 0.998
+  },
+  {
+   "text": "A. When",
+   "score": 0.987
+  },
+  {
+   "text": "B. why",
+   "score": 0.992
+  },
+  {
+   "text": "C. what",
+   "score": 0.971
+  },
+  {
+   "text": "D. that",
+   "score": 0.978
+  },
+  {
+   "text": "()7. The reason why I didn't attend the lecture was simply",
+   "score": 0.991
+  },
+  {
+   "text": "I got a bad cold",
+   "score": 0.957
+  },
+  {
+   "text": "ite",
+   "score": 0.999
+  },
+  {
+   "text": "that day.",
+   "score": 1.0
+  },
+  {
+   "text": "A. because",
+   "score": 0.994
+  },
+  {
+   "text": "B.as",
+   "score": 0.997
+  },
+  {
+   "text": "C. that",
+   "score": 0.996
+  },
+  {
+   "text": "D. for",
+   "score": 0.996
+  },
+  {
+   "text": "ter",
+   "score": 0.992
+  },
+  {
+   "text": "()8. One of them held the view",
+   "score": 0.979
+  },
+  {
+   "text": "the book said was right.",
+   "score": 1.0
+  },
+  {
+   "text": "A. what that",
+   "score": 0.963
+  },
+  {
+   "text": "B. that what",
+   "score": 0.95
+  },
+  {
+   "text": "C. that",
+   "score": 0.99
+  },
+  {
+   "text": "D. whether",
+   "score": 0.999
+  },
+  {
+   "text": "()9. The reason",
+   "score": 0.966
+  },
+  {
+   "text": "he has to go is",
+   "score": 1.0
+  },
+  {
+   "text": "his mother is ill in bed.",
+   "score": 0.994
+  },
+  {
+   "text": "A. why; why",
+   "score": 0.983
+  },
+  {
+   "text": "B. why; because C. why; that",
+   "score": 0.969
+  },
+  {
+   "text": "D. that; because",
+   "score": 0.968
+  },
+  {
+   "text": "as",
+   "score": 0.738
+  },
+  {
+   "text": "A)10. The fact is",
+   "score": 0.979
+  },
+  {
+   "text": "we don't know the person at all.",
+   "score": 0.999
+  },
+  {
+   "text": "A. that",
+   "score": 0.998
+  },
+  {
+   "text": "B. where",
+   "score": 0.978
+  },
+  {
+   "text": "C. what",
+   "score": 0.999
+  },
+  {
+   "text": "D. /",
+   "score": 0.774
+  },
+  {
+   "text": "as",
+   "score": 0.911
+  },
+  {
+   "text": "D11. We all wondered",
+   "score": 0.96
+  },
+  {
+   "text": "Tom broke up with his girlfriend.",
+   "score": 1.0
+  },
+  {
+   "text": "A. that",
+   "score": 0.97
+  },
+  {
+   "text": "B. what",
+   "score": 0.988
+  },
+  {
+   "text": "C. who",
+   "score": 0.998
+  },
+  {
+   "text": "D. why",
+   "score": 0.947
+  },
+  {
+   "text": "ng",
+   "score": 0.995
+  },
+  {
+   "text": "we'll go camping tomorrow depends on the weather.",
+   "score": 0.997
+  },
+  {
+   "text": "(B)12.",
+   "score": 0.972
+  },
+  {
+   "text": "B. Whether",
+   "score": 0.986
+  },
+  {
+   "text": "C. That",
+   "score": 0.988
+  },
+  {
+   "text": "D. Where",
+   "score": 0.994
+  },
+  {
+   "text": "A. If",
+   "score": 0.97
+  },
+  {
+   "text": "ut",
+   "score": 0.981
+  }
+ ],
+ "error": null
+}

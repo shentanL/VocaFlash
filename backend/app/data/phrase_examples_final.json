@@ -1,0 +1,6830 @@
+{
+ "It takes sb some time to do sth": [
+  {
+   "en": "It took me two hours to finish my math homework.",
+   "cn": "我花了两个小时才完成数学作业。"
+  },
+  {
+   "en": "It takes her twenty minutes to walk to the office.",
+   "cn": "她步行去办公室要花二十分钟。"
+  },
+  {
+   "en": "It took the chef three days to prepare the wedding banquet.",
+   "cn": "这位厨师花了三天时间准备婚宴。"
+  }
+ ],
+ "all the time": [
+  {
+   "en": "We can't be together all the time.",
+   "cn": "我们不能一直在一起。"
+  },
+  {
+   "en": "He sings flat all the time.",
+   "cn": "他总是唱低了音。"
+  },
+  {
+   "en": "She leaves the lights on all the time.",
+   "cn": "她总是让灯亮着。"
+  }
+ ],
+ "at the same time": [
+  {
+   "en": "At the same time she felt a prick on her neck.",
+   "cn": "同时她感到脖子上一阵刺痛。"
+  },
+  {
+   "en": "\"We're all talking at the same time.\"—\"Yeah. Sorry.\"",
+   "cn": "“我们都在同时说话。”—“呃，对不起。”"
+  },
+  {
+   "en": "She looked so beautiful, and at the same time so remote.",
+   "cn": "她看上去如此漂亮，但同时又那么孤傲。"
+  }
+ ],
+ "by the time": [
+  {
+   "en": "By the time he died, he was a millionaire.",
+   "cn": "到他去世的时候，他已是一位百万富翁。"
+  },
+  {
+   "en": "By the time we arrived the meeting was over.",
+   "cn": "我们到达时，会议已经结束了。"
+  },
+  {
+   "en": "By the time you get there the meeting will be over.",
+   "cn": "等你到了那里的时候，会议就该结束了。"
+  }
+ ],
+ "for a long time": [
+  {
+   "en": "They have been missing for a long time now.",
+   "cn": "到现在他们已经失踪很长时间了。"
+  },
+  {
+   "en": "We have known each other socially for a long time.",
+   "cn": "我们在社交场合相识有很长时间了。"
+  },
+  {
+   "en": "Ed Roberts had been a school janitor for a long time.",
+   "cn": "埃德·罗伯茨做学校的看门人已很久了。"
+  }
+ ],
+ "for the first time": [
+  {
+   "en": "Streams had run dry for the first time in memory.",
+   "cn": "溪流在记忆中第一次干涸了。"
+  },
+  {
+   "en": "In the distance we spied the Pacific for the first time.",
+   "cn": "在远处，我们突然第一次看到了太平洋。"
+  },
+  {
+   "en": "I sampled the delights of Greek cooking for the first time.",
+   "cn": "我第一次品尝到希腊烹饪的美味。"
+  }
+ ],
+ "for the last time": [
+  {
+   "en": "He died in 1641, soon after returning to his hometown for the last time.",
+   "cn": "1641年，在最后一次回到家乡后不久，他就去世了。"
+  },
+  {
+   "en": "For the last time his dogs admired Hook, and devotedly they did his bidding.",
+   "cn": "他的狗最后一次敬畏胡克，忠实地执行他的命令。"
+  },
+  {
+   "en": "The theater audience said goodbye as Bradford locked the doors for the last time.",
+   "cn": "在布拉德福德最后一次锁门时，剧院的观众们向他说了再见。"
+  }
+ ],
+ "for the time being": [
+  {
+   "en": "You can leave your suitcase here for the time being.",
+   "cn": "你可以暂时把衣箱留在这儿。"
+  },
+  {
+   "en": "We've had to put our plans on ice for the time being.",
+   "cn": "我们不得不把计划暂时搁置。"
+  },
+  {
+   "en": "For the time being it's business as usual for consumers.",
+   "cn": "对于消费者来说暂时一切照常。"
+  }
+ ],
+ "from time to time": [
+  {
+   "en": "From time to time he passed on confidential information to him.",
+   "cn": "他不时地传送机密情报给他。"
+  },
+  {
+   "en": "Her daughters visited him from time to time when he was bedridden.",
+   "cn": "他卧床不起时她的女儿们不时地来探望他。"
+  },
+  {
+   "en": "The baby cries from time to time.",
+   "cn": "这个宝宝时不时地哭。"
+  }
+ ],
+ "have a good time": [
+  {
+   "en": "Did everyone have a good time?",
+   "cn": "大家都玩得开心吗？"
+  },
+  {
+   "en": "Did you have a good time in Spain?",
+   "cn": "你在西班牙过得愉快吗？"
+  },
+  {
+   "en": "Did you have a good time in London?",
+   "cn": "你在伦敦过得愉快吗？"
+  }
+ ],
+ "in time": [
+  {
+   "en": "I hope we get there in time.",
+   "cn": "我希望我们及时到达那里。"
+  },
+  {
+   "en": "It's impossible to get there in time.",
+   "cn": "不可能及时到达那里。"
+  },
+  {
+   "en": "Do you know your check-in time?",
+   "cn": "你知道办理登机手续的时间吗？"
+  }
+ ],
+ "on time": [
+  {
+   "en": "You're bang on time, as usual.",
+   "cn": "你像往常一样，非常准时。"
+  },
+  {
+   "en": "Don't worry, she'll be on time.",
+   "cn": "别担心，她会准时的。"
+  },
+  {
+   "en": "The bus came right on time.",
+   "cn": "公共汽车正好准时到达。"
+  }
+ ],
+ "once upon a time": [
+  {
+   "en": "Once upon a time there was a princess...",
+   "cn": "从前有一位公主…"
+  },
+  {
+   "en": "Once upon a time there was a beautiful princess.",
+   "cn": "从前，有一位美丽的公主。"
+  },
+  {
+   "en": "Traditional stories make use of formulaic expressions like 'Once upon a time...'.",
+   "cn": "传统故事采用“从前…”一类的套语。"
+  }
+ ],
+ "spend time (in) doing sth": [
+  {
+   "en": "My sister spends two hours practicing the piano every evening.",
+   "cn": "我妹妹每天晚上花两个小时练钢琴。"
+  },
+  {
+   "en": "He spent the whole afternoon fixing his broken bicycle.",
+   "cn": "他花了整个下午修理他那辆坏了的自行车。"
+  },
+  {
+   "en": "We spent a lovely weekend hiking in the mountains.",
+   "cn": "我们花了一个愉快的周末在山里徒步。"
+  }
+ ],
+ "spend time in doing": [
+  {
+   "en": "One day, I know that we shouldn't spend time in doing the unmeaningful things, but should enjoy our real life.",
+   "cn": "有一天，我突然明白了，我们不应该花时间去想这种没有意义的事情，我们应该享受我们真实的生活。"
+  },
+  {
+   "en": "In fact, I highly recommend if you get involved in using WEKA on your server, you spend some time doing that, since working with data in this way is tedious.",
+   "cn": "实际上，我强烈建议如果打算在服务器上使用WEKA，那么就不要怕花时间，因为以这种方式处理数据是很繁琐的。"
+  }
+ ],
+ "spend time on": [
+  {
+   "en": "I think he should spend time on more meaningful things, such as exercising or reading.",
+   "cn": "我认为他应该把时间花在更有意义的事情上，比如锻炼或阅读。"
+  },
+  {
+   "en": "You should spend time on basic training, not on those flourishes.",
+   "cn": "要练好基本功， 别尽学花架子。"
+  },
+  {
+   "en": "Don't spend time on market research.",
+   "cn": "不要在市场调上研花过多时间。"
+  }
+ ],
+ "take one's time": [
+  {
+   "en": "An inherited million allows one to get a good education, take one's time in finding a job, and to realize your goals.",
+   "cn": "继承100万可以帮助一个人获得良好的教育，安心找到工作，实现理想。"
+  },
+  {
+   "en": "Take time to privately relax, meditate, or pray. Great peace comes through purposely focusing on quieting one's being without worrying about distractions of the world.",
+   "cn": "花时间私下里放松、冥思或祈祷。大量的平和(心情)源自于有意地集中精力地让一个人静下来而不担心世界的干扰。"
+  },
+  {
+   "en": "Is it not beneficial to take the time to laugh at oneself and one's own predicaments?",
+   "cn": "花时间对你自己和你所处的困境大笑难道没有益处吗？"
+  }
+ ],
+ "waste time doing": [
+  {
+   "en": "Don't waste time doing...",
+   "cn": "不要浪费时间做……。"
+  },
+  {
+   "en": "We don't waste time doing 3-d models and design work for products that will never exist.",
+   "cn": "我们不会浪费时间做3d模型或设计与生产永不会存在的产品。"
+  },
+  {
+   "en": "Life is too short and too wonderful to waste time doing things you really don't want to be doing.",
+   "cn": "生命过于短暂，却又绚丽多彩，我们浪费不起时间去做那些我们并不是真正想做的事情！"
+  }
+ ],
+ "work full-time": [
+  {
+   "en": "Yes, I work full-time.",
+   "cn": "是的，我做全职工作。"
+  },
+  {
+   "en": "I can work full time at my uncle's restaurant if I want to. The money is pretty good.",
+   "cn": "如果我愿意，我可以在我叔叔的餐厅做全职工作。薪水是相当不错的。"
+  },
+  {
+   "en": "I'm having my carpenters work full time, but some important building materials are being delayed at the customs.",
+   "cn": "我让我的木匠全职工作，但是一些重要的建筑材料滞留在海关了。"
+  }
+ ],
+ "work part-time": [
+  {
+   "en": "I want to work part-time.",
+   "cn": "我想做兼职。"
+  },
+  {
+   "en": "You may have to work part-time, in a badly paid job.",
+   "cn": "你也许不得不做兼职，干报酬低的工作。"
+  },
+  {
+   "en": "I work part-time, so I have quite a lot of free time.",
+   "cn": "我做兼职工作，所以我有很多空闲时间。"
+  }
+ ],
+ "make a choice": [
+  {
+   "en": "How then does the employer make a choice?",
+   "cn": "那么雇主如何做出选择呢？"
+  },
+  {
+   "en": "The students studying abroad had to make a choice whether to return or to stay.",
+   "cn": "出国留学的学生不得不做出选择，是回国还是留在国外。"
+  },
+  {
+   "en": "Quit thinking that you have to make the right decision; instead, make a choice and dont look back.",
+   "cn": "不要再认为你必须做出正确的决定；相反，做出决定之后不要回头。"
+  }
+ ],
+ "make a decision": [
+  {
+   "en": "We can't make a decision based on hearsay and guesswork.",
+   "cn": "我们不能根据传言和猜测作决定。"
+  },
+  {
+   "en": "Check out the lie of the land before you make a decision.",
+   "cn": "要摸清情况后再作决定。"
+  },
+  {
+   "en": "I've asked to see all the facts and figures before I make a decision.",
+   "cn": "我已要求在看到所有的确切信息后再作决定。"
+  }
+ ],
+ "make a difference": [
+  {
+   "en": "Sometimes small things can make a difference.",
+   "cn": "有时，小事也能带来改变。"
+  },
+  {
+   "en": "Can I really make a difference to our planet?",
+   "cn": "我真的能对地球产生影响吗？"
+  },
+  {
+   "en": "Support could make a difference.",
+   "cn": "支持可以带来改变。"
+  }
+ ],
+ "make a guess at": [
+  {
+   "en": "Can you make a guess at her occupation?",
+   "cn": "你能猜出她的职业吗？"
+  },
+  {
+   "en": "Birth dates for Cedrella and Septimus are unknown, but we can make a guess at Cedrella's birth dates.",
+   "cn": "我们不知道瑟德瑞拉和西帕提姆斯的出生年月日，但我们可以对于瑟德瑞拉的出生时间做一大致猜测。"
+  },
+  {
+   "en": "Using what you know of word stems and word formations, you can make a guess at the meaning of a new word.",
+   "cn": "运用你对词干和构词法的认识，你可以猜一下生词的含义。"
+  }
+ ],
+ "make a living": [
+  {
+   "en": "It's not a very secure way to make a living.",
+   "cn": "以此谋生终非长久之计。"
+  },
+  {
+   "en": "Many farmers have to depend on subsidies to make a living wage.",
+   "cn": "许多农民不得不依靠补助来维持基本的生活需要。"
+  },
+  {
+   "en": "If I can't make a living at painting, at least I can teach someone else to paint.",
+   "cn": "如果我不能以画画谋生的话，至少我能教别人画画。"
+  }
+ ],
+ "make a mistake": [
+  {
+   "en": "It's easy to make a mistake.",
+   "cn": "犯错误很容易。"
+  },
+  {
+   "en": "I'd always played a defensive game, waiting for my opponent to make a mistake.",
+   "cn": "我总是打防守战，等着对手出错。"
+  },
+  {
+   "en": "Someone will make a mistake for certain and take the wrong ones.",
+   "cn": "肯定会有人犯错，拿错东西。"
+  }
+ ],
+ "make a plan": [
+  {
+   "en": "More often than not, it is easier to make a plan than to carry out a plan.",
+   "cn": "通常情况下，制定计划比执行计划更容易。"
+  },
+  {
+   "en": "You can make a plan in the evening and give as much detail as possible about what you will do the next day.",
+   "cn": "你可以在晚上定计划，尽可能详细的为你第二天的要做的事情做一个概要。"
+  },
+  {
+   "en": "All they require is that you make a conscious choice to make yourself indispensable, make a plan, and put that plan into action.",
+   "cn": "它们要求的全部内容就是你做出一个有意识的选择，让自己成为不可或缺的人，制定计划并将其付诸行动。"
+  }
+ ],
+ "make a profit": [
+  {
+   "en": "More than half of all British scientific research is now published under open access terms: either freely available from the moment of publication, or paywalled for a year or more so that the publishers can make a profit before being placed on general release.",
+   "cn": "现在，英国半数以上的科研成果都是以开放获取的条款发表的：要么从发表之日起便可免费获取，要么付费一年或更长时间（之后才可免费获取），以便出版机构可以在研究公开发布之前盈利。"
+  },
+  {
+   "en": "If we don't make a profit, my job is on the line.",
+   "cn": "我们要是赚不了钱，我就有失业的危险。"
+  },
+  {
+   "en": "This year the airline will be hard-pressed to make a profit.",
+   "cn": "今年航空公司将很难盈利。"
+  }
+ ],
+ "make a promise": [
+  {
+   "en": "If you make a promise, you should keep it.",
+   "cn": "如果你许下一个诺言，你就应该遵守它。"
+  },
+  {
+   "en": "When we make a promise to others, we should keep it.",
+   "cn": "当我们向他人做出承诺时，我们应该信守诺言。"
+  },
+  {
+   "en": "It's also popular to make a promise in the New Year.",
+   "cn": "也很流行在新年里许下承诺。"
+  }
+ ],
+ "make a request": [
+  {
+   "en": "Make a request to a document using a Web browser.",
+   "cn": "使用Web浏览器请求文档。"
+  },
+  {
+   "en": "The best way to prove this is to make a request to the Web service.",
+   "cn": "检验它的最佳方法是向Web服务发出请求。"
+  },
+  {
+   "en": "When users need a block of memory, they make a request for a given size.",
+   "cn": "当用户需要一块内存时，就请求给自己分配一定大小的内存。"
+  }
+ ],
+ "make a speech": [
+  {
+   "en": "I trembled at the thought of having to make a speech.",
+   "cn": "我一想到得发表演讲心里就发怵。"
+  },
+  {
+   "en": "I didn't know I'd have to make a speech—I just had to wing it.",
+   "cn": "我不知道还得讲话，只好想到什么就说点什么。"
+  },
+  {
+   "en": "I am going to make a speech in public.",
+   "cn": "我要在公众面前发表演讲。"
+  }
+ ],
+ "make a suggestion": [
+  {
+   "en": "Ahem, can I make a suggestion?",
+   "cn": "呃哼，我可以提个建议吗？"
+  },
+  {
+   "en": "Might I make a suggestion?",
+   "cn": "我可以提个建议么？"
+  },
+  {
+   "en": "Can I make a suggestion ?",
+   "cn": "我提个建议好吗？"
+  }
+ ],
+ "make an appointment": [
+  {
+   "en": "He would make an appointment with him to straighten out a couple of things.",
+   "cn": "他想同他安排一次约会以理清几件事情。"
+  },
+  {
+   "en": "I guess I have to make an appointment to see you.",
+   "cn": "我想我必须跟你预约才能见到你。"
+  },
+  {
+   "en": "I'd like to make an appointment for next Wednesday afternoon.",
+   "cn": "我想预约下星期三下午。"
+  }
+ ],
+ "make an attempt at doing sth.": [
+  {
+   "en": "The new intern made an attempt at fixing the printer before calling IT.",
+   "cn": "新来的实习生试着修打印机，之后才打电话给IT部门。"
+  },
+  {
+   "en": "She made an attempt at baking sourdough bread last weekend, but it didn't rise.",
+   "cn": "她上周末试着烤酸面包，但面团没发起来。"
+  },
+  {
+   "en": "The company made an attempt at entering the Asian market two years ago.",
+   "cn": "该公司两年前试图打入亚洲市场。"
+  }
+ ],
+ "make an effort": [
+  {
+   "en": "I make an effort to be on time when I meet my friends.",
+   "cn": "当我和朋友见面时，我会努力做到准时。"
+  },
+  {
+   "en": "France has promised to make an effort to rebuild Notre Dame Cathedral in Paris.",
+   "cn": "法国承诺努力重建巴黎圣母院。"
+  },
+  {
+   "en": "A great way to scrunch those numbers is to make an effort to save money wherever you can.",
+   "cn": "缩减这些数字的好方法，就是尽可能在所有能省钱的地方省下开支。"
+  }
+ ],
+ "make for": [
+  {
+   "en": "I make for the woods!",
+   "cn": "我往树林跑去！"
+  },
+  {
+   "en": "The higher the score is, the more money they make for the charity.",
+   "cn": "分数越高，他们为慈善事业赚的钱就越多。"
+  },
+  {
+   "en": "It is saying that economic development should make for a cleaner world?",
+   "cn": "这难道是在说经济发展理应造就一个更洁净的世界吗？"
+  }
+ ],
+ "make friends with": [
+  {
+   "en": "Make friends with his students.",
+   "cn": "与他的学生交朋友。"
+  },
+  {
+   "en": "I want to make friends with you.",
+   "cn": "我想和你交个朋友。"
+  },
+  {
+   "en": "We'd love to make friends with you.",
+   "cn": "我们很乐意和你成为朋友。"
+  }
+ ],
+ "make full use of": [
+  {
+   "en": "Let's make full use of what comes.",
+   "cn": "让我们充分利用得来的一切。"
+  },
+  {
+   "en": "How can you make full use of them?",
+   "cn": "你怎样才能充分利用它们？"
+  },
+  {
+   "en": "Burberry is working with a partner to make full use of leather materials to reduce waste.",
+   "cn": "博柏利正在与一家合作伙伴合作，充分利用皮革材料来减少浪费。"
+  }
+ ],
+ "make good use of": [
+  {
+   "en": "We must make good use of the available space.",
+   "cn": "我们必须充分利用现有空间。"
+  },
+  {
+   "en": "Can you make good use of your time?",
+   "cn": "你能充分利用你的时间吗？"
+  },
+  {
+   "en": "If you have a planner for school, make good use of it to record what you need to do.",
+   "cn": "如果你有一个学校记事簿，要充分利用它来记录你需要做什么。"
+  }
+ ],
+ "make it + adj + to do sth": [
+  {
+   "en": "The new app makes it easy to track daily expenses.",
+   "cn": "这款新应用使追踪日常开支变得很容易。"
+  },
+  {
+   "en": "Regular exercise makes it possible to sleep better at night.",
+   "cn": "规律锻炼使晚上睡得更好成为可能。"
+  },
+  {
+   "en": "Her clear instructions made it simple to assemble the bookshelf.",
+   "cn": "她清晰的说明使组装书架变得很简单。"
+  }
+ ],
+ "make money": [
+  {
+   "en": "The fact is, they're there to make money.",
+   "cn": "真实的情况是，他们去那儿是为了赚钱。"
+  },
+  {
+   "en": "I think every business's goal is to make money.",
+   "cn": "我想每笔生意的目的都是赚钱。"
+  },
+  {
+   "en": "If you want to make money, you've got to think money.",
+   "cn": "你要想赚钱，就得一门心思琢磨钱。"
+  }
+ ],
+ "make one's way to": [
+  {
+   "en": "What started as a benign \"fun\" way to socialize, grew into a professional way to maintain one's network and make new connections, the report notes.",
+   "cn": "社交网络最初只是为了好玩儿，但后来成为维系个人关系网和结交朋友的专业途径。"
+  },
+  {
+   "en": "This kind of thinking, he found, is not the way to make one's self popular with other birds.",
+   "cn": "他发现，像他这样的想法，在同类中是吃不开的。"
+  }
+ ],
+ "make out": [
+  {
+   "en": "I can't make out what she wants.",
+   "cn": "我不明白她想要什么。"
+  },
+  {
+   "en": "She's not as rich as people make out.",
+   "cn": "她并不像人们说的那样富有。"
+  },
+  {
+   "en": "I couldn't make out what she was saying.",
+   "cn": "我听不清她在说什么。"
+  }
+ ],
+ "make peace with": [
+  {
+   "en": "Then they find a way to make peace with each other.",
+   "cn": "然后他们找到了与对方和解的方法。"
+  },
+  {
+   "en": "This attitude will help you make peace with yourself.",
+   "cn": "这种态度能使你更加平和地认识自己。"
+  },
+  {
+   "en": "But how far Arab states will be willing to go now to make peace with Israel is unclear.",
+   "cn": "但是阿拉伯国家将愿意同以色列和平相处多久，目前任然还不清楚。"
+  }
+ ],
+ "make progress": [
+  {
+   "en": "Provided you are modest, you'll surely make progress.",
+   "cn": "只要虚心，就会进步。"
+  },
+  {
+   "en": "The medical community continues to make progress in the fight against cancer.",
+   "cn": "医学界继续在抗癌斗争中取得进步。"
+  },
+  {
+   "en": "Who helped Bob to make progress in math?",
+   "cn": "谁帮助鲍勃在数学方面取得进步？"
+  }
+ ],
+ "make room for": [
+  {
+   "en": "We squashed up to make room for Sue.",
+   "cn": "我们挤了挤，给休让了个地方。"
+  },
+  {
+   "en": "Mr. Nolan, working from a script he wrote with his brother Jonathan Nolan, does make room for romance and tears and even an occasional joke.",
+   "cn": "诺兰先生和他的兄弟乔纳森·诺兰合写了一个剧本，也为浪漫和眼泪甚至是偶尔的玩笑留下空间。"
+  },
+  {
+   "en": "The traditional view of such moments is that they constitute a charming but irrelevant byproduct of youth something to be pushed aside to make room for more important qualities, like perseverance, obligation, and practicality.",
+   "cn": "传统的观点认为，这类时刻是青春期的一个迷人但无关紧要的副产品，可以被放到一边，为更重要的比如毅力、责任感和务实等品质腾出空间。"
+  }
+ ],
+ "make sb do sth": [
+  {
+   "en": "The teacher made the noisy students stay after class.",
+   "cn": "老师让那些吵闹的学生课后留了下来。"
+  },
+  {
+   "en": "Her funny story made everyone laugh out loud.",
+   "cn": "她讲的有趣故事让大家哈哈大笑。"
+  },
+  {
+   "en": "The boss made him work overtime again last Friday.",
+   "cn": "老板上周五又让他加班了。"
+  }
+ ],
+ "make sense": [
+  {
+   "en": "To make sense, these figures should not be looked at in isolation.",
+   "cn": "这些数据不应孤立起来看，否则就没有意义。"
+  },
+  {
+   "en": "On the face of it that seems to make sense. But the figures don't add up.",
+   "cn": "乍一看，那好像讲得通。但是数字对不上。"
+  },
+  {
+   "en": "This sentence doesn't make sense.",
+   "cn": "这个句子不通。"
+  }
+ ],
+ "make sure": [
+  {
+   "en": "Make sure the wires don't touch.",
+   "cn": "一定不要让金属线搭在一起。"
+  },
+  {
+   "en": "Make sure that you are not underinsured.",
+   "cn": "确保你的保险是足额的。"
+  },
+  {
+   "en": "Make sure that you defrost it completely.",
+   "cn": "确保将其彻底除霜。"
+  }
+ ],
+ "make the best of": [
+  {
+   "en": "They just make the best of everything.",
+   "cn": "他们只是充分利用一切事物。"
+  },
+  {
+   "en": "The store also has second-hand books and CDs to make the best of the used things.",
+   "cn": "这家商店还有二手书和二手光盘，以充分利用这些二手物品。"
+  },
+  {
+   "en": "The store also has second-hand books and CDs/DVDs with the ideas to make the best of the used things.",
+   "cn": "出于充分利用旧物的想法，这家商店也有二手书和二手 CD、DVD。"
+  }
+ ],
+ "make the most of": [
+  {
+   "en": "Those negative emotions mount into heightened anxiety, impacting their ability to make the most of their personal life.",
+   "cn": "这些负面情绪不断累积并演变为严重的焦虑，进而影响他们享受个人生活的能力。"
+  },
+  {
+   "en": "To make the most of the partnership, Sherman says, \"we reviewed my responsibilities as a mentee, and my expectations and goals.\"",
+   "cn": "为了充分发挥伙伴关系的作用，谢尔曼称：“我们回顾了我作为学员的责任，以及我的预期和目标。”"
+  },
+  {
+   "en": "Happiness is the ability to make the most of what you have.",
+   "cn": "幸福就是充分享用你所拥有的一切的能力。"
+  }
+ ],
+ "make up": [
+  {
+   "en": "Why don't you two kiss and make up ?",
+   "cn": "你们两个干吗不和好算了？"
+  },
+  {
+   "en": "Muslims make up 55% of the population.",
+   "cn": "穆斯林占人口的55%。"
+  },
+  {
+   "en": "Everyone gets a chance to make up tests.",
+   "cn": "每个人都有一次补考的机会。"
+  }
+ ],
+ "make up for": [
+  {
+   "en": "She tried to make up for her shabby treatment of him.",
+   "cn": "她先前待他不好，这时候想弥补一下。"
+  },
+  {
+   "en": "After all the delays, we were anxious to make up for lost time.",
+   "cn": "耽搁了这么久，我们急着想弥补失去的时间。"
+  },
+  {
+   "en": "Mrs. Hardie hurried to make up for her tactlessness by asking her guest about his holiday.",
+   "cn": "哈迪太太赶紧问她的客人假期过得如何，以弥补此前不得体的言行。"
+  }
+ ],
+ "make up one's mind": [
+  {
+   "en": "Irresolution means reluctance or an inability to make up one's mind.",
+   "cn": "优柔寡断指犹豫不决，举棋不定不愿或不能决定。"
+  },
+  {
+   "en": "Look upon this story as a means of limbering up one's senses, one's attitude and one's mind to make them pliable and receptive.",
+   "cn": "这个故事可以让人的知觉、态度和心智变得柔韧、灵活和敏感，更容易接受新的事物。"
+  }
+ ],
+ "make use of": [
+  {
+   "en": "Skilled readers make use of context and prediction.",
+   "cn": "阅读能力强的人会利用上下文及推测来理解文意。"
+  },
+  {
+   "en": "Parents must make use of their natural ability to empathize.",
+   "cn": "父母一定要利用他们天生体恤别人的能力。"
+  },
+  {
+   "en": "Traditional stories make use of formulaic expressions like 'Once upon a time...'.",
+   "cn": "传统故事采用“从前…”一类的套语。"
+  }
+ ],
+ "make way for": [
+  {
+   "en": "He stood down to make way for someone younger.",
+   "cn": "他退下来好为年轻人让路。"
+  },
+  {
+   "en": "He said he was prepared to make way for younger people in the party.",
+   "cn": "他说他准备让位于党内的年轻人。"
+  },
+  {
+   "en": "Did I see him make way for a squirrel or were my eyes playing tricks on me?",
+   "cn": "是我看见他给松鼠让路，还是我看错了？"
+  }
+ ],
+ "get a chance": [
+  {
+   "en": "It's so cold the snow doesn't get a chance to thaw.",
+   "cn": "天气太冷了，积雪都没机会融化。"
+  },
+  {
+   "en": "Does a boy get a chance to paint a fence every day?",
+   "cn": "男孩每天都有机会刷栅栏吗？"
+  },
+  {
+   "en": "If you get a chance to see the show, do go – it's brilliant.",
+   "cn": "如果你有机会去看那场演出,一定要去–它太棒了。"
+  }
+ ],
+ "get along": [
+  {
+   "en": "We get along just fine together.",
+   "cn": "我们相处得很融洽。"
+  },
+  {
+   "en": "It's impossible to get along with him.",
+   "cn": "不可能跟他和睦相处。"
+  },
+  {
+   "en": "I just can't get along without a secretary.",
+   "cn": "没有秘书我简直寸步难行。"
+  }
+ ],
+ "get away": [
+  {
+   "en": "They managed to get away from the coast undetected.",
+   "cn": "他们设法了离开海岸，并未被人发现。"
+  },
+  {
+   "en": "He is too busy to get away.",
+   "cn": "他忙得没有时间外出度假。"
+  },
+  {
+   "en": "Don't let 'em get away.",
+   "cn": "别让他们跑掉。"
+  }
+ ],
+ "get down": [
+  {
+   "en": "She yelled at the child to get down from the wall.",
+   "cn": "她喊着让小孩从墙上下来。"
+  },
+  {
+   "en": "I like to get down to work by 9.",
+   "cn": "我喜欢在9点之前开始工作。"
+  },
+  {
+   "en": "Let's get down to business.",
+   "cn": "咱们开始干正事吧。"
+  }
+ ],
+ "get down to doing sth": [
+  {
+   "en": "After the coffee break, the team got down to reviewing the budget cuts.",
+   "cn": "喝完咖啡休息后，团队开始认真审查预算削减方案。"
+  },
+  {
+   "en": "She finally got down to writing her thesis after weeks of procrastination.",
+   "cn": "拖延了几周之后，她终于开始认真写论文了。"
+  },
+  {
+   "en": "Let's get down to planning the wedding before the venue is booked.",
+   "cn": "趁场地还没被订走，我们赶紧认真筹划婚礼吧。"
+  }
+ ],
+ "get full marks": [
+  {
+   "en": "I get full marks in this exam.",
+   "cn": "这次考试我得了满分。"
+  },
+  {
+   "en": "It is to be hoped that she will get full marks in English.",
+   "cn": "希望她会在英语考试中得到满分。"
+  },
+  {
+   "en": "It is to be hoped that she will get full marks 7 in English.",
+   "cn": "希望她会在英语考试中得到满分。"
+  }
+ ],
+ "get in the way of": [
+  {
+   "en": "Sometimes these can get in the way of their schoolwork, and parents might worry about their success at school.",
+   "cn": "有时，这些事情会妨碍他们的学业，父母可能会担心他们在学校的成绩。"
+  },
+  {
+   "en": "He wouldn't allow emotions to get in the way of him doing his job.",
+   "cn": "他不会让情绪妨碍自己的工作。"
+  },
+  {
+   "en": "It may get in the way of enhancing one's social status.",
+   "cn": "它可能会妨碍一个人提高社会地位。"
+  }
+ ],
+ "get in touch with": [
+  {
+   "en": "I'm definitely going to get in touch with these people.",
+   "cn": "我一定要联系上这些人。"
+  },
+  {
+   "en": "Maybe someone could get in touch with her.",
+   "cn": "也许有人能联系上她。"
+  },
+  {
+   "en": "I will get in touch with my lawyer about this.",
+   "cn": "我会就此与我的律师联系。"
+  }
+ ],
+ "get into the habit of": [
+  {
+   "en": "My father wants me to get into the habit of doing my homework as soon as I get home.",
+   "cn": "我父亲希望我养成一回家就做作业的习惯。"
+  },
+  {
+   "en": "Get into the habit of telling the truth, and you will find it really hard to tell a lie.",
+   "cn": "养成说真话的习惯，你就会发现说谎真的很难。"
+  },
+  {
+   "en": "Get into the habit of early rising, and you will not want to lie in bed like a lazy bone.",
+   "cn": "养成早起的习惯，你就不会想要像懒汉一样躺在床上了。"
+  }
+ ],
+ "get into trouble": [
+  {
+   "en": "A body's bound to get into trouble with 'em, sure.",
+   "cn": "肯定会遇上麻烦的。"
+  },
+  {
+   "en": "This will keep water out of the tank and will be a reserve in case you get into trouble.",
+   "cn": "这样既能防止水进入油箱，还能作为储备物资，以备你遇到麻烦时使用。"
+  },
+  {
+   "en": "Where we get into trouble is when our self-worth is dependent upon whether we win someone's approval or not.",
+   "cn": "当我们的自我价值取决于我们是否赢得某人的认可时，我们就会陷入麻烦。"
+  }
+ ],
+ "get off": [
+  {
+   "en": "I told you. Get off the farm.",
+   "cn": "我告诉过你，离开农场。"
+  },
+  {
+   "en": "Just get off my back, will you!",
+   "cn": "请别烦我了好吗！"
+  },
+  {
+   "en": "I get off at the next station.",
+   "cn": "我在下一站下车。"
+  }
+ ],
+ "get on": [
+  {
+   "en": "Can we just get on with it, huh?",
+   "cn": "我们能继续干下去吗，啊？"
+  },
+  {
+   "en": "Where do we get on the bus?",
+   "cn": "我们在哪儿上公共汽车？"
+  },
+  {
+   "en": "How did you get on at the interview?",
+   "cn": "你面试的情况怎么样？"
+  }
+ ],
+ "get on well with": [
+  {
+   "en": "They can't get on well with their classmates, while others may worry about their exams.",
+   "cn": "他们不能和同学好好相处，而其他人可能担心自己的考试。"
+  },
+  {
+   "en": "Although I get on well with my colleagues, if you hang around together all the time you just end up talking shop.",
+   "cn": "尽管我和同事们相处得很融洽，但如果老呆在一起最后往往就谈论工作了。"
+  },
+  {
+   "en": "I can't get on well with my family.",
+   "cn": "我和家人相处不好。"
+  }
+ ],
+ "get out of the habit of": [
+  {
+   "en": "I can't get out of the habit of waking at six in the morning.",
+   "cn": "我早上六点钟醒的习惯改不了。"
+  },
+  {
+   "en": "It's true that your father will find it extremely difficult to get out of the habit of smoking, but he should try his best for health's sake.",
+   "cn": "确实，要你父亲改掉吸烟的习惯很难，但是为了健康，他应该尽力戒除。"
+  },
+  {
+   "en": "How can I get out of the habit of smoking?",
+   "cn": "我如何才能戒掉抽烟的习惯呢？"
+  }
+ ],
+ "get over": [
+  {
+   "en": "He'll get over it—young people are amazingly resilient.",
+   "cn": "他会克服这些的—年轻人的适应力惊人。"
+  },
+  {
+   "en": "She can't get over her shyness.",
+   "cn": "她无法克服羞怯心理。"
+  },
+  {
+   "en": "I can't get over how rude she was.",
+   "cn": "她这么粗鲁真使我感到惊讶。"
+  }
+ ],
+ "get ready for": [
+  {
+   "en": "They get ready for a larger conflict.",
+   "cn": "他们为更大的冲突做好准备。"
+  },
+  {
+   "en": "It took her a long time to get ready for church.",
+   "cn": "她花了很长时间才准备好去教堂。"
+  },
+  {
+   "en": "He would get up and get ready for work, eat, and punch in at 6 p.m.",
+   "cn": "他通常起床、准备上班、吃饭，然后在下午6:00打卡上班。"
+  }
+ ],
+ "get rid of": [
+  {
+   "en": "I began to suspect (that) they were trying to get rid of me.",
+   "cn": "我开始觉察出，他们试图摆脱掉我。"
+  },
+  {
+   "en": "I can't get rid of this headache.",
+   "cn": "我这头疼老也不好。"
+  },
+  {
+   "en": "There is a manual pump to get rid of the water.",
+   "cn": "有一台手动水泵用来排水。"
+  }
+ ],
+ "get sb to do sth": [
+  {
+   "en": "The teacher got the noisy students to settle down before the exam.",
+   "cn": "老师让吵闹的学生们在考试前安静下来。"
+  },
+  {
+   "en": "I finally got my brother to help me move the sofa upstairs.",
+   "cn": "我终于让弟弟帮我一起把沙发搬上了楼。"
+  },
+  {
+   "en": "Her speech got everyone in the room to rethink their spending habits.",
+   "cn": "她的演讲让房间里的每个人都重新思考自己的消费习惯。"
+  }
+ ],
+ "get sth done": [
+  {
+   "en": "I need to get my hair cut before the interview.",
+   "cn": "面试前我得去把头发剪了。"
+  },
+  {
+   "en": "She finally got her essay finished at midnight.",
+   "cn": "她终于在午夜把论文写完了。"
+  },
+  {
+   "en": "We should get the broken window fixed this week.",
+   "cn": "我们应该这周找人把破窗户修好。"
+  }
+ ],
+ "get the better of": [
+  {
+   "en": "She didn't allow her emotions to get the better of her.",
+   "cn": "她没有让情绪打败自己。"
+  },
+  {
+   "en": "No one can get the better of her in an argument.",
+   "cn": "辩论起来没人能辩过她。"
+  },
+  {
+   "en": "Because Mary was the stronger of the two she was beginning to get the better of Colin.",
+   "cn": "因为玛丽是这两个人中更为厉害的一个，她开始胜过科林了。"
+  }
+ ],
+ "get through": [
+  {
+   "en": "First I have to get through the exams.",
+   "cn": "首先我必须通过这些考试。"
+  },
+  {
+   "en": "Such a radical proposal would never get through Congress.",
+   "cn": "如此激进的提案永远不会在国会获得通过。"
+  },
+  {
+   "en": "Look, I can't get through to this number.",
+   "cn": "哎，我打不通这个号码。"
+  }
+ ],
+ "get to know": [
+  {
+   "en": "I'll leave you to get to know each other.",
+   "cn": "我让你们自己互相认识一下。"
+  },
+  {
+   "en": "You'll like her once you get to know her.",
+   "cn": "你一旦了解了她就会喜欢她的。"
+  },
+  {
+   "en": "She's very nice when you get to know her.",
+   "cn": "你了解她以后就会觉得她非常可爱。"
+  }
+ ],
+ "get to the point": [
+  {
+   "en": "Usually, a farmer will get to the point where financially, what they're doing is not working.",
+   "cn": "通常，农民会走到这样一个地步：从经济层面来看，他们当下所做的事根本行不通。"
+  },
+  {
+   "en": "One of them put it like this: \"You know, Bob, you can just buy so much stuff, and when you get to the point where you can just buy so much stuff, now what are you going to do?\"",
+   "cn": "其中有个人是这样说的：“你知道吧，鲍勃，能买的东西就这么多，等你到了能买的都买得差不多的地步，接下来你打算做什么？”"
+  },
+  {
+   "en": "Please get to the point. Don't beat about the bush.",
+   "cn": "请直说吧，不必拐弯抹角！"
+  }
+ ],
+ "get together": [
+  {
+   "en": "We must get together sometime.",
+   "cn": "我们一定要找个时间聚一下。"
+  },
+  {
+   "en": "We'll get together next week, OK?",
+   "cn": "我们下星期聚一聚，好吗？"
+  },
+  {
+   "en": "We must get together soon for lunch.",
+   "cn": "我们得马上集合去吃午饭。"
+  }
+ ],
+ "get up": [
+  {
+   "en": "\"Brigid!\" she screamed. \"Get up!\"",
+   "cn": "“布里吉德！”她尖声叫道。“起床！”"
+  },
+  {
+   "en": "I generally get up at six.",
+   "cn": "我一般六点钟起床。"
+  },
+  {
+   "en": "We've got to get up early, all right?",
+   "cn": "我们得早起床，可以吧？"
+  }
+ ],
+ "get used to": [
+  {
+   "en": "You quickly get used to using the brakes.",
+   "cn": "你很快会习惯用刹车。"
+  },
+  {
+   "en": "You'll soon get used to the climate here.",
+   "cn": "你会很快习惯这儿的气候的。"
+  },
+  {
+   "en": "You soon get used to the little difficulties.",
+   "cn": "你很快就会习惯这些小小的不便了。"
+  }
+ ],
+ "get used to doing sth": [
+  {
+   "en": "Maria is slowly getting used to waking up at five for her new job.",
+   "cn": "玛丽亚正在慢慢习惯为了新工作五点起床。"
+  },
+  {
+   "en": "It took me a month to get used to driving on the left in London.",
+   "cn": "我花了一个月才习惯在伦敦靠左开车。"
+  },
+  {
+   "en": "The students quickly got used to submitting their essays online.",
+   "cn": "学生们很快就习惯了在线提交论文。"
+  }
+ ],
+ "out of work": [
+  {
+   "en": "I was out of work at the time.",
+   "cn": "那时我失业了。"
+  },
+  {
+   "en": "Many young people are out of work.",
+   "cn": "很多年轻人失业。"
+  },
+  {
+   "en": "He's been out of work for six months.",
+   "cn": "他已经失业六个月了。"
+  }
+ ],
+ "work against": [
+  {
+   "en": "This inevitably produces horrid, cynical designs that work against what people want.",
+   "cn": "这不可避免地催生了糟糕、不顾用户感受的设计，完全违背了人们的使用需求。"
+  },
+  {
+   "en": "Maintaining history is also important so you can compare the current work against previous versions, and if needed, revert to the older work.",
+   "cn": "维护历史记录也很重要，这样你就可以将当前的工作与以前的版本进行比较，如果需要，还可以恢复到以前的工作。"
+  },
+  {
+   "en": "These antibodies work against the measles virus.",
+   "cn": "这些抗体能抗麻疹病毒。"
+  }
+ ],
+ "work against the clock": [
+  {
+   "en": "Right now, the number one task is to work against the clock to save lives. Every single minute and every single second counts.",
+   "cn": "现在第一位的工作是抓紧时间救人，多争取一分一秒的时间就可能多抢救一个被困者。"
+  },
+  {
+   "en": "As the start of the season edges closer, the teams continue to work against the clock to get their cars ready for the Australian Grand Prix.",
+   "cn": "随着新赛季的日益临近，各个车队都继续争分夺秒的为澳大利亚大奖赛做准备。"
+  }
+ ],
+ "work as": [
+  {
+   "en": "He started work as a security guard.",
+   "cn": "他开始工作时做保安员。"
+  },
+  {
+   "en": "You need to be able to work as part of a team.",
+   "cn": "你必须能作为团队的一员去工作。"
+  },
+  {
+   "en": "He had sought work as a cowboy, rounding up cattle.",
+   "cn": "他曾经找过一份当牛仔的工作，负责看牛不让其失散。"
+  }
+ ],
+ "work as a team": [
+  {
+   "en": "Nowadays we often work as a team.",
+   "cn": "如今我们通常以小组的形式来工作。"
+  },
+  {
+   "en": "They work as a team.",
+   "cn": "他们一起工作如同一个小组。"
+  },
+  {
+   "en": "Work as a team with your AD rep or AD agency.",
+   "cn": "与广告代理商要团队协作。"
+  }
+ ],
+ "work at": [
+  {
+   "en": "I do some voluntary work at the local hospital.",
+   "cn": "我在当地医院从事一些义务性工作。"
+  },
+  {
+   "en": "I was out of work at the time.",
+   "cn": "那时我失业了。"
+  },
+  {
+   "en": "I go to work at 8 o'clock.",
+   "cn": "我8点钟去上班。"
+  }
+ ],
+ "work for": [
+  {
+   "en": "He's gone to work for the opposition.",
+   "cn": "他去为竞争对手工作了。"
+  },
+  {
+   "en": "There's masses of work for her to do.",
+   "cn": "她有一大堆的工作去做。"
+  },
+  {
+   "en": "He got work for a while detailing cars.",
+   "cn": "他找到一个清洗汽车的临时工作。"
+  }
+ ],
+ "work for a living": [
+  {
+   "en": "He attended church, but did not work for a living.",
+   "cn": "他参加了教堂，但不以做工为生。"
+  },
+  {
+   "en": "But many in the neighbourhood appear not to work for a living.",
+   "cn": "但是附近居民很多都似乎并不工作。"
+  },
+  {
+   "en": "Of course, Ms Middleton doesn't plan to work for a living anymore.",
+   "cn": "当然，Middleton夫人是不打算婚后再去找一份正经的工作谋生了。"
+  }
+ ],
+ "work hard at": [
+  {
+   "en": "We're sure your dream will come true if you work hard at it.",
+   "cn": "如果你努力工作，我们相信你的梦想会实现。"
+  },
+  {
+   "en": "I can promise you one thing: whatever you choose to do for a career, if you work hard at it, eventually special things will happen.",
+   "cn": "我可以向你保证一件事：无论你选择什么职业，只要你努力工作，最终会有不一般的事情发生。"
+  },
+  {
+   "en": "People tend to work hard at this stage of life.",
+   "cn": "人在这个人生阶段往往发奋努力。"
+  }
+ ],
+ "work miracles": [
+  {
+   "en": "My dad has used this guy before and he can work miracles.",
+   "cn": "我爸以前找过这个人，他能创造奇迹。"
+  },
+  {
+   "en": "You can work miracles with very little money if you follow our home decoration tips.",
+   "cn": "你要是按照我们的家居装饰诀窍行事，可以用很少的钱就产生奇妙的效果。"
+  },
+  {
+   "en": "I don't expect the Fed to work miracles.",
+   "cn": "我不期望美联储能制造奇迹。"
+  }
+ ],
+ "work on": [
+  {
+   "en": "I went back to work on Monday.",
+   "cn": "我星期一回去上班了。"
+  },
+  {
+   "en": "I need to work on my swing.",
+   "cn": "我需要改进我的挥杆动作。"
+  },
+  {
+   "en": "He recommenced work on his novel.",
+   "cn": "他重新开始了自己的小说创作。"
+  }
+ ],
+ "work one's way up": [
+  {
+   "en": "Maria worked her way up from cashier to store manager in five years.",
+   "cn": "玛丽亚在五年内从收银员一步步晋升为店长。"
+  },
+  {
+   "en": "He worked his way up the corporate ladder through sheer determination.",
+   "cn": "他凭借纯粹的毅力在公司里一步步往上爬。"
+  },
+  {
+   "en": "After starting as an intern, Jake worked his way up to lead the design team.",
+   "cn": "从实习生做起后，杰克一步步晋升为设计团队负责人。"
+  }
+ ],
+ "work out": [
+  {
+   "en": "My first job didn't work out.",
+   "cn": "我的第一份工作干得不好。"
+  },
+  {
+   "en": "What if this doesn't work out?",
+   "cn": "如果这行不通怎么办呢？"
+  },
+  {
+   "en": "I work out at the gym most days.",
+   "cn": "我多数日子都在健身俱乐部锻炼身体。"
+  }
+ ],
+ "work out a plan": [
+  {
+   "en": "Instead of instantly satisfying their wishes, parents should help them work out a plan to earn things they'd like to have.",
+   "cn": "父母不应该立即满足他们的愿望，而是应该帮助他们制定一个计划来获得他们想要的东西。"
+  },
+  {
+   "en": "The first thing that we should do is to work out a plan.",
+   "cn": "我们应该做的第一件事是订个计划。"
+  },
+  {
+   "en": "To work out a plan, one has to start with investigation.",
+   "cn": "制定计划要先从调查研究入手。"
+  }
+ ],
+ "work out a problem": [
+  {
+   "en": "She can work out a problem within 10 minutes which would cost me 2 hours.",
+   "cn": "有时候我花2个小时才能做完的题，她10分钟就能解决。"
+  },
+  {
+   "en": "It is just as though we took the Numbers that were given us to work out a problem, and put them in the wrong places. The result would be incorrect, inharmonious.",
+   "cn": "这就好比别人给了我们数字来解答问题，但是我们自己却将数字的位置摆错了，这样得出的结果当然是不正确的、不和谐的。"
+  },
+  {
+   "en": "The problem with being a grownup is that there's an awful lot of serious stuff to deal with—work, mortgage payments, figuring out what to cook for dinner.",
+   "cn": "长大后的问题是，有一大堆重要的事情要处理，从工作、按揭贷款到晚餐该做什么。"
+  }
+ ],
+ "work towards": [
+  {
+   "en": "He confidently continued to work towards his dream.",
+   "cn": "他自信地继续为他的梦想而努力。"
+  },
+  {
+   "en": "These are stories that include past successes and future visions about the rise of urban gardening and of renaturalised riverscapes, of successful protests against polluted air and water, of the rise of regional markets and slow food, and the planting of trees around the globe, of initiatives and enterprises that work towards ecological restoration.",
+   "cn": "这些故事包括过去的成功和未来的愿景，关于城市园艺和重新自然化的河流景观的兴起，关于对污染空气和水的成功抗议，关于区域市场、慢食和全球各地的植树活动的兴起，关于致力于生态恢复的倡议和企业。"
+  },
+  {
+   "en": "It is time for opposing factions to unite and work towards a common goal.",
+   "cn": "现在是对立各派联合起来、为共同目标而奋斗的时候了。"
+  }
+ ],
+ "work under pressure": [
+  {
+   "en": "Can you work under pressure?",
+   "cn": "你能在压力下工作吗？"
+  },
+  {
+   "en": "We're looking for polite and patient people who can work under pressure.",
+   "cn": "我们正在寻找有礼貌、有耐心、能在压力下工作的人。"
+  },
+  {
+   "en": "R eact quickly and be ready to work under pressure",
+   "cn": "迅速作出反应，并准备好承受压力。"
+  }
+ ],
+ "work up the courage": [
+  {
+   "en": "Once there, we are introduced to her fellow campers. Sally stands by us, holding my hand, horror in her eyes, trying to work up the courage to join a game of soccer.",
+   "cn": "一到那里，我们被介绍给她的同伴们。莎莉站在他们旁边，握着我的手，眼中充满恐惧，试图鼓起勇气参加一场足球比赛。"
+  },
+  {
+   "en": "If you are even slightly musically-gifted, work up the courage and get on stage yourself.",
+   "cn": "如果你也有些许音乐天分，你也可以鼓起勇气，登台献艺。"
+  },
+  {
+   "en": "When a girl did work up the courage to tell her parents what had allegedly happened, sometimes her own family didn't believe her.",
+   "cn": "也有女孩鼓足勇气，告诉父母所发生的事，但有时她的家人并不相信。"
+  }
+ ],
+ "work wonders": [
+  {
+   "en": "A few moments of relaxation can work wonders.",
+   "cn": "短暂的放松能产生奇效。"
+  },
+  {
+   "en": "We are glad to know that traditional Chinese medicine can work wonders in preventing some diseases.",
+   "cn": "我们很高兴得知传统中医在预防某些疾病方面可以发挥奇效。"
+  },
+  {
+   "en": "In the back room of the little bakery, his interest in design and his baking talent combined to work wonders—he shaped delicious masterpieces out of flour, butter and sugar.",
+   "cn": "在这家小面包房的后屋里，他对设计的兴趣和他在烘焙方面的天赋结合在一起创造了奇迹——他用面粉、黄油和糖做出了美味的大师级作品。"
+  }
+ ],
+ "on the other hand": [
+  {
+   "en": "On the other hand, the idea appealed to him.",
+   "cn": "另一方面，这个主意对他有吸引力。"
+  },
+  {
+   "en": "The film lost money; reviews, on the other hand, were by and large favourable.",
+   "cn": "这部电影赔了钱；但从另一方面来看，评论大体上是积极的。"
+  },
+  {
+   "en": "On the one hand, if the body doesn't have enough cholesterol, we would not be able to survive. On the other hand, if the body has too much cholesterol, the excess begins to line the arteries.",
+   "cn": "一方面，如果身体没有足够的胆固醇，我们将无法生存；另一方面，如果体内胆固醇过多，多余的胆固醇就开始让动脉变厚。"
+  }
+ ],
+ "all the way": [
+  {
+   "en": "I was violently airsick all the way.",
+   "cn": "一路上我都晕机晕得厉害。"
+  },
+  {
+   "en": "We drove all the way with the hood down.",
+   "cn": "我们一路上敞着车篷开车。"
+  },
+  {
+   "en": "I'm fighting him all the way.",
+   "cn": "我在全力和他对抗。"
+  }
+ ],
+ "ask the way": [
+  {
+   "en": "You should work in pairs to ask the way.",
+   "cn": "你们应该两人一组去问路。"
+  },
+  {
+   "en": "Here is some advice on how to ask the way in a foreign country.",
+   "cn": "这里有一些关于如何在国外问路的建议。"
+  },
+  {
+   "en": "We should ask the way.",
+   "cn": "我们得问一下路了。"
+  }
+ ],
+ "by the way": [
+  {
+   "en": "What's the time, by the way?",
+   "cn": "顺便问一句，几点钟了？"
+  },
+  {
+   "en": "I'm wearing odd socks today by the way.",
+   "cn": "顺便说一下，我今天穿着两只不成对儿的袜子。"
+  },
+  {
+   "en": "The name Latifah, by the way, means \"delicate.\"",
+   "cn": "顺便提一下，Latifah这个名字有“精致”之意。"
+  }
+ ],
+ "give way to": [
+  {
+   "en": "The golden rule must sometimes give way to more important principles.",
+   "cn": "黄金法则有时必须让位于更重要的原则。"
+  },
+  {
+   "en": "He should give way to a younger, more decisive leader.",
+   "cn": "他应该让位给一位更年轻、更果断的领导者。"
+  },
+  {
+   "en": "Always give way to buses.",
+   "cn": "要永远为公交车让路。"
+  }
+ ],
+ "go out of one's way": [
+  {
+   "en": "My coworker went out of her way to help me meet the deadline.",
+   "cn": "我的同事特地帮忙，让我赶上了截止日期。"
+  },
+  {
+   "en": "He went out of his way to drive me to the airport at 5 a.m.",
+   "cn": "他不怕麻烦，凌晨五点特意开车送我去机场。"
+  },
+  {
+   "en": "The teacher went out of her way to explain the grammar rule again.",
+   "cn": "老师特地又解释了一遍这条语法规则。"
+  }
+ ],
+ "in a way": [
+  {
+   "en": "Well, that's good news in a way.",
+   "cn": "嗯，在某种程度上这是个好消息。"
+  },
+  {
+   "en": "In a way, I appreciated the directness.",
+   "cn": "在某种程度上，我欣赏这种直率。"
+  },
+  {
+   "en": "In a way, that could be liberating for families.",
+   "cn": "在某种程度上，这对家庭而言或许是一种解脱。"
+  }
+ ],
+ "in no way": [
+  {
+   "en": "This magazine in no way glorifies gangs.",
+   "cn": "本杂志决不美化各种犯罪团伙。"
+  },
+  {
+   "en": "In no way am I going to adopt any of his methods.",
+   "cn": "我决不会采用他的任何一个方法。"
+  },
+  {
+   "en": "His enthusiasm was in no way flagging.",
+   "cn": "他的热情丝毫没有减退。"
+  }
+ ],
+ "in the way": [
+  {
+   "en": "My school did nothing whatsoever in the way of athletics.",
+   "cn": "我的学校就体育运动而言没有任何作为。"
+  },
+  {
+   "en": "I left them alone, as I felt I was in the way.",
+   "cn": "我留下他们单独在一起，因为我觉得我碍他们的事。"
+  },
+  {
+   "en": "There is some similarity in the way they sing.",
+   "cn": "他们的演唱风格有点像。"
+  }
+ ],
+ "in the way of": [
+  {
+   "en": "He wouldn't allow emotions to get in the way of him doing his job.",
+   "cn": "他不会让情绪妨碍自己的工作。"
+  },
+  {
+   "en": "She had a job which never got in the way of her leisure interests.",
+   "cn": "她有一份工作，但丝毫不妨碍她的个人爱好。"
+  },
+  {
+   "en": "We only had the bare essentials in the way of equipment.",
+   "cn": "我们只有最基本的设备。"
+  }
+ ],
+ "lose one's way": [
+  {
+   "en": "The tourists lost their way in the narrow alleys of the old town.",
+   "cn": "游客们在老城的狭窄小巷里迷了路。"
+  },
+  {
+   "en": "I lost my way driving home in the heavy fog last night.",
+   "cn": "昨晚我在大雾中开车回家时迷了路。"
+  },
+  {
+   "en": "Without a clear goal, many graduates lose their way in life.",
+   "cn": "没有明确的目标，许多毕业生在生活中迷失了方向。"
+  }
+ ],
+ "on the way": [
+  {
+   "en": "We got a flat on the way home.",
+   "cn": "我们在回家的路上有一个轮胎漏气瘪了。"
+  },
+  {
+   "en": "It was on the way to the station.",
+   "cn": "那是在去火车站的路上。"
+  },
+  {
+   "en": "She is well on the way to recovery.",
+   "cn": "她就要康复了。"
+  }
+ ],
+ "break new ground": [
+  {
+   "en": "Our research will break new ground in aerostructures.",
+   "cn": "我们的研究将给航空构造学带来新的突破。"
+  },
+  {
+   "en": "Boeing's research in India will break new ground in aerostructures, aerodynamics and electronic networks with a team of senior researchers, scientists and engineers.",
+   "cn": "在印度，波音公司将与高级研究人员、科学家和工程师队伍一起开创航空构造学、空气动力学以及电子网络领域的新天地。"
+  },
+  {
+   "en": "Bonhams said Wednesday it believed the auction would break new ground.",
+   "cn": "伯罕斯拍卖行周三表示，他们相信次此拍卖将开辟出一片全新的领域。"
+  }
+ ],
+ "from day to day": [
+  {
+   "en": "Your needs can differ from day to day.",
+   "cn": "你的需要可能每天都在变化。"
+  },
+  {
+   "en": "We're not even living from day to day, but from one (hourly news) bulletin to the next.",
+   "cn": "我们甚至都不是过一天算一天，而是从一则（每小时新闻）简报熬到下一则。"
+  },
+  {
+   "en": "After spending five consecutive nights in five similar hotels, the business traveler may find it difficult to remember what happened from day to day, or even what towns were visited, and the tourist may get the mistaken impression that all cities are pretty much the same, at least as far as decoration, food and service are concerned.",
+   "cn": "在连续五晚入住五家相似的酒店后，商务旅行者可能会发现很难记得每天发生了什么，甚至去过哪些城镇，而游客可能会产生一种错误的印象，认为所有城市都差不多，至少在装修、食物和服务方面是如此。"
+  }
+ ],
+ "according to": [
+  {
+   "en": "Everything went according to plan.",
+   "cn": "一切均按照计划进行。"
+  },
+  {
+   "en": "Prices change according to supply and demand.",
+   "cn": "价格根据供应量和需求量而变化。"
+  },
+  {
+   "en": "Prices vary according to the quantity ordered.",
+   "cn": "价格根据所订数量而变化。"
+  }
+ ],
+ "at first sight": [
+  {
+   "en": "At first sight, it may look like a generous offer, but always read the small print.",
+   "cn": "乍一看，对方给出的条件好像很优厚，但任何时候都不要小看那些小号字印刷的附加条款。"
+  },
+  {
+   "en": "It was love at first sight.",
+   "cn": "那是一见钟情。"
+  },
+  {
+   "en": "At first sight this seems bonkers.",
+   "cn": "乍一看这似乎有点疯狂。"
+  }
+ ],
+ "come first": [
+  {
+   "en": "School safety must come first all the time.",
+   "cn": "学校安全必须始终放在第一位。"
+  },
+  {
+   "en": "The little boy was careful enough to come first in the exam.",
+   "cn": "这个小男孩很细心，考试得了第一名。"
+  },
+  {
+   "en": "Anyone who is a server or who has been one knows that customers always come first.",
+   "cn": "任何服务员或者曾经做过服务员的人都知道顾客至上。"
+  }
+ ],
+ "win first prize": [
+  {
+   "en": "She had luck to win first prize.",
+   "cn": "她很幸运，赢得了一等奖。"
+  },
+  {
+   "en": "Most people know Marie Curie was the first woman to win the Nobel Prize and the first person to win it twice.",
+   "cn": "大多数人都知道玛丽·居里是第一个获得诺贝尔奖的女性，也是第一个两次获得诺贝尔奖的人。"
+  },
+  {
+   "en": "In 1945, she gained worldwide recognition by winning the Nobel Prize in literature, the first Southern American to win the prize.",
+   "cn": "1945年，她凭借获得诺贝尔文学奖赢得了全球认可，是首位获得该奖项的南美洲人。"
+  }
+ ],
+ "It's no good doing sth": [
+  {
+   "en": "It's no good crying over spilled milk; we need to find a solution.",
+   "cn": "为打翻的牛奶哭泣没有好处；我们需要找到解决办法。"
+  },
+  {
+   "en": "It's no good staying up late before an exam if you haven't studied.",
+   "cn": "如果没学习，考试前熬夜也没什么好处。"
+  },
+  {
+   "en": "It's no good complaining about the weather; the picnic is still on.",
+   "cn": "抱怨天气没有用；野餐还是照常进行。"
+  }
+ ],
+ "be good at": [
+  {
+   "en": "You need manual dexterity to be good at video games.",
+   "cn": "玩好电子游戏手要灵巧。"
+  },
+  {
+   "en": "Viruses tend to be good at surviving when a computer system crashes.",
+   "cn": "病毒往往在电脑系统瘫痪时仍然存在。"
+  },
+  {
+   "en": "Learn to be good at thinking.",
+   "cn": "学会善于思考。"
+  }
+ ],
+ "be good at doing sth": [
+  {
+   "en": "My sister is good at solving tricky math problems quickly.",
+   "cn": "我姐姐擅长快速解决棘手的数学题。"
+  },
+  {
+   "en": "He is good at calming angry customers on the phone.",
+   "cn": "他擅长在电话里安抚愤怒的客户。"
+  },
+  {
+   "en": "They are good at finding cheap flights for summer holidays.",
+   "cn": "他们擅长为暑假找到便宜的航班。"
+  }
+ ],
+ "be good for": [
+  {
+   "en": "They'll be good for you.",
+   "cn": "它们对你有好处。"
+  },
+  {
+   "en": "It would be good for those who value relationships.",
+   "cn": "这对那些重视人际关系的人来说是好事。"
+  },
+  {
+   "en": "She would be good for the job.",
+   "cn": "她干这工作很合适。"
+  }
+ ],
+ "be good to": [
+  {
+   "en": "It'd be good to be there, but I'm not that fussed.",
+   "cn": "去那里当然好，不过我无所谓。"
+  },
+  {
+   "en": "It would be good to have a pencil and paper handy.",
+   "cn": "把铅笔和纸放在手边会很有好处。"
+  },
+  {
+   "en": "It would be good to be able to travel light, but I end up taking too many clothes.",
+   "cn": "能够轻装旅行再好不过，但我最终还是带了太多衣服。"
+  }
+ ],
+ "do good to": [
+  {
+   "en": "Contrary to common belief, taking a walk immediately after a meal doesn't necessarily do good to our health.",
+   "cn": "和大家认为的相反，饭后立即散步对健康未必有好处。"
+  },
+  {
+   "en": "Health will do good to people here on Earth.",
+   "cn": "健康将为地球上的人们带来好处。"
+  },
+  {
+   "en": "They can work happily and do good to the society.",
+   "cn": "他们就可以快乐地工作，对社会有益。"
+  }
+ ],
+ "for good": [
+  {
+   "en": "Is religion always a force for good?",
+   "cn": "宗教一向是诲人行善的力量吗？"
+  }
+ ],
+ "for good and all": [
+  {
+   "en": "When John graduated from school, he decided that he was done with study for good and all.",
+   "cn": "当约翰从学校毕业时，他决定永远不再学习。"
+  },
+  {
+   "en": "Russian salad, usually called \"Olivye\", occupied its place on a Russian table for good and all.",
+   "cn": "俄式沙拉，通常叫做奥利维尔沙拉，亘久的在俄国人的餐桌上占有一席之地。"
+  },
+  {
+   "en": "As for the buttons, they provide good tactile feedback and make nary a sound -- all without feeling mushy.",
+   "cn": "至于按键，它们提供良好的敲击回馈，而且几乎没有声音——不会给人软趴趴的感觉。"
+  }
+ ],
+ "for the good of": [
+  {
+   "en": "Cuts have been made for the good of the company.",
+   "cn": "实行裁减是为了公司的利益。"
+  },
+  {
+   "en": "Wally is not a leader because his creativity only produces value for him and not for the good of the organization.",
+   "cn": "Wally 并不是一个领导，因为他的创新只为他自己创造价值，而不是为公司的利益。"
+  },
+  {
+   "en": "The \"wisdom of the crowd\" makes clever decisions for the good of the group and leaves citizens feeling represented and respected.",
+   "cn": "“群体的智慧”为群体的利益做出了明智的决定，让公民有参与感和被尊重感。"
+  }
+ ],
+ "have a good command of": [
+  {
+   "en": "We should have a good command of large vocabulary.",
+   "cn": "我们应该掌握大量词汇。"
+  },
+  {
+   "en": "You should have a good command of either English or French.",
+   "cn": "你应该精通英语或法语。"
+  },
+  {
+   "en": "It should be emphasized that applicants for this position should have a good command of English.",
+   "cn": "需要强调的是，此岗位的申请者应精通英语。"
+  }
+ ],
+ "in good condition": [
+  {
+   "en": "The piano was in good condition.",
+   "cn": "这台钢琴状况良好。"
+  },
+  {
+   "en": "The two-bedroom chalet is in good condition.",
+   "cn": "这个有两间卧室的小屋状况良好。"
+  },
+  {
+   "en": "Tell everyone to bring clean clothes in good condition.",
+   "cn": "告诉每个人带来品相完好的干净衣服。"
+  }
+ ],
+ "in good health": [
+  {
+   "en": "Regular exercise can keep you in good health.",
+   "cn": "定期运动能让你保持良好的健康状况。"
+  },
+  {
+   "en": "He handed her a piece of paper certifying (that) she was in good health.",
+   "cn": "他递给她一份她的健康证明书。"
+  },
+  {
+   "en": "Nowadays some think if they are in good health, they have happiness.",
+   "cn": "现在一些人认为如果他们身体健康，就拥有了幸福。"
+  }
+ ],
+ "keep in good health": [
+  {
+   "en": "How can you keep in good health?",
+   "cn": "你怎么可能保持健康呢？"
+  },
+  {
+   "en": "A lot of vegetables help you to keep in good health.",
+   "cn": "大量的蔬菜帮你保持健康。"
+  }
+ ],
+ "set a good example for": [
+  {
+   "en": "Set a good example for children in doing housework.",
+   "cn": "在做家务方面要给孩子们树立一个好榜样。"
+  },
+  {
+   "en": "Liu set a good example for them to take control of lives through education.",
+   "cn": "刘为他们树立了一个良好的榜样，让他们通过教育掌控人生。"
+  },
+  {
+   "en": "Teachers should set a good example for their students by respecting the law.",
+   "cn": "教师要尊重法律，为学生树立好榜样。"
+  }
+ ],
+ "all over the world": [
+  {
+   "en": "They've travelled all over the world.",
+   "cn": "他们游遍了全世界。"
+  },
+  {
+   "en": "This news will delight his fans all over the world.",
+   "cn": "这消息将使全世界崇拜他的人都感到高兴。"
+  },
+  {
+   "en": "This band has thrilled audiences all over the world.",
+   "cn": "这支乐队使全世界的观众狂热痴迷。"
+  }
+ ],
+ "in bad health": [
+  {
+   "en": "We found her in bad health.",
+   "cn": "我们发现她健康不佳。"
+  },
+  {
+   "en": "Her pale face suggested that she was in bad health.",
+   "cn": "她面色苍白，表明身体不好。"
+  },
+  {
+   "en": "Her pale face suggested that she should be in bad health.",
+   "cn": "她那苍白的面孔，表明她身体很不健康。"
+  }
+ ],
+ "ask for help": [
+  {
+   "en": "Mr. Spero was reluctant to ask for help.",
+   "cn": "斯珀洛先生不愿意请求帮助。"
+  },
+  {
+   "en": "The teacher should encourage the child to proceed as far as he can, and when he is stuck, ask for help.",
+   "cn": "老师应当鼓励孩子尽可能独立思考，自己想不出来了，再寻求帮助。"
+  },
+  {
+   "en": "Finally it did ask for help.",
+   "cn": "最后它还是请求了帮助。"
+  }
+ ],
+ "call for help": [
+  {
+   "en": "A truck driver used his CB radio to call for help.",
+   "cn": "卡车司机用民用波段无线电呼救。"
+  },
+  {
+   "en": "Aunt Emily, who isn't very brave, started to call for help.",
+   "cn": "不是很勇敢的艾米莉阿姨开始呼叫求助。"
+  },
+  {
+   "en": "This is like a warning, or a call for help: \"I'm being attacked!\"",
+   "cn": "这就像是一个警告，或是求救信号：“我正遭到攻击！”"
+  }
+ ],
+ "can't help doing sth": [
+  {
+   "en": "Mia can't help laughing whenever her cat chases its own tail.",
+   "cn": "每当米娅的猫追自己的尾巴时，她都忍不住大笑。"
+  },
+  {
+   "en": "I can't help feeling jealous when my colleague gets praised by the boss.",
+   "cn": "当同事被老板表扬时，我忍不住感到嫉妒。"
+  },
+  {
+   "en": "During the scary movie, Tom couldn't help grabbing his girlfriend's hand.",
+   "cn": "看那部恐怖电影时，汤姆忍不住抓住了女朋友的手。"
+  }
+ ],
+ "help (to) do sth": [
+  {
+   "en": "My roommate helped me move the sofa into the living room.",
+   "cn": "我的室友帮我把沙发搬进了客厅。"
+  },
+  {
+   "en": "This app helps students organize their study schedules efficiently.",
+   "cn": "这个应用帮助学生高效地安排学习计划。"
+  },
+  {
+   "en": "Volunteers helped clean up the park after the weekend festival.",
+   "cn": "志愿者们帮忙清理了周末音乐节后的公园。"
+  }
+ ],
+ "help sb (to) do sth": [
+  {
+   "en": "My roommate helped me move the sofa into the new apartment.",
+   "cn": "我的室友帮我把沙发搬进了新公寓。"
+  },
+  {
+   "en": "The tutor helped the student solve the math problem step by step.",
+   "cn": "家教帮助这个学生一步步解出了那道数学题。"
+  },
+  {
+   "en": "Regular exercise helps me stay focused during long workdays.",
+   "cn": "规律运动帮助我在漫长的工作日里保持专注。"
+  }
+ ],
+ "turn to sb for help": [
+  {
+   "en": "When my laptop crashed before the deadline, I turned to my roommate for help.",
+   "cn": "截止日期前我的笔记本电脑崩溃了，我向室友求助。"
+  },
+  {
+   "en": "New employees often turn to senior colleagues for help with difficult clients.",
+   "cn": "新员工经常向资深同事求助，以应对难缠的客户。"
+  },
+  {
+   "en": "After getting lost in the city, the tourist turned to a police officer for help.",
+   "cn": "在这座城市迷路后，那位游客向一名警察求助。"
+  }
+ ],
+ "with one's help": [
+  {
+   "en": "The environment can help people learn to do \"soul reading\" by providing a private experience with each book that draws one's attention.",
+   "cn": "这种环境能让人们在每一本吸引自己的书中获得专属体验，进而学会进行“灵魂阅读”。"
+  },
+  {
+   "en": "It also means replacing negative conditioned thoughts that you may have held since childhood about women and society, with positive one's that are not only true, but help you as well.",
+   "cn": "另一个层含义则指，放弃孩童时代起树立的有关女性和社会的负面看法，而代之以正确的、有助力的正面看法。"
+  },
+  {
+   "en": "Then, this spring he's got another one's goin a come up here with him and build a place and help run the ranch, some ranch neighbor a his from down in Texas.",
+   "cn": "盖个小屋，经营农场，赚大钱……今年春天他带回另外一个人来，说是他在德州的邻居。"
+  }
+ ],
+ "with the help of": [
+  {
+   "en": "We've grown up with the help of our teachers.",
+   "cn": "我们是在老师的帮助下长大的。"
+  },
+  {
+   "en": "With the help of high technology, we can then remain powerful.",
+   "cn": "有了高科技的帮助，我们才能保持强大。"
+  },
+  {
+   "en": "She gets around with the help of a stick.",
+   "cn": "她拄着拐杖四处走动。"
+  }
+ ],
+ "It's no use doing sth": [
+  {
+   "en": "It's no use crying over spilled milk; we need to find a solution.",
+   "cn": "牛奶洒了哭也没用，我们需要找到解决办法。"
+  },
+  {
+   "en": "It's no use arguing with my brother; he never listens to anyone.",
+   "cn": "和我哥哥争论没有用，他从不听任何人的话。"
+  },
+  {
+   "en": "It's no use trying to fix the old printer; it's completely broken.",
+   "cn": "试图修那台旧打印机没有用，它完全坏了。"
+  }
+ ],
+ "come into use": [
+  {
+   "en": "When did the train come into use?",
+   "cn": "这火车什么时候开始使用的？"
+  },
+  {
+   "en": "The new car will come into use next month.",
+   "cn": "这个新车会在下个月投入使用。"
+  },
+  {
+   "en": "Now IC card telephones have come into use.",
+   "cn": "现在IC卡电话已投入使用。"
+  }
+ ],
+ "out of use": [
+  {
+   "en": "Farmers complain that land is being taken out of use by generously subsidised tree plantations.",
+   "cn": "种植园补贴丰厚，农民抱怨地都让种植园占去了。"
+  },
+  {
+   "en": "Morse was yet another name that appeared before walrus and seems to have spread to other languages only to drop out of use in English.",
+   "cn": "莫尔斯是海象出现之前的另一个名字，且似乎已经传播到其他语言，唯独在英语中却不再使用。"
+  },
+  {
+   "en": "That language has long been out of use, hasn't it?",
+   "cn": "都多久没人用这门语言了啊！ 不是么？"
+  }
+ ],
+ "put into use": [
+  {
+   "en": "The great mathematician never saw his calendar put into use.",
+   "cn": "这位伟大的数学家从未看到他的日历投入使用。"
+  },
+  {
+   "en": "Once enough people realize the need for recycling, more effective recycling systems can be put into use.",
+   "cn": "一旦足够多的人意识到回收的必要性，更有效的回收系统就可以投入使用。"
+  },
+  {
+   "en": "Western Europeans had also developed and put into use the magnetic compass, which helped when clouds obliterated both the Sun and the stars.",
+   "cn": "西欧人也已经发明并且使用了磁罗盘，当云彩同时遮住了太阳和星星时，它就能起作用。"
+  }
+ ],
+ "use up": [
+  {
+   "en": "It isn't animals who use up the world's resources.",
+   "cn": "不是动物耗尽了世界资源。"
+  },
+  {
+   "en": "The cameras take a photo every time you open the fridge to show what's being used and what you are about to use up.",
+   "cn": "每次你打开冰箱的时候，这些相机都会拍下照片，显示冰箱里已经用过的东西和即将用完的东西。"
+  },
+  {
+   "en": "Once these plants use up their stored reserve or tap out the underground supply, they cease growing and start to die.",
+   "cn": "一旦这些植物耗尽它们储存的水或者用完地下水源，它们就会停止生长并开始死亡。"
+  }
+ ],
+ "go to sleep": [
+  {
+   "en": "Go to sleep —it's late.",
+   "cn": "快睡吧—不早了。"
+  },
+  {
+   "en": "I told them to be quiet and go to sleep.",
+   "cn": "我叫他们不要说话，去睡觉。"
+  },
+  {
+   "en": "I shut my eyes and tried to go to sleep.",
+   "cn": "我闭上了眼睛想睡。"
+  }
+ ],
+ "had better do sth": [
+  {
+   "en": "You had better finish your homework before dinner tonight.",
+   "cn": "你最好今晚在晚饭前完成作业。"
+  },
+  {
+   "en": "We had better leave now or we'll miss the last train.",
+   "cn": "我们最好现在就走，不然会错过末班火车。"
+  },
+  {
+   "en": "She had better see a doctor about that persistent cough.",
+   "cn": "她最好去看看医生，治一下那一直不停的咳嗽。"
+  }
+ ],
+ "bring to life": [
+  {
+   "en": "I started my venture to bring to life my passion so I don't even think of going without it.",
+   "cn": "我开始这冒险是为了给生命带来热情，所以我根本就没想过停止这个事业。"
+  },
+  {
+   "en": "Parliament has plenty to do, including passing a bill, on civil nuclear liability, that is needed to bring to life a nuclear deal signed with the United states.",
+   "cn": "而此时，国会的重担还有很多，其中包括一项重新与美国签署核处理问题的议案，需要由国会通过；这里还要具体一些，是关于核损害民事责任的议案。"
+  },
+  {
+   "en": "Nicholas Shrady, an American travel writer and architectural critic, tries hard to bring to life what happened, though he does not really do justice to the earthquake's impact on contemporary thought.",
+   "cn": "尼古拉斯·施雷迪，美国旅行作家及建筑评论家，努力要把发生的事情理清楚，但他并没有适当的处理地震对那个时代思想的影响。"
+  }
+ ],
+ "come back to life": [
+  {
+   "en": "The beach will be closed between June and September to let the coral come back to life.",
+   "cn": "海滩将在6月至9月间关闭，让珊瑚恢复生机。"
+  },
+  {
+   "en": "“I was tired, of course. But I felt proud when I saw the club come back to life, ” said Zhang.",
+   "cn": "张弛说：“累是肯定的，但是看到社团恢复生机我感到很自豪。”"
+  },
+  {
+   "en": "So, in whatever way to seek the answer, in whatever thoughts, it will come back to life eventually.",
+   "cn": "所以，不管怎么去追寻这个问题的答案，不管形成什么样的想法，最后，都必然要回归于生活。"
+  }
+ ],
+ "come to life": [
+  {
+   "en": "Changes in the light, the limitations of your painting materials, and the lack of experience and technique mean that what you start out trying to achieve may not come to life the way that you expected.",
+   "cn": "光线的变化、绘画材料的限制、经验和技术的不足，这些都意味着你最初想达到的效果可能并不能如你所期望的那样实现。"
+  },
+  {
+   "en": "What's worse, the animal instinct deep in our sub-conscious will come to life, weakening our will to pursue our noble ideas, undermining our determination to sweep away obstacles to our success and strangling our desire for the refinement of our character.",
+   "cn": "更糟糕的是，我们潜意识深处的动物本能会活跃起来，削弱我们追求高尚理想的意志，动摇我们扫除成功障碍的决心，扼杀我们对完善人格的渴望。"
+  },
+  {
+   "en": "Can the dead come to life?",
+   "cn": "死人能复活吗？"
+  }
+ ],
+ "give one's life to": [
+  {
+   "en": "Your father will come back home at dusk, he will kiss mommy to kiss you first, he will give one name for you, a present all one's life.",
+   "cn": "爸爸会在黄昏的时候回到家里，他会先亲亲妈咪再来亲亲你，他会为你起一个名字，一份一辈子的礼物。"
+  },
+  {
+   "en": "But is there anyone here who is willing to give up one's life for the Truth?",
+   "cn": "但是请问，在座诸位有谁愿意为了真理而舍弃生命呢？"
+  },
+  {
+   "en": "Hope to join your hospital sincerely, in order to give play to one's own ability better, realize the value of one's own life, do a self recommendation to every leader.",
+   "cn": "诚望加入贵医院，为更好地发挥自己的才能，实现自己的人生价值，谨向各位领导作一自我推荐。"
+  }
+ ],
+ "give one's life to doing sth": [
+  {
+   "en": "She gave her life to teaching children in poor villages.",
+   "cn": "她毕生致力于在贫困乡村教育孩子。"
+  },
+  {
+   "en": "My grandfather gave his life to studying ancient Chinese medicine.",
+   "cn": "我祖父毕生致力于研究中国古代医学。"
+  },
+  {
+   "en": "He gave his life to helping homeless people find jobs.",
+   "cn": "他毕生致力于帮助无家可归的人找到工作。"
+  }
+ ],
+ "be used to": [
+  {
+   "en": "This type of surgery could even be used to extract cancerous growths.",
+   "cn": "这类外科手术甚至可以用来摘除恶性肿瘤。"
+  },
+  {
+   "en": "It cannot be used to bond wood to metal.",
+   "cn": "这不能把木料粘贴在金属上。"
+  },
+  {
+   "en": "The money will be used to repair faulty equipment.",
+   "cn": "这笔钱将被用来修理出故障的设备。"
+  }
+ ],
+ "be used to doing sth": [
+  {
+   "en": "My grandmother is used to getting up at five every morning.",
+   "cn": "我奶奶习惯于每天早上五点起床。"
+  },
+  {
+   "en": "After three months in London, Jack is used to driving on the left.",
+   "cn": "在伦敦待了三个月后，杰克习惯了靠左行驶。"
+  },
+  {
+   "en": "The new nurse is slowly getting used to working night shifts.",
+   "cn": "这位新护士正在慢慢习惯上夜班。"
+  }
+ ],
+ "used to do sth": [
+  {
+   "en": "My grandfather used to smoke a pipe after dinner.",
+   "cn": "我爷爷过去常常在晚饭后抽烟斗。"
+  },
+  {
+   "en": "She used to walk her dog in the park every morning.",
+   "cn": "她过去常常每天早上在公园里遛狗。"
+  },
+  {
+   "en": "We used to play hide-and-seek in that old barn.",
+   "cn": "我们过去常常在那个旧谷仓里玩捉迷藏。"
+  }
+ ],
+ "in person": [
+  {
+   "en": "You can vote either in person or by proxy.",
+   "cn": "你可以亲自投票或请人代理。"
+  },
+  {
+   "en": "It was the first time she had seen him in person.",
+   "cn": "这是她第一次见到他本人。"
+  },
+  {
+   "en": "You must collect the mail in person and take along some form of identification.",
+   "cn": "你必须亲自去取邮件，并带上某种身份证明。"
+  }
+ ],
+ "by now": [
+  {
+   "en": "She'll have had the results by now.",
+   "cn": "她现在应该知道结果了。"
+  },
+  {
+   "en": "Oughtn't the water to have boiled by now?",
+   "cn": "水现在该开了吧？"
+  },
+  {
+   "en": "By now Murphy is Hollywood's top male comedy star.",
+   "cn": "现在墨菲已是好莱坞顶级男喜剧明星。"
+  }
+ ],
+ "from now on": [
+  {
+   "en": "You should look out for yourself from now on.",
+   "cn": "从现在起你应该多为自己着想。"
+  },
+  {
+   "en": "We're going to have to economize from now on.",
+   "cn": "我们得从现在起节省开支。"
+  },
+  {
+   "en": "Perhaps it would be best not to see much of you from now on.",
+   "cn": "或许从现在开始最好少和你见面。"
+  }
+ ],
+ "now and then": [
+  {
+   "en": "Every now and then he regretted his decision.",
+   "cn": "他有时为自己的决定后悔。"
+  },
+  {
+   "en": "He can work hard but he needs a nudge now and then.",
+   "cn": "他能够努力工作，但偶尔需要督促一下。"
+  },
+  {
+   "en": "It's probably good for you to get some criticism now and then.",
+   "cn": "偶尔受点批评或许对你还有好处。"
+  }
+ ],
+ "up to now": [
+  {
+   "en": "Up to now he's been very quiet.",
+   "cn": "到目前为止，他一直很安静。"
+  },
+  {
+   "en": "Up to now the post of president has been largely ceremonial.",
+   "cn": "到目前为止，总统职位在很大程度上是礼仪性的。"
+  },
+  {
+   "en": "Up to now, the bike man has repaired hundreds of bikes and given away nearly 700 newly repaired bikes.",
+   "cn": "到目前为止，这位自行车手已经修理了数百辆自行车，并将近700辆新修好的自行车赠送出去。"
+  }
+ ],
+ "be different from": [
+  {
+   "en": "The criteria will be different from those that pertain elsewhere.",
+   "cn": "这些标准将不同于其它地方适用的那些标准。"
+  },
+  {
+   "en": "If you spoke in the first person, the word would be different from in the third person.",
+   "cn": "用第一人称讲话，所用的词会完全不同于用第三人称讲话。"
+  },
+  {
+   "en": "They are new—they can help us make the most of our caring—and that's why the future can be different from the past.",
+   "cn": "它们是全新的——能帮助我们充分发挥自身的关怀力量——这就是未来能够不同于过去的原因。"
+  }
+ ],
+ "be important to": [
+  {
+   "en": "This will be important to try and understand the French revolution, \"La Revolution Francaise\", that there's a difference between absolutism and despotism.",
+   "cn": "这对于尝试理解法国大革命很重要，“La Revolution Francaise”，即绝对主义和专制主义是有区别的。"
+  },
+  {
+   "en": "What other things might be important to you?",
+   "cn": "还有没有其他事情对你来说也是很重要的呢？"
+  },
+  {
+   "en": "That's always going to be important to understanding this work.",
+   "cn": "这一点对于理解这部作品很重要。"
+  }
+ ],
+ "feel like doing sth": [
+  {
+   "en": "After the long hike, I feel like taking a hot bath.",
+   "cn": "长途徒步之后，我想泡个热水澡。"
+  },
+  {
+   "en": "She feels like quitting her job and traveling the world.",
+   "cn": "她想辞掉工作去环游世界。"
+  },
+  {
+   "en": "Do you feel like grabbing a coffee after class?",
+   "cn": "下课后你想去喝杯咖啡吗？"
+  }
+ ],
+ "feel sb do sth": [
+  {
+   "en": "I felt the cat brush against my leg under the table.",
+   "cn": "我感觉猫在桌子底下蹭了蹭我的腿。"
+  },
+  {
+   "en": "She felt her brother hide the cookies behind his back.",
+   "cn": "她感觉到弟弟把饼干藏到了背后。"
+  },
+  {
+   "en": "He felt his phone vibrate twice during the meeting.",
+   "cn": "他感觉手机在开会时震动了两次。"
+  }
+ ],
+ "feel sb doing sth": [
+  {
+   "en": "I felt my phone vibrating in my pocket during the meeting.",
+   "cn": "开会时我感觉到手机在口袋里震动。"
+  },
+  {
+   "en": "She felt her mother watching her from the kitchen doorway.",
+   "cn": "她感觉到妈妈正从厨房门口注视着她。"
+  },
+  {
+   "en": "He felt his heart pounding as he waited for the exam results.",
+   "cn": "等考试成绩时，他感觉自己的心在怦怦直跳。"
+  }
+ ],
+ "find it + adj + to do sth": [
+  {
+   "en": "Many students find it hard to balance study and part-time work.",
+   "cn": "许多学生发现很难平衡学习和兼职工作。"
+  },
+  {
+   "en": "I find it relaxing to walk my dog after a long day.",
+   "cn": "在漫长的一天后，我发现遛狗很放松。"
+  },
+  {
+   "en": "The new manager found it difficult to earn the team's trust.",
+   "cn": "新经理发现很难赢得团队的信任。"
+  }
+ ],
+ "find out": [
+  {
+   "en": "I'll do my best to find out.",
+   "cn": "我将尽最大努力查清楚。"
+  },
+  {
+   "en": "I'll find out and get back to you.",
+   "cn": "我查明之后再答复你。"
+  },
+  {
+   "en": "I need to find out who tried to frame me.",
+   "cn": "我需要查出谁试图诬陷我。"
+  }
+ ],
+ "find sb doing sth": [
+  {
+   "en": "The teacher found two students cheating during the math exam.",
+   "cn": "老师发现两个学生在数学考试中作弊。"
+  },
+  {
+   "en": "I found my roommate singing loudly in the shower this morning.",
+   "cn": "今天早上我发现室友在淋浴时大声唱歌。"
+  },
+  {
+   "en": "The manager found an employee sleeping at his desk after lunch.",
+   "cn": "经理发现一名员工午饭后在办公桌前睡觉。"
+  }
+ ],
+ "do research on": [
+  {
+   "en": "Marketers have to do research on which technologies are coming into being.",
+   "cn": "营销人员必须研究哪些技术正在出现。"
+  },
+  {
+   "en": "I'm helping to do research on the coral and the fish that live around the reefs.",
+   "cn": "我正在帮助研究珊瑚和生活在珊瑚礁周围的鱼类。"
+  },
+  {
+   "en": "In an organized archive, people can do research on their family history and find out how their ancestors came to settle in the new land.",
+   "cn": "在有组织的档案馆中，人们可以研究自己的家族史，了解他们的祖先是如何来到新大陆定居的。"
+  }
+ ],
+ "all the best": [
+  {
+   "en": "All the best theatres and restaurants are situated within a few minutes' walk of each other.",
+   "cn": "所有最好的剧院和饭店相隔只有几分钟的路。"
+  },
+  {
+   "en": "All the best in your new job!",
+   "cn": "祝你的新工作一切顺利！"
+  },
+  {
+   "en": "Hi there, nice to meet you and wish you all the best.",
+   "cn": "你好，很高兴认识你，希望你一切顺利！"
+  }
+ ],
+ "do one's best": [
+  {
+   "en": "One should do one's best at all times.",
+   "cn": "一个人无论何时都应尽自己最大的努力。"
+  },
+  {
+   "en": "The brachylogy of autograph do one's best, marked, theme that reflects an article.",
+   "cn": "题名力求简明、醒目、反映文章的主题。"
+  },
+  {
+   "en": "If everybody has a definite responsibility and is sure that anybody could become somebody if work hard, then nobody would not do one's best to realize himself or herself.",
+   "cn": "如果每个人有明确的职责，并且意识到只要努力工作就可以出人头地，没有人不会尽最大努力来成就自己。"
+  }
+ ],
+ "to the best of one's ability": [
+  {
+   "en": "The injured player finished the race to the best of his ability.",
+   "cn": "那名受伤的运动员尽自己最大努力跑完了比赛。"
+  },
+  {
+   "en": "She answered every interview question to the best of her ability.",
+   "cn": "她尽自己最大努力回答了每一个面试问题。"
+  },
+  {
+   "en": "I'll help you move this weekend to the best of my ability.",
+   "cn": "这周末我会尽我最大努力帮你搬家。"
+  }
+ ],
+ "spend money on": [
+  {
+   "en": "They spend money on other people.",
+   "cn": "他们把钱花在别人身上。"
+  },
+  {
+   "en": "Pipitone claims that healthy adults need not spend money on protein supplements.",
+   "cn": "皮皮托内称，健康的成年人不需要花钱购买蛋白质补充剂。"
+  },
+  {
+   "en": "Do spend money on a good lock, because the cheap ones can be very, very easy to cut.",
+   "cn": "一定要花钱买一把好锁，因为便宜的锁非常非常容易被剪断。"
+  }
+ ],
+ "waste money on": [
+  {
+   "en": "I resolved not to waste money on a hotel.",
+   "cn": "我决定不因住旅馆浪费钱。"
+  },
+  {
+   "en": "Why waste money on clothes you don't need?",
+   "cn": "为什么浪费钱买你不需要的衣服呢？"
+  },
+  {
+   "en": "Why waste money on office rental?",
+   "cn": "为什么非得浪费资金租办公室呢？"
+  }
+ ],
+ "take a break": [
+  {
+   "en": "We take a break and go for lunch.",
+   "cn": "我们休息一下，去吃午饭。"
+  },
+  {
+   "en": "Take a break and then go on doing homework.",
+   "cn": "休息一下，然后继续做作业。"
+  },
+  {
+   "en": "Let's take a break.",
+   "cn": "咱们休息一会儿吧。"
+  }
+ ],
+ "take a chance": [
+  {
+   "en": "You take a chance on the weather if you holiday in Maine.",
+   "cn": "你若在缅因州度假，对天气得碰运气。"
+  },
+  {
+   "en": "He decided to take a chance.",
+   "cn": "他决定冒险一试。"
+  },
+  {
+   "en": "You're even prepared to take a chance.",
+   "cn": "你甚至愿意冒风险。"
+  }
+ ],
+ "take a look at": [
+  {
+   "en": "Let's take a look at the damage.",
+   "cn": "让我们看看损失情况吧。"
+  },
+  {
+   "en": "I had to get out of the rat race and take a look at the real world again.",
+   "cn": "我必须退出这种你争我夺的生活，重新看看真实的世界。"
+  },
+  {
+   "en": "Let’s take a look at an example.",
+   "cn": "让我们来看一个案例。"
+  }
+ ],
+ "take a photo": [
+  {
+   "en": "You shouldn't take a photo.",
+   "cn": "你不应该拍照。"
+  },
+  {
+   "en": "I'll take a photo of you.",
+   "cn": "我来给你拍个照。"
+  },
+  {
+   "en": "Let's take a photo!",
+   "cn": "我们拍张照片吧！"
+  }
+ ],
+ "take a rest": [
+  {
+   "en": "Just go home and take a rest.",
+   "cn": "回家休息一下吧。"
+  },
+  {
+   "en": "Why not take a rest?",
+   "cn": "为什么不休息一下呢？"
+  },
+  {
+   "en": "Step into a tea house to take a rest.",
+   "cn": "走进茶馆休息一下。"
+  }
+ ],
+ "take a seat": [
+  {
+   "en": "'Take a seat,' she said crisply.",
+   "cn": "“坐下。”她干脆地说。"
+  },
+  {
+   "en": "\"Take a seat,\" he said in a bored tone.",
+   "cn": "“坐下，”他以一种厌倦的口气说道。"
+  },
+  {
+   "en": "Take a seat and have a rest.",
+   "cn": "坐下来休息一下。"
+  }
+ ],
+ "take a shower": [
+  {
+   "en": "When does she take a shower?",
+   "cn": "她在什么时候洗澡？"
+  },
+  {
+   "en": "She was too tired to take a shower.",
+   "cn": "她累得不想淋浴了。"
+  },
+  {
+   "en": "I think I'll take a shower before dinner.",
+   "cn": "我想晚饭前我要来次淋浴。"
+  }
+ ],
+ "take a trip": [
+  {
+   "en": "It'd be fun, after the situation in Europe settles down, to take a trip to France.",
+   "cn": "欧洲局势平定下来之后，去法国旅行将会很好玩。"
+  },
+  {
+   "en": "Would you like to take a trip inside yourself?",
+   "cn": "你愿意进行一场心灵之旅吗？"
+  },
+  {
+   "en": "If I can afford it, I'll certainly take a trip abroad.",
+   "cn": "如果有钱的话，我肯定会去国外旅游的。"
+  }
+ ],
+ "take a walk": [
+  {
+   "en": "Talk or take a walk with them.",
+   "cn": "和他们交谈或者一起散步。"
+  },
+  {
+   "en": "I sometimes take a walk outside.",
+   "cn": "有时候我会到外面散散步。"
+  },
+  {
+   "en": "Do you want to take a walk?",
+   "cn": "你想散步吗？"
+  }
+ ],
+ "take account of": [
+  {
+   "en": "The essence of consultation is to listen to, and take account of, the views of those consulted.",
+   "cn": "咨询的本质是倾听并把那些被咨询者的观点考虑进来。"
+  },
+  {
+   "en": "They should be flexible enough to take account of various circumstances, times, and places.",
+   "cn": "他们应该足够灵活，以考虑到各种情况、时间和地点。"
+  },
+  {
+   "en": "Of course, this is not entirely the case; adjustments have to be made in methods of learning and teaching, to take account of the many ways individuals think.",
+   "cn": "当然，也不完全是这样；学习方法和教学方法必须做出调整，要把多种个人思考的方式考虑在内。"
+  }
+ ],
+ "take action": [
+  {
+   "en": "We need more time to see how things develop before we take action.",
+   "cn": "我们采取行动以前需要有更多时间观察情况的发展。"
+  },
+  {
+   "en": "Muslim and Jewish leaders have issued statements deploring the violence and urging the United Nations to take action.",
+   "cn": "伊斯兰教和犹太教领袖已经发表声明谴责该暴力行为，并敦促联合国采取行动。"
+  },
+  {
+   "en": "You should take action first.",
+   "cn": "你应该首先采取行动。"
+  }
+ ],
+ "take advantage of": [
+  {
+   "en": "The company is ideally placed to take advantage of the new legislation.",
+   "cn": "这家公司条件理想得很，恰好可以充分利用新法规。"
+  },
+  {
+   "en": "It is surprising that it has taken people so long to take advantage of what is a win-win opportunity.",
+   "cn": "令人惊讶的是，人们花了那么长的时间才把一个双赢的机会利用起来。"
+  },
+  {
+   "en": "You can take advantage of this for your mobile applications.",
+   "cn": "您可以将这一优势用于您的移动应用。"
+  }
+ ],
+ "take after": [
+  {
+   "en": "You should take after your sister, who is a diligent student.",
+   "cn": "你应该学学你的姐姐，她是个勤奋的学生。"
+  },
+  {
+   "en": "Listing 7 shows the action you can take after a failed partial FTP transfer.",
+   "cn": "清单7显示了 FTP 部分传输失败后，你可以执行的操作。"
+  },
+  {
+   "en": "What steps will you need to take after graduation to develop into a successful freelance translator?",
+   "cn": "毕业后要想发展成为一个成功的兼职翻译，你需要采取哪些步骤？"
+  }
+ ],
+ "take an active part in": [
+  {
+   "en": "We should take an active part in it.",
+   "cn": "我们应该积极地参与其中。"
+  },
+  {
+   "en": "CEECs are welcome to take an active part in China's initiative of building the \"Silk Road Economic Belt\".",
+   "cn": "欢迎中东欧国家积极参与中国提出的建设“丝绸之路经济带”倡议。"
+  },
+  {
+   "en": "Everyone should take an active part in garbage sorting.",
+   "cn": "每个人都应该积极参与垃圾分类工作。"
+  }
+ ],
+ "take an exam": [
+  {
+   "en": "When can I take an exam?",
+   "cn": "我什么时间参加考试？"
+  },
+  {
+   "en": "I have to take an exam in two days.",
+   "cn": "我现在很烦，两天后要考试呢。"
+  },
+  {
+   "en": "So when I was out of school, mom sent me to take an exam, IQ exam.",
+   "cn": "这之后，我妈妈送我去做一个测试，是一个智商的测试。"
+  }
+ ],
+ "take an interest in": [
+  {
+   "en": "Do your parents take an interest in your friends?",
+   "cn": "你的父母有兴趣了解你的朋友吗？"
+  },
+  {
+   "en": "I didn't go in for poetry seriously, but now I'm beginning to take an interest in it.",
+   "cn": "我平昔对诗歌很少研究，现在开始感到一点兴趣了。"
+  },
+  {
+   "en": "Do you take an interest in this affair?",
+   "cn": "您关心这件案子吗？"
+  }
+ ],
+ "take away": [
+  {
+   "en": "I'll take away these teacups.",
+   "cn": "我会把这些茶杯拿走。"
+  },
+  {
+   "en": "We'll take away the lantern.",
+   "cn": "我们会拿走灯笼。"
+  },
+  {
+   "en": "I take away five oranges.",
+   "cn": "我拿走五个桔子。"
+  }
+ ],
+ "take back": [
+  {
+   "en": "Take back what you said about Jeremy!",
+   "cn": "收回你说的有关杰里米的话！"
+  },
+  {
+   "en": "Take back your wheel!",
+   "cn": "拿回你的轮子！"
+  },
+  {
+   "en": "You threatened to take back the Mercedes you'd purchased for him last Christmas.",
+   "cn": "你威胁说要收回去年圣诞节买给他的梅赛德斯。"
+  }
+ ],
+ "take care of": [
+  {
+   "en": "See that you take care of him.",
+   "cn": "你一定要好好照顾他。"
+  },
+  {
+   "en": "We need to take care of our bodies.",
+   "cn": "我们需要照顾好自己的身体。"
+  },
+  {
+   "en": "He's old enough to take care of himself.",
+   "cn": "他已经不小了，能照顾自己了。"
+  }
+ ],
+ "take charge of": [
+  {
+   "en": "Dr. Smith is assigned to take charge of the department.",
+   "cn": "史密斯大夫受命负责这个部门。"
+  },
+  {
+   "en": "Challenge yourself and take charge of your own growth in your career.",
+   "cn": "挑战自己，为自己的职业发展负责。"
+  },
+  {
+   "en": "When learners take charge of their education, they engage deeply with the material, ask pertinent questions, and develop solutions independently.",
+   "cn": "当学习者主导自己的教育时，他们会深入研究材料，提出相关问题，并独立地找到解决方案。"
+  }
+ ],
+ "take delight in": [
+  {
+   "en": "Nowadays more and more people take delight in offering help to the needy.",
+   "cn": "如今，越来越多的人喜欢向有需要的人提供帮助。"
+  },
+  {
+   "en": "I fully agree to the arrangement and take delight in it [take it with delight].",
+   "cn": "我完全赞成并乐于接受这一安排。"
+  },
+  {
+   "en": "I take delight in helping others, which is beneficial to others as well as myself.",
+   "cn": "我乐于帮助别人，因为这对别人和我自己来说都是有益的。"
+  }
+ ],
+ "take down": [
+  {
+   "en": "Why did you take down my plates?",
+   "cn": "你为什么把我的盘子拿下来了？"
+  },
+  {
+   "en": "A plugin crash will not take down the OnCast CIL services running on a client computer.",
+   "cn": "一个插件崩溃不会搞垮客户端电脑上运行的 OnCast CIL 服务。"
+  },
+  {
+   "en": "It's easy to fit together and take down.",
+   "cn": "装在一起和取下来都很容易。"
+  }
+ ],
+ "take effect": [
+  {
+   "en": "The traffic laws don't take effect until the end of the year.",
+   "cn": "交通法要到年底才生效。"
+  },
+  {
+   "en": "Officers waited for the drug to take effect.",
+   "cn": "警官们等待药物生效。"
+  },
+  {
+   "en": "Then officers waited for the drug to take effect.",
+   "cn": "然后，官员们等待药物生效。"
+  }
+ ],
+ "take exercise": [
+  {
+   "en": "Let's take exercise for example.",
+   "cn": "我们就以锻炼为例。"
+  },
+  {
+   "en": "How often do you take exercise?",
+   "cn": "你多久锻炼一次？"
+  },
+  {
+   "en": "Kids should take exercise.",
+   "cn": "孩子们应该锻炼身体。"
+  }
+ ],
+ "take for": [
+  {
+   "en": "I came into adult life clueless about a lot of things that most people take for granted.",
+   "cn": "我成年后，发现自己对大多数人认为是理所当然之事知之甚少。"
+  },
+  {
+   "en": "We cannot take for granted that any of this is obvious.",
+   "cn": "我们不能想当然地认为这一切都是显而易见的。"
+  },
+  {
+   "en": "Today we take for granted that they're horizontal bands of plant communities.",
+   "cn": "如今，我们想当然地认为它们是水平的条状植物群落。"
+  }
+ ],
+ "take for granted": [
+  {
+   "en": "We cannot take for granted that any of this is obvious.",
+   "cn": "我们不能想当然地认为这一切都是显而易见的。"
+  },
+  {
+   "en": "Nothing defines humans so much as our ability to communicate abstract thoughts, whether about the universe, the mind, love, dreams, or ordering a drink. It is an immensely complex process that we take for granted.",
+   "cn": "没有什么比我们交流抽象思想的能力更能定义人类了，无论是关于宇宙、心智、爱情、梦想，还是点一杯饮品。这是一个极其复杂的过程，我们却将其视作理所当然。"
+  },
+  {
+   "en": "I came into adult life clueless about a lot of things that most people take for granted.",
+   "cn": "我成年后，发现自己对大多数人认为是理所当然之事知之甚少。"
+  }
+ ],
+ "take hold of": [
+  {
+   "en": "How must I take hold of you in order not to hurt you?",
+   "cn": "我应当怎样抱才不会弄痛您呢？"
+  },
+  {
+   "en": "They take hold of you, they hold you fast, they never let you go again.",
+   "cn": "他们抓住你，缠住你，再也不放你了。"
+  },
+  {
+   "en": "We can take hold of it with the handle of anxiety or the handle of faith.",
+   "cn": "我们可以握着忧虑的把手，抑或握著信仰的把手。"
+  }
+ ],
+ "take in": [
+  {
+   "en": "They will certainly need to take in plenty of liquid.",
+   "cn": "他们会肯定需要吸收大量液体。"
+  },
+  {
+   "en": "Smash a clove of garlic and take in the pungent fragrance.",
+   "cn": "捣碎一瓣大蒜，吸入辛辣的香味。"
+  },
+  {
+   "en": "How many sugars do you take in coffee?",
+   "cn": "您在咖啡里放几块方糖？"
+  }
+ ],
+ "take into consideration": [
+  {
+   "en": "The judge will take into consideration any previous convictions.",
+   "cn": "任何前科法官都将予以考虑。"
+  },
+  {
+   "en": "That approach fails to take into consideration intangibles such as pride of workmanship, loyalty and good work habits.",
+   "cn": "那种方法没有考虑无形的因素例如对手艺的自豪感、忠诚和良好的工作习惯。"
+  },
+  {
+   "en": "What did Levine take into consideration when designing her experiment?",
+   "cn": "莱文在设计她的实验时考虑了什么？"
+  }
+ ],
+ "take it easy": [
+  {
+   "en": "If you are sick, you need to take it easy.",
+   "cn": "如果你病了，你需要放松下来。"
+  },
+  {
+   "en": "Meerkats take it easy on a rock at Al Ain Wildlife Park and Resort in the United Arab Emirates.",
+   "cn": "海岛猫鼬在阿拉伯联合酋长国的艾因野生动物园和度假胜地的岩石上放松身心。"
+  },
+  {
+   "en": "The doctor told me to take it easy for a few weeks.",
+   "cn": "医生叫我休息几周。"
+  }
+ ],
+ "take measures": [
+  {
+   "en": "Take measures to lower the cost of food products.",
+   "cn": "采取措施降低食品的成本。"
+  },
+  {
+   "en": "The police were failing to take measures to check the growth in crime.",
+   "cn": "警察没有采取措施制止犯罪活动的增加。"
+  },
+  {
+   "en": "Air pollution is becoming increasingly serious, so we must take measures to control it.",
+   "cn": "空气污染越来越严重，所以我们必须采取措施加以控制。"
+  }
+ ],
+ "take notes": [
+  {
+   "en": "He can take notes on the spot.",
+   "cn": "他可以当场做笔记。"
+  },
+  {
+   "en": "They may take notes by writing down keywords or by drawing mind maps.",
+   "cn": "他们可以通过写下关键词或画思维导图来做笔记。"
+  },
+  {
+   "en": "They may take notes by writing down key words or by drawing mind maps.",
+   "cn": "他们可以通过写下关键词或绘制思维导图来做笔记。"
+  }
+ ],
+ "take notice of": [
+  {
+   "en": "He would hang out no signals, he would take notice of none.",
+   "cn": "他不会挂出任何求和的信号，也不会注意到别的信号。"
+  },
+  {
+   "en": "Our linguistic and cultural blindness and the casualness with which we take notice of the developed tastes, gestures, customs and languages of other countries, are losing us friends, business and respect in the world.",
+   "cn": "我们语言以及文化上的盲点，加上我们关注其他国家所形成的品味、肢体语言、习俗以及语言时的漫不经心，使我们正在不断失去全世界的朋友、业务和尊敬。"
+  },
+  {
+   "en": "We want the government to take notice of what we think they should do for single parents.",
+   "cn": "我们希望政府对我们希望他们为单亲母亲应该做的事情提起注意。"
+  }
+ ],
+ "take off": [
+  {
+   "en": "The accident happened as the jet was about to take off.",
+   "cn": "事故是在喷气式飞机正要起飞时发生的。"
+  },
+  {
+   "en": "How many days did you take off ?",
+   "cn": "你休了几天假？"
+  },
+  {
+   "en": "The hairdresser asked me how much she should take off.",
+   "cn": "理发师问我头发剪多少。"
+  }
+ ],
+ "take office": [
+  {
+   "en": "Dr Chan will take office on 4 January 2007.",
+   "cn": "陈博士将于2007年1月4日正式就任。"
+  },
+  {
+   "en": "Zi Lu then said to the family, \"not to take office is not righteous.\"",
+   "cn": "子路曰：“不仕无义。”"
+  },
+  {
+   "en": "Mr Obama will not take office until January 20th, but he can use the next ten weeks well.",
+   "cn": "奥巴马先生得等到1月20日才就职，不过，他会好好利用未来的10周。"
+  }
+ ],
+ "take on": [
+  {
+   "en": "I can't take on any extra work.",
+   "cn": "我不能承担任何额外工作。"
+  },
+  {
+   "en": "She refused to take on the traditional woman's role.",
+   "cn": "她拒绝承担传统妇女的角色。"
+  },
+  {
+   "en": "No other organization was able or willing to take on the job.",
+   "cn": "没有任何其他组织能够或愿意承担这项工作。"
+  }
+ ],
+ "take over": [
+  {
+   "en": "I'm going to take over the company one day.",
+   "cn": "我总有一天会接管这家公司。"
+  },
+  {
+   "en": "She decided that I was the ideal person to take over the job.",
+   "cn": "她认定我是接管这项工作的最佳人选。"
+  },
+  {
+   "en": "The eldest son is being groomed to take over when his father dies.",
+   "cn": "长子正在接受培养，以在父亲过世后接手父业。"
+  }
+ ],
+ "take part in": [
+  {
+   "en": "I was quite sulky, so I didn't take part in much.",
+   "cn": "我相当闷闷不乐，所以没有怎么参与。"
+  },
+  {
+   "en": "The officer refused to let his men take part in the operation.",
+   "cn": "这军官拒绝让他的士兵参加这项军事行动。"
+  },
+  {
+   "en": "Six theatre companies have been selected to take part in this year's festival.",
+   "cn": "已选定六个剧团参加今年的戏剧节。"
+  }
+ ],
+ "take pity on": [
+  {
+   "en": "No woman had ever felt the need to take pity on him before.",
+   "cn": "之前，没有哪个女人觉得有必要同情他。"
+  },
+  {
+   "en": "\"People take pity on the cyclo drivers,\" says Im Sambath, a project officer with the Cyclo Center.",
+   "cn": "“人们怜悯这些三轮车夫。”三轮车夫中心的一位项目主管义姆·萨巴斯表示。"
+  },
+  {
+   "en": "Don't take pity on evil people!",
+   "cn": "不要怜惜恶人！"
+  }
+ ],
+ "take place": [
+  {
+   "en": "She wanted Randy's wedding to take place quickly.",
+   "cn": "她想让兰迪的婚礼马上举行。"
+  },
+  {
+   "en": "The meeting should take place on the fifth of May.",
+   "cn": "会议应于5月5日举行。"
+  },
+  {
+   "en": "Elections take place every year.",
+   "cn": "每年都进行各项选举。"
+  }
+ ],
+ "take pride in": [
+  {
+   "en": "I take pride in Dazhou.",
+   "cn": "我以达州为荣。"
+  },
+  {
+   "en": "They take pride in everything good I do.",
+   "cn": "他们为我所做的每件好事感到骄傲。"
+  },
+  {
+   "en": "We take pride in offering you the highest standards.",
+   "cn": "我们以向您提供最高标准的服务而自豪。"
+  }
+ ],
+ "take responsibility for": [
+  {
+   "en": "It is right and proper that parents take responsibility for their children's attendance at school.",
+   "cn": "父母负责督促子女上课，这是天经地义的事。"
+  },
+  {
+   "en": "And human drivers need to consent to take responsibility for the outcomes of the software and hardware.",
+   "cn": "而人类驾驶员需要同意承担软件和硬件运行结果的责任。"
+  },
+  {
+   "en": "It tells the fashion industry that it must take responsibility for the signal it sends women, especially teenage girls, about the social tape-measure they must use to determine their individual worth.",
+   "cn": "这向时尚行业表明，对于自己传递给女性（尤其是少女）的、关乎她们用来衡量个人价值的社会标尺的信号，时尚行业必须承担责任。"
+  }
+ ],
+ "take risks": [
+  {
+   "en": "You have no right to take risks with other people's lives.",
+   "cn": "你没有权利拿别人的生命去冒险。"
+  },
+  {
+   "en": "This was not the time to take risks; he knew he should play it by the rule book.",
+   "cn": "这不是冒险的时候，他知道他应该按规则行事。"
+  },
+  {
+   "en": "So I counsel people to take risks.",
+   "cn": "所以我建议人们去冒险。"
+  }
+ ],
+ "take root": [
+  {
+   "en": "Lantana grows so thickly that young trees often fail to take root.",
+   "cn": "马缨丹长得很茂密，以至于幼树常常无法生根。"
+  },
+  {
+   "en": "I wonder if I shall take root here, and winter and summer stand covered with ornaments!",
+   "cn": "我也许会在这里扎下根来，冬夏都将被这样装饰！"
+  },
+  {
+   "en": "It spreads primarily by underground stems; colonies form when pieces of the root system or whole plants float into an area and take root or when seeds float into a suitable area and germinate.",
+   "cn": "它主要通过地下茎传播；当根系统碎片或整个植物漂浮到一个区域并生根，或当种子漂浮到一个合适的区域并发芽时，菌落就形成了。"
+  }
+ ],
+ "take shape": [
+  {
+   "en": "The painter Peter Brandon never dated his works, and their chronology is only now beginning to take shape in the critical literature.",
+   "cn": "画家彼得·布兰登的作品从来没有标注过日期，其时间表现在才开始在批评文献中形成。"
+  },
+  {
+   "en": "In 1912 women's events were added, and the modern Olympic programme began to take shape.",
+   "cn": "1912年增加了女子项目，现代奥林匹克运动会开始初具雏形。"
+  },
+  {
+   "en": "How does such a relationship take shape?",
+   "cn": "这种关系是怎么形成的呢？"
+  }
+ ],
+ "take steps": [
+  {
+   "en": "We must take steps to rectify the situation.",
+   "cn": "我们一定要采取措施整顿局面。"
+  },
+  {
+   "en": "I can take steps, one after another.",
+   "cn": "我可以一步步地走了。"
+  },
+  {
+   "en": "She wants to take steps to improve her life condition.",
+   "cn": "她想采取措施改善她的生活状况。"
+  }
+ ],
+ "take the lead": [
+  {
+   "en": "We should be aware not to let the black sheep take the lead.",
+   "cn": "我们应该注意不要让害群之马来领头。"
+  },
+  {
+   "en": "Life is like a race, you can either take the lead or fall behind.",
+   "cn": "人生就像一场赛跑，你要么领先，要么落后。"
+  },
+  {
+   "en": "Governments and enterprises should take the lead in bettering the environment.",
+   "cn": "政府和企业应该带头改善环境。"
+  }
+ ],
+ "take the opportunity": [
+  {
+   "en": "People in their fifties also take the opportunity to study.",
+   "cn": "五十几岁的人还抓住机会学习。"
+  },
+  {
+   "en": "Wherever you go, take the opportunity to meet as many people as you can.",
+   "cn": "无论你去哪儿，找机会认识尽可能多的人。"
+  }
+ ],
+ "take the place of": [
+  {
+   "en": "Someone will take the place of you.",
+   "cn": "有人会取代你的位置。"
+  },
+  {
+   "en": "Telemedicine can take the place of usual health care.",
+   "cn": "远程医疗可以代替通常的医疗保健。"
+  },
+  {
+   "en": "No amount of statistics could take the place of seeing reality.",
+   "cn": "再多的统计数据都不能够代替亲眼看到的现实。"
+  }
+ ],
+ "take the trouble to do sth.": [
+  {
+   "en": "My neighbor took the trouble to water my plants while I was away.",
+   "cn": "我不在时，邻居不辞劳苦地帮我给植物浇水。"
+  },
+  {
+   "en": "She took the trouble to explain the whole process to the new intern.",
+   "cn": "她费心向新来的实习生解释了整个流程。"
+  },
+  {
+   "en": "The chef took the trouble to prepare a special meal for the allergic guest.",
+   "cn": "主厨特意费力为那位过敏的客人准备了一份特别餐食。"
+  }
+ ],
+ "take to doing sth": [
+  {
+   "en": "My brother has taken to jogging every morning before work.",
+   "cn": "我弟弟开始喜欢每天上班前晨跑。"
+  },
+  {
+   "en": "She took to painting after retiring and now sells her work online.",
+   "cn": "她退休后开始喜欢画画，现在在网上卖自己的作品。"
+  },
+  {
+   "en": "The new student quickly took to playing chess with his classmates.",
+   "cn": "那个新来的学生很快就喜欢上了和同学下棋。"
+  }
+ ],
+ "take turns": [
+  {
+   "en": "Males and females take turns brooding the eggs.",
+   "cn": "雌雄轮流孵卵。"
+  },
+  {
+   "en": "The male and female birds take turns in sitting on the eggs.",
+   "cn": "雄鸟和雌鸟轮流伏窝。"
+  },
+  {
+   "en": "He and Carla Torgerson take turns as the band's lead vocalist.",
+   "cn": "他和卡拉·托格森轮流担任乐队的领唱。"
+  }
+ ],
+ "take up": [
+  {
+   "en": "We will take up references after the interview.",
+   "cn": "我们在面试之后收推荐信。"
+  },
+  {
+   "en": "I'd like to take up the point you raised earlier.",
+   "cn": "我想继续谈一谈你早些时候提出的问题。"
+  },
+  {
+   "en": "That's a matter for you to take up with your boss.",
+   "cn": "这个问题你得去和你的老板进行交涉。"
+  }
+ ],
+ "on the increase": [
+  {
+   "en": "Petty pilfering is on the increase in supermarket.",
+   "cn": "超市里的小偷小摸现象日渐增多。"
+  },
+  {
+   "en": "With China's development and prosperity, the demand for Mandarin lessons is on the increase.",
+   "cn": "随着中国的发展和繁荣，学习汉语的需求也在增加。"
+  },
+  {
+   "en": "Mugging is on the increase.",
+   "cn": "抢劫犯罪呈上升趋势。"
+  }
+ ],
+ "see sb do sth": [
+  {
+   "en": "I saw the waiter drop a glass on the floor.",
+   "cn": "我看见服务员把一个玻璃杯掉在了地上。"
+  },
+  {
+   "en": "She saw her brother leave the house at midnight.",
+   "cn": "她看见她哥哥半夜离开了家。"
+  },
+  {
+   "en": "We saw the children run across the playground.",
+   "cn": "我们看见孩子们跑过了操场。"
+  }
+ ],
+ "see sb doing sth": [
+  {
+   "en": "I saw her crying in the parking lot after work.",
+   "cn": "我下班后看见她在停车场里哭泣。"
+  },
+  {
+   "en": "The teacher saw two students cheating during the exam.",
+   "cn": "老师看见两个学生在考试时作弊。"
+  },
+  {
+   "en": "We saw a stray dog digging through the trash cans.",
+   "cn": "我们看见一只流浪狗在翻垃圾桶。"
+  }
+ ],
+ "see to doing sth": [
+  {
+   "en": "The manager will see to hiring new staff next week.",
+   "cn": "经理下周将负责招聘新员工。"
+  },
+  {
+   "en": "Can you see to locking the office before you leave?",
+   "cn": "你走之前能负责把办公室锁好吗？"
+  },
+  {
+   "en": "She saw to arranging the conference venue herself.",
+   "cn": "她亲自处理了会议场地的安排。"
+  }
+ ],
+ "as well": [
+  {
+   "en": "Are they coming as well?",
+   "cn": "他们也来吗？"
+  },
+  {
+   "en": "We might as well finish up the cake.",
+   "cn": "我们倒不如把蛋糕吃完。"
+  },
+  {
+   "en": "She doesn't play as well as her sister.",
+   "cn": "她演奏得不如她姐姐。"
+  }
+ ],
+ "as well as": [
+  {
+   "en": "He's got plenty of brains as well as brawn.",
+   "cn": "他四肢发达，头脑也不简单。"
+  },
+  {
+   "en": "He plays classical music, as well as pop and jazz.",
+   "cn": "他演奏流行音乐和爵士乐，同时也演奏古典音乐。"
+  },
+  {
+   "en": "She doesn't play as well as her sister.",
+   "cn": "她演奏得不如她姐姐。"
+  }
+ ],
+ "do well in": [
+  {
+   "en": "You have to be highly competitive to do well in sport these days.",
+   "cn": "如今你必须有强烈的竞争意识才能在体育运动中取得好成绩。"
+  },
+  {
+   "en": "Some persons do well in their lessons.",
+   "cn": "有的人功课好。"
+  },
+  {
+   "en": "She should do well in her studies this year—she's very focused.",
+   "cn": "今年她的功课应该学得好，她的注意力很集中。"
+  }
+ ],
+ "speak well of": [
+  {
+   "en": "Who wouldn't speak well of him?",
+   "cn": "谁不说他好。"
+  },
+  {
+   "en": "Speak well of the law.",
+   "cn": "对法律要说好话。"
+  },
+  {
+   "en": "Speak well of friends or else don't speak at all.",
+   "cn": "说到朋友，就要说好的，否则就别说。"
+  }
+ ],
+ "by name": [
+  {
+   "en": "The victims were not referred to by name.",
+   "cn": "没有提到受害人的姓名。"
+  },
+  {
+   "en": "The principal knows all the students by name.",
+   "cn": "校长能叫出所有学生的姓名。"
+  },
+  {
+   "en": "When he walks down 131st street, he greets most people he sees by name.",
+   "cn": "当他沿第131大街走着的时候，他跟他看见的大多数人用名字打着招呼。"
+  }
+ ],
+ "in the name of": [
+  {
+   "en": "He rejoiced in the name of Owen Owen.",
+   "cn": "他有个滑稽的名字叫欧文•欧文。"
+  },
+  {
+   "en": "I've reserved a room in the name of Jones.",
+   "cn": "我以琼斯的名字预订了一个房间。"
+  },
+  {
+   "en": "We have a reservation in the name of Grant.",
+   "cn": "我们是以格兰特的名字预订的。"
+  }
+ ],
+ "break one's word": [
+  {
+   "en": "Tom broke his word and didn't show up at my birthday party.",
+   "cn": "汤姆食言了，没有出现在我的生日聚会上。"
+  },
+  {
+   "en": "The company broke its word about the annual bonus, angering all employees.",
+   "cn": "公司违背了关于年终奖的承诺，激怒了所有员工。"
+  },
+  {
+   "en": "If you break your word again, nobody will trust you anymore.",
+   "cn": "如果你再次食言，就不会再有人信任你了。"
+  }
+ ],
+ "have a word with": [
+  {
+   "en": "Have a word with Pat and see what she thinks.",
+   "cn": "和帕特谈一谈，看她是怎么想的。"
+  },
+  {
+   "en": "\"Go and have a word with her, Ken,\" Wojtowicz instructed.",
+   "cn": "“去跟她谈谈，肯，”沃耶托维奇吩咐道。"
+  },
+  {
+   "en": "If you want further information the best thing to do is have a word with the driver as you get on the bus.",
+   "cn": "如果你想了解得更清楚，最好的办法就是上公共汽车后向司机询问。"
+  }
+ ],
+ "in public": [
+  {
+   "en": "I do not chew gum in public.",
+   "cn": "我不在公共场合嚼口香糖。"
+  },
+  {
+   "en": "In public he remained inscrutable.",
+   "cn": "在公开场合他一直是个谜。"
+  },
+  {
+   "en": "She doesn't know how to behave in public.",
+   "cn": "她在公共场合举止无措。"
+  }
+ ],
+ "keep one's word": [
+  {
+   "en": "So it is quiet important to keep one's word.",
+   "cn": "所以积累词汇是非常重要的。"
+  },
+  {
+   "en": "It is considered a good quality to keep one's word.",
+   "cn": "守信被认为是一种良好的品质。"
+  },
+  {
+   "en": "The best way to keep one's word is never to give it.",
+   "cn": "从不保存一个字的最好方法是给它。"
+  }
+ ],
+ "keep a diary": [
+  {
+   "en": "They had to keep a diary of habits, including their sleep patterns and stress levels.",
+   "cn": "他们要写关于习惯的日记，包括他们的睡眠模式和压力程度。"
+  },
+  {
+   "en": "They ask the students to write about why someone might want to open a bank account or keep a diary.",
+   "cn": "他们让学生们写为什么有人会想要开银行帐户或者写日记。"
+  },
+  {
+   "en": "Eleanor began to keep a diary.",
+   "cn": "埃莉诺开始记日记了。"
+  }
+ ],
+ "keep a record of": [
+  {
+   "en": "Teachers must keep a record of students' attendances.",
+   "cn": "老师必须记录学生的出勤情况。"
+  },
+  {
+   "en": "You should keep a record of your expenses.",
+   "cn": "你应该记下你的各项开支。"
+  },
+  {
+   "en": "Keep a record of all your achievements no matter how small.",
+   "cn": "记录下你所有的成绩，不论有多小。"
+  }
+ ],
+ "keep a secret": [
+  {
+   "en": "Can you keep a secret ?",
+   "cn": "你能保守秘密吗？"
+  },
+  {
+   "en": "Can you keep a secret?",
+   "cn": "你能保守秘密吗？"
+  },
+  {
+   "en": "Could you keep a secret, if I told you one?",
+   "cn": "如果我告诉你一个秘密，你能保密吗？"
+  }
+ ],
+ "keep an eye on": [
+  {
+   "en": "All you can do to prevent potato blight is keep an eye on your crops.",
+   "cn": "为预防马铃薯枯萎病你惟一能做的就是留意你的庄稼。"
+  },
+  {
+   "en": "We've asked the neighbours to keep an eye on the house for us while we are away.",
+   "cn": "我们已请邻居在我们离开时帮我们照看一下房子。"
+  },
+  {
+   "en": "Please keep an eye on our web!",
+   "cn": "请留意我们的网站！"
+  }
+ ],
+ "keep doing sth": [
+  {
+   "en": "To keep doing sth until you have been successful.",
+   "cn": "也就是很多人都没有成功的根本原因吧。"
+  }
+ ],
+ "keep down": [
+  {
+   "en": "Keep down! You mustn't let anyone see you.",
+   "cn": "蹲下！一定不要让人看见你。"
+  },
+  {
+   "en": "The company wants to keep down labour costs.",
+   "cn": "公司想保持低劳动成本。"
+  },
+  {
+   "en": "Despite the need for more people in the market, most companies want to keep down labour costs.",
+   "cn": "尽管市场上需要更多的人手，大部分公司还是希望保持较低的劳动力成本。"
+  }
+ ],
+ "keep in mind": [
+  {
+   "en": "Always keep in mind: be polite and patient.",
+   "cn": "永远记住：要有礼貌和耐心。"
+  },
+  {
+   "en": "Keep in mind that a small deed makes a big difference.",
+   "cn": "要记住，一件小事会产生很大的影响。"
+  },
+  {
+   "en": "Keep in mind this is not an exclusive list of data types.",
+   "cn": "请记住，这并不是唯一的数据类型列表。"
+  }
+ ],
+ "keep in touch with": [
+  {
+   "en": "It is important to keep in touch with the latest research.",
+   "cn": "及时掌握最新研究情况很重要。"
+  },
+  {
+   "en": "Keep in touch with her aunts.",
+   "cn": "和她的姑姑们保持联系。"
+  },
+  {
+   "en": "I can keep in touch with everyone through Facebook.",
+   "cn": "我可以通过 Facebook 和每个人保持联系。"
+  }
+ ],
+ "keep off": [
+  {
+   "en": "Please keep off the grass.",
+   "cn": "请勿践踏草坪！"
+  },
+  {
+   "en": "I'm trying to keep off fatty foods.",
+   "cn": "我尽量不吃高脂肪食物。"
+  },
+  {
+   "en": "They lit a fire to keep off wild animals.",
+   "cn": "他们点燃篝火防止野兽靠近。"
+  }
+ ],
+ "keep on": [
+  {
+   "en": "Did he give up or keep on trying?",
+   "cn": "他是放弃了，还是在继续努力？"
+  },
+  {
+   "en": "Ray will earn his keep on local farms while studying.",
+   "cn": "学习期间，雷将在当地农场挣取生活费。"
+  },
+  {
+   "en": "Absent a solution, people like Sue Godfrey will just keep on fighting.",
+   "cn": "若没有个解决方案，像休·戈弗雷这样的人就会继续争斗。"
+  }
+ ],
+ "keep on doing sth": [
+  {
+   "en": "She kept on practicing the piano even after her fingers ached.",
+   "cn": "即使手指酸痛，她仍坚持练习钢琴。"
+  },
+  {
+   "en": "The manager kept on interrupting me during the entire presentation.",
+   "cn": "整个演示过程中，经理不停地打断我。"
+  },
+  {
+   "en": "He kept on walking despite the heavy rain and strong wind.",
+   "cn": "尽管风雨交加，他还是继续往前走。"
+  }
+ ],
+ "keep one's balance": [
+  {
+   "en": "It's difficult to keep one's balance on an icy street.",
+   "cn": "在结冰的街道上保持平衡是不容易的。"
+  }
+ ],
+ "keep one's promise": [
+  {
+   "en": "The other hand holds a ring, which is the ring of promise: it reminds a Zoroastrian always to keep one's promises.",
+   "cn": "另一只手拿着圆环，那是许诺的圆环，提醒琐罗亚斯德教徒应当遵守他的承诺。"
+  },
+  {
+   "en": "And some other rules are to build up the kids' character in order that he or she can live a life of high quality, such as delay of gratification, keep one's promise.",
+   "cn": "而有些原则是锻炼孩子的品质，让他可以更高质量地生活，比如延迟满足，说到就要做到等。"
+  },
+  {
+   "en": "One should keep to one's promise.",
+   "cn": "一个人应当信守诺言。"
+  }
+ ],
+ "keep out": [
+  {
+   "en": "I try to keep out of mischief.",
+   "cn": "我尽量不胡闹。"
+  },
+  {
+   "en": "The notice said 'Keep Out'.",
+   "cn": "告示上写着“禁止入内”。"
+  },
+  {
+   "en": "He was careful to keep out of sight.",
+   "cn": "他小心翼翼地躲开别人的视线。"
+  }
+ ],
+ "keep pace with": [
+  {
+   "en": "But government support has failed to keep pace with rising student numbers.",
+   "cn": "但政府的支持未能跟上不断增长的学生人数。"
+  },
+  {
+   "en": "She found it hard to keep pace with him as he strode off.",
+   "cn": "他大步走开了，她感到很难跟上他。"
+  },
+  {
+   "en": "The earnings of the average American have failed to keep pace with the rate of inflation.",
+   "cn": "一般美国人的收入跟不上通货膨胀的速度。"
+  }
+ ],
+ "keep sb doing sth": [
+  {
+   "en": "The teacher kept the students reading for an hour.",
+   "cn": "老师让学生们持续阅读了一个小时。"
+  },
+  {
+   "en": "My boss kept me working late every night this week.",
+   "cn": "这周老板让我每晚都加班到很晚。"
+  },
+  {
+   "en": "The funny video kept us laughing all afternoon.",
+   "cn": "那个搞笑视频让我们整个下午笑个不停。"
+  }
+ ],
+ "keep silence": [
+  {
+   "en": "Sit and keep silence in class.",
+   "cn": "上课时坐好，保持安静。"
+  },
+  {
+   "en": "O Soul, keep silence on the mount of god.",
+   "cn": "灵魂哪，在神的座前要安详。"
+  },
+  {
+   "en": "You had better keep silence on such occasions.",
+   "cn": "在这种场合你最好保持沉默。"
+  }
+ ],
+ "keep track of": [
+  {
+   "en": "Freckle just makes you want to keep track of your time.",
+   "cn": "Freckle 只是确保你可以记录自己的时间。"
+  },
+  {
+   "en": "Keep track of your efforts and write down how you feel.",
+   "cn": "记录下你的努力，写下你的感受。"
+  },
+  {
+   "en": "Keep track of whether or not you actually do arrive early.",
+   "cn": "记录下自己是否真的能提前到达。"
+  }
+ ],
+ "keep up": [
+  {
+   "en": "Do you still keep up your Spanish?",
+   "cn": "你还坚持说西班牙语吗？"
+  },
+  {
+   "en": "Slow down—I can't keep up!",
+   "cn": "慢点—我跟不上了！"
+  },
+  {
+   "en": "I can't keep up with all the changes.",
+   "cn": "我并非所有的变化都能跟得上。"
+  }
+ ],
+ "keep up with": [
+  {
+   "en": "I can't keep up with all the changes.",
+   "cn": "我并非所有的变化都能跟得上。"
+  },
+  {
+   "en": "She did not bother to keep up with the news.",
+   "cn": "她不愿操心去了解新闻。"
+  },
+  {
+   "en": "She likes to keep up with the latest fashions.",
+   "cn": "她喜欢赶时髦。"
+  }
+ ],
+ "go to college": [
+  {
+   "en": "Rice aspired to go to college.",
+   "cn": "赖斯渴望上大学。"
+  },
+  {
+   "en": "He's hoping to go to college next year.",
+   "cn": "他希望明年上大学。"
+  },
+  {
+   "en": "I was trying to save money to go to college.",
+   "cn": "我当时正努力攒钱去上大学。"
+  }
+ ],
+ "in the long run": [
+  {
+   "en": "This measure inevitably means higher taxes in the long run.",
+   "cn": "从长远来看这项举措的结果就是要多纳税。"
+  },
+  {
+   "en": "Sometimes expensive drugs or other treatments can be economical in the long run.",
+   "cn": "有时昂贵的药物或其他疗法从长远来看是省钱的。"
+  },
+  {
+   "en": "They may become counterproductive in the long run.",
+   "cn": "从长远来看，它们可能会适得其反。"
+  }
+ ],
+ "in the long term": [
+  {
+   "en": "Organic fertilizers will have very positive results in the long term.",
+   "cn": "有机肥料从长远来看将产生非常积极的效果。"
+  },
+  {
+   "en": "In the long term the company hopes to open in Moscow and other major cities.",
+   "cn": "从长远来看，该公司希望能在莫斯科和其它主要城市开展业务。"
+  },
+  {
+   "en": "You could only really tell the effects of the disease in the long term, and five years wasn't long enough.",
+   "cn": "这种疾病的影响只有在长期内才能真正看清楚，而5年是不够长的。"
+  }
+ ],
+ "long for": [
+  {
+   "en": "Elena was annoyed at having had to wait so long for him.",
+   "cn": "埃琳娜因不得不等他那么长的时间而恼火。"
+  },
+  {
+   "en": "He may long for the Irish charm and camaraderie of the bar in Boston.",
+   "cn": "他可能会向往爱尔兰的魅力以及波士顿酒吧里的友情。"
+  },
+  {
+   "en": "When people are too well off they always begin to long for something new.",
+   "cn": "当人们太富有时，他们总是开始渴望一些新的东西。"
+  }
+ ],
+ "give a lecture": [
+  {
+   "en": "I felt flattered at being asked to give a lecture.",
+   "cn": "承蒙邀请来演讲，我深感荣幸。"
+  },
+  {
+   "en": "He will give a lecture on Chapter 5.",
+   "cn": "第五章将由他主讲。"
+  },
+  {
+   "en": "The professor will give a lecture of geographical features.",
+   "cn": "教授将要做关于地理特征的讲座。"
+  }
+ ],
+ "give a performance": [
+  {
+   "en": "You are requested to give a performance.",
+   "cn": "请你为大家表演一个节目。"
+  },
+  {
+   "en": "We would give a performance to Children's Day.",
+   "cn": "我们要为儿童节准备一个表演。"
+  },
+  {
+   "en": "They are going to give a performance of Hamlet.",
+   "cn": "他们要作哈姆雷特的演出。"
+  }
+ ],
+ "give a report": [
+  {
+   "en": "I figured he'd called my mother, but he didn't give a report.",
+   "cn": "我猜想，他是给母亲打电话，但是他没有通报情况。"
+  },
+  {
+   "en": "Bluesign will participate in Asia Outdoor Trade Show 2011 and give a report on the forum.",
+   "cn": "全球知名纺织品环保认证公司蓝色标志将参展2011亚洲户外展并作为论坛嘉宾发表演讲。"
+  },
+  {
+   "en": "Jack: Annie, I'm a little nervous. I have to finish reading a book and give a report next Monday.",
+   "cn": "杰克：安妮，我有点紧张。我不得不读完一本书并在下星期一作读书报告。"
+  }
+ ],
+ "give an example": [
+  {
+   "en": "The teacher: Give an example.",
+   "cn": "The teacher:请举个例子给我听听。"
+  },
+  {
+   "en": "Give an example of Cookie abuse.",
+   "cn": "给出一个滥用Cookie的例子。"
+  },
+  {
+   "en": "Could you give an example?",
+   "cn": "您能否举个例子？"
+  }
+ ],
+ "give away": [
+  {
+   "en": "Do we have a thrasher to give away?",
+   "cn": "我们有一只嘲鸫要赠送出去吗？"
+  },
+  {
+   "en": "We must decide what to keep and what to give away.",
+   "cn": "我们必须决定哪些该留、哪些该扔。"
+  },
+  {
+   "en": "Give away any food you have on hand, or lock it up and give the key to the neighbours.",
+   "cn": "把你手头的食物分发送人，或锁藏起来，把钥匙交给邻居们。"
+  }
+ ],
+ "give birth to": [
+  {
+   "en": "Female bears normally give birth to tiny walnut-sized cubs during their winter hibernation and suckle them for months.",
+   "cn": "母熊通常在冬眠期间产下胡桃大小的幼仔，哺乳几个月。"
+  },
+  {
+   "en": "Most parents give birth to their own children.",
+   "cn": "大多数父母生育他们自己的孩子。"
+  },
+  {
+   "en": "Some couples are willing to give birth to a second child.",
+   "cn": "有些夫妇愿意生二胎。"
+  }
+ ],
+ "give in": [
+  {
+   "en": "He refused to give in to bullying and threats.",
+   "cn": "他拒不向恐吓威逼势力让步。"
+  },
+  {
+   "en": "My family insisted that I should not give in, but stay and fight.",
+   "cn": "我家人坚持认为我不应该屈服，而应该留下来斗争。"
+  },
+  {
+   "en": "If you always give in to others you will end up feeling like a doormat.",
+   "cn": "如果总向别人屈服，你最终会觉得自己像个门垫。"
+  }
+ ],
+ "give off": [
+  {
+   "en": "Plants in danger give off a sweet smell.",
+   "cn": "处于危险中的植物会散发出一种香味。"
+  },
+  {
+   "en": "If you were gold, you should give off rays.",
+   "cn": "如果你是金子，你应该发出光芒。"
+  },
+  {
+   "en": "These lights should give off as little blue light as possible.",
+   "cn": "这些灯应该尽量避免发出蓝光。"
+  }
+ ],
+ "give out": [
+  {
+   "en": "The teacher started to give out the test papers to each student.",
+   "cn": "老师开始给每个学生发考卷。"
+  },
+  {
+   "en": "He wouldn't give out any information.",
+   "cn": "他不会宣布任何消息。"
+  },
+  {
+   "en": "Give out candies or cards.",
+   "cn": "分发糖果和贺卡。"
+  }
+ ],
+ "give rise to": [
+  {
+   "en": "It can give rise to gender bias.",
+   "cn": "它可能引起性别偏见。"
+  },
+  {
+   "en": "Uniforms also give rise to some practical problems.",
+   "cn": "制服也引起了一些实际的问题。"
+  },
+  {
+   "en": "These submarine earthquakes sometimes give rise to seismic sea waves.",
+   "cn": "这些海底地震有时会引起地震海浪。"
+  }
+ ],
+ "give sb a hand": [
+  {
+   "en": "My classmate gave me a hand with my math homework yesterday.",
+   "cn": "昨天我的同学帮我做数学作业。"
+  },
+  {
+   "en": "Could you give your grandmother a hand carrying those heavy grocery bags?",
+   "cn": "你能帮奶奶提那些沉重的购物袋吗？"
+  },
+  {
+   "en": "The new intern gave the team a hand organizing the conference last week.",
+   "cn": "新来的实习生上周帮团队筹备了会议。"
+  }
+ ],
+ "give up": [
+  {
+   "en": "I give up—tell me the answer.",
+   "cn": "我放弃了，把答案告诉我吧。"
+  },
+  {
+   "en": "Did he give up or keep on trying?",
+   "cn": "他是放弃了，还是在继续努力？"
+  },
+  {
+   "en": "He counselled them to give up the plan.",
+   "cn": "他建议他们放弃此项计划。"
+  }
+ ],
+ "give up doing sth": [
+  {
+   "en": "Tom gave up playing video games to focus on his exams.",
+   "cn": "汤姆放弃了打电子游戏，专心准备考试。"
+  },
+  {
+   "en": "She gave up trying to convince her stubborn father.",
+   "cn": "她放弃了说服固执的父亲。"
+  },
+  {
+   "en": "The doctor advised him to give up smoking immediately.",
+   "cn": "医生建议他立即戒烟。"
+  }
+ ],
+ "have a look": [
+  {
+   "en": "I insisted that we should have a look at every car.",
+   "cn": "我坚持我们应该把每辆车都看一看。"
+  },
+  {
+   "en": "Let's have a look at the TV guide and see what's on.",
+   "cn": "咱们看看电视节目单上有什么节目。"
+  },
+  {
+   "en": "I don't suppose (that) I could have a look at your newspaper, could I?",
+   "cn": "我能不能看看您的报纸？"
+  }
+ ],
+ "look after": [
+  {
+   "en": "I know the Lord will look after him.",
+   "cn": "我知道上帝会照顾他的。"
+  },
+  {
+   "en": "It makes sense to look after yourself.",
+   "cn": "照顾好你自己是明智的。"
+  },
+  {
+   "en": "Your baby depends on you to look after yourself properly while you are pregnant.",
+   "cn": "你的宝宝靠你怀孕时好好照顾你自己。"
+  }
+ ],
+ "look at sb doing sth": [
+  {
+   "en": "She looked at her son playing happily in the sand.",
+   "cn": "她看着儿子在沙子里开心地玩耍。"
+  },
+  {
+   "en": "The coach looked at the players warming up on the field.",
+   "cn": "教练看着球员们在场上热身。"
+  },
+  {
+   "en": "He looked at his colleague typing furiously during the meeting.",
+   "cn": "他看着同事在会议上拼命打字。"
+  }
+ ],
+ "look back": [
+  {
+   "en": "He walked on and did not look back .",
+   "cn": "他继续往前走，没有回头看。"
+  },
+  {
+   "en": "Thanks to it, I can look back at the past school years.",
+   "cn": "多亏了它，我才能回顾以往的校园时光。"
+  },
+  {
+   "en": "Many people would look back on Dell and say, \"You went straight up.\"",
+   "cn": "很多人回头看戴尔的时候会说：“你们直线上涨。”"
+  }
+ ],
+ "look back on": [
+  {
+   "en": "Such a rich chapter it had been, when one came to look back on it all!",
+   "cn": "当一个人回顾这一切的时候，他会发现这是多么丰富多彩的一章啊！"
+  },
+  {
+   "en": "In 1995 the United States can look back on five years of solid growth while Japan has been struggling.",
+   "cn": "1995年，美国回顾过去五年实现的稳健增长，而日本一直在艰难前行。"
+  },
+  {
+   "en": "The new year is around the corner, so it is time for me to look back on the past days and make plans to improve myself.",
+   "cn": "新的一年即将来临，现在是我回顾过去的日子并制定计划、不断进步的时候了。"
+  }
+ ],
+ "look down on": [
+  {
+   "en": "Apparently, we look down on acquaintances more so than friends.",
+   "cn": "显然，比起朋友，我们更轻视熟人。"
+  },
+  {
+   "en": "We should respect others and never look down on them with their jobs, or disabilities.",
+   "cn": "我们应该尊重他人，永远不要因为他们的工作或身体残疾而看不起他们。"
+  },
+  {
+   "en": "Don't look down on people!",
+   "cn": "别小看人！"
+  }
+ ],
+ "look down upon": [
+  {
+   "en": "They fear that local students would look down upon and bully their children.",
+   "cn": "他们担心当地的学生会看不起和欺负他们的孩子。"
+  },
+  {
+   "en": "All work is of equal value, so we can't look down upon those manual workers.",
+   "cn": "所有工作都有同等价值，所以我们不能歧视体力劳动者。"
+  }
+ ],
+ "look forward to": [
+  {
+   "en": "I look forward to hearing from you.",
+   "cn": "盼望着收到你的信。"
+  },
+  {
+   "en": "I now look forward to going back to work as soon as possible.",
+   "cn": "我现在盼望尽快回到工作中。"
+  },
+  {
+   "en": "We look forward to strengthening still further our already close co-operation with the police.",
+   "cn": "我们期待进一步加强和警方现有的密切合作。"
+  }
+ ],
+ "look forward to doing sth": [
+  {
+   "en": "My little sister is looking forward to seeing the pandas at the zoo.",
+   "cn": "我妹妹正期待着去动物园看熊猫。"
+  },
+  {
+   "en": "We look forward to hearing from you after your interview next week.",
+   "cn": "我们期待下周你面试之后给我们回音。"
+  },
+  {
+   "en": "After months of hard work, Tom is looking forward to taking a long vacation.",
+   "cn": "辛苦工作几个月后，汤姆期待着休一个长假。"
+  }
+ ],
+ "look in": [
+  {
+   "en": "Could I look in on Sam?",
+   "cn": "我可以顺便看望一下萨姆吗？"
+  },
+  {
+   "en": "Lucille took a last look in the mirror.",
+   "cn": "露西尔往镜子里看了最后一眼。"
+  },
+  {
+   "en": "He had a wild look in his eyes.",
+   "cn": "他的眼神很不安分。"
+  }
+ ],
+ "look into": [
+  {
+   "en": "The college principal promised to look into the matter.",
+   "cn": "学院院长答应研究这个问题。"
+  },
+  {
+   "en": "A working party has been set up to look into the problem.",
+   "cn": "已成立一个工作小组来调查这个问题。"
+  },
+  {
+   "en": "The government has set up a commission to look into those crimes.",
+   "cn": "政府已成立一个委员会调查那些罪行。"
+  }
+ ],
+ "look on": [
+  {
+   "en": "A lot of people look on it like that.",
+   "cn": "许多人是那样看待这件事的。"
+  },
+  {
+   "en": "She had a worried look on her face.",
+   "cn": "她一脸担忧的样子。"
+  },
+  {
+   "en": "He wore a puzzled look on his face.",
+   "cn": "他脸上流露出迷惑不解的神情。"
+  }
+ ],
+ "look on as": [
+  {
+   "en": "At least this uncontrolled excitement was what we learnt to look on as the quintessence of English literature.",
+   "cn": "无论怎样，我们学着把这种难以控制的激动，看做是英国文学的精华。"
+  },
+  {
+   "en": "Some of us, like the novelist Richard P. Brickner, \"look on as others name their children who in turn name their own lives, devising their own flags from their parents’ cloth.\"",
+   "cn": "我们一些人，比如小说家 Richard P. Brickner “将他们孩子的继承自己的名字视为继承他们的生活，将父母的衣服做成自己的旗帜。”"
+  },
+  {
+   "en": "Parents clap and shriek with laughter while children look on with bemused grins as the daily ritual is performed.",
+   "cn": "家长们在一旁鼓掌、尖叫，孩子们则带着困惑的笑容看着每天的仪式。"
+  }
+ ],
+ "look out": [
+  {
+   "en": "\"Hey! Look out!\" shouted Patty.",
+   "cn": "“嘿！当心！”帕蒂喊道。"
+  },
+  {
+   "en": "I should look out if I were you!",
+   "cn": "如果我是你，我就会小心的。"
+  },
+  {
+   "en": "Look out, he's got a gun!",
+   "cn": "小心，他有枪！"
+  }
+ ],
+ "look out for": [
+  {
+   "en": "You should look out for pickpockets.",
+   "cn": "你应当提防扒手。"
+  },
+  {
+   "en": "I'll look out for you at the conference.",
+   "cn": "我会在开会时来找你。"
+  },
+  {
+   "en": "You should look out for yourself from now on.",
+   "cn": "从现在起你应该多为自己着想。"
+  }
+ ],
+ "look over": [
+  {
+   "en": "It can help to have an impartial third party look over your work.",
+   "cn": "让中立的第3方来检查你的工作会有所帮助。"
+  },
+  {
+   "en": "Here's the essay for you to look over.",
+   "cn": "这是给你检查的文章。"
+  },
+  {
+   "en": "He didn't dare look over the edge.",
+   "cn": "他不敢从边缘向下看。"
+  }
+ ],
+ "look through": [
+  {
+   "en": "You can bring your binoculars or the telescope thing where you look through.",
+   "cn": "你可以带上你的双筒望远镜，或者那种用来透过它观测的望远镜设备。"
+  },
+  {
+   "en": "Look through this glass, Gerda.",
+   "cn": "透过这镜子看吧，格尔达。"
+  },
+  {
+   "en": "Let me look through the poster in the newspaper.",
+   "cn": "让我看看报纸上的海报。"
+  }
+ ],
+ "look to": [
+  {
+   "en": "He runs the team because he commands their respect. The kids really look to him.",
+   "cn": "他管理这个团队，因为他博得了孩子们的尊敬。孩子们确实指望他。"
+  },
+  {
+   "en": "Research shows that young people still look to parents as their main source for health information.",
+   "cn": "研究表明年轻人仍然指望父母作为他们主要的健康信息来源。"
+  },
+  {
+   "en": "Why not look to the roads?",
+   "cn": "为什么不把目光投向道路呢？"
+  }
+ ],
+ "look up": [
+  {
+   "en": "Users will be able to use their handhelds to look up timetables on the net, search for a local hotel, and check their bank accounts.",
+   "cn": "用户将能够使用掌上装置查阅网上时刻表，搜索当地旅馆并核对他们的银行账户。"
+  },
+  {
+   "en": "I'll look up to you.",
+   "cn": "我会尊敬你的。"
+  },
+  {
+   "en": "Can you look up the opening times on the website?",
+   "cn": "你可以在网站上查一下开放的时间吗？"
+  }
+ ],
+ "look up to": [
+  {
+   "en": "We all look up to him.",
+   "cn": "我们都很尊敬他。"
+  },
+  {
+   "en": "I'll look up to you.",
+   "cn": "我会尊敬你的。"
+  },
+  {
+   "en": "I look up to the policeman who helped me out.",
+   "cn": "我尊敬那位帮助我摆脱困境的警察。"
+  }
+ ],
+ "come around": [
+  {
+   "en": "My birthday seems to come around quicker every year.",
+   "cn": "我的生日似乎一年比一年来得快。"
+  },
+  {
+   "en": "Christmas will soon come around.",
+   "cn": "圣诞节很快就要到来。"
+  },
+  {
+   "en": "Anyway they don't come around in the daytime, so what's the use of our being afeard?",
+   "cn": "反正他们白天是不会出来的，我们怕他们干嘛呢？"
+  }
+ ],
+ "come around/round": [
+  {
+   "en": "Bob: Fine. Please come a little bit earlier, around 6:30; I'll show you round the flat. Would the time be convenient for you?",
+   "cn": "鲍勃：很好。请早一点来，就在6点30分左右；我要陪你看看这套间。这时间对你合适吗？"
+  },
+  {
+   "en": "Come around (or round) to my house any evening.",
+   "cn": "随便哪一天晚上到我家来。"
+  }
+ ],
+ "come to know": [
+  {
+   "en": "From which TV series did most Chinese children come to know Ne Zha?",
+   "cn": "大多数中国孩子是通过哪部电视剧知道哪吒的？"
+  },
+  {
+   "en": "As time goes by, I come to know that no one is perfect, including my mother.",
+   "cn": "随着时间的流逝，我知道没有人是完美的，包括我的母亲。"
+  },
+  {
+   "en": "You may feel bad when you believe you are wrong. When children express their feelings and are told that it's nothing to cry about, they come to know that they themselves are bad.",
+   "cn": "当你认为自己错了的时候，你可能会觉得很糟糕。当孩子们表达自己的感受，却被告知这没什么好哭的，他们就会觉得自己本身是不好的。"
+  }
+ ],
+ "have no idea": [
+  {
+   "en": "\"I have no idea,\" she responded.",
+   "cn": "“我不知道，”她回应道。"
+  },
+  {
+   "en": "I have no idea how he got into Iraq.",
+   "cn": "我不知道他是怎么进入伊拉克的。"
+  },
+  {
+   "en": "However, I have no idea where to go.",
+   "cn": "但是，我拿不定主意去哪儿。"
+  }
+ ],
+ "in want of": [
+  {
+   "en": "The present system is in want of a total review.",
+   "cn": "目前的系统需要全面的审查。"
+  },
+  {
+   "en": "I was in want of boots, of clothes, of the whole human varnish that makes a man perceptible.",
+   "cn": "我需要靴子，需要衣物，需要一整套能让人在社会上立足的体面表象。"
+  },
+  {
+   "en": "The wolf answered: \"If she's in want of a husband now, then will it please her to step below?\"",
+   "cn": "狼回答说：“如果她现在想找个丈夫，那请她下来好吗？”"
+  }
+ ],
+ "think highly of": [
+  {
+   "en": "Some people think highly of the film Hi Mom.",
+   "cn": "有些人对《你好，李焕英》这部电影评价很高。"
+  },
+  {
+   "en": "All Chinese people think highly of Zhong Nanshan because of his achievements.",
+   "cn": "所有的中国人都因为钟南山的成就而对他评价很高。"
+  },
+  {
+   "en": "The boss seems to think highly of you.",
+   "cn": "上司似乎很器重你。"
+  }
+ ],
+ "think of": [
+  {
+   "en": "And again, we must think of the cost.",
+   "cn": "再说，我们必须考虑成本。"
+  },
+  {
+   "en": "It behoves us to think of these dangers.",
+   "cn": "我们理应考虑这些危险。"
+  },
+  {
+   "en": "I can't think of any off hand.",
+   "cn": "我一下子什么也想不起来。"
+  }
+ ],
+ "think over": [
+  {
+   "en": "People should think over the possible risks before deciding where to live.",
+   "cn": "人们决定住哪之前应该仔细考虑可能的风险。"
+  },
+  {
+   "en": "Many of us choose words in a hurry and don't think over if they're proper.",
+   "cn": "我们许多人都是匆忙地选词，而不考虑它们是否恰当。"
+  },
+  {
+   "en": "Think over the matter and then make a decision.",
+   "cn": "这件事情斟酌斟酌再定。"
+  }
+ ],
+ "want sb to do sth": [
+  {
+   "en": "My father and mother want to invite you to go to the movies. (invite sb. to do sth. )",
+   "cn": "我父母想邀请你父母一起去看电影。"
+  }
+ ],
+ "want to do sth": [
+  {
+   "en": "I want to do STH.",
+   "cn": "我希望做某事。"
+  },
+  {
+   "en": "Want sb to do sth.",
+   "cn": "想要某人做谋事。"
+  }
+ ],
+ "say goodbye to": [
+  {
+   "en": "We'll have a party to say goodbye to her!",
+   "cn": "我们将开个派对跟她告别！"
+  },
+  {
+   "en": "We should say goodbye to the Kalamita ruins.",
+   "cn": "我们要跟卡拉米塔遗址说再见了。"
+  },
+  {
+   "en": "We'll say goodbye to him here in our course.",
+   "cn": "我们要在这个课程中跟他说再见了。"
+  }
+ ],
+ "say hello to": [
+  {
+   "en": "Let's go and say hello to her.",
+   "cn": "我们去跟她打个招呼吧。"
+  },
+  {
+   "en": "Let's say hello to him.",
+   "cn": "我们去向他问好吧。"
+  },
+  {
+   "en": "Please say hello to everybody.",
+   "cn": "请向大家问好。"
+  }
+ ],
+ "say no to": [
+  {
+   "en": "I wouldn't say no to a drink.",
+   "cn": "我不反对喝一杯。"
+  },
+  {
+   "en": "I will say no to salty snacks.",
+   "cn": "我会拒绝咸味零食。"
+  },
+  {
+   "en": "I don't think he will say no to our asking him for help.",
+   "cn": "我想他不会拒绝我们向他求助的。"
+  }
+ ],
+ "say nothing of": [
+  {
+   "en": "It was too expensive, to say nothing of the time it wasted.",
+   "cn": "这太贵了，更不用说它浪费的时间了。"
+  },
+  {
+   "en": "Even grown-ups can't lift it, to say nothing of children.",
+   "cn": "连大人都举不起来，更不用说孩子了。"
+  },
+  {
+   "en": "Both the Romanow Commission and the Kirby committee on health care—to say nothing of reports from other experts—recommended the creation of a national drug agency.",
+   "cn": "Romanow 委员会和 Kirby 卫生保健委员会——更不用说其他专家给出的报告了——都建议建立一个全国性的药品机构。"
+  }
+ ],
+ "say sorry to": [
+  {
+   "en": "You should call her so that you can say sorry to her.",
+   "cn": "你应该给她打电话，向她道歉。"
+  },
+  {
+   "en": "If you are not kind to someone, you should say sorry to him.",
+   "cn": "如果你对别人不友好，你应该对他说对不起。"
+  },
+  {
+   "en": "Say sorry to his brother.",
+   "cn": "向他弟弟道歉。"
+  }
+ ],
+ "say thanks to": [
+  {
+   "en": "I want to say thanks to our foreign teachers.",
+   "cn": "我想感谢我们的外教！"
+  },
+  {
+   "en": "Please say thanks to your mom.",
+   "cn": "请（代我）向你父母表示感谢。"
+  },
+  {
+   "en": "Please say thanks to your parents.",
+   "cn": "请向你的父母亲说谢谢。"
+  }
+ ],
+ "say to oneself": [
+  {
+   "en": "I silently say to oneself: I can do!",
+   "cn": "我悄悄对自己说：我能行！"
+  },
+  {
+   "en": "Always say to oneself: Need time to go out of the puzzlement of this emotion slowly.",
+   "cn": "总是对自己说：需要时间才能慢慢走出这份感情的困扰。"
+  },
+  {
+   "en": "Not tolerant of others, is unworthy tolerance of others, but who can say to oneself is not to need to?",
+   "cn": "不会宽容别人的人，是不配受别人宽容的，但谁能说自己是不需要宽容的呢？"
+  }
+ ],
+ "say yes to": [
+  {
+   "en": "We're hoping that they will say yes to our proposals.",
+   "cn": "我们希望他们会同意我们的提议。"
+  },
+  {
+   "en": "We most prefer to say yes to the requests of someone we know and like.",
+   "cn": "我们最喜欢答应我们认识和喜欢的人的要求。"
+  },
+  {
+   "en": "We most prefer to say yes to the  requests of someone we know and like.",
+   "cn": "对于我们认识和喜欢的人，我们大多数人更愿意对方的请求。"
+  }
+ ],
+ "in part": [
+  {
+   "en": "Her success was due in part to luck.",
+   "cn": "她的成功在某种程度上是由于运气好。"
+  },
+  {
+   "en": "We'll take your car in part exchange.",
+   "cn": "我们收下你的旧汽车，以抵付购买新车的部分款额。"
+  },
+  {
+   "en": "This serenity arose in part from Rachel's religious beliefs.",
+   "cn": "这种平和部分由于雷切尔的宗教信仰。"
+  }
+ ],
+ "play a part in": [
+  {
+   "en": "Everyone should play a part in protecting the environment.",
+   "cn": "每个人都应该参与保护环境。"
+  },
+  {
+   "en": "Even though scientists play a part in transmitting information to journalists and ultimately the public, too often the blame for ineffective communication is placed on the side of the journalists.",
+   "cn": "尽管科学家在将信息传递给记者、最终把信息传递给公众方面发挥了一定作用，但人们往往还是将无效沟通归咎于记者。"
+  },
+  {
+   "en": "It is ingenuous to suppose that money did not play a part in his decision.",
+   "cn": "如果以为他的决定没有金钱的因素，那就太天真了。"
+  }
+ ],
+ "ask a question": [
+  {
+   "en": "Can I ask a question ?",
+   "cn": "我能提个问题吗？"
+  },
+  {
+   "en": "She never dared even to ask a question.",
+   "cn": "她甚至不敢问一个问题。"
+  },
+  {
+   "en": "Please don't bring in your attorney if I didn't ask a question that's identical to one that you've worked on.",
+   "cn": "如果我没有问到和你之前处理过的完全相同的问题，请不要带你的律师进来。"
+  }
+ ],
+ "ask about": [
+  {
+   "en": "Ask about the company or the job.",
+   "cn": "询问公司或工作的情况。"
+  },
+  {
+   "en": "You should not ask about personal topics.",
+   "cn": "你不应该向他人询问私人的话题。"
+  },
+  {
+   "en": "If something does not look right, ask about it.",
+   "cn": "如果有什么看起来不对劲，就询问清楚。"
+  }
+ ],
+ "ask after": [
+  {
+   "en": "Every afternoon he called to ask after his girl friend.",
+   "cn": "他每天下午都打电话问候他的女朋友。"
+  },
+  {
+   "en": "Then in terms of what you say, I think it's good to listen well to the erm... to the questions, to be also prepared in advance. And to prepare some questions to ask after the interview.",
+   "cn": "然后，关于口头语言，我觉得好好听问题非常重要，同时也应预先准备好自己的答案，还得准备一些面试过后想要问的问题。"
+  },
+  {
+   "en": "What did the manager ask you after the meeting?",
+   "cn": "经理在会议后问了你什么？"
+  }
+ ],
+ "ask for": [
+  {
+   "en": "I'm going to ask for a rise.",
+   "cn": "我打算要求加薪。"
+  },
+  {
+   "en": "Mr. Spero was reluctant to ask for help.",
+   "cn": "斯珀洛先生不愿意请求帮助。"
+  },
+  {
+   "en": "Ask for a refund if the goods are faulty.",
+   "cn": "商品如有缺陷，可要求退款。"
+  }
+ ],
+ "ask for advice": [
+  {
+   "en": "You don't need to ask for advice, just slow down and enjoy the conversation.",
+   "cn": "你无需寻求建议，只需放慢脚步，享受谈话。"
+  },
+  {
+   "en": "If you get in trouble, don't hesitate to ask for advice.",
+   "cn": "如果碰到麻烦，要赶紧向人求教。"
+  },
+  {
+   "en": "Who do you ask for advice?",
+   "cn": "你会问哪些人的意见？"
+  }
+ ],
+ "ask for leave": [
+  {
+   "en": "Did she ask for leave?",
+   "cn": "她请假了吗？"
+  },
+  {
+   "en": "Jack didn't come to school yesterday, nor did he call the teacher to ask for leave.",
+   "cn": "杰克昨天没有上学，也没有打电话向老师请假。"
+  },
+  {
+   "en": "OK. I will ask for leave and see the doctor this afternoon.",
+   "cn": "好啦。我下午会请假去看医生的。"
+  }
+ ],
+ "ask sb to do sth": [
+  {
+   "en": "Tell (ask) sb to do STH.",
+   "cn": "要求(吩咐)某人做某事。"
+  }
+ ],
+ "ask to do sth": [
+  {
+   "en": "Tell (ask) sb to do STH.",
+   "cn": "要求(吩咐)某人做某事。"
+  }
+ ],
+ "by means of": [
+  {
+   "en": "The load was lifted by means of a crane.",
+   "cn": "重物是用起重机吊起来的。"
+  },
+  {
+   "en": "The bathroom is ventilated by means of an extractor fan.",
+   "cn": "这个浴室使用抽风扇通风。"
+  },
+  {
+   "en": "The perennial vegetation adjusts to the aridity by means of various avoidance mechanisms.",
+   "cn": "多年生植物会采用各种躲避机制以适应干旱。"
+  }
+ ],
+ "catch fire": [
+  {
+   "en": "Dry grass and trees easily catch fire.",
+   "cn": "干草和树木很容易着火。"
+  },
+  {
+   "en": "The blast caused several buildings to catch fire.",
+   "cn": "爆炸导致了几个建筑物起火。"
+  },
+  {
+   "en": "The first battery tested last week didn't catch fire.",
+   "cn": "第一组电池并没有着火。"
+  }
+ ],
+ "on fire": [
+  {
+   "en": "Yeah, I'm on fire.",
+   "cn": "是的，我着火了。"
+  },
+  {
+   "en": "About 650 wells are on fire.",
+   "cn": "约六百五十口油井在燃烧。"
+  },
+  {
+   "en": "The car was now on fire.",
+   "cn": "小轿车着火了。"
+  }
+ ],
+ "set fire to": [
+  {
+   "en": "The Tree trembled so in every bough that one of the tapers set fire to the foliage.",
+   "cn": "枞树的每根枝桠都在剧烈颤抖，其中一支小蜡烛引燃了树叶。"
+  },
+  {
+   "en": "They gathered a bundle of wood, piled it up at the foot of the pine, and set fire to it.",
+   "cn": "他们捡了一捆干柴，把它们堆在松树下，然后点了火。"
+  },
+  {
+   "en": "A boy set fire to a firework, and it burned on the sticks.",
+   "cn": "一个男孩点燃了一个爆竹，爆竹在木柴上燃烧起来。"
+  }
+ ],
+ "come about": [
+  {
+   "en": "How did this unhappy state of affairs come about?",
+   "cn": "这种不幸的情况是怎么发生的呢？"
+  },
+  {
+   "en": "How might such a divergence come about?",
+   "cn": "这样一种分歧可能是如何产生的呢？"
+  },
+  {
+   "en": "She recommends you train yourself to pay attention to good fortune by writing down three positive things that come about each day.",
+   "cn": "她建议你每天写下三件当天发生的积极的事情，以此训练自己关注自身的好运气。"
+  }
+ ],
+ "come across": [
+  {
+   "en": "They have to be careful not to come across as disappointed in their child.",
+   "cn": "他们必须注意，不要表现出对自己的孩子感到失望。"
+  },
+  {
+   "en": "Did he come across as a sane, rational person?",
+   "cn": "他看上去是不是一个头脑清醒而理智的人？"
+  },
+  {
+   "en": "I hoped she'd come across with some more information.",
+   "cn": "我希望她能再提供更多的信息。"
+  }
+ ],
+ "come along": [
+  {
+   "en": "Your French has come along a lot recently.",
+   "cn": "你的法语最近进步很大。"
+  },
+  {
+   "en": "I'm not getting married in a hurry—I'm waiting for Mr Right to come along.",
+   "cn": "我不想匆忙结婚—我在等着如意郎君的出现。"
+  },
+  {
+   "en": "Come along! It's easy!",
+   "cn": "再加把劲！这很容易！"
+  }
+ ],
+ "come back": [
+  {
+   "en": "\"Come back!\" he called after me.",
+   "cn": "“回来！”他在我身后冲我喊。"
+  },
+  {
+   "en": "'He'll come back,' Susan assured her.",
+   "cn": "“他会回来的。”苏珊安慰她道。"
+  },
+  {
+   "en": "She's going to come back every so often.",
+   "cn": "她会偶尔回来一下。"
+  }
+ ],
+ "come by": [
+  {
+   "en": "Is it okay if I come by myself?",
+   "cn": "我独自来行吗？"
+  },
+  {
+   "en": "How did you come by that cheque?",
+   "cn": "你怎么得到那张支票的？"
+  },
+  {
+   "en": "I'll come by this evening and pick up the books.",
+   "cn": "我今晚过来取书。"
+  }
+ ],
+ "come close to doing sth": [
+  {
+   "en": "I came close to failing math last semester.",
+   "cn": "上学期我差点数学不及格。"
+  },
+  {
+   "en": "She came close to crying when she heard the news.",
+   "cn": "听到那个消息时，她差点哭出来。"
+  },
+  {
+   "en": "We came close to missing our flight this morning.",
+   "cn": "今天早上我们差点错过航班。"
+  }
+ ],
+ "come down": [
+  {
+   "en": "We were forced to come down in a field.",
+   "cn": "我们被迫降落在田野里。"
+  },
+  {
+   "en": "The name has come down from the last century.",
+   "cn": "这名称是从上个世纪流传下来的。"
+  },
+  {
+   "en": "Clouds had come down and it was starting to drizzle.",
+   "cn": "云压了下来，开始下起了毛毛雨。"
+  }
+ ],
+ "come down with": [
+  {
+   "en": "People who perceived greater social support were less likely to come down with a cold, and the researchers calculated that the stress-reducing effects of hugging explained about 32 percent of that beneficial effect.",
+   "cn": "那些在社会上得到更多支持的人患感冒的可能性更小，研究人员估计，拥抱产生的减压效果在所有益处中大约占了32%。"
+  },
+  {
+   "en": "Brigida, did the uncle really come down with the child?",
+   "cn": "布丽吉特，真的是奥西姆大叔带着孩子来的吗？"
+  },
+  {
+   "en": "It seems like whenever I get into a really good running groove, I come down with a cold that forces me to slow down my training.",
+   "cn": "似乎每当我进入一个非常好的跑步状态时，我就会因为感冒而不得不放慢速度。"
+  }
+ ],
+ "come from": [
+  {
+   "en": "They come from totally different cultures.",
+   "cn": "他们来自完全不同的文化。"
+  },
+  {
+   "en": "Nearly half the students come from overseas.",
+   "cn": "几乎一半学生来自海外。"
+  },
+  {
+   "en": "The letter had come from an unknown mischief-maker.",
+   "cn": "这封信来自一个匿名的离间者。"
+  }
+ ],
+ "come into being": [
+  {
+   "en": "It will come into being soon.",
+   "cn": "它很快就会诞生。"
+  },
+  {
+   "en": "So how did it come into being, the Just University?",
+   "cn": "那公正的大学这门课是怎样开设的呢？"
+  },
+  {
+   "en": "When Yin and Yang are unbalanced, dreams come into being.",
+   "cn": "当阴阳失衡时，便会做梦。"
+  }
+ ],
+ "come into effect": [
+  {
+   "en": "New controls come into effect next month.",
+   "cn": "下月开始实施新的管制措施。"
+  },
+  {
+   "en": "Manufacturing costs come into effect, and commodities fluctuate in price based on demand and the distance to haul the commodity.",
+   "cn": "制造成本会产生影响，商品价格会根据需求和运输距离而波动。"
+  },
+  {
+   "en": "I have another question. When does the \"Economic Law of China\" come into effect?",
+   "cn": "我还有一个问题，中国经济法是什么时候开始生效的？"
+  }
+ ],
+ "come into existence": [
+  {
+   "en": "But how did the dust itself come into existence?",
+   "cn": "但是尘埃本身又是如何形成的呢？"
+  },
+  {
+   "en": "What genetic change allowed multicellular animals to come into existence remains obscure.",
+   "cn": "什么样的遗传突变产生了多细胞的动物还不清楚。"
+  },
+  {
+   "en": "If it would never have come into existence if he hadn't made those critical comments about me and my ideas.",
+   "cn": "如果这从来不存在，如果他没有对我和我的观点，做出这么批判性的评论。"
+  }
+ ],
+ "come into fashion": [
+  {
+   "en": "Long skirts have come into fashion again.",
+   "cn": "长裙又时兴起来了。"
+  },
+  {
+   "en": "When did that style of dress come into fashion?",
+   "cn": "那种式样的衣服是什么时候时兴的？"
+  },
+  {
+   "en": "Long skirts have come into fashion again. Faded jeans are still in fashion too.",
+   "cn": "长裙子又流行起来。漂浅的牛仔裤也还很时髦。"
+  }
+ ],
+ "come into power": [
+  {
+   "en": "The goal and area of cleaner production can be confirmed based on the status of Fushun's pollution and put forward the measures which can make the cleaner production come into power across-the-board.",
+   "cn": "依据抚顺市污染现状，可以确定抚顺市推行清洁生产的目标和范围，从而提出全面实施清洁生产的保证措施。"
+  },
+  {
+   "en": "I was all about size and power, neither of which come into play[6] when you're trapped in a backyard, your lips red with juice from a neighbors' precious raspberries.",
+   "cn": "我的长处在于块头和力量，然而，当你困在人家的后院，吃了邻居那些珍贵的树莓，嘴唇让果汁染红时，这两项长处都派不上用场。"
+  },
+  {
+   "en": "They've got to come up, warm, get that solar power, and then plunge back into the depths, and go up and down and up and down.",
+   "cn": "它们必须上升，寻找温暖，获得太阳能，然后它们再下降到深处，然后上升，下降，上上下下。"
+  }
+ ],
+ "come into sight/view": [
+  {
+   "en": "After six hours of hiking, the mountain lodge finally came into sight.",
+   "cn": "徒步六个小时后，山间小屋终于进入了视野。"
+  },
+  {
+   "en": "The rescue helicopter came into view just as the floodwaters reached our street.",
+   "cn": "就在洪水漫到我们街道时，救援直升机出现在了视野中。"
+  },
+  {
+   "en": "As the curtain rose, the elaborate stage set came into view.",
+   "cn": "幕布升起时，精致的舞台布景映入了观众的眼帘。"
+  }
+ ],
+ "come into view": [
+  {
+   "en": "And the last of the hidden kingdom will come into view.",
+   "cn": "然后，最后一个秘密王国将被尽收眼底了。"
+  },
+  {
+   "en": "When the car goes around the corner, our house will come into view.",
+   "cn": "车绕过拐角时，我们的房子就在眼前了。"
+  },
+  {
+   "en": "People instinctively notice other people right away when they come into view.",
+   "cn": "当别人进入到视野的时候，人们本能的会立马注意到他们。"
+  }
+ ],
+ "come on": [
+  {
+   "en": "Come on! Quick! They'll see us!",
+   "cn": "快点吧！快！他们会看见我们的！"
+  },
+  {
+   "en": "Come on, darling, we'll be late.",
+   "cn": "快点，亲爱的，我们要迟到了。"
+  },
+  {
+   "en": "Come on, it's time we left.",
+   "cn": "快点，我们该走了。"
+  }
+ ],
+ "come out": [
+  {
+   "en": "When does her new book come out?",
+   "cn": "她的新书什么时候出版？"
+  },
+  {
+   "en": "This nail won't come out.",
+   "cn": "这颗钉子拔不出来。"
+  },
+  {
+   "en": "Come out of there, whoever you are.",
+   "cn": "不管你是谁，从那里出来吧。"
+  }
+ ],
+ "come over": [
+  {
+   "en": "\"Psst! Come over here!\" one youth hissed furtively.",
+   "cn": "“Psst！过来！”一个年轻人鬼鬼祟祟地发出嘶嘶声。"
+  },
+  {
+   "en": "I called her the other day and she said she'd like to come over.",
+   "cn": "我前几天给她打电话，她说她想过来。"
+  },
+  {
+   "en": "She says she already told the neighbours not to come over for a couple of days.",
+   "cn": "她说她已经告诉了邻居们这两天不要过来。"
+  }
+ ],
+ "come to": [
+  {
+   "en": "New evidence has recently come to light.",
+   "cn": "新的证据最近已披露出来。"
+  },
+  {
+   "en": "How did you come to meet him?",
+   "cn": "你怎么会遇见他的？"
+  },
+  {
+   "en": "Eleanor had come to see her.",
+   "cn": "埃莉诺是来看她的。"
+  }
+ ],
+ "come to a conclusion": [
+  {
+   "en": "I will then come to a conclusion based on what I have learnt.",
+   "cn": "然后我们根据我知道的做一个总结。"
+  },
+  {
+   "en": "They'll kind of argue something through and then come to a conclusion.",
+   "cn": "他们总是会争辩一番，然后得出一个结论。"
+  },
+  {
+   "en": "When we judge, we don't seek to understand — we've already come to a conclusion.",
+   "cn": "当我们判断，我们不寻求理解——我们已经得到一个结论。"
+  }
+ ],
+ "come to an agreement": [
+  {
+   "en": "After a long discussion, we've come to an agreement on barter trade.",
+   "cn": "经过漫长的讨论，我们已在易货贸易方面达成了协议。"
+  },
+  {
+   "en": "If there's a tie and we can't come to an agreement, then we'll take it to John and let him cast the deciding vote.",
+   "cn": "如果两位候选人出现平局，我们无法达成一致，那就让约翰来投出决定性的一票。"
+  },
+  {
+   "en": "You can't come to an agreement.",
+   "cn": "你们不能达成一致。"
+  }
+ ],
+ "come to an end": [
+  {
+   "en": "I was heartsick, for I felt that the splendid years of my carefree childhood had come to an end.",
+   "cn": "我很难过，因为我觉得我无忧无虑的美好童年生活结束了。"
+  },
+  {
+   "en": "Would the fall never come to an end?",
+   "cn": "难道秋天永远不会结束吗？"
+  },
+  {
+   "en": "The technologically compromised space shuttle program has just come to an end, with no successor.",
+   "cn": "受技术影响的航天飞机计划刚刚结束，没有后续计划。"
+  }
+ ],
+ "come to light": [
+  {
+   "en": "The predictions have come to light again after a well-preserved copy of the historic edition was found by John and Joyce Jenkins.",
+   "cn": "在约翰·詹金斯和乔伊斯·詹金斯发现了一份保存完好的历史版本后，这些预测再次被披露出来。"
+  },
+  {
+   "en": "New evidence has recently come to light.",
+   "cn": "新的证据最近已披露出来。"
+  },
+  {
+   "en": "As more and more examples come to light and modern genetics enters the scene, that principle is having to be rewritten.",
+   "cn": "随着越来越多的案例浮出水面，随着现代遗传学进入人们的视野，这一原则不得不被改写。"
+  }
+ ],
+ "come to nothing": [
+  {
+   "en": "It's just likely that a tour will come to nothing.",
+   "cn": "只是很可能是观光之旅要泡汤了。"
+  },
+  {
+   "en": "We shall not tolerate another major incident, and those involved will find their attempts come to nothing.",
+   "cn": "我们不会容忍另一个大意外发生，有关人士会发现他们的企图将落空。"
+  },
+  {
+   "en": "Their meeting had come to nothing.",
+   "cn": "他们之间的会见毫无结果。"
+  }
+ ],
+ "come to one's mind": [
+  {
+   "en": "When the teacher asked about World War II, nothing came to my mind.",
+   "cn": "当老师问到二战时，我脑子里什么都想不起来。"
+  },
+  {
+   "en": "A great idea for the project suddenly came to her mind in the shower.",
+   "cn": "洗澡时，她突然想到了这个项目的一个绝妙点子。"
+  },
+  {
+   "en": "Every time I smell fresh bread, my grandmother's kitchen comes to my mind.",
+   "cn": "每次闻到新鲜面包的香味，我就会想起祖母的厨房。"
+  }
+ ],
+ "come to oneself": [
+  {
+   "en": "It does not always come easy to discover oneself.",
+   "cn": "发现自己并不总是那么容易的。"
+  },
+  {
+   "en": "Then how does one come to know oneself?",
+   "cn": "那么，一个人如何来知道自己?。"
+  },
+  {
+   "en": "Come on, from today to change oneself!",
+   "cn": "来吧，就从今天起，来改变自己！"
+  }
+ ],
+ "come to power": [
+  {
+   "en": "An entire generation of computer professionals had come to power doing just the opposite.",
+   "cn": "上一代计算机专业人士恰好形成一股反(普及)的力量。"
+  },
+  {
+   "en": "Mr Brown’s tactics may look more like a headache for Britain, however, if the Conservatives come to power in May.",
+   "cn": "如果保守党五月上台的话，那么布朗先生的计谋对于英国来说更像是一场头痛。"
+  },
+  {
+   "en": "Since its launch in 1996, Flash has come to power nearly everything online that isn't static: streaming video players, interactive graphics, animated ads, and more.",
+   "cn": "Flash自1996年问世以来，在网络上发挥的作用几乎触及各个方面(自然不是一成不变的): 流式视频播放机、交互式制图、动态广告等等。"
+  }
+ ],
+ "come to realize": [
+  {
+   "en": "Through IMLD, more and more people come to realize the terrible situation and try to stop it.",
+   "cn": "通过IMLD活动，越来越多的人意识到这一严峻状况，并努力阻止它。"
+  },
+  {
+   "en": "Many people have come to realize that they should go on a balanced diet and make room in their day for exercise.",
+   "cn": "许多人已经意识到他们应该保持均衡的饮食，并且腾出锻炼的时间。"
+  },
+  {
+   "en": "Nowadays more and more college students have come to realize social practice and academic learning are equally important.",
+   "cn": "如今，越来越多的大学生已经意识到社会实践和学术学习同等重要。"
+  }
+ ],
+ "come to terms with": [
+  {
+   "en": "It was hard to come to terms with her death after all the support she gave to me and the family.",
+   "cn": "她曾给我和这个家庭很大的帮助，她的去世让人难以接受。"
+  },
+  {
+   "en": "In order to make sure it doesn't control us, we should come to terms with the fact that it's more than the technology itself that's responsible for our habits.",
+   "cn": "为了确保我们不受其控制，我们应该接受一个事实，即对我们的习惯负责的不仅仅是技术本身。"
+  },
+  {
+   "en": "I have long since come to terms with my blindness.",
+   "cn": "我早就安于自己的失明了。"
+  }
+ ],
+ "come to the point": [
+  {
+   "en": "Don't beat about the bush.Please come to the point.",
+   "cn": "说话不要绕圈子， 请直说吧。"
+  },
+  {
+   "en": "In spite of all your talk you never seem to come to the point.",
+   "cn": "你虽然说了那么多话， 但好像一直没贴题。"
+  },
+  {
+   "en": "As I was in hurry, I asked him to come to the point at once.",
+   "cn": "我很着急，要求他直接说到要点上来。"
+  }
+ ],
+ "come to the rescue": [
+  {
+   "en": "This is where flowcharts come to the rescue.",
+   "cn": "这就需要流程图来解围了。"
+  },
+  {
+   "en": "I told your cousin Henry he must really come to the rescue.",
+   "cn": "我告诉你表舅亨利，他一定要过来帮忙。"
+  },
+  {
+   "en": "Local designers - often one-person brands - have come to the rescue.",
+   "cn": "当地设计师——往往是个人品牌——已经赶来救场。"
+  }
+ ],
+ "come to understand": [
+  {
+   "en": "Researchers have also come to understand the structure of habits—cue, routine, reward.",
+   "cn": "研究人员也开始了解习惯的结构——提示、例行公事、奖励。"
+  },
+  {
+   "en": "One of the things I have come to understand, is that our identity is much more complex than we recognize at first glance.",
+   "cn": "我逐渐明白的一件事是，我们的身份比我们第一眼看到的要复杂得多。"
+  },
+  {
+   "en": "People try and put a nice varnish on their words and say that you mellow. You come to understand life and accept new things.",
+   "cn": "人们试着给他们的话涂上一层漂亮的光泽，说你很成熟。你开始理解生活，接受新事物。"
+  }
+ ],
+ "come true": [
+  {
+   "en": "If I win, it will be a dream come true.",
+   "cn": "如果我赢了，那就是梦想成真。"
+  },
+  {
+   "en": "Winning the medal was like a dream come true.",
+   "cn": "获得这枚奖牌好比梦想成真。"
+  },
+  {
+   "en": "Scientists' dream has come true.",
+   "cn": "科学家的梦想实现了。"
+  }
+ ],
+ "come under attack": [
+  {
+   "en": "Recently, the clothing industry has come under attack for creating a waste problem with serious environmental consequences.",
+   "cn": "最近，服装行业因制造出会带来严重环境后果的浪费问题而受到抨击。"
+  },
+  {
+   "en": "The school has come under attack for failing to encourage bright pupils.",
+   "cn": "这所学校因未能鼓励聪明学生而受到非难。"
+  },
+  {
+   "en": "Their aim was to organise joint defence if they come under attack.",
+   "cn": "他们的目标是在遭到攻击后进行联合防御。"
+  }
+ ],
+ "come up": [
+  {
+   "en": "We watched the sun come up.",
+   "cn": "我们观看了日出。"
+  },
+  {
+   "en": "That question did come up on the test.",
+   "cn": "那道题真的在试卷上出现了。"
+  },
+  {
+   "en": "I'm afraid something urgent has come up.",
+   "cn": "恐怕有紧急事情发生了。"
+  }
+ ],
+ "come up against": [
+  {
+   "en": "We expect to come up against a lot of opposition to the plan.",
+   "cn": "我们预料这个计划会遭到很多人的反对。"
+  },
+  {
+   "en": "It's here that we come up against the difference of approach.",
+   "cn": "正是在这一点上我们遇到方法上的分歧。"
+  },
+  {
+   "en": "Isn't it enough for me to extrapolate from cases that I do come up against in this life?",
+   "cn": "难道仅仅依靠我这辈子碰到的东西，不足以使我推断出来吗。"
+  }
+ ],
+ "come up to": [
+  {
+   "en": "His performance didn't really come up to his usual high standard.",
+   "cn": "他的表现没有真正达到他往常的高水平。"
+  },
+  {
+   "en": "Why don't you come up to Scotland for a few days?",
+   "cn": "你为何不上苏格兰来住几天？"
+  },
+  {
+   "en": "Their trip to France didn't come up to expectations.",
+   "cn": "他们的法国之行未尽如人意。"
+  }
+ ],
+ "come up with": [
+  {
+   "en": "Keep your eye on these jokers, you never know what they will come up with.",
+   "cn": "盯住这些家伙，你永远不知道他们会想出什么来。"
+  },
+  {
+   "en": "See if you can rework your schedule and come up with practical ways to reduce the number of hours you're on call.",
+   "cn": "看看你能否修改你的时间表，想出切实可行的方法来减少你待命的时间。"
+  },
+  {
+   "en": "I come up with a better idea.",
+   "cn": "我想到了一个更好的主意。"
+  }
+ ],
+ "learn by heart": [
+  {
+   "en": "The teacher asked us to learn by heart as many excellent poems as possible.",
+   "cn": "老师要求我们尽量多背些美妙的诗歌。"
+  },
+  {
+   "en": "Learn by heart the whole sentences and the phrases that contain the new words so we may know how to use the words.",
+   "cn": "请背记包含生词的句子或词组，这样我们才真正能运用这些词汇，而且印象更深。"
+  },
+  {
+   "en": "Never just memorize single words. Learn by heart the whole sentences and the phrases that contain the new words so we may know how to use the words.",
+   "cn": "请不要孤立地背单词（课文）。请背记包含生词的句子或词组，这样我们才真正能运用这些词汇，而且印象更深。"
+  }
+ ],
+ "learn from": [
+  {
+   "en": "I'm sure she'll learn from her mistakes.",
+   "cn": "我肯定她会从错误中吸取教训。"
+  },
+  {
+   "en": "You must try to learn from your mistakes.",
+   "cn": "你得从所犯错误中吸取教训。"
+  },
+  {
+   "en": "It is important to try and learn from experience.",
+   "cn": "努力从经验中学习是重要的。"
+  }
+ ],
+ "learn to do sth": [
+  {
+   "en": "My little brother learned to ride a bike last summer.",
+   "cn": "我弟弟去年夏天学会了骑自行车。"
+  },
+  {
+   "en": "She learned to manage her time better after starting her new job.",
+   "cn": "开始新工作后，她学会了更好地管理时间。"
+  },
+  {
+   "en": "You need to learn to stay calm during emergencies.",
+   "cn": "你需要学会在紧急情况下保持冷静。"
+  }
+ ],
+ "live on": [
+  {
+   "en": "They live on the south coast.",
+   "cn": "他们住在南海岸。"
+  },
+  {
+   "en": "They live on a housing estate.",
+   "cn": "他们住在一个住宅区里。"
+  },
+  {
+   "en": "They live on the floor below.",
+   "cn": "他们住在下一层楼。"
+  }
+ ],
+ "put a stop to": [
+  {
+   "en": "His daughter should have stood up and put a stop to all these rumours.",
+   "cn": "他的女儿本应站出来制止所有这些谣言。"
+  },
+  {
+   "en": "It is time to put a stop to the violence.",
+   "cn": "现在是结束这场暴力活动的时候了。"
+  },
+  {
+   "en": "It's time you put a stop to this childish behaviour.",
+   "cn": "这种孩子气的行为你该收敛了。"
+  }
+ ],
+ "put an end to": [
+  {
+   "en": "Rationing had put an end to a surfeit of biscuits long ago.",
+   "cn": "定量供应很久以前就结束了饼干过剩的情况。"
+  },
+  {
+   "en": "I flatter myself that this campaign will put an end to the war.",
+   "cn": "我自以为这次战役将结束这场战争。"
+  },
+  {
+   "en": "There have been continual demands to put an end to this situation.",
+   "cn": "人们不断要求要结束这种局面。"
+  }
+ ],
+ "put aside": [
+  {
+   "en": "He almost put aside his financial worries and nearly forgot the importance of making more money.",
+   "cn": "他几乎抛开了经济上的顾虑，差点忘了赚更多钱的重要性。"
+  },
+  {
+   "en": "In order to take advantage of these common-sense solutions, Americans will have to put aside their own attachment to the idea of smaller government and less regulation.",
+   "cn": "为了利用这些常识性的解决方案，美国人将不得不抛弃缩小政府规模和减少监管的想法。"
+  },
+  {
+   "en": "They decided to put aside their differences.",
+   "cn": "他们决定搁置双方的分歧。"
+  }
+ ],
+ "put away": [
+  {
+   "en": "\"Yes, Mom,\" replied Cheryl as she slowly put away her doll.",
+   "cn": "“是的，妈妈，”谢里尔一边回答，一边慢慢地把她的玩具娃娃收起来。"
+  },
+  {
+   "en": "Would you put away your toys?",
+   "cn": "你能把玩具放好吗？"
+  },
+  {
+   "en": "Put away your shoes.",
+   "cn": "把鞋子放好。"
+  }
+ ],
+ "put down": [
+  {
+   "en": "Danny put down his glass.",
+   "cn": "丹尼放下他的玻璃杯。"
+  },
+  {
+   "en": "We've put down a 5% deposit on the house.",
+   "cn": "我们已支付了房款的5%作为订金。"
+  },
+  {
+   "en": "She finally agreed to have the wretched animal put down.",
+   "cn": "她最后同意用药结束这头可怜的动物的生命。"
+  }
+ ],
+ "put emphasis on": [
+  {
+   "en": "I must put emphasis on the fact that they are only children.",
+   "cn": "我必须强调他们只不过是孩子这一事实。"
+  },
+  {
+   "en": "\"If you talk to people who live close to nature and they tell you this is unusual and this is not something they have noticed before, then I really put emphasis on that,\" he says.",
+   "cn": "“你和生活接近大自然的人们谈话，如果他们会告诉你，这不正常，这是他们以前没有察觉到的事情，那我就会特别重视这一点。”他说。"
+  },
+  {
+   "en": "The administration may put more emphasis on spurring economic growth.",
+   "cn": "政府可能会更加重视经济的加快增长。"
+  }
+ ],
+ "put forward": [
+  {
+   "en": "He has put forward new peace proposals.",
+   "cn": "他已提出了新的和平建议。"
+  },
+  {
+   "en": "They put forward many valid reasons for not exporting.",
+   "cn": "他们提出了许多有根据的理由来反对出口。"
+  },
+  {
+   "en": "She put forward some cogent reasons for abandoning the plan.",
+   "cn": "她为放弃这个计划提出了一些具有说服力的理由。"
+  }
+ ],
+ "put into effect": [
+  {
+   "en": "From 2016, the two-child policy was put into effect.",
+   "cn": "从2016年起，全面二孩政策正式实施。"
+  },
+  {
+   "en": "The recommendations will soon be put into effect.",
+   "cn": "这些建议即将付诸实施。"
+  },
+  {
+   "en": "These and other such measures ought to have been put into effect in 1985.",
+   "cn": "这些及其他此类措施本应于1985年付诸实施。"
+  }
+ ],
+ "put into practice": [
+  {
+   "en": "Some ideas can make a difference build more barrier free facilities and employ more workers to protect them but hard to be put into practice, because both of them require money.",
+   "cn": "有些想法可以产生影响，比如建造更多的无障碍设施，雇佣更多的工人来维护它们，但这些想法很难付诸实施，因为这些都需要资金。"
+  },
+  {
+   "en": "Some ancient Western philosophers counsel gratitude that is both enduring and complete, and some Eastern thinkers portray it as not merely an attitude but a virtue to be put into practice.",
+   "cn": "一些古代西方哲学家劝诫人们应保有一颗持久而完全的感恩之心，而一些东方思想家则不仅将感恩视为一种态度，更是一种需要付诸实践的美德。"
+  },
+  {
+   "en": "It remains to be seen whether or not this idea can be put into practice.",
+   "cn": "这一想法能否付诸实践还有待于观察。"
+  }
+ ],
+ "put off": [
+  {
+   "en": "We've had to put off our wedding until September.",
+   "cn": "我们只得把婚期推迟到九月。"
+  },
+  {
+   "en": "Mr. Bint has a propensity to put off decisions to the last minute.",
+   "cn": "宾特先生有一种将决定拖到最后一分钟的倾向。"
+  },
+  {
+   "en": "Some believe this level of compensation is essentially a poison pill to put off any rival bidders.",
+   "cn": "一些人相信这种程度的补偿本质上是一个毒丸策略，旨在阻止一切竞标对手。"
+  }
+ ],
+ "put off doing sth": [
+  {
+   "en": "I keep putting off calling the dentist because I'm scared.",
+   "cn": "我一直推迟给牙医打电话，因为我害怕。"
+  },
+  {
+   "en": "They put off signing the contract until the lawyer arrived.",
+   "cn": "他们把签合同的事推迟到律师到来。"
+  },
+  {
+   "en": "Don't put off studying for the exam until the last minute.",
+   "cn": "不要把备考复习拖到最后一刻。"
+  }
+ ],
+ "put on": [
+  {
+   "en": "He put on a gaily coloured shirt.",
+   "cn": "他穿上了一件色彩亮丽的衬衫。"
+  },
+  {
+   "en": "He put on an American accent.",
+   "cn": "他假操着一口美国腔。"
+  },
+  {
+   "en": "She put on the brakes suddenly.",
+   "cn": "她突然踩了刹车。"
+  }
+ ],
+ "put one's heart into": [
+  {
+   "en": "The meaning of life is put one's heart and soul into investment!",
+   "cn": "生命的意义在于全心全意的投入！"
+  },
+  {
+   "en": "If someone does not love you the way you want to love you, doesn't mean they don't love you put one's heart and soul into.",
+   "cn": "爱你的人如果没有按你所愿望的方式来爱你，那并不代表他们没有全心全意地爱你。"
+  }
+ ],
+ "put oneself in sb.'s place": [
+  {
+   "en": "If you put yourself in my place, you'd understand my decision.",
+   "cn": "如果你设身处地替我想想，就会理解我的决定。"
+  },
+  {
+   "en": "Try to put yourself in the customer's place before complaining.",
+   "cn": "抱怨之前，先试着设身处地替客户想一想。"
+  },
+  {
+   "en": "She put herself in her mother's place and forgave her.",
+   "cn": "她设身处地替母亲着想，最终原谅了她。"
+  }
+ ],
+ "put out": [
+  {
+   "en": "He put out his hand to Alfred.",
+   "cn": "他把手伸向艾尔弗雷德。"
+  },
+  {
+   "en": "We put out from Liverpool.",
+   "cn": "我们从利物浦起航。"
+  },
+  {
+   "en": "He looked really put out.",
+   "cn": "看来他真生气了。"
+  }
+ ],
+ "put pressure on": [
+  {
+   "en": "They put pressure on her to resign.",
+   "cn": "他们向她施加压力，让她自行辞职。"
+  },
+  {
+   "en": "Both the school and parents put pressure on students.",
+   "cn": "学校和父母都对学生施加压力。"
+  },
+  {
+   "en": "Someone saw in this a ploy to put pressure on all parties to reach some sort of agreement.",
+   "cn": "有人认为这是一种向各方施压以达成某种协议的策略。"
+  }
+ ],
+ "put up": [
+  {
+   "en": "Can anyone put up bail for you?",
+   "cn": "有人保释你吗？"
+  },
+  {
+   "en": "She put up with it all stoically.",
+   "cn": "她坚忍地承受了这一切。"
+  },
+  {
+   "en": "He put up a stout defence in court.",
+   "cn": "他在法庭上进行了顽强的辩护。"
+  }
+ ],
+ "put up with": [
+  {
+   "en": "I can put up with minor inconveniences.",
+   "cn": "我能忍受些小的不便。"
+  },
+  {
+   "en": "She was in no mood to put up with Blanche's carping.",
+   "cn": "她当时没有心情容忍布兰奇的吹毛求疵。"
+  },
+  {
+   "en": "I'm not going to put up with their smoking any longer.",
+   "cn": "我再也不能容忍他们抽烟了。"
+  }
+ ],
+ "be short of": [
+  {
+   "en": "This is a shock task. It'll be no good to be short of hands.",
+   "cn": "这是一项突击任务，人少了不济事。"
+  },
+  {
+   "en": "But at least he will not be short of advice.",
+   "cn": "但至少他不会缺少建议。"
+  },
+  {
+   "en": "Pay in cash be out of cash be short of cash.",
+   "cn": "付现金无现金缺少现金。"
+  }
+ ],
+ "cut short": [
+  {
+   "en": "Her internship was cut short because of a technical snafu.",
+   "cn": "因为技术事故，她的实习期缩短了。"
+  },
+  {
+   "en": "My fringe was cut short, but the rest of my hair was long.",
+   "cn": "我的刘海剪得短,但其余的头发长。"
+  },
+  {
+   "en": "My father marched me over to Otto, the local barber, to have my hair cut short.",
+   "cn": "爸爸把我拽到当地理发师奥托跟前，让他把我的头发剪短。"
+  }
+ ],
+ "in short": [
+  {
+   "en": "Food is in short supply all over the country.",
+   "cn": "食品在全国各地都供应不足。"
+  },
+  {
+   "en": "His breath came in short gasps.",
+   "cn": "他急促地喘着气。"
+  },
+  {
+   "en": "His breath came in short pants.",
+   "cn": "他气息急促。"
+  }
+ ],
+ "in the short run": [
+  {
+   "en": "In the short run, unemployment may fall.",
+   "cn": "从短期来看，失业率可能降低。"
+  },
+  {
+   "en": "In the short run, he is right.",
+   "cn": "从短期来看，他是对的。"
+  },
+  {
+   "en": "Perhaps in the short run.",
+   "cn": "在短期内也许有可能。"
+  }
+ ],
+ "in the short term": [
+  {
+   "en": "In the short term, perhaps they are right.",
+   "cn": "从短期来看，他们或许是对的。"
+  },
+  {
+   "en": "I see a dangerous trap here: what if you experience something that feels very good in the short term but is actually harmful in the long term?",
+   "cn": "在这里我看到了一个危险的陷阱：如果你经历某事在短期内感觉很好，但从长期来看实际上是有害的，那该怎么办？"
+  },
+  {
+   "en": "Francesca Haass, a senior at Middlebury, says, \"I find the in-class ones are more stressful in the short term, but there is immediate relief as you swallow information like mad, and then you get to forget it all.\"",
+   "cn": "明德学院的大四学生弗朗西斯卡·哈斯表示：“我发现随堂测验这类形式短期内压力更大，但你疯狂塞完知识点后马上就能松口气，之后就可以把这些内容全忘掉。”"
+  }
+ ],
+ "reduce sb to doing sth": [
+  {
+   "en": "The economic crisis reduced many families to begging on the streets.",
+   "cn": "经济危机使许多家庭沦落到街头乞讨。"
+  },
+  {
+   "en": "His gambling addiction reduced him to stealing from his own parents.",
+   "cn": "他的赌瘾使他沦落到偷自己父母的钱。"
+  },
+  {
+   "en": "The company's bankruptcy reduced the manager to selling his car for cash.",
+   "cn": "公司破产使这位经理沦落到卖车换现金。"
+  }
+ ],
+ "be able to do sth": [
+  {
+   "en": "After months of practice, my sister is able to swim across the pool.",
+   "cn": "经过几个月的练习，我妹妹能够游过整个泳池了。"
+  },
+  {
+   "en": "The new manager was able to solve the billing problem within an hour.",
+   "cn": "新经理能够在一个小时内解决这个账单问题。"
+  },
+  {
+   "en": "Will you be able to attend the parent meeting next Friday evening?",
+   "cn": "你下周五晚上能够参加家长会吗？"
+  }
+ ],
+ "by bus/train/air": [
+  {
+   "en": "\"Anyone traveling more than four hours, whether by air, car, bus, or train, can be at risk for blood clots,\" according to the Centers for Disease Control and Prevention.",
+   "cn": "“乘坐飞机、轿车、巴士及火车旅行多于四小时以上者均有风险罹患血栓，”疾病控制与预防中心称。"
+  }
+ ],
+ "in the open air": [
+  {
+   "en": "We sleep out under the stars, and eat our meals in the open air.",
+   "cn": "我们露宿在星空下，在户外用餐。"
+  },
+  {
+   "en": "They again ate outside, for Clara had to be in the open air all day, if possible.",
+   "cn": "他们又在外面吃饭了，因为克拉拉如果她可以的话，一整天都会待在露天里。"
+  },
+  {
+   "en": "In zoos, animals are no longer kept in cages, but in great spaces, either in the open air or in enormous greenhouses.",
+   "cn": "在动物园里，动物不再被关在笼子里，而是生活在广阔的空间里：要么是露天的环境，要么是巨大的温室。"
+  }
+ ],
+ "in place": [
+  {
+   "en": "We already have our core team in place.",
+   "cn": "我们的核心队伍已经就位。"
+  },
+  {
+   "en": "The material is cut and glued in place.",
+   "cn": "材料被剪开并粘到合适的位置。"
+  },
+  {
+   "en": "Each pleat was stitched in place by hand.",
+   "cn": "每个褶子都是手工缝制的。"
+  }
+ ],
+ "in place of": [
+  {
+   "en": "You can use milk in place of cream in this recipe.",
+   "cn": "这道食谱可以用牛奶代替奶油。"
+  },
+  {
+   "en": "In a few Minnesota communities, physician's assistants are being used in place of doctors.",
+   "cn": "在明尼苏达州的一些社区，医生助理正被用来代替医生。"
+  },
+  {
+   "en": "Tea tree is in place of a precipice, which has a long, narrow rock.",
+   "cn": "茶树所处的悬崖上，有着一块狭长的岩石。"
+  }
+ ],
+ "out of place": [
+  {
+   "en": "Her remarks were out of place.",
+   "cn": "她出言不当。"
+  },
+  {
+   "en": "I felt out of place in my suit and tie.",
+   "cn": "穿着西装打着领带，我感到不自在。"
+  },
+  {
+   "en": "Some of these files seem to be out of place.",
+   "cn": "有些档案似乎没放对地方。"
+  }
+ ],
+ "have a try": [
+  {
+   "en": "I'd like to have a try.",
+   "cn": "我想尝试一下。"
+  },
+  {
+   "en": "You should have a try.",
+   "cn": "你应该试一试。"
+  },
+  {
+   "en": "You can have a try.",
+   "cn": "你可以试一试。"
+  }
+ ],
+ "one another": [
+  {
+   "en": "We all try and help one another.",
+   "cn": "我们都尽力互相帮助。"
+  },
+  {
+   "en": "They recited poetry to one another.",
+   "cn": "他们互相为对方背诵诗歌。"
+  },
+  {
+   "en": "They were not suited to one another.",
+   "cn": "他们俩彼此不配。"
+  }
+ ],
+ "try on": [
+  {
+   "en": "Let the child try on as many as she likes.",
+   "cn": "让这个孩子爱试穿多少就试多少吧。"
+  },
+  {
+   "en": "Try on clothing and shoes to make sure they fit.",
+   "cn": "衣服和鞋要试穿以确保它们合适。"
+  },
+  {
+   "en": "You can try on this schoolbag.",
+   "cn": "您可以试背一下这个书包。"
+  }
+ ],
+ "try out": [
+  {
+   "en": "While my dad was out, we decided to try out Liu Lei's game.",
+   "cn": "当我爸爸不在的时候，我们决定试试刘雷的游戏。"
+  },
+  {
+   "en": "He got to try out all the new software.",
+   "cn": "他得以试用了所有的新软件。"
+  },
+  {
+   "en": "I'm always pleased to try out a new variety.",
+   "cn": "我一直乐于尝试新的品种。"
+  }
+ ],
+ "try to do sth": [
+  {
+   "en": "Manage to do sth. , try to do sth. , try doing sth.",
+   "cn": "这组短语都有努力尝试做某事的意思。"
+  },
+  {
+   "en": "Try one's best to do sth.",
+   "cn": "要尽力去做某件事情的意思。"
+  },
+  {
+   "en": "Try not to do STH.",
+   "cn": "尽力不做某事。"
+  }
+ ],
+ "face to face": [
+  {
+   "en": "Her eyes flicked from face to face.",
+   "cn": "她的眼光扫过人们的脸。"
+  },
+  {
+   "en": "She was at an early age brought face to face with the horrors of war.",
+   "cn": "她年幼时就面临战争的恐怖。"
+  },
+  {
+   "en": "The two have never met face to face before.",
+   "cn": "两个人过去从未见过面。"
+  }
+ ],
+ "face up to": [
+  {
+   "en": "He had to face up to his own inadequacies as a father.",
+   "cn": "他不得不正视自身作为父亲的不足。"
+  },
+  {
+   "en": "He was not man enough to face up to his responsibility.",
+   "cn": "他没有足够的勇气去承担责任。"
+  },
+  {
+   "en": "I have grown up now and I have to face up to my responsibilities.",
+   "cn": "我现在已经长大了，所以必须要正视自己的责任。"
+  }
+ ],
+ "in face of": [
+  {
+   "en": "In face of failure, it is the most important to keep up a good state of mind.",
+   "cn": "面对失败，最重要的是保持良好的心态。"
+  },
+  {
+   "en": "As a public figure, Yao Ming knows what to do in face of this kind of things.",
+   "cn": "作为一名公众人物， 姚明知道在面对这类事情时该怎么做。"
+  },
+  {
+   "en": "We are often told to calm down in face of danger.",
+   "cn": "我们经常被告知面对危险要冷静下来。"
+  }
+ ],
+ "in the course of": [
+  {
+   "en": "Our humanness arises out of these relationships in the course of social interaction.",
+   "cn": "我们的人性就产生于这种社会互动过程的人际关系当中。"
+  },
+  {
+   "en": "He's seen many changes in the course of his long life.",
+   "cn": "他在漫长的一生中目睹了许许多多的变化。"
+  },
+  {
+   "en": "It is possible that in the course of time a cure for cancer will be found.",
+   "cn": "治疗癌症的方法终有一天能找到。"
+  }
+ ],
+ "in the face of": [
+  {
+   "en": "She showed great courage in the face of danger.",
+   "cn": "面对危险她表现出了巨大的勇气。"
+  },
+  {
+   "en": "We won the contract in the face of stiff competition.",
+   "cn": "面对激烈的竞争，我们赢得了这项合同。"
+  },
+  {
+   "en": "They showed great perseverance in the face of difficulty.",
+   "cn": "他们面对困难表现了坚强的毅力。"
+  }
+ ],
+ "plan to do sth": [
+  {
+   "en": "My sister plans to study abroad next fall.",
+   "cn": "我姐姐计划明年秋天出国留学。"
+  },
+  {
+   "en": "We plan to launch the new app in March.",
+   "cn": "我们计划在三月份推出这款新应用。"
+  },
+  {
+   "en": "I plan to visit my grandparents this weekend.",
+   "cn": "我计划这个周末去看望我的祖父母。"
+  }
+ ],
+ "answer a letter": [
+  {
+   "en": "For each of them there are four choices marked A, B, C and D. You should decide on the best choice and mark the corresponding letter on Answer Sheet 2 with a single line through the centre.",
+   "cn": "每题都有对应标记的A、B、C和D四个选项，请选择最佳选项并在答题卡2的相应字母中间划横线。"
+  },
+  {
+   "en": "You should decide on the best choice and mark the corresponding letter on Answer Sheet 2 with a single line through the centre.",
+   "cn": "选择最恰当的答案，并在答题卡2相应字母中心处画一条线。"
+  },
+  {
+   "en": "Then mark the corresponding letter on Answer Sheet 1 with a single line through the center.",
+   "cn": "然后在答题卡1上将对应的字母中间划一道横线。"
+  }
+ ],
+ "answer back": [
+  {
+   "en": "He wanted to answer back, but he forbore from doing so.",
+   "cn": "他想顶嘴，但是忍住了。"
+  },
+  {
+   "en": "Who dares to answer back when he roars like a lion?",
+   "cn": "当他像狮子般地咆哮时，谁敢和他顶嘴？"
+  },
+  {
+   "en": "I wrote to him but I never had an answer back.",
+   "cn": "我给他写了信，但是我从未收到回信。"
+  }
+ ],
+ "answer for": [
+  {
+   "en": "I can answer for her honesty.",
+   "cn": "我可以担保她为人诚实。"
+  },
+  {
+   "en": "I didn't have a ready answer for this dilemma.",
+   "cn": "我没有现成的答案来解决这个进退两难的问题。"
+  },
+  {
+   "en": "I agree, but I can't answer for my colleagues.",
+   "cn": "我同意，但是我不能代表我同事们的意见。"
+  }
+ ],
+ "answer the door": [
+  {
+   "en": "He leapt across the room to answer the door.",
+   "cn": "他冲过房间去开门。"
+  },
+  {
+   "en": "He left off playing the piano to answer the door.",
+   "cn": "他停止弹钢琴，应门去了。"
+  },
+  {
+   "en": "At 5:30 in the afternoon, I was at my parents' house ringing the doorbell, praying that dad would answer the door.",
+   "cn": "下午五点半，我按响了父母家的门铃，暗自祈祷父亲能来开门。"
+  }
+ ],
+ "answer the phone": [
+  {
+   "en": "She paused the video and went to answer the phone.",
+   "cn": "她停下录像机去接电话。"
+  },
+  {
+   "en": "I answer the phone call.",
+   "cn": "我来接电话。"
+  },
+  {
+   "en": "Johnson won't answer the phone if he doesn't know the number.",
+   "cn": "如果约翰逊不知道号码，就不会接电话。"
+  }
+ ],
+ "be popular with": [
+  {
+   "en": "In China, Beijing Opera used to be popular with old people while young people didn't like it very much.",
+   "cn": "在中国，京剧过去很受老年人的欢迎，而年轻人则不太喜欢。"
+  },
+  {
+   "en": "The courses seem to be popular with entrepreneurs.",
+   "cn": "这些课程似乎广受企业家的欢迎。"
+  },
+  {
+   "en": "The concept would surely be popular with consumers.",
+   "cn": "这个概念肯定受消费者欢迎。"
+  }
+ ],
+ "in answer to": [
+  {
+   "en": "\"See,\" said Hook in answer to Smee's question, \"that is a mother.\"",
+   "cn": "“瞧，”胡克回答斯密的问题，“那是个母亲。”"
+  },
+  {
+   "en": "\"I can't save you,\" she would calmly state in answer to my pleas to bow out of the lessons.",
+   "cn": "“我救不了你。”她总会用平静的语调回复我退出游泳课的恳求。"
+  },
+  {
+   "en": "In answer to further questions, the king learnt that the boy was an orphan; both his father and mother were dead.",
+   "cn": "作为对其他问题的回答，国王得知这孩子是个孤儿；他的父母都去世了。"
+  }
+ ],
+ "be likely to do sth": [
+  {
+   "en": "Students who sleep well are more likely to remember what they learned.",
+   "cn": "睡眠充足的学生更有可能记住所学的内容。"
+  },
+  {
+   "en": "It's cloudy, so it is likely to rain this afternoon.",
+   "cn": "天阴了，所以今天下午很可能会下雨。"
+  },
+  {
+   "en": "She is likely to get the job because her interview went well.",
+   "cn": "她很可能得到这份工作，因为她的面试很顺利。"
+  }
+ ],
+ "be sure about": [
+  {
+   "en": "You should be sure about how much time you have until the ferry docks.",
+   "cn": "你要弄清楚渡船靠岸前你还有多少时间。"
+  },
+  {
+   "en": "People may not be sure about life on Mars until a sample of life is brought back.",
+   "cn": "人们可能不确定火星上是否有生命，直到一个生命样本被带了回来。"
+  },
+  {
+   "en": "Be sure about the purpose of writing the feature story.",
+   "cn": "确定好写特写的目的。"
+  }
+ ],
+ "be sure of": [
+  {
+   "en": "England must win this game to be sure of qualifying.",
+   "cn": "英格兰队必须拿下这场比赛才能确保获得资格。"
+  },
+  {
+   "en": "England must win this game to be sure of qualifying for the World Cup.",
+   "cn": "英格兰队必须拿下这场比赛才能确保获得世界杯的参赛资格。"
+  },
+  {
+   "en": "A lot of people think that it's better to pay for their education so that they can be sure of getting quality.",
+   "cn": "很多人认为最好是自己掏钱受教育，为的是能肯定得到高品质的教育。"
+  }
+ ],
+ "be sure to do sth": [
+  {
+   "en": "B be sure to do STH.",
+   "cn": "有把握做某事，一定能干某事。"
+  }
+ ],
+ "on show": [
+  {
+   "en": "Avengers: Endgame is on show for two months.",
+   "cn": "《复仇者联盟：终局之战》上映两个月。"
+  },
+  {
+   "en": "There are as many as 300 new products on show.",
+   "cn": "展出的新产品不下于300种。"
+  },
+  {
+   "en": "The latest computers will be on show at the exhibition.",
+   "cn": "最新型的计算机将在展览会上展出。"
+  }
+ ],
+ "show off": [
+  {
+   "en": "All right, there's no need to show off.",
+   "cn": "好啦，没有必要炫耀了。"
+  },
+  {
+   "en": "She wanted to show off her new husband at the party.",
+   "cn": "她想在聚会上炫耀自己的新婚丈夫。"
+  },
+  {
+   "en": "They have a tendency to show off, to dramatize almost every situation.",
+   "cn": "他们有一种炫耀的倾向,几乎任何情况都要大肆渲染一番。"
+  }
+ ],
+ "show up": [
+  {
+   "en": "We waited until five o'clock, but he did not show up.",
+   "cn": "我们一直等到5点，但他却没有露面。"
+  },
+  {
+   "en": "I had to stand in for her on Tuesday when she didn't show up.",
+   "cn": "星期二那天她没露面，我只好代替她。"
+  },
+  {
+   "en": "As many as 20 students show up after school.",
+   "cn": "放学来这里的学生多达20人。"
+  }
+ ],
+ "attitude to/toward": [
+  {
+   "en": "Usually not meant to be noticeable, it often provides a tone or an emotional attitude toward the story and/or the characters depicted.",
+   "cn": "它一般不会喧宾夺主引人关注，而是为影片中所刻画的故事和/或人物提供了某种基调或情绪态度。"
+  },
+  {
+   "en": "That may come as a shock to people who have paid thousands of dollars to clone a pet cat only to discover that the baby cat looks and behaves nothing like their beloved pet—with a different-color coat of fur, perhaps, or a completely different attitude toward its human hosts.",
+   "cn": "这对于人们来说可能是个打击，他们支付数千美元来克隆宠物猫却发现幼猫外表和行为不像他们心爱的宠物——可能是有不同颜色的皮毛，或对它人类主人的态度完全不同。"
+  },
+  {
+   "en": "Be sure to call your child's teacher if you notice a change in your child's attitude toward school.",
+   "cn": "如果你注意到孩子对学校的态度发生了变化，一定要给孩子的老师打电话。"
+  }
+ ],
+ "cause sb to do sth": [
+  {
+   "en": "The loud noise caused the baby to wake up crying.",
+   "cn": "巨大的噪音使婴儿哭着醒了过来。"
+  },
+  {
+   "en": "His rude remarks caused her to leave the meeting early.",
+   "cn": "他无礼的言论导致她提前离开了会议。"
+  },
+  {
+   "en": "The heavy rain caused the students to cancel the picnic.",
+   "cn": "大雨使学生们取消了野餐。"
+  }
+ ],
+ "lead to": [
+  {
+   "en": "A poor diet will ultimately lead to illness.",
+   "cn": "糟糕的饮食终将导致疾病。"
+  },
+  {
+   "en": "He pulled away, extending his lead to 15 seconds.",
+   "cn": "他甩开了对手，领先优势扩大到了15秒。"
+  },
+  {
+   "en": "There were fears that privatization would lead to job losses.",
+   "cn": "人们担心私有化会导致失业。"
+  }
+ ],
+ "lead to doing sth": [
+  {
+   "en": "Constant stress at work can lead to developing serious health problems.",
+   "cn": "工作中的持续压力可能导致出现严重的健康问题。"
+  },
+  {
+   "en": "The heavy rain led to flooding in many low-lying villages.",
+   "cn": "大雨导致许多低洼村庄发生洪水。"
+  },
+  {
+   "en": "Spending too much time on social media leads to neglecting real friendships.",
+   "cn": "花太多时间在社交媒体上会导致忽视真正的友谊。"
+  }
+ ],
+ "mean sb to do sth": [
+  {
+   "en": "My parents meant me to become a doctor, but I chose music.",
+   "cn": "我父母本打算让我当医生，但我选择了音乐。"
+  },
+  {
+   "en": "The teacher meant us to finish the essay by Friday.",
+   "cn": "老师打算让我们在周五前完成这篇作文。"
+  },
+  {
+   "en": "I didn't mean you to find out like that.",
+   "cn": "我并不是打算让你那样发现这件事的。"
+  }
+ ],
+ "mean to do sth": [
+  {
+   "en": "I meant to call you last night, but I fell asleep early.",
+   "cn": "我昨晚打算给你打电话，但很早就睡着了。"
+  },
+  {
+   "en": "She didn't mean to hurt your feelings with that comment.",
+   "cn": "她说那句话并不是打算伤害你的感情。"
+  },
+  {
+   "en": "We mean to finish the report before Friday's deadline.",
+   "cn": "我们打算在周五截止日期前完成这份报告。"
+  }
+ ],
+ "prepare for": [
+  {
+   "en": "The king urged his people to prepare for war.",
+   "cn": "国王呼吁臣民百姓准备作战。"
+  },
+  {
+   "en": "He has stepped up his training to prepare for the race.",
+   "cn": "他为准备那场比赛加强了训练。"
+  },
+  {
+   "en": "It would take two or three months of cramming to prepare for Vermont's bar exam.",
+   "cn": "佛蒙特州的律师考试需要2到3个月时间的突击准备。"
+  }
+ ],
+ "prepare to do sth": [
+  {
+   "en": "The students are preparing to take their final exams next week.",
+   "cn": "学生们正在准备下周参加期末考试。"
+  },
+  {
+   "en": "She grabbed her umbrella and prepared to leave for the office.",
+   "cn": "她拿起雨伞，准备出发去办公室。"
+  },
+  {
+   "en": "We need to prepare to move the meeting to a larger room.",
+   "cn": "我们需要准备好把会议换到一个更大的房间。"
+  }
+ ],
+ "go on holiday": [
+  {
+   "en": "It's an either-or situation—we can buy a camera this year or we can go on holiday but we can't do either.",
+   "cn": "这是一个非此即彼的情况，我们今年要么买个相机，要么去度假，但我们两个都做不到。"
+  },
+  {
+   "en": "Where did you go on holiday?",
+   "cn": "你假期去哪了？"
+  },
+  {
+   "en": "Do we or do we not go on holiday?",
+   "cn": "我们去不去度假？"
+  }
+ ],
+ "in the interest of": [
+  {
+   "en": "In the interest of sharing the aloha with all the makers and consumers in your world, consider making it excruciatingly easy to deal with you.",
+   "cn": "为了向你所处环境中的所有创作者和消费者传递这份善意，请务必让和你打交道这件事变得极其简单。"
+  },
+  {
+   "en": "From his first shows, Loutherbourg showed a knack for imagination and stage design, all in the interest of creating illusions that allowed the audience to suspend disbelief completely.",
+   "cn": "从他起初的演出开始，卢森堡就展现了自己在想象力和舞台设计方面的本领，这些都是为了创造幻觉以让观众完全不去怀疑。"
+  },
+  {
+   "en": "By this time, there were more than 200,000 cases in Europe, including 1,000 deaths, as well as 1,000 cases in the US. On March 24, President of the International Olympic Committee (IOC), Thomas Bach, announced the 2020 Summer Olympic Games, which were planned to be held in Tokyo, would be delayed until the following year in the interest of protecting public safety.",
+   "cn": "此时，欧洲已有二十多万病例，其中包括1000例死亡病例，美国也有1000例病例。3月24日，国际奥林匹克委员会（IOC）主席托马斯·巴赫宣布，为保障公众安全，原定于东京举办的2020年夏季奥运会将推迟至次年举行。"
+  }
+ ],
+ "lose interest in": [
+  {
+   "en": "Once you lose interest in what you're doing, you can take a break from it.",
+   "cn": "一旦你对你正在做的事情失去了兴趣，你可以暂停并休息一下。"
+  },
+  {
+   "en": "You grow old when you cease to dream, and when you lose interest in life.",
+   "cn": "当你不再有梦想，当你对生活失去兴趣时，你才会变老。"
+  },
+  {
+   "en": "If you get bored or lose interest in your fitness program, don't be afraid to try something new.",
+   "cn": "如果你感觉厌倦或者对你的健身计划失去兴趣了，不要害怕去尝试新的项目。"
+  }
+ ],
+ "on holiday": [
+  {
+   "en": "I fell in love on holiday but the girl broke my heart.",
+   "cn": "我在度假时坠入情网，但那个女孩却使我心碎。"
+  },
+  {
+   "en": "They met while on holiday in Greece.",
+   "cn": "他们是在希腊度假时认识的。"
+  },
+  {
+   "en": "We went on holiday together last summer.",
+   "cn": "去年夏天我们一起去度假了。"
+  }
+ ],
+ "at the cost of": [
+  {
+   "en": "The RR isolation level ensures maximum data integrity at the cost of high performance.",
+   "cn": "RR 隔离级别保证了最大程度的数据完整性，但牺牲了高性能。"
+  },
+  {
+   "en": "They are able to send their children to school, at the cost of an annual sum of $2,800.",
+   "cn": "他们能够每年花费2800美元送他们的孩子上学。"
+  },
+  {
+   "en": "By using stale metaphors, similes, and idioms, you save much mental effort, at the cost of leaving your meaning vague.",
+   "cn": "使用陈腐的暗喻、明喻和习语，你省了不少思考的力气，代价是让表达的含义变得模糊不清。"
+  }
+ ],
+ "be famous as": [
+  {
+   "en": "She wants to be famous as a movie star.",
+   "cn": "她想当一个电影明星而有名。"
+  },
+  {
+   "en": "Ray Tomlinson may not be as famous as Bill Gates, but he surely has his place among the geniuses.",
+   "cn": "雷·汤姆林森也许没有比尔·盖茨那么有名，但他肯定在天才中占有一席之地。"
+  },
+  {
+   "en": "If you live near a famous historical site or in a popular destination, such as New York City or Washington, D.C., your home can be fairly simple, yet still do well as a B&B.",
+   "cn": "如果你住在著名的历史遗址附近或热门目的地，比如纽约市或华盛顿特区，你的房子可以相当简单，但仍然可以作为民宿运营得很好。"
+  }
+ ],
+ "be famous for": [
+  {
+   "en": "The British are supposed to be famous for laughing at themselves, but even their sense of humour has a limit, as the British retailer Gerald Ratner found out to his cost.",
+   "cn": "英国人本应以自嘲著称，但就连他们的幽默感也有限度，英国零售商杰拉尔德·拉特纳在付出一定的代价之后才明白了这一点。"
+  },
+  {
+   "en": "Spain used to be famous for its strong armada.",
+   "cn": "西班牙曾以其强大的舰队而著称。"
+  },
+  {
+   "en": "I want to concentrate on playing volleyball and to be famous for that, not anything else.",
+   "cn": "我希望专心打球，凭借排球上的表现获得关注，而不是其他方面。"
+  }
+ ],
+ "behind one's back": [
+  {
+   "en": "Mia spread rumors about her roommate behind her back.",
+   "cn": "米娅背着室友散布关于她的谣言。"
+  },
+  {
+   "en": "The team made decisions behind the manager's back.",
+   "cn": "团队背着经理做了决定。"
+  },
+  {
+   "en": "I hate when colleagues complain about me behind my back.",
+   "cn": "我讨厌同事背着我说我坏话。"
+  }
+ ],
+ "break the record": [
+  {
+   "en": "\"Even if I fail today, I will definitely break the record one day, \" he promises.",
+   "cn": "“即便今天失败了，有朝一日我也将打破这个记录，”王琪发誓。"
+  },
+  {
+   "en": "In fact, he soon adopted a positively upbeat tone, telling me how I should break the record.",
+   "cn": "事实上，他很快就用欢快的调子告诉我应去破纪录。"
+  },
+  {
+   "en": "Last year, when attempting to break the record, the cheese broke in half when it was being turned.",
+   "cn": "去年，这块干酪准备打破世纪纪录时，在翻面的过程中断成两半。"
+  }
+ ],
+ "cut the cost": [
+  {
+   "en": "Buyers will bargain hard to cut the cost of the house they want.",
+   "cn": "买主会竭力讨价还价以压低他们想买的房子的价格。"
+  },
+  {
+   "en": "Turquoise's backers predict it could quickly cut the cost of buying and selling European equities by half, which would encourage more trading.",
+   "cn": "绿松石的支持者预计欧洲股票买卖的成本将很快降到一半，这会鼓励更多的交易。"
+  },
+  {
+   "en": "That is why the Bank of Mexico and America's Federal Reserve are running a programme to cut the cost further.",
+   "cn": "这就是为什么墨西哥银行和美国联邦储备委员会正在实施一项进一步削减成本的计划。"
+  }
+ ],
+ "hold a record": [
+  {
+   "en": "Let's follow the (computer -) age-old tradition of test programs and plan for our table to hold a single record of \"Hello World!\"",
+   "cn": "让我们按照测试程序的(计算机)传统，设计在我们的表中存放一条记录“Hello World ！”"
+  },
+  {
+   "en": "Although Saint Bernards are no longer used for rescue work, they do still hold the world record for heaviest dog-a certain show dog, Benedictine, weighed in at 343 pounds!",
+   "cn": "虽然现在圣伯纳德犬已经不再用作救援犬了，它们仍旧保持着世界最重犬类的记录——其中作为表演狗的圣本铎犬，重达343磅。"
+  },
+  {
+   "en": "\"Paris is known for romance,\" said Celine Capet, a 24-year-old student. \"it's not a record for, say, the United States to hold - they don't even give kisses on the cheek.\"",
+   "cn": "24岁的学生塞琳·卡皮特说：“巴黎以浪漫而闻名，所以这个纪录不应该由别的国家来保持，比如，美国——他们甚至没有吻面礼，而这在法国是每天都不可少的。”"
+  }
+ ],
+ "set a record": [
+  {
+   "en": "Were you trying to set a record?",
+   "cn": "你想创记录吗？"
+  },
+  {
+   "en": "Larry fulfilled his dream, and set a record for a gas-filled balloon flight.",
+   "cn": "拉里实现了梦想，而且创造了一项以充气气球飞行的记录。"
+  },
+  {
+   "en": "In 1975, she set a record for swimming around the island of Manhattan in just under eight hours.",
+   "cn": "1975年，她因用了不到8小时绕游曼哈顿岛而创下纪录。"
+  }
+ ],
+ "turn inside out": [
+  {
+   "en": "Now turn inside out and press.",
+   "cn": "现在将里面翻出并理平整。"
+  },
+  {
+   "en": "To turn inside out or upside down.",
+   "cn": "的翻出来或颠倒。"
+  },
+  {
+   "en": "I guess the bridge is where they have their hands together and they kind of turn inside out. (DD) Right, that was cool.",
+   "cn": "我想，他们合拢手来，由内向外翻的地方，就是桥梁。(DD)正确，很酷哦！"
+  }
+ ],
+ "with the development of": [
+  {
+   "en": "With the development of the Internet, online education has caught on.",
+   "cn": "随着互联网的发展，线上教育变得越来越流行。"
+  },
+  {
+   "en": "With the development of mobile payment, we can hardly see people pay in cash.",
+   "cn": "随着手机支付的发展，我们几乎看不到用现金支付的人了。"
+  },
+  {
+   "en": "With the development of e-commerce, shopping online has become increasingly popular.",
+   "cn": "随着电子商务的发展，网上购物越来越受欢迎。"
+  }
+ ],
+ "would rather do A than do B": [
+  {
+   "en": "I would rather walk home than take the crowded subway.",
+   "cn": "我宁愿走回家，也不愿坐拥挤的地铁。"
+  },
+  {
+   "en": "She would rather quit her job than apologize to that rude manager.",
+   "cn": "她宁愿辞职，也不愿向那个粗鲁的经理道歉。"
+  },
+  {
+   "en": "Most students would rather study late than fail the exam.",
+   "cn": "大多数学生宁愿熬夜学习，也不愿考试不及格。"
+  }
+ ],
+ "would rather do sth": [
+  {
+   "en": "I would rather walk home than wait for the crowded bus.",
+   "cn": "我宁愿走回家，也不想等那辆拥挤的公交车。"
+  },
+  {
+   "en": "She would rather quit her job than lie to customers.",
+   "cn": "她宁愿辞职，也不愿对客户撒谎。"
+  },
+  {
+   "en": "Tom would rather stay in tonight and cook dinner himself.",
+   "cn": "汤姆今晚宁愿待在家里自己做饭。"
+  }
+ ],
+ "as a matter of fact": [
+  {
+   "en": "As a matter of fact, I'm walking down to the zoo right now.",
+   "cn": "其实，我现在正步行往动物园走。"
+  },
+  {
+   "en": "As a matter of fact, Harry Markowitz called diversification a \"Free lunch\".",
+   "cn": "事实上，哈里·马科维茨把分散风险喻为“免费的午餐”。"
+  },
+  {
+   "en": "It's a nice place. We've stayed there ourselves, as a matter of fact.",
+   "cn": "那个地方不错。其实，我们自己在那儿待过。"
+  }
+ ],
+ "at the thought of": [
+  {
+   "en": "She was terrified at the thought of being alone.",
+   "cn": "她一想到孤零零的独自一人就惊恐不安。"
+  },
+  {
+   "en": "He breaks out in a sweat just at the thought of flying.",
+   "cn": "他一想到飞行，就浑身冒汗。"
+  },
+  {
+   "en": "Her spirits plummeted at the thought of meeting him again.",
+   "cn": "一想到又要见到他，她的心情便直往下沉。"
+  }
+ ],
+ "be late for": [
+  {
+   "en": "Don't dawdle over your makeup, we don't want to be late for the concert.",
+   "cn": "不要在化妆上浪费时间，我们不想音乐会迟到。"
+  },
+  {
+   "en": "It means I'll be late for work but what the heck!",
+   "cn": "那意味着我上班会迟到，不过管它的呢！"
+  },
+  {
+   "en": "We can't be late for the meeting.",
+   "cn": "我们开会不能迟到。"
+  }
+ ],
+ "be true of": [
+  {
+   "en": "The same will surely be true of 5G.",
+   "cn": "5G 肯定也是如此。"
+  },
+  {
+   "en": "This would not be true of red and brown algae.",
+   "cn": "红藻和褐藻就不是这样了。"
+  },
+  {
+   "en": "What she said proves to be true of my blended family.",
+   "cn": "她说的话在我的重组家庭里得到了证实。"
+  }
+ ],
+ "call at": [
+  {
+   "en": "I asked for a wake-up call at 6.30 a.m.",
+   "cn": "我请他们在早晨6:30打电话叫醒我。"
+  },
+  {
+   "en": "Could I have an alarm call at 5.30 tomorrow, please?",
+   "cn": "请在明天早晨5:30打电话叫醒我好吗？"
+  },
+  {
+   "en": "The police dispatcher received the call at around 10:30 a.m.",
+   "cn": "警察局的调度员在早上十点半左右接到电话。"
+  }
+ ],
+ "call back": [
+  {
+   "en": "Can you call back tomorrow?",
+   "cn": "明天你能回电话吗？"
+  },
+  {
+   "en": "I'll call back at a more convenient time.",
+   "cn": "在方便的时候我会回电话的。"
+  },
+  {
+   "en": "Call back thy poor wandering memory.",
+   "cn": "唤回你可怜的，四处游荡的记忆吧。"
+  }
+ ],
+ "call for": [
+  {
+   "en": "I'll call for you at 7 o'clock.",
+   "cn": "我7点钟去接你。"
+  },
+  {
+   "en": "I'll call for you at seven o'clock.",
+   "cn": "我7点钟去接你。"
+  },
+  {
+   "en": "I book a wake-up call for 4:45 a.m.",
+   "cn": "我预订了凌晨4点45分的叫醒电话。"
+  }
+ ],
+ "call in": [
+  {
+   "en": "I'll take the call in my office.",
+   "cn": "我要在办公室里接这个电话。"
+  },
+  {
+   "en": "We had to call in a plumber to unblock the drain.",
+   "cn": "我们只得叫个管子工来疏通下水道。"
+  },
+  {
+   "en": "I'll give you a call in the morning.",
+   "cn": "我明天上午给你打电话。"
+  }
+ ],
+ "call off": [
+  {
+   "en": "There is no attempt to call off the race.",
+   "cn": "没有取消比赛的意图。"
+  },
+  {
+   "en": "It's that leading man who has made the most eloquent appeal to me to call off the production.",
+   "cn": "就是那位饰演男主角的演员最有说服力地呼吁我停止制作。"
+  },
+  {
+   "en": "Rescue teams had to call off the search because of heavy fighting near the crash site in Savannakhet province.",
+   "cn": "由于萨凡纳赫特省坠机现场附近的激烈战斗，救援队不得不取消搜索。"
+  }
+ ],
+ "call on": [
+  {
+   "en": "He decided to pay a call on Tommy Cummings.",
+   "cn": "他决定去拜访汤米·卡明斯。"
+  },
+  {
+   "en": "The president paid a courtesy call on Emperor Akihito.",
+   "cn": "总统礼节性地拜访了明仁天皇。"
+  },
+  {
+   "en": "It's never the wrong time to call on Toad.",
+   "cn": "拜访托德的时机永远不会错。"
+  }
+ ],
+ "call on/upon": [
+  {
+   "en": "It will likely call upon countries to pay particular attention to the needs of pedestrians, cyclists and motorcyclists, those groups considered most vulnerable on the roads.",
+   "cn": "它可能会呼吁各国特别重视据认为是最易在道路上受到伤害的行人以及骑自行车和摩托车者的需求。"
+  },
+  {
+   "en": "In this case, the owner was luckier than most. He had some 12, 000 followers on Twitter to call upon for help.",
+   "cn": "在这个事例中，失主比其他人幸运，他在微博上有大约1万两千个粉丝可以召唤来帮助自己。"
+  },
+  {
+   "en": "Though they preferred to patrol the shadowy forests of Ashenvale on their own, they had many Allies upon which they could call in times of urgency.",
+   "cn": "虽然她们喜欢在灰谷周围的茂密森林中独自巡逻，但哨兵们也有许多在紧急关头可以提供帮助的同盟。"
+  }
+ ],
+ "call out": [
+  {
+   "en": "The Toad got down on the step, he heard the driver call out, \"Now, jump!\"",
+   "cn": "蟾蜍站到踏板上，它听到司机喊道：“就是现在，跳！”"
+  },
+  {
+   "en": "He can't run in the halls, cut in line, call out, or swing his paintbrush around.",
+   "cn": "他不能在走廊奔跑，不能插队，不能大声叫喊，或到处挥舞画笔。"
+  },
+  {
+   "en": "I waited for them to call out the winner.",
+   "cn": "我等着他们喊出优胜者的名字。"
+  }
+ ],
+ "call sb. names": [
+  {
+   "en": "The kids at school called him names because of his glasses.",
+   "cn": "学校里的孩子们因为他的眼镜而谩骂他。"
+  },
+  {
+   "en": "My coworker called me names during the meeting, which was unprofessional.",
+   "cn": "我的同事在会议上谩骂我，这很不专业。"
+  },
+  {
+   "en": "She got angry and started calling her brother names in front of everyone.",
+   "cn": "她生气了，当着所有人的面开始谩骂她哥哥。"
+  }
+ ],
+ "call up": [
+  {
+   "en": "We call up our friends.",
+   "cn": "我们召集朋友。"
+  },
+  {
+   "en": "Call up forgotten friends.",
+   "cn": "打个电话给淡忘的朋友。"
+  },
+  {
+   "en": "I can email the teacher or call up another student for help.",
+   "cn": "我可以给老师发邮件，或者打电话给其他学生寻求帮助。"
+  }
+ ],
+ "care about": [
+  {
+   "en": "He doesn't bloody care about anybody else.",
+   "cn": "他根本不关心别人。"
+  },
+  {
+   "en": "It's precisely because I care about you that I don't like you staying out late.",
+   "cn": "正因为我关心你，我才不要你太晚回家。"
+  },
+  {
+   "en": "John didn't care about this.",
+   "cn": "约翰并不关心这些。"
+  }
+ ],
+ "care for": [
+  {
+   "en": "I don't really care for spicy food.",
+   "cn": "我其实不喜欢吃辛辣食物。"
+  },
+  {
+   "en": "They hired a nurse to care for her.",
+   "cn": "他们雇了个护士来照顾她。"
+  },
+  {
+   "en": "He didn't much care for her friends.",
+   "cn": "他不太喜欢她的朋友。"
+  }
+ ],
+ "cut across": [
+  {
+   "en": "One reason why it is hard to design and teach such courses is that they cut across the insistence by top American universities that liberal-arts education and professional education should be kept separate, taught in different schools.",
+   "cn": "设计和教授这类课程之所以困难，原因之一是它们打破了美国顶尖大学的一贯主张，即文科教育和专业教育应该区分开来，并在不同的学校授课。"
+  },
+  {
+   "en": "You can take a short cut across the field.",
+   "cn": "你可以抄近道从田里穿过去。"
+  },
+  {
+   "en": "I usually cut across the park on my way home.",
+   "cn": "我回家常抄近路，打公园里头走。"
+  }
+ ],
+ "cut away": [
+  {
+   "en": "They cut away all the dead branches from the tree.",
+   "cn": "他们把这棵树上的枯枝全都砍掉了。"
+  },
+  {
+   "en": "Don’t be afraid of brown spots or mushy parts which can easily be cut away.",
+   "cn": "不必担心那些可以轻松切掉的褐斑或软烂部分。"
+  },
+  {
+   "en": "They are commanding robot surgeons to cut away tissue more accurately than human surgeons can.",
+   "cn": "他们指挥机器人外科医生比人类外科医生更精确地切除组织。"
+  }
+ ],
+ "cut back": [
+  {
+   "en": "We had to cut back production.",
+   "cn": "我们只得减产。"
+  },
+  {
+   "en": "The Government has cut back on defence spending.",
+   "cn": "政府已削减了国防开支。"
+  },
+  {
+   "en": "If we don't sell more we'll have to cut back production.",
+   "cn": "我们若不能多销，就必须减产。"
+  }
+ ],
+ "cut back on": [
+  {
+   "en": "The Government has cut back on defence spending.",
+   "cn": "政府已削减了国防开支。"
+  },
+  {
+   "en": "Japan's recession has prompted consumers to cut back on buying cars.",
+   "cn": "日本的经济衰退已促使消费者们削减购车花销。"
+  },
+  {
+   "en": "We are heading for a crisis, with cash-starved councils forced to cut back on vital community services.",
+   "cn": "我们正面临危机，几个资金匮乏的理事会不得不削减一些重要的公共服务项目。"
+  }
+ ],
+ "cut corners": [
+  {
+   "en": "You cannot cut corners if you want to be a top student.",
+   "cn": "如果你想成为优秀学生，就不能马虎从事。"
+  },
+  {
+   "en": "Mine 3: Pressure to cut corners.",
+   "cn": "雷区之三：走捷径的压力。"
+  },
+  {
+   "en": "The financial crisis has made people readier to cut corners.",
+   "cn": "财政危机使得人们更愿意“超近道”。"
+  }
+ ],
+ "cut down": [
+  {
+   "en": "You need to cut down on starches.",
+   "cn": "你有必要少吃些含淀粉的东西。"
+  },
+  {
+   "en": "Car owners were asked to cut down travel.",
+   "cn": "车主们被要求减少出行。"
+  },
+  {
+   "en": "A vandal with a chainsaw cut down a tree.",
+   "cn": "一个蓄意破坏公物者用链锯锯倒了一棵树。"
+  }
+ ],
+ "cut down on": [
+  {
+   "en": "You should cut down on fats and carbohydrates.",
+   "cn": "你应该减少摄入脂肪和碳水化合物。"
+  },
+  {
+   "en": "Most schools are extremely unwilling to cut down on staff in order to cut costs.",
+   "cn": "大多数学校都极不愿意为了减少开支而裁员。"
+  },
+  {
+   "en": "You need to cut down on starches.",
+   "cn": "你有必要少吃些含淀粉的东西。"
+  }
+ ],
+ "cut in": [
+  {
+   "en": "'Forget it!' she cut in.",
+   "cn": "“算了吧！”她插嘴道。"
+  },
+  {
+   "en": "\"Not true,\" the Duchess cut in.",
+   "cn": "“不是真的，”公爵夫人插话道。"
+  },
+  {
+   "en": "Emergency generators cut in.",
+   "cn": "应急发电机启动了。"
+  }
+ ],
+ "cut off": [
+  {
+   "en": "They cut off the enemy's retreat.",
+   "cn": "他们切断了敌人的退路。"
+  },
+  {
+   "en": "I was cut off in midstream.",
+   "cn": "我说到半截被打断了。"
+  },
+  {
+   "en": "Our water supply has been cut off.",
+   "cn": "我们断水了。"
+  }
+ ],
+ "cut out": [
+  {
+   "en": "He's not cut out for teaching.",
+   "cn": "他不适于做教学工作。"
+  },
+  {
+   "en": "Tall trees cut out the sunlight.",
+   "cn": "高高的树木遮住了阳光。"
+  },
+  {
+   "en": "He's not cut out to be a teacher.",
+   "cn": "他不是当教师的材料。"
+  }
+ ],
+ "cut up": [
+  {
+   "en": "I cut up these apples.",
+   "cn": "我把这些苹果切碎。"
+  },
+  {
+   "en": "Cut up the bananas.",
+   "cn": "把这些香蕉切碎。"
+  },
+  {
+   "en": "He cut up the meat on his plate.",
+   "cn": "他在盘子上把肉切成小块。"
+  }
+ ],
+ "in fact": [
+  {
+   "en": "But was it, in fact, a hideous goof?",
+   "cn": "但其实这真的是很可笑的错误吗？"
+  },
+  {
+   "en": "His departure, in fact, went almost unremarked.",
+   "cn": "事实上，他的离去几乎没被注意到。"
+  },
+  {
+   "en": "Pearl didn't mind his reticence; in fact she liked it.",
+   "cn": "珀尔不介意他的沉默，事实上她喜欢这一点。"
+  }
+ ],
+ "in the care of": [
+  {
+   "en": "She was placed in the care of an uncle.",
+   "cn": "她由一位叔父照顾。"
+  },
+  {
+   "en": "She stands accused of leaving a minor in danger in the care of the elderly.",
+   "cn": "她被指控将一名未成年人交由老人照料，致使该未成年人处于危险之中。"
+  },
+  {
+   "en": "The child was left in the care of friends.",
+   "cn": "小孩被留下由朋友照管。"
+  }
+ ],
+ "in the center of": [
+  {
+   "en": "\"Who put this stone in the center of the road?\" said the farmer.",
+   "cn": "“谁把这块石头放在路中央的？”农夫说。"
+  },
+  {
+   "en": "In the center of the main road, there's a long line of flags of the world.",
+   "cn": "在主干道的中央，有一长排世界各国的国旗。"
+  },
+  {
+   "en": "Vienna is a beautiful old city on the River Danube in the center of Europe.",
+   "cn": "维也纳是欧洲中心多瑙河上的一座美丽而古老的城市。"
+  }
+ ],
+ "tell a lie": [
+  {
+   "en": "You must not tell a lie.",
+   "cn": "你不应该撒谎。"
+  },
+  {
+   "en": "I will never tell a lie.",
+   "cn": "我是绝对不会撒谎的。"
+  },
+  {
+   "en": "To tell a lie is wrong.",
+   "cn": "撒谎是不对的。"
+  }
+ ],
+ "tell a story": [
+  {
+   "en": "Some scenes seem to tell a story.",
+   "cn": "有些场景似乎在讲述一个故事。"
+  },
+  {
+   "en": "You can tell a story through actions.",
+   "cn": "你可以用行动讲一个故事。"
+  },
+  {
+   "en": "If you tell a story, you'd better tell it to the full.",
+   "cn": "讲故事最好别掐头去尾。"
+  }
+ ],
+ "tell apart": [
+  {
+   "en": "They cannot tell apart the impact of lifestyle and that of the environment.",
+   "cn": "它们无法区分生活方式和环境的影响。"
+  },
+  {
+   "en": "The two sides can be hard to tell apart.",
+   "cn": "双方可能很难分辨。"
+  },
+  {
+   "en": "But even to the trained eye, two species of earthworms can be tough to tell apart.",
+   "cn": "可是，即使是受过训练的眼睛，也可能很难把两种蚯蚓分辨开。"
+  }
+ ],
+ "tell lies": [
+  {
+   "en": "It is wrong to tell lies.",
+   "cn": "说谎是不道德的。"
+  },
+  {
+   "en": "The fact that children tell lies is a sign that they have reached a new developmental stage.",
+   "cn": "孩子们说谎就表明他们已经进入了一个新的发展阶段。"
+  },
+  {
+   "en": "The first study to compare honesty across a range of communication media has found that people are twice as likely to tell lies in phone conversations as they are in emails.",
+   "cn": "首项对各类通讯媒介中的诚实度进行比较的研究发现，人们在电话交谈中说谎的概率是电子邮件中的两倍。"
+  }
+ ],
+ "tell off": [
+  {
+   "en": "But all sorts of strangers suddenly blogged back with angry feminist advice, advising her to get a separate bank account, to tell off her bullying husband, and even to leave him.",
+   "cn": "但是形形色色的陌生人却纷纷在她的博客中留言，愤怒地表示男女应该平等，有的建议她单独设立一个银行账户，有的让她教训一下她那横行霸道的丈夫，还有的甚至劝她离婚。"
+  },
+  {
+   "en": "I can't tell my son what to do; it's water off a duck's back with him.",
+   "cn": "我无法告诉我儿子该做什么，他根本听不进去。"
+  }
+ ],
+ "tell on": [
+  {
+   "en": "You shouldn't tell on other guys.",
+   "cn": "你不应该告发别人。"
+  },
+  {
+   "en": "It wasn't long before the strain began to tell on our relationship.",
+   "cn": "很快，这种极度的紧张就开始对我们的关系产生严重影响。"
+  },
+  {
+   "en": "Girls' faces always tell on them.",
+   "cn": "女孩子的表情总能说明问题。"
+  }
+ ],
+ "tell sb about": [
+  {
+   "en": "B tell sb. about sth.",
+   "cn": "告诉某人关于某事物。"
+  }
+ ],
+ "tell sb from": [
+  {
+   "en": "Can you tell Tom from his twin brother in this old photo?",
+   "cn": "你能在这张老照片里把汤姆和他的双胞胎哥哥区分开吗？"
+  },
+  {
+   "en": "The teacher told the honest student from the cheaters immediately.",
+   "cn": "老师立刻把那个诚实的学生和作弊者区分开来。"
+  },
+  {
+   "en": "It's hard to tell a real expert from a confident fraud.",
+   "cn": "很难把真正的专家和自信的骗子区分开来。"
+  }
+ ],
+ "tell sb to do sth": [
+  {
+   "en": "The doctor told my father to quit smoking immediately.",
+   "cn": "医生告诉我父亲立刻戒烟。"
+  },
+  {
+   "en": "My boss told me to finish the report before Friday.",
+   "cn": "老板让我在周五之前完成报告。"
+  },
+  {
+   "en": "She told her son to wait outside the classroom.",
+   "cn": "她让她儿子在教室外面等着。"
+  }
+ ],
+ "tell the difference": [
+  {
+   "en": "It was hard to tell the difference between the two versions.",
+   "cn": "很难分辨出这两个版本有什么区别。"
+  },
+  {
+   "en": "I can't really tell the difference between their policies and ours.",
+   "cn": "我真地看不出他们的政策和我们的政策有什么区别。"
+  },
+  {
+   "en": "You can always tell the difference between the tourists and the natives.",
+   "cn": "游客与当地人之间的区别一望即知。"
+  }
+ ]
+}

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配图人工审核 · VocaFlash</title>
+<link rel="stylesheet" href="/static/assets/app.css?v=20260912z33">
+<style>
+  html, body { height: 100%; }
+  body {
+    margin: 0; display: flex; flex-direction: column;
+    background: radial-gradient(1200px 700px at 50% -10%, #16202b, #0b1117 60%);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    color: #e8eef5; overflow: hidden;
+  }
+  header {
+    padding: 14px 22px 10px; border-bottom: 1px solid rgba(255,255,255,.08);
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  }
+  .title { font-size: 16px; font-weight: 700; letter-spacing: .5px; }
+  .counter { font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: #8ba3b8; }
+  .bar { flex: 1; min-width: 180px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #4aa3ff, #7bd88f); transition: width .2s; }
+  .stats { font-size: 12px; color: #7f96ab; }
+  main {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 16px; min-height: 0;
+  }
+  .card {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    max-height: 100%;
+  }
+  .pic {
+    max-width: min(560px, 78vw); max-height: 58vh; border-radius: 14px;
+    background: #131c26; border: 1px solid rgba(255,255,255,.1);
+    box-shadow: 0 18px 50px rgba(0,0,0,.5); object-fit: contain;
+  }
+  .word { font-size: 30px; font-weight: 800; letter-spacing: .5px; }
+  .phon { font-family: ui-monospace, Consolas, monospace; color: #7f96ab; font-size: 14px; }
+  .mean { font-size: 15px; color: #b9cbdb; text-align: center; max-width: 640px; line-height: 1.6; }
+  footer {
+    padding: 12px 22px 18px; border-top: 1px solid rgba(255,255,255,.08);
+    display: flex; gap: 12px; justify-content: center; align-items: center;
+  }
+  button {
+    font: inherit; font-size: 15px; font-weight: 700; padding: 11px 26px;
+    border-radius: 10px; border: 1px solid rgba(255,255,255,.16);
+    background: #1b2836; color: #dbe8f5; cursor: pointer; transition: .15s;
+  }
+  button:hover { transform: translateY(-1px); }
+  button.keep { background: #17513a; border-color: #2f8f63; color: #b9f5d3; }
+  button.drop { background: #55202a; border-color: #a34a5c; color: #ffc8d2; }
+  button.undo { background: #2a2113; border-color: #7a5f2a; color: #f0d9a8; }
+  kbd {
+    font-family: ui-monospace, Consolas, monospace; font-size: 11px;
+    padding: 1px 6px; border-radius: 4px; background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.16); margin-left: 6px;
+  }
+  .hint { text-align: center; font-size: 12px; color: #6d8399; padding-bottom: 10px; }
+  .empty { text-align: center; color: #8ba3b8; font-size: 16px; line-height: 2; }
+  .toast {
+    position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%);
+    padding: 8px 18px; border-radius: 8px; font-size: 13px;
+    background: rgba(20,32,44,.95); border: 1px solid rgba(255,255,255,.15);
+    opacity: 0; transition: opacity .2s; pointer-events: none;
+  }
+  .toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="title">配图人工审核</div>
+    <div class="counter" id="counter">0 / 0</div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="stats" id="stats">加载中…</div>
+  </header>
+
+  <main>
+    <div class="card" id="card" style="display:none">
+      <img class="pic" id="pic" alt="">
+      <div class="word" id="word"></div>
+      <div class="phon" id="phon"></div>
+      <div class="mean" id="mean"></div>
+    </div>
+    <div class="empty" id="empty" style="display:none"></div>
+  </main>
+
+  <footer id="actions">
+    <button class="drop" id="btnDrop">剔除 <kbd>K</kbd></button>
+    <button class="undo" id="btnUndo">撤回 <kbd>Z</kbd></button>
+    <button class="keep" id="btnKeep">通过 <kbd>J</kbd></button>
+  </footer>
+  <div class="hint">判断这张图片能不能让人联想到这个单词 · J 通过 · K 剔除 · Z 撤回</div>
+  <div class="toast" id="toast"></div>
+
+<script>
+let cur = null;
+let stats = { total: 0, done: 0, remaining: 0, kept: 0 };
+let busy = false;
+
+// 范围：pending=自动没过审的 / enabled=已启用但复查
+const _p = new URLSearchParams(location.search);
+const SCOPE = _p.get('scope') || 'pending';
+const DECK = _p.get('deck') || '';
+const QS = 'scope=' + encodeURIComponent(SCOPE) + (DECK ? '&deck=' + encodeURIComponent(DECK) : '');
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('on'), 1200);
+}
+
+function renderStats() {
+  const done = stats.done, total = stats.total;
+  document.getElementById('counter').textContent = done + ' / ' + total;
+  document.getElementById('barFill').style.width = total ? (done / total * 100) + '%' : '0%';
+  document.getElementById('stats').textContent =
+    '已审 ' + done + ' · 保留 ' + stats.kept + ' · 剩余 ' + stats.remaining;
+}
+
+async function loadStats() {
+  const r = await fetch('/api/images/review/stats?' + QS);
+  stats = await r.json();
+  renderStats();
+}
+
+async function loadNext() {
+  if (busy) return;
+  busy = true;
+  try {
+    const r = await fetch('/api/images/review/next?' + QS);
+    const d = await r.json();
+    if (d.done) {
+      cur = null;
+      document.getElementById('card').style.display = 'none';
+      document.getElementById('actions').style.display = 'none';
+      const e = document.getElementById('empty');
+      e.style.display = 'block';
+      e.innerHTML = '全部审完了 👍<br><span style="font-size:13px;color:#6d8399">共 ' +
+        stats.total + ' 张，保留 ' + stats.kept + ' 张</span>';
+      return;
+    }
+    cur = d;
+    document.getElementById('pic').src = d.image_url;
+    document.getElementById('word').textContent = d.word;
+    document.getElementById('phon').textContent = d.phonetic ? '/' + d.phonetic + '/' : '';
+    document.getElementById('mean').textContent = d.meaning || '';
+    document.getElementById('card').style.display = 'flex';
+    document.getElementById('empty').style.display = 'none';
+    document.getElementById('actions').style.display = 'flex';
+  } finally {
+    busy = false;
+  }
+}
+
+async function vote(keep) {
+  if (!cur || busy) return;
+  busy = true;
+  const id = cur.id;
+  try {
+    await fetch('/api/images/review/verdict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ word_id: id, keep: keep })
+    });
+    stats.done += 1;
+    stats.remaining = Math.max(0, stats.remaining - 1);
+    if (keep) stats.kept += 1;
+    renderStats();
+    toast(keep ? '已保留' : '已剔除');
+    busy = false;
+    await loadNext();
+  } catch (e) {
+    busy = false;
+    toast('保存失败：' + e);
+  }
+}
+
+async function undo() {
+  if (busy) return;
+  busy = true;
+  try {
+    const wid = cur ? cur.id : 0;
+    const r = await fetch('/api/images/review/undo' + (wid ? '?word_id=' + wid : ''), { method: 'POST' });
+    const d = await r.json();
+    if (d.ok) {
+      stats.done = Math.max(0, stats.done - 1);
+      stats.remaining += 1;
+      renderStats();
+      toast('已撤回');
+      await loadNext();
+    } else {
+      toast('没有可撤回的');
+    }
+  } finally {
+    busy = false;
+  }
+}
+
+document.getElementById('btnKeep').onclick = () => vote(true);
+document.getElementById('btnDrop').onclick = () => vote(false);
+document.getElementById('btnUndo').onclick = undo;
+
+document.addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (k === 'j') { e.preventDefault(); vote(true); }
+  else if (k === 'k') { e.preventDefault(); vote(false); }
+  else if (k === 'z' || (e.ctrlKey && k === 'z')) { e.preventDefault(); undo(); }
+});
+
+// 图片加载失败也能继续审
+document.getElementById('pic').onerror = function () {
+  this.style.opacity = '.25';
+};
+
+(async function init() {
+  const t = document.querySelector('.title');
+  if (t) t.textContent = SCOPE === 'enabled'
+    ? (DECK === '2' ? '专升本配图复查' : '配图复查（已启用）')
+    : '配图人工审核';
+  await loadStats();
+  await loadNext();
+})();
+</script>
+</body>
+</html>

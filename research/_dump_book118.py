@@ -1,0 +1,16 @@
+import re, sys, io, html as h
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+def dump(path, out):
+    html = open(path, encoding='utf-8', errors='ignore').read()
+    text = re.sub(r'<script.*?</script>', '', html, flags=re.S)
+    text = re.sub(r'<style.*?</style>', '', text, flags=re.S)
+    text = re.sub(r'<br\s*/?>', '\n', text, flags=re.I)
+    text = re.sub(r'</p>', '\n', text, flags=re.I)
+    text = re.sub(r'<[^>]+>', '', text)
+    text = h.unescape(text)
+    text = re.sub(r'[ \t\u00a0]+', ' ', text)
+    text = re.sub(r'\n\s*\n+', '\n', text)
+    open(out,'w',encoding='utf-8').write(text)
+    print(out, 'chars:', len(text))
+dump(r'research/2017_book118.html', r'research/2017_book118.txt')
+dump(r'research/2021_book118.html', r'research/2021_book118.txt')
