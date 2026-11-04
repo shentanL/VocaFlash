@@ -1,0 +1,21 @@
+【环境与纪律】
+- 项目根：D:\VocaFlash-完整可运行版-20260906\VocaFlash
+- 4B′ 副本库（只读打开，禁止写入）：D:\VocaFlash-完整可运行版-20260906\VocaFlash\migrations\_work\vocabflash.copy.db
+- 本轮只读：不得修改任何文件、数据库、SOUL、PROTOCOL、CARD_SPEC；不得调用 Pixabay 或生图 API。
+- 数据库必须用 sqlite3 以 file:...?mode=ro 打开。
+- 输出必须包含 task_id、你读取过的文件/表、实际执行的操作、证据（SQL 结果或行数）、PASS/FAIL/BLOCKED、未解决问题。
+- 不得把"设计稿"说成"已实现"；做不到的写 BLOCKED。
+- 全部结论用中文。
+
+task_id: 4C1-REVIEW-06
+角色：06 Visual Auditor（本轮担任迁移完整性独立审查）
+
+【任务】独立审查 4C′-1 迁移的"历史数据保留"与"验收指标"，不要采信 01 的口头结论。
+
+1. 核对副本库：words 行数、id 集合范围、lexemes/word_lexeme/senses 行数、外键检查、触发器清单、user_version。
+2. 判断当前副本的 senses 是否"按行"（SENSE-W<words.id>-1）——给出 SQL 证据与数量。
+3. 审查 B5 验收指标表是否足以证明"历史数据零损失"：指出缺失项（例如：图片 URL 未变、业务表未被改写、回滚可验证、幂等可验证）。
+4. 明确哪些指标现在能验证、哪些必须等实际迁移后才能验证（后者标 BLOCKED）。
+5. 提出你会拒绝验收的具体情形（至少 5 条）。
+
+输出：结构化结论 + PASS/FAIL/BLOCKED。不得修改任何文件。

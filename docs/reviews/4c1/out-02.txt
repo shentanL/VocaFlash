@@ -1,0 +1,207 @@
+审查完成。以下是 4C1-REVIEW-02 的结构化结论。
+
+════════════════════════════════════════
+task_id: 4C1-REVIEW-02 ｜ 角色: 02 Lexicon Analyst
+════════════════════════════════════════
+
+一、读取过的文件 / 表（全部只读）
+
+文件
+  D:\...\VocaFlash\migrations\migrate_4b.py            —— B4 规则的唯一实现来源（第 237-241 行）
+  D:\...\VocaFlash\PHASE4B-PRIME-REPORT.md              —— 5,907 / 3,787 的出处
+  D:\...\VocaFlash\PHASE4B-PRIME-DECISION-REPORT.md     —— 四层身份模型 L1 定义（第 68、74 行）
+
+数据库（sqlite3 3.53.1，URI 打开：file:...vocabflash.copy.db?mode=ro）
+  表: words（11,809 行）、lexemes（5,907 行）、word_lexeme（11,809 行）
+  只查看结构: PRAGMA table_info(lexemes/word_lexeme/words)、sqlite_master 索引
+
+实际执行的操作
+  1) SELECT id, deck_id, word 全量读出 11,809 行；
+  2) 用 Python 复算 B4（strip().lower()），并用 SELECT lower(trim(word)) 做 SQL 侧平行复算，逐行比对；
+  3) 用 unicodedata.NFKC 做第二级折叠对比；
+  4) 按归一形分组做聚合分布、碰撞检测、字符集扫描、变体检测；
+  5) 只读核对 lexemes / word_lexeme 与复算集合的集合相等性。
+  未写任何文件；未调用 Pixabay / 生图 API；主库未触碰。
+
+════════════════════════════════════════
+二、证据（实测数字）
+
+【E1】总量
+  总行数 11809；id 范围 32925–44733；deck 数 3（deck1=2394 / deck2=4229 / deck3=5186）
+  word 为 NULL = 0；空串或纯空白 = 0；首尾空白行 = 0；控制字符/换行 = 0；内部空格 = 0
+  长度 min/max = 1/16
+
+【E2】归一化漏斗（原始拼写数 → 归一形数）
+  原始拼写 distinct              5922
+  去首尾空白 distinct            5922   ← trim 在现有数据上零效果（0 行受影响）
+  B4 归一 lower+trim distinct    5907   ← 与库内 lexemes 行数一致
+  再加 NFKC distinct             5907   ← 无变化（全库非 ASCII 字符 = 0）
+  差额 5922 − 5907 = 15，全部来自大小写，与【E4】的 15 组碰撞数量精确对上
+
+【E3】聚合分布（该 word 内记录条数 → 词形个数）
+  1 条 → 2112 个词形
+  2 条 → 1688 个词形
+  3 条 → 2107 个词形
+  校验：1×2112 + 2×1688 + 3×2107 = 11809 ✓；词形合计 5907 ✓
+  涉及 deck 数分布同为 {1:2112, 2:1688, 3:2107}，因为「同 deck 内归一后重复的 (deck,词形) 组数 = 0」
+  → 跨 deck 词形 3795 个（其中 2107 个三 deck 全覆盖），重复记录 5902 条
+
+【E4】被并入同一词形的 15 组（= 全部碰撞）
+  组词形     原始拼写         释义是否一致
+  ad         AD / ad         ✗ 'AD' = n.公元；广告 ｜ 'ad' = n.广告
+  baby       Baby / baby     ✓
+  dynamic    Dynamic / dynamic ✓
+  god        God / god       △ 'God'=神,上帝 ｜ 'god'=神;（大写首字母时）上帝
+  indicate   Indicate / indicate ✓
+  internet   Internet / internet ✓
+  lost       Lost / lost     ✓
+  may        May / may       ✗ 'May'=n.五月 ｜ 'may'=aux.可以/可能
+  mom        Mom / mom       ✓
+  mosquito   Mosquito / mosquito ✓
+  pacific    Pacific / pacific ✗ 'Pacific'=adj.太平洋的 ｜ 'pacific'=adj.和平的
+  scratch    Scratch / scratch ✓
+  true       TRUE / true     ✓
+  wheel      Wheel / wheel   ✓
+  x-ray      X-ray / x-ray   △ 仅词性标注不同（n. vs adj.），词义同
+  判定：12 组属源数据首字母/全大写噪声（合并正确）；1 组 borderline（god）；3 组为真同形异义（may / AD / pacific）。
+
+【E5】规则本身的可复现性
+  SQLite lower(trim(word)) 与 Python strip().lower() 逐行差异 = 0 行（因为全库 ASCII）
+  lexemes 集合 == 复算集合 → True；双向差集均为空；word_lexeme = 11809 行
+  → 5,907 是当前规则的自然结果，不是调参凑数。
+
+【E6】变体被错误拆开（反向缺口）
+  含连字符词条 37 条 / 29 个拼写；去连字符后碰撞 3 组，且释义明确同义：
+    worldwide(3 条)   vs world-wide(1 条, id=43830, "adj. 遍及全球的")
+    goodbye(2 条)     vs good-bye(1 条, id=35067, "int. 再见；再会")
+    hardworking(3 条) vs hard-working(1 条, id=36951, "adj. 勤劳的，辛勤工作的")
+  → 同一 headword 被切成 2 个 word_id（若合并，词形数应为 5904）。
+  撇号：全库仅 2 行为 "o'clock"（U+0027），弯撇号 ’ / ‘ / ` = 0；去撇号后碰撞 = 0。
+  en dash / em dash / 斜杠 / 数字 / 点号尾 = 0。
+
+【E7】大小写承载语义的规模
+  首字母大写拼写 116 个（去重），其中 103 个在库内没有小写同形，例如 China / March / August / Mister / Dr / Jew / Roman / Latin / Mars → 归一后 key 为 china / march / august / mister / dr …
+  全大写拼写 12 个：AD, AIDS, CD, DVD, FALSE, OK, PM, TRUE, TV, UK, UN, VCD
+  已知反例：库内 'August' 三条记录本身已把「威严的」与「八月」混在同一行 —— 源数据层问题，不归因于归一化，但会原样带进 L1。
+
+【E8】lexemes 表结构现状（PRAGMA）
+  lexeme_key TEXT PK / normalized TEXT / first_seen TEXT
+  → 无 lang、无 display_form、无 is_proper_noun、无 norm_version、无 variants 表。
+
+【E9】派生/义项提示
+  5907 个词形中 2824 个（47.8%）跨记录释义文本不一致 —— 说明 word_id 共享绝不等于义项合并（与 DECISION §2 硬规则 4 一致）。
+
+【E10】前序报告数字复核
+  报告称「3,787 个词跨 deck 重复」，实测为 3795（1688+2107）。5,907 与 11,809 精确无误，3,787 偏差 8，属派生统计口径错误，不影响主结论。
+
+════════════════════════════════════════
+三、判定
+
+V1 5,907 是否由当前规则自然得出 ....................... PASS
+    证据 E2/E3/E5；SQL 与 Python 双实现逐行一致，lexemes 集合完全吻合。
+
+V2 规则能否支撑「L1 = 一个归一化拼写（词形级）」 ....... PASS
+    证据 E2/E3；5892/5907 = 99.75% 的词形无障碍；仅 15 组大小写折叠，其中 12 组噪声合并是正确的。
+
+V3 规则能否支撑「L1 = lexeme（词位身份）」 ............. FAIL
+    证据 E4：may/May（月份 vs 情态动词）、AD/ad（公元 vs 广告）、Pacific/pacific（专有名词 vs 普通形容词）被并入同一 word_id。L1 表名叫 lexemes，但规则只做拼写折叠，不判词位。
+    （注：若 01 明确「L1 只是拼写身份、同形异义一律下沉到 L3 由 02 拆 sense」，则 V3 可降级为 PASS，但必须在协议里写死，且 word_id 命名不应暗示词位。）
+
+V4 规则对正字法变体是否完整 ........................... FAIL
+    证据 E6：world-wide / good-bye / hard-working 三组被拆成 2 个 word_id，与「同一词形共享 word_id」在同一层面上自相矛盾（折叠过度与折叠不足同时存在）。
+
+V5 撇号 / 内部空格 / en dash / NFKC 缺口 ................ PASS（就现状）／BLOCKED（就规则）
+    现状全为 0 命中（E6/E2），当前无缺陷；但规则未定义，属未受检验的分支：
+      - 弯撇号 ’ 一旦从新词源进入，o'clock 会分裂成两个 word_id；
+      - 内部多空格不折叠（trim 只去首尾）；
+      - en dash – 会被当成普通字符，与连字符 - 生成不同 key；
+      - SQLite 3.53 无 NFKC，且 lower() 仅 ASCII —— 今天 0 差异纯属数据全 ASCII 的巧合。换成 é / İ / ß 或 ﬁ 连字，迁移脚本与运行时算出的 key 会分叉。
+
+V6 派生形式不应合并 ................................... PASS
+    E9/词表：indicate 与 indication、lost 与 lose、hardworking 与 hard-work 均保持独立，符合 L1 语义（派生形式是不同词位）。
+
+总体判定：FAIL
+    理由：不足以单独支撑 L1 词位身份 —— 3 组真同形异义被强制合并（V3），3 组正字法变体被强制拆开（V4），且 lexemes 表缺 lang / display_form / variants 三个必要字段（E8）。数字本身可复现（V1 PASS），缺陷不在「数错」，在「身份定义不足」。
+    判定为 FAIL 不等于 5907 作废：5907 作为「当前拼写折叠口径」的实测值仍成立，可作为 4C′-1 的基线，但必须先补齐下列字段与裁定项后才能把 word_id 落定。
+
+════════════════════════════════════════
+四、建议（按优先级）
+
+P0 必做，否则 L1 无法落定
+  1. lexemes 增列：lexeme_id INTEGER PK AUTOINCREMENT（4C′ 已计划）、display_form TEXT NOT NULL（人工/首见确认的展示拼写，如 "May"、"X-ray"）、first_record_id、lang TEXT NOT NULL DEFAULT 'en'、norm_version TEXT NOT NULL。
+  2. 新建 lexeme_variants(variant TEXT PK, lexeme_id, variant_type IN ('hyphen','apostrophe','case','space'), evidence_status, note) —— 把 world-wide→worldwide、good-bye→goodbye、hard-working→hardworking 显式绑定，而不是靠字符串折叠自动合并。折叠自动合并会误伤 March/march，靠表则两种情形都能表达。
+  3. 归一化实现移出 SQL，固化到应用层单一函数：
+       src.strip() → unicodedata.normalize('NFKC', …) → casefold() → 撇号 ’‘` → ' → re.sub(r'\s+',' ') → 保留连字符
+     并把该函数版本写入 norm_version，改规则即可整体重算。禁止继续依赖 SQLite lower()（ASCII-only、无 NFKC）。
+  4. 保留原始拼写：words.word 已是原始拼写（L2 层完好，未丢），但 L1 侧必须有 display_form，否则 "May" 与 "may" 在词卡上无法区分显示（对应 CARD_SPEC 的显示口径）。
+
+P1 需 01 解释后才可自动执行
+  5. 专有名词与普通词同形（China/china、March/march、August/august、Pacific/pacific、Turkey/turkey）：词典普遍分列 headword，但当前规则必然合并 → 建议 word_id 层面允许「一个 key 一组 display_form」，由 02 在义项层区分，并在词卡标专有名词；是否给独立 word_id 必须 01 裁定。
+  6. 大小写承载语义的全大写缩写（AD/ad、PM/pm、US/us、IT/it、God/god）：同上，标 UNKNOWN。
+
+必须标 UNKNOWN（不能自动判断，02 不得代判）
+  U1 大小写是否承载词位差异：AD/ad、PM/pm、US/us、IT/it、God/god
+  U2 专有名词 vs 普通名词同形：China/china、March/march、August/august、Pacific/pacific
+  U3 缩写 vs 全称：Dr/Doctor、Mr/Mister（库内 Dr 释义甚至误为 dead reckoning，属源数据错误，另案）
+  U4 正字法变体是否同一 headword：world-wide/worldwide、good-bye/goodbye、hard-working/hardworking（本库可据释义推断同义 = inferred，但仍须词典 headword 证实后才可合并）
+  U5 多词短语（含内部空格）当前 0 条：一旦引入，word_id 应指短语整体还是逐词，属 L1 定义空白
+  
+不需要 UNKNOWN（规则可直接判定）
+  D1 派生形式绝不合并（indicate/indication、lose/lost、hardworking/hardwork）
+  D2 撇号/空白/en dash 属纯正字法变体，按 P0-3 统一，不算语义判断
+  D3 首字母大写 / 全大写的普通词（Baby、TRUE、Wheel 等）折叠为同一词形是正确的
+
+════════════════════════════════════════
+五、未解决问题
+
+  · 3,787（前序报告）vs 3,795（实测）差 8，需 01 确认是否影响 4C′-1 的 RANK() 全局编序脚本（我判断不影响，5,907 是唯一被引用的基数）。
+  · lexemes 是否保留 lexeme_key 作 PK、还是改为 lexeme_id PK + lexeme_key UNIQUE —— DECISION §3 已给方案（加 lexeme_id），本轮只读未执行。
+  · words 表无 language 列；若未来接多语库（如日语 deck），word_id 必须带 lang 前缀，否则 'a' 这类单字符词条跨语种必碰撞（库内已存在 a / b / o / p / u / I 六个单字符词条）。
+  · 本轮未接触 PROTOCOL §4ter 原文，V3 对「L1 是否允许同形异义共用 word_id」的最终裁决权在 01。
+
+════════════════════════════════════════
+六、写入与合规声明
+
+  写入文件数：0
+  数据库连接：全部 sqlite3.connect('file:...?mode=ro', uri=True)
+  主库 vocabflash.copy.db：size=14,233,600 B，mtime=2026-11-04 17:06:04（与本轮开始前一致），sha256=bdb51bef0de890cba861ed7cbf3587df08193c545dc1b34ed2259e869dec48a2，WAL=0 B
+  未调用 Pixabay / 生图 API；未修改 SOUL / PROTOCOL / CARD_SPEC
+
+  证据等级：E1–E10 全部 source_confirmed（实读 DB 行 / PRAGMA 结果）；
+             "词典分列 headword"类语义判断 = inferred，未在词典正文中逐条核实，故列入 UNKNOWN 而非结论。
+
+交付摘要（结构化）
+{
+  "task_id": "4C1-REVIEW-02",
+  "agent_id": "02-lexicon-analyst",
+  "status": "SUBMITTED",
+  "input_version": "vocabflash.copy.db @ 2026-11-04T17:06:04+08:00 / sha256 bdb51bef",
+  "output": {
+    "raw_spellings": 5922,
+    "normalized_forms": 5907,
+    "distribution": {"1": 2112, "2": 1688, "3": 2107},
+    "cross_deck_forms": 3795,
+    "duplicate_records": 5902,
+    "case_collision_groups": 15,
+    "true_homograph_collisions": 3,
+    "orthographic_variant_splits": 3,
+    "verdicts": {"V1": "PASS", "V2": "PASS", "V3": "FAIL", "V4": "FAIL", "V5": "PASS/BLOCKED", "V6": "PASS"},
+    "overall": "FAIL",
+    "verification_status": "not_verified",
+    "evidence_status": "source_confirmed"
+  },
+  "quality_checks": [
+    "SQL lower(trim()) 与 Python 复算逐行 0 差异",
+    "lexemes 集合与复算集合完全相等（双向差集为空）",
+    "1×2112+2×1688+3×2107=11809 自洽",
+    "DB 文件 mtime/sha256 未变，WAL=0"
+  ],
+  "warnings": [
+    "5907 可作基线，但 L1 落定前须补 lang/display_form/lexeme_variants",
+    "SQLite lower() 仅 ASCII，规则不可留在 SQL 层",
+    "前序报告 3,787 应为 3,795"
+  ],
+  "errors": [],
+  "handoff_ready": true
+}
+EXIT=0

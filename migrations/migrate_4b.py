@@ -215,11 +215,19 @@ ENUM_ROWS = [
 
 
 def backup(src: str, dst: str):
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    if os.path.exists(dst):
-        os.remove(dst)
-    s = sqlite3.connect(f"file:{src}?mode=ro", uri=True)
-    d = sqlite3.connect(dst)
+    # 安全防呆（2026-11-04 补，06 审查 F：原实现 dst==src 时会先删生产库）
+    src_abs, dst_abs = os.path.abspath(src), os.path.abspath(dst)
+    if src_abs == dst_abs:
+        raise SystemExit("拒绝执行：--dst 与 --src 相同，可能删除源数据库")
+    if not os.path.isfile(src_abs):
+        raise SystemExit(f"拒绝执行：源数据库不存在 {src_abs}")
+    os.makedirs(os.path.dirname(dst_abs), exist_ok=True)
+    if os.path.exists(dst_abs):
+        if os.path.samefile(src_abs, dst_abs):
+            raise SystemExit("拒绝执行：--dst 与 --src 指向同一文件（硬链接）")
+        os.remove(dst_abs)          # 只删“明确指定的副本目标”，且已确认不是源
+    s = sqlite3.connect(f"file:{src_abs}?mode=ro", uri=True)
+    d = sqlite3.connect(dst_abs)
     with d:
         s.backup(d)          # 官方 backup API：正确处理 WAL
     s.close(); d.close()

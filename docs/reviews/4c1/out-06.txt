@@ -1,0 +1,366 @@
+已完成独立核验。以下为结论。
+
+════════════════════════════════════════
+task_id: 4C1-REVIEW-06　agent_id: visual-auditor　status: SUBMITTED
+═ 本轮身份：06 Visual Auditor，担任迁移完整性独立审查；不采信 01 任何口头/自述结论
+════════════════════════════════════════
+
+【〇、一句话结论】
+4C′-1 迁移**尚未发生**（本轮审查对象只能是"设计稿 + 预检 + 4B′ 副本"），
+副本库三张身份表 100% 仍是"按行"形态；01 的验收指标表**不足以证明历史数据零损失**，
+且副本里存在 1 条"文件不存在却标 verified"的伪造证据行。
+→ **验收判定：FAIL（拒绝验收 4C′-1）**，其中"迁移后零损失"部分 **BLOCKED**。
+
+────────────────────────────────────────
+一、我读取过的文件与表（全部只读）
+────────────────────────────────────────
+文件：
+  PHASE4C-1-PREFLIGHT-REPORT.md（188 行，§5 验收指标表、§8 B1–B6）
+  PHASE4C-1-MIGRATION-DESIGN.md（254 行，§6 V1–V12、§7 T1–T12、§9）
+  PHASE4B-PRIME-REPORT.md（§9 十二项对比表、§14 备份证据）
+  PHASE4B-PRIME-DECISION-REPORT.md（§3 表结构调整、§7 风险）
+  migrations/migrate_4b.py（289 行，逐行读 L200–289）
+  migrations/test_4b_new_tables_v2.py（连接目标与写入行为）
+  migrations/_work/image_inventory.json
+  migrations/_work/reviews/prompt-02/06/08.txt
+
+数据库表（sqlite3 以 file:...?mode=ro 打开，Python sqlite3 模块，非 CLI——本机无 sqlite3 命令行）：
+  words / lexemes / word_lexeme / senses / sense_evidence / assets / assets_real_photo /
+  assets_card / assets_ai / asset_ingest_log / migration_meta / legacy_enum_map /
+  decks / review_state / session_answers / session_cards / session_retry / study_sessions
+  另：sqlite_master（表/索引/触发器全量）、39 张用户表全表指纹
+
+实际操作：
+  1) 计算副本库 sha256（只读全文件流式哈希）
+  2) 26 组 SQL 计数/一致性/形态判定
+  3) PRAGMA user_version / journal_mode / foreign_keys / quick_check / foreign_key_check
+  4) 39 张表逐表 sha256（按 rowid 有序）+ 关键列指纹
+  5) 10,246 条 image_url + 9,509 条 image_thumb 逐条磁盘存在性检查
+  6) 对生产库主文件做 sha256sum（只哈希文件字节，**未用 sqlite 打开生产库**）
+  7) 全部脚本写在 Hermes scratch 目录（C:\Users\14845\...\cache\scratch），**项目内 0 次写入**
+
+────────────────────────────────────────
+二、副本库核对（实测，非引用 01）
+────────────────────────────────────────
+库文件：migrations/_work/vocabflash.copy.db
+  大小 14,233,600 B　sha256 bdb51bef0de890cba861ed7cbf3587df08193c545dc1b34ed2259e869dec48a2
+  （与 PREFLIGHT §1 报值一致；但与 PRIME-REPORT §14 写的 10,358,784 B **不一致** → 该报告描述的不是现存这份副本）
+  WAL 0 B / SHM 32,768 B　journal_mode=wal　page_size=4096　page_count=3475
+  quick_check = ok　user_version = 1　本连接 foreign_keys 默认 0
+
+  words          11,809　distinct id 11,809　min/max 32,925 / 44,733
+                 max-min+1 = 11,809 → **区间连续、无空洞、无重复、无 id<=0**
+  lexemes         5,907（PK=lexeme_key TEXT，无整数 lexeme_id）
+  word_lexeme    11,809（PK=word_id = words.id，FK→lexemes.lexeme_key）
+  senses         11,809（PK=sense_id；word_id INTEGER 无 FK）
+  sense_evidence      0
+  sense_records   **表不存在**
+  assets / assets_card / asset_ingest_log   各 1（4B′ 测试残留，见第四.3）
+  assets_real_photo / assets_ai / batch_reports / task_state   0
+  migration_meta  1 行 = ('PHASE-4B-PRIME-1', 2026-11-04T17:06:03+08:00, 'new tables only; words untouched')
+  foreign_key_check = 0 违规
+  触发器（全库仅 3 个）：trg_real_photo_guard / trg_card_guard / trg_ai_guard
+  非自动索引 7 个：idx_senses_word、idx_word_lexeme_key、idx_words_deck、idx_sense_evidence 等
+  39 张用户表中 **33 张无任何外键**；senses / words / lexemes / 业务表全部无 FK
+
+业务表行数（迁移基线，供后续比对）：
+  decks 3｜review_state 2,902｜session_cards 10,737｜session_answers 7,716｜study_sessions 323
+  session_retry 283｜practice_sessions 151｜daily_stats 69｜grammar_seen 35｜synonym_done 35
+  phrase_review 218｜phrase_done 31｜translate_log 15｜rhythm_log 15｜translate_done 12
+  vocab_notes 6｜custom_questions 5｜tutorial_ex_records 9｜tutorial_follow_records 5｜wrong_questions 1
+
+结论：**PASS**（副本结构、行数、id 区间、触发器、user_version 与 01 描述一致；
+但对"外键违规 0"这一项要降权，因为 33/39 表根本没声明外键，该指标的证明力接近 0）。
+
+────────────────────────────────────────
+三、senses 是否"按行"——判定与 SQL 证据
+────────────────────────────────────────
+判定：**是按行，100% 按行，无一条符合 B 方案。**
+
+  ① SELECT COUNT(*) FROM senses WHERE sense_id = 'SENSE-W'||CAST(word_id AS TEXT)||'-1'
+     → 11,809
+  ② 同条件取反（不符合该模板的条数）
+     → 0
+  ③ SELECT sense_seq, COUNT(*) FROM senses GROUP BY 1
+     → (1, 11809)   —— 没有第二条义项，没有 S02
+  ④ SELECT substr(sense_id,1,7) p, COUNT(*) ... GROUP BY p
+     → ('SENSE-W', 11809) —— 前缀 100% 单一
+  ⑤ sense_id 重复 → 0；word_id 不在 words.id → 0；words 行无 sense → 0
+  ⑥ origin 全 legacy｜evidence_status 全 inferred｜photoability 全 unknown｜status 全 active
+  ⑦ PRAGMA foreign_key_list(senses) → []（senses.word_id 无外键约束）
+  ⑧ lexemes 无 lexeme_id 列；word_lexeme.word_id = words.id（0 孤儿）
+
+即：**sense_id 由 words.id 直接派生，违反"sense_id 绝不可等于或派生自 words.id"这条硬性规则**；
+`sense_records`、`legacy_id_map` 均不存在；`migration_meta` 仍是 4B′，`user_version=1`。
+→ **4C′-1 未执行**（FAIL：交付物缺失；对"是否按行"这一事实问题本身 = PASS）。
+
+附带实测的**合并风险量化**（这是"零损失"的核心风险，01 只提到 R5 未量化）：
+  同一词形对应 >1 条记录的词形：3,795
+  同一词形下 >1 种不同释义的词形：**2,824**
+  这些词形涉及的 words 行数：**7,347**
+  例：bank（3 条记录）→ 33020/35664 释义相同，40849 释义不同（'n. 银行；库；岩，堤'）
+  例：15 个词形存在大小写不同拼写被折叠（AD/ad、Baby/baby、God/god…）
+  另有 3 组真同形异义（May/may、AD/ad、Pacific/pacific）—— L1 合并后必须靠 sense 层不合并来保义。
+
+────────────────────────────────────────
+四、B5 验收指标表审查
+────────────────────────────────────────
+4.0 先说事实：**磁盘上不存在标题为"B5"的验收指标表**（全库 grep：仅 docs/UPGRADE_PLAN.md 的
+"R2-B5"与真题文件误命中；PREFLIGHT §8 里的 B5 是"测试资产清理"这一条 BLOCKED 事项，不是指标表）。
+我按两个**实际存在的**候选表审查，不替 01 补造：
+  A. PREFLIGHT §5《数据完整性验收指标》12 行
+  B. MIGRATION-DESIGN §6《验收指标 V1–V12》+ §7 测试矩阵 T1–T12
+（B 基本是 A 的超集：A 缺 V9/V10 校验和口径、V11 幂等、V12 回滚，B 有；两表并存本身就有"哪份才算数"的口径问题。）
+
+4.1 判定：**FAIL —— 不足以证明"历史数据零损失"**。理由如下（按严重度）：
+
+(1) **两处"假阳性 PASS"必须撤销**
+    PREFLIGHT §5「原有业务数据 不修改 = ✅」——依据写的是"结构上不触碰"，这是**设计论证，不是测量**。
+      实测反证：本库 33/39 表无外键，任何进程都能改这些表而不触发约束；没有任何哈希快照。
+    PREFLIGHT §5「历史图片路径 完全不变 = ⏳（依赖 words 不变，可静态论证）」——"可静态论证"不是验证。
+      该可立即改为实测（我已做，见 4.3）。
+
+(2) **缺"内容级"证据，全是"计数级"证据**
+    A 表 12 行里 8 行是 COUNT/存在性/结构；words 只验"行数 + id 集合"。
+    words 有 22 列（meaning/example/example_cn/phonetic/mnemonic/image_url/image_thumb/image_source/
+    image_audit/image_audit2/image_audit3/image_prompt/image_manual/image_tags/image_query…）。
+    **只要行数和 id 不变，这 20 个非 id 列被静默改写，A 表全绿** —— 这就是"零损失"证明不了的根因。
+    我已把可冻结的基线算出来了（见 4.3），但**项目内没有任何一份冻结基线文件**，说明这项从未被设计。
+
+(3) **缺"图片实体"指标**
+    V9 只比对 DB 里的 image_url 字符串，不校验磁盘文件。实测今天 10,246/10,246 存在、9,509/9,509 缩略图存在、
+    static/wordimg 共 10,399 个文件（153 个孤儿）——但**没有任何文件级哈希或 mtime/size 快照**，
+    文件被覆盖（同 url 换图）无法发现。
+
+(4) **缺"义项内容保真"指标**
+    实测今天 senses.definition_zh 与 words.meaning **逐字相等 11,809 / 11,809**（0 条不等）——这是好消息，
+    但设计里 V1–V12 **没有一条**断言这件事。重建 senses_v2 时把 meaning 截断/清空，指标全绿。
+    必须新增：`COUNT(*) = 11809 AND 0 mismatches`。
+
+(5) **缺"词性/结构字段"指标，且这是当前已存在的真实损失**
+    senses.part_of_speech：11,809 条**全为空**；definition_en：11,809 条全为空。
+    而 words.meaning 中 **11,705 / 11,809 条含词性缩写**（n./v./adj./adv.…）。
+    → 词性信息被塞在释义字符串里，迁移过程没有结构化，且无指标覆盖。若 4C′-1 沿用这条路径，
+      这批词的 POS 永远无法在 L3 上用于配图与教学——这是"零损失"目前最大的实质漏洞。
+
+(6) **缺"每记录恰好一义项 + provenance 可逆"指标**
+    V3 只断言"每记录一条词形映射"，没有断言"每记录一条 sense + 一条 sense_records(relation='source')"；
+    没有断言 legacy_id_map 覆盖 5,907 + 11,809 全量，也没有断言能由 W######-S## 反查回 SENSE-W*-1。
+    再叠加 §三 的 2,824 个多释义词形，缺这条就无法排除"义项被合并/被丢弃"。
+
+(7) **幂等与回滚只有文档、没有可执行证据**
+    V11"重跑 checksum 相同"、V12"回滚后 V1–V10 复现"均标 ⏳，可接受；但：
+    - `migrate_4b.py` L234 用 `INSERT OR REPLACE INTO migration_meta` → 重跑会**覆盖**历史迁移记录，审计链断裂；
+    - 没有"二次执行后全库指纹完全一致（含 sqlite_sequence/rowid）"这种可执行断言。
+
+(8) **脚本本身有删库级安全隐患（我会据此直接拒收）**
+    migrate_4b.py L217–220：`if os.path.exists(dst): os.remove(dst)`；
+    L279–286：`--src/--dst` 两个必填参数，**没有 dst≠src 断言、没有路径白名单、没有 dry-run**。
+    误执行 `--dst backend/vocabflash.db` 会先删除生产库再备份。验收表里没有这项反例测试。
+
+(9) **镜像一致性没被当成指标**
+    生产库主文件 10,350,592 B / sha256 33818bc298e486ebd16943429eba46b68054269c18f05024af20f2bcc2b6a7c6
+    （与 01 报值一致，我独立复算）。但生产库旁 `vocabflash.db-wal` = **8,347,152 B，mtime 17:22**，
+    晚于副本创建 17:06 → **副本不是生产当前逻辑状态**；"主文件 sha 未变"不能证明"数据库内容未变"。
+    若把副本迁移结果回灌生产，必须先有停写窗口或 WAL 内快照，这条不在任何验收表里。
+
+(10) **缺"污染基线"的清理指标**
+    见下 4.2。副本里 1 条测试资产没被当成"验收前必须归零"的硬条件（只在 §8 B5 里写"随迁移执行"）。
+
+4.2 副本被测试污染（实测，必须清除后才可作基线）
+    assets(1) = ('ASSET-W32925-01-CARD', 32925, 'SENSE-W32925-1', 'programmatic_card',
+                 'migrations/_work/fake.png', sha256 3954f48f…, 1234 B, 900×620, v1,
+                 verdict='PASS', verification_status='verified', verdict_by='visual-auditor',
+                 verdict_at='2026-11-04T19:00:00+08:00', verdict_reason='test', …)
+    assets_card(1) 同 asset_id；asset_ingest_log(1) 流水 TASK-T1。
+    实测：`migrations/_work/fake.png` **不存在**（目录内只有 image_inventory.json、normalization_audit.json、
+    reviews/、schema_copy/schema_dump.json、副本 db 及其 wal/shm）。
+    即：一条 **verdict=PASS + verification_status=verified + verdict_by=visual-auditor** 的记录，
+    对应文件不存在、我从未签发过该审核。按本角色协议 §7/§8，`verified` 只能由我在"文件真实存在且打开过 +
+    自算 sha256 与报值一致 + 实际看图 + verdict=PASS + 授权完整"之后置位 —— 这条是**伪造证据**。
+    另：asset_id 'ASSET-W32925-01-CARD' 不符合 DECISION §2.5 规定的
+    `ASSET-<word_id>-S<seq>-<REAL|CARD|AI>-v<version>` → ID 规则也未被测试覆盖。
+    处置要求：迁移前把 assets/assets_card/asset_ingest_log 三表归零，并在 migration_meta 留痕说明"清除 4B′ 测试残留"，
+    而不是像 DESIGN 步骤 10 那样放在迁移之后（放在之后会让"assets 基线=0"永远拿不到）。
+
+4.3 我现在就冻结的基线（可直接写进验收表，作为 V2/V9/V10 的 before 值）
+    副本 sha256                bdb51bef0de890cba861ed7cbf3587df08193c545dc1b34ed2259e869dec48a2
+    words 全表（22 列）        2dc3a28aafcbbe05…
+    words 含全部 image_* 9 列  40863985a7bf899f942d5fc67c0af435e62d8b5729784449f4824297310f06b1
+    words.image_url 非空 10,246 行  678a7c89462327e1936bdc4a0d352f09f5c34c639240b5722d3d88a7f26bf351
+    words 教学 8 列（deck/word/meaning/example/example_cn/phonetic/mnemonic/id） abb84d678e88a39d…
+    LENGTH(image_url) 合计 188,113 / LENGTH(image_thumb) 合计 171,162
+    review_state(2,902)   e634bc3fd36505cc…   session_answers(7,716)  c8ff904ba4f5b1a6…
+    session_cards(10,737) a880216e5e97731e…   decks(3)                1dc240193c5977f2…
+    senses(11,809)        d615ab9f6461632d…   lexemes(5,907)          d0bc8f3564b8977a…
+    word_lexeme(11,809)   a55211c9c1982408…
+    磁盘：image_url 10,246/10,246 存在且非空（缺失 0）；image_thumb 9,509/9,509 存在；static/wordimg 10,399 个文件
+    （注：以上仅写入 Hermes scratch 的 baseline_fingerprint_4b.json，**未写入项目目录**。）
+
+────────────────────────────────────────
+五、现在能验证 vs 必须等实际迁移（BLOCKED）
+────────────────────────────────────────
+【现在可验证，且我已实测】
+  N1 words 11,809；id 32,925–44,733 连续无空洞、无重复            PASS
+  N2 lexemes 5,907 / word_lexeme 11,809 / senses 11,809 / sense_records 不存在   PASS（描述属实）
+  N3 foreign_key_check = 0（但 33/39 表无 FK，证明力低）            PASS（低置信）
+  N4 3 个类型守卫触发器存在、user_version=1、quick_check=ok        PASS
+  N5 senses 100% 按行（11,809/11,809），sense_seq 全 1、无 FK      PASS（判定"是按行"）
+  N6 definition_zh 与 meaning 逐字相等 11,809/11,809               PASS（内容保真，今天成立）
+  N7 part_of_speech 全空 vs 11,705 条 meaning 含词性               FAIL（现存的隐性损失）
+  N8 图片实体 10,246/10,246 存在、缩略图 9,509/9,509 存在          PASS（今天成立，无哈希基线）
+  N9 副本含 1 条伪造 verified 资产（fake.png 不存在）              FAIL（证据污染）
+  N10 migrate_4b.py 无 dst≠src 防呆、backup() 会 os.remove(dst)    FAIL（删库风险）
+  N11 生产主文件 sha 与 01 报值一致；但生产 WAL 8.3 MB 且晚于副本  PASS（部分）/ 镜像一致性存疑
+  N12 4C′-1 是否已实施                                             FAIL（未实施：无 sense_records、无 lexeme_id、
+                                                                    migration_meta=PHASE-4B-PRIME-1）
+
+【必须等实际迁移后才能验证 → BLOCKED】
+  B1 V2 words.id 集合与迁移前完全相等（需 before 快照正式冻结 + after 双向 EXCEPT）
+  B2 V3 每记录恰好一条词形映射 / 每记录恰好一条 sense + 一条 sense_records（各 11,809）
+  B3 V5 sense_id 全量符合 ^W\d{6}-S\d{2}$ 且与 record_id 无算术关系
+  B4 V6 sense_records 无孤立；legacy_id_map 全量 5,907 + 11,809 且可反查
+  B5 V9 image_url 逐行哈希不变（before 值已有，等 after）
+  B6 V10 26 张旧业务表全表校验和不变（多张表的 before 值已有）
+  B7 V11 幂等：二次执行后全库指纹一致、checksum 稳定、migration_meta 只追加
+  B8 V12 回滚：copy-pre4c1.db 可还原且 V1–V10 复现
+  B9 T1/T2 并发与中途 kill 的事务原子性（apply() 现用 executescript，未包单事务）
+  B10 生产库迁移与"镜像一致性"（需停写窗口/WAL 快照授权）
+  B11 撤销"原有业务数据不修改 = ✅"后的复测（需真实哈希比对，不是结构论证）
+
+────────────────────────────────────────
+六、我会拒绝验收的具体情形（12 条，超出题目要求的 5 条）
+────────────────────────────────────────
+R1 迁移脚本仍无 `--dst != --src` 断言 / 无路径白名单，且保留 `os.remove(dst)`：
+   一条命令即可删生产库 → 拒收（这条与"零损失"同等优先）。
+R2 给不出**迁移前冻结基线**（words 全表 / image_url / 各业务表 / 图片文件的 sha256 快照），
+   只有行数和 id 区间 → 拒收（内容可被静默改写）。
+R3 副本中 `assets`/`assets_card`/`asset_ingest_log` 的 1 条测试残留未清除，
+   或清除后未在 migration_meta 留痕 → 拒收（伪 verified 证据不得进入基线）。
+R4 senses 中仍存在 `SENSE-W<words.id>-*`（哪怕只有 1 条），或 sense_records 行数 ≠ 11,809，
+   或 legacy_id_map 覆盖 < 100% → 拒收。
+R5 交付"零损失"结论时，仅以"行数相同 + id 集合相同"为据，未附 words 列级哈希、
+   未附 definition_zh ↔ meaning 11,809 逐字比对 → 拒收。
+R6 回滚只写在文档、无实测：回滚库的 sha256 与记录不符，或回滚后 V1–V12 不能复现 → 拒收。
+R7 幂等未实测；或二次执行后 checksum/行数漂移；或 migration_meta 被 REPLACE 覆盖历史记录 → 拒收。
+R8 业务表出现"行数相同但内容变化"（session_answers 7,716 / session_cards 10,737 / review_state 2,902
+   任一校验和不符）→ 拒收。
+R9 磁盘图片实体数量 < 10,246（或 url 集合不变而文件 mtime/hash 变化却无检测）→ 拒收。
+R10 把推断当证据提交（如 PREFLIGHT §5 的"原有业务数据不修改 = ✅ 结构上不触碰"）→ 该项作废重测。
+R11 4C′-1 未实际执行（无新 sense_id 形态、无 sense_records、user_version 未升）就宣称"零损失已验证" → 拒收。
+R12 以"3,795 跨 deck 词形"之外的口径（例如仍用 3,787）出对账、或义项数量未按 11,809 守恒 → 拒收。
+
+────────────────────────────────────────
+七、建议补进验收表的增项（每条一句可执行 SQL 口径）
+────────────────────────────────────────
+  A1 words 全表 sha256（按 id 有序、22 列）：迁移前 == 迁移后
+  A2 `SELECT COUNT(*) FROM words w JOIN senses s ON s.word_id=w.id WHERE COALESCE(w.meaning,'')<>COALESCE(s.definition_zh,'')` = 0
+  A3 `SELECT COUNT(*) FROM senses WHERE trim(COALESCE(part_of_speech,''))=''` → 必须给出明确目标值
+     （当前 11,809 全空，若仍允许全空，必须在验收表中写明"POS 本轮不做结构化"这一已知损失）
+  A4 `SELECT COUNT(*) FROM sense_records` = 11,809 ∧ 每 sense 1 行 relation='source'
+  A5 `SELECT COUNT(*) FROM legacy_id_map` = 5,907 + 11,809 ∧ 双向反查 0 缺失
+  A6 26 张旧业务表逐表 sha256 相等（不止 review_state 一张）
+  A7 磁盘 image_url 文件数 = 10,246 且逐文件 sha256 快照相等
+  A8 二次执行后：全库 39 表指纹相等 ∧ migration_meta 行数只增不减
+  A9 回滚后：备份库 sha256 == 迁移前记录值 ∧ V1–V10 全绿
+  A10 反例测试：`--dst` 指向 backend/vocabflash.db 时脚本必须拒绝执行（现在会删库）
+
+────────────────────────────────────────
+八、PASS / FAIL / BLOCKED 汇总
+────────────────────────────────────────
+PASS（4）
+  P1 副本库结构核对（words 11,809、id 32,925–44,733 连续、lexemes 5,907、word_lexeme 11,809、
+     senses 11,809、FK 0、3 触发器、user_version=1）与 01 描述一致
+  P2 "senses 是否按行"的判定：100% 按行（11,809/11,809，sense_seq 全 1）
+  P3 义项内容保真：definition_zh 与 words.meaning 逐字相等 11,809/11,809
+  P4 图片实体完整：image_url 10,246/10,246、thumb 9,509/9,509 文件存在
+
+FAIL（5）
+  F1 4C′-1 未实施（无 sense_records / 无 lexeme_id / senses 仍派生自 words.id / migration_meta 仍是 4B′）
+  F2 验收指标表不足以证明零损失（缺列级哈希、图片实体、义项保真、POS、provenance、幂等、回滚证据）
+  F3 两处"假阳性 PASS"（业务数据"结构上不触碰"、图片"可静态论证"）
+  F4 副本含 1 条伪造 verified 资产（fake.png 不存在，verdict_by=visual-auditor 非我签发）
+  F5 迁移脚本存在删库级缺陷（无 dst≠src 防呆 + os.remove(dst) + 无原子事务包裹 executescript）
+
+BLOCKED（4）
+  B1 迁移后一切"前后比对"类指标（V2/V3/V5/V6/V9/V10/V11/V12）→ 需实际迁移
+  B2 并发/kill 原子性（T1/T2）→ 需实跑
+  B3 生产库镜像一致性 → 生产 WAL 8,347,152 B 且在变动，需停写窗口或快照授权
+  B4 冻结基线落盘 → 我可提供指纹，但**本轮禁止写入项目目录**，需授权后在 migrations/_work 建档
+
+────────────────────────────────────────
+九、未解决问题（需 01/人工裁定）
+────────────────────────────────────────
+1. 生产库仍在写（WAL 17:22 变动）。副本 17:06 的快照与生产当前状态已不同；
+   "历史数据零损失"的比对基准到底以哪一刻为准，必须钉死。
+2. 词性（POS）11,705 条内嵌于 meaning 的结构化，是本轮做还是显式登记为"已知不做"？
+   我建议：本轮必须至少把"全空 part_of_speech"写成已知损失，否则"零损失"是错的表述。
+3. legacy_enum_map / assets 里 1 条测试残留的清除时点（我要求迁移前，设计写的是迁移后）。
+4. 'B5' 到底指哪张表（PREFLIGHT §5 还是 DESIGN §6）？两表并存且口径不同，需二选一并作废另一份。
+5. 我签发的判定口径：本轮无"资产"可供视觉审核，故 verification_status 只能 not_verified；
+   副本里那条 verified 记录不得被视为我的签章。
+
+────────────────────────────────────────
+十、标准返回外壳
+────────────────────────────────────────
+{
+  "task_id": "4C1-REVIEW-06",
+  "batch_id": "4C1",
+  "agent_id": "visual-auditor",
+  "status": "SUBMITTED",
+  "input_version": "PHASE4C-1-PREFLIGHT-REPORT.md + PHASE4C-1-MIGRATION-DESIGN.md + copy.db sha256 bdb51bef…",
+  "output": {
+    "review_object": "4C′-1 迁移的历史数据保留与验收指标",
+    "verdict": "FAIL",
+    "verdict_on_4c1_execution": "BLOCKED（4C′-1 尚未执行，无可验收产物）",
+    "score": null,
+    "criteria": {
+      "point1_copy_db_inventory": "PASS",
+      "point2_senses_per_row": "PASS（结论=按行，11,809/11,809）",
+      "point3_acceptance_table_sufficiency": "FAIL",
+      "point4_verifiable_vs_blocked": "已划分（11 项可验 / 11 项 BLOCKED）",
+      "point5_reject_conditions": "已给 12 条"
+    },
+    "detected_problems": [
+      "4C′-1 未实施：sense_records 缺失、lexemes 无 lexeme_id、senses 100% 由 words.id 派生",
+      "副本 assets/assets_card/asset_ingest_log 各 1 条测试残留，指向不存在的 fake.png 却标 verified",
+      "验收表缺列级哈希/图片实体/义项保真/POS/provenance/幂等/回滚七类指标",
+      "PREFLIGHT §5 两处把推断当 PASS",
+      "migrate_4b.py backup() 无 dst≠src 防呆且 os.remove(dst)，可删生产库",
+      "senses.part_of_speech 11,809 条全空，而 11,705 条 meaning 含词性 → 结构性损失无指标覆盖",
+      "生产库 WAL 8.3 MB 且在变动，副本非生产当前状态"
+    ],
+    "revision_instructions": [
+      "补齐 4.3 列出的冻结基线（words 全表/关键列/业务表/图片）并写入迁移前记录",
+      "迁移前清除 4B′ 测试残留 3 表并留痕",
+      "migrate_4b.py 增加 dst≠src 断言与路径白名单，删除 os.remove(dst) 的裸调用",
+      "验收表新增 A1–A10 十项口径，作废 PREFLIGHT §5 或 DESIGN §6 其中一份",
+      "明确 POS 本轮是否结构化；不做的必须写成已知损失"
+    ],
+    "reviewer": "Visual Auditor"
+  },
+  "quality_checks": [
+    {"item": "文件实际打开", "result": "pass", "note": "5 份文档 + 2 个脚本逐行读取"},
+    {"item": "数据库以 file:...?mode=ro 打开", "result": "pass", "note": "Python sqlite3 uri=True"},
+    {"item": "自算 sha256", "result": "pass", "note": "副本 bdb51bef…，生产主文件 33818bc2…"},
+    {"item": "项目内零写入", "result": "pass", "note": "全部脚本与结果在 Hermes scratch"}
+  ],
+  "verification_status": "not_verified",
+  "verification_evidence": [
+    {"opened": true, "hash_reported": "bdb51bef0de890cb…", "hash_recomputed": "bdb51bef0de890cba861ed7cbf3587df08193c545dc1b34ed2259e869dec48a2", "tool": "python sqlite3 + hashlib(file:...?mode=ro)"},
+    {"opened": false, "hash_reported": "33818bc298e486eb…", "hash_recomputed": "33818bc298e486ebd16943429eba46b68054269c18f05024af20f2bcc2b6a7c6", "tool": "sha256sum（仅哈希文件字节，未打开生产库）"}
+  ],
+  "evidence_status": "source_confirmed",
+  "warnings": [
+    "verification_status=not_verified：本轮唯一涉及的资产行（ASSET-W32925-01-CARD）对应文件 fake.png 不存在，不可能 verified",
+    "该资产的 verdict_by='visual-auditor' 非我签发，属测试伪造留痕",
+    "生产库 WAL 8,347,152 B 且 mtime 晚于副本，副本=生产这一前提不成立"
+  ],
+  "errors": [],
+  "handoff_ready": false
+}
+
+（本轮未修改任何文件、数据库、SOUL、PROTOCOL、CARD_SPEC；未调用 Pixabay 或任何生图 API；
+ 未对生产库执行任何 sqlite 打开操作。所有中介脚本位于
+ C:\Users\14845\AppData\Local\hermes\profiles\visual-auditor\cache\scratch\，不在项目目录内。）
+EXIT=0

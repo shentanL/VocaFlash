@@ -1,0 +1,21 @@
+【环境与纪律】
+- 项目根：D:\VocaFlash-完整可运行版-20260906\VocaFlash
+- 4B′ 副本库（只读打开，禁止写入）：D:\VocaFlash-完整可运行版-20260906\VocaFlash\migrations\_work\vocabflash.copy.db
+- 本轮只读：不得修改任何文件、数据库、SOUL、PROTOCOL、CARD_SPEC；不得调用 Pixabay 或生图 API。
+- 数据库必须用 sqlite3 以 file:...?mode=ro 打开。
+- 输出必须包含 task_id、你读取过的文件/表、实际执行的操作、证据（SQL 结果或行数）、PASS/FAIL/BLOCKED、未解决问题。
+- 不得把"设计稿"说成"已实现"；做不到的写 BLOCKED。
+- 全部结论用中文。
+
+task_id: 4C1-REVIEW-08
+角色：08 Asset Engineer（只审阅依赖，不实现服务）
+
+【任务】审查"未来资产体系对新身份模型的依赖"，不写代码、不建表。
+
+1. 读取副本库 assets / assets_real_photo / assets_card / assets_ai / asset_ingest_log 的 DDL 与约束。
+2. 判断：assets 中 word_id/sense_id 的语义从"行"改为"词形"后，哪些约束会失效或需要改（唯一键、外键、幂等键）。
+3. 指出 4B′ schema 里阻碍 B 方案的字段/约束，并给出最小改动建议（只给设计，不执行）。
+4. 评估 asset_id 生成规则、UNIQUE(sha256) 与"同一张图服务多个词"的冲突（副本盘点：1,879 组重复图片）。
+5. 列出你认为必须在 4C′-1 落地、否则 4D′ 会返工的项。
+
+输出：结构化结论 + PASS/FAIL/BLOCKED。不得修改任何文件。

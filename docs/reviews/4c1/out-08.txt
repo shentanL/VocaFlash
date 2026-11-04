@@ -1,0 +1,302 @@
+审查完成。以下是结构化结论（全程只读，未修改任何项目文件；约束类实验在 `:memory:` 复刻 schema 上执行，不触碰磁盘）。
+
+════════════════════════════════════════
+【0】任务头
+════════════════════════════════════════
+task_id : 4C1-REVIEW-08
+agent_id: 08 Asset Engineer（只审依赖，不实现、不建表）
+状态    : SUBMITTED（含 1 项 FAIL、1 项 BLOCKED，见【7】）
+只读声明: 项目内 0 文件写入；副本库以 `file:...?mode=ro` 打开；未调用 Pixabay / 生图 API。
+
+读取过的文件
+  - migrations/_work/vocabflash.copy.db（只读，sha256 bdb51bef0de890cba861ed7cbf3587df08193c545dc1b34ed2259e869dec48a2，14,233,600 B，mtime 17:06:04）
+  - migrations/migrate_4b.py（DDL 原文，第 25–200 行）
+  - migrations/_work/image_inventory.json、normalization_audit.json、schema_dump.json（旁证，仅引用不采信为唯一依据）
+  - PHASE4B-PRIME-REPORT.md、PHASE4B-PRIME-DECISION-REPORT.md、PHASE4C-1-MIGRATION-DESIGN.md（被审对象）
+  - migrations/_work/reviews/out-02.log（02 的结论，用于交叉核对，未独立采信）
+  - backend/static/wordimg/（10,399 个文件逐个 sha256 复算）
+
+读取过的表/PRAGMA
+  表：assets / assets_real_photo / assets_card / assets_ai / asset_ingest_log /
+      senses / lexemes / word_lexeme / sense_evidence / task_state / batch_reports /
+      legacy_enum_map / migration_meta / words / decks
+  PRAGMA：table_info、index_list、index_info、foreign_key_list、foreign_key_check、
+          journal_mode、foreign_keys、user_version、quick_check、integrity_check
+
+实际执行的操作（全部只读或内存态）
+  1. sqlite_master 全量对象枚举（76 个：39 表 / 31 索引 / 3 触发器 / 0 视图）
+  2. 5 张资产表 DDL + 列 + 唯一索引 + FK 逐项导出
+  3. 全库统计（词形/义项/图片/枚举分布）
+  4. 10,399 个图片文件 sha256 全量复算 + 与 words.image_url 对账
+  5. 在 `:memory:` 用同一份 DDL 复刻后做 12 组约束反例实验（T1–T8）
+  6. `ALTER TABLE RENAME` 的 FK 行为实验（4 种 pragma 组合）
+  证据文件：本项目外的个人工作目录 cache/scratch/probe08_*.py（不属项目资产）
+
+════════════════════════════════════════
+【1】Q1 — 5 张资产表的 DDL 与约束（原文摘要，[verified]）
+════════════════════════════════════════
+assets（1 行，见【6.1】测试残留）
+  asset_id TEXT PRIMARY KEY
+  word_id INTEGER NOT NULL                      ← 无 FK
+  sense_id TEXT NOT NULL REFERENCES senses(sense_id)   ← 唯一一条 FK
+  asset_type CHECK IN ('real_photo','programmatic_card','ai_generated')
+  source_type 同枚举 NOT NULL（与 asset_type 重复，无相等约束）
+  file_path / sha256 / bytes NOT NULL；width/height 默认 0
+  version INTEGER NOT NULL DEFAULT 1（无 CHECK）
+  verdict CHECK IN ('PASS','REVISE','REJECT')（可空）
+  verification_status CHECK IN ('verified','not_verified')（可空）
+  UNIQUE(word_id, sense_id, asset_type, version)   ← 4 列唯一
+  UNIQUE(sha256)                                   ← 全局单列唯一
+
+assets_real_photo  PK=asset_id FK→assets；source_url NOT NULL；
+   license_status / rights_status / commercial_use / modification / redistribution 全可空
+assets_card        PK=asset_id FK→assets；spec_version NOT NULL、card_spec_json NOT NULL、
+                   font_license、icon_license、display_truncated（无实拍授权字段，符合禁令）
+assets_ai          PK=asset_id FK→assets；model、generation_task_id NOT NULL；seed 可空
+asset_ingest_log   id 自增；task_id/sense_id/sha256/asset_id/ingested_at 全 NOT NULL；
+                   UNIQUE(task_id, sense_id, sha256)；asset_id 无 FK
+触发器 3 个（仅 BEFORE INSERT，只校验 asset_type 与子表一致；无 UPDATE 覆盖）
+
+实测库级事实：journal_mode=wal、**PRAGMA foreign_keys=0（库默认关闭）**、
+foreign_key_check=[]、integrity_check=ok、user_version=1。
+
+════════════════════════════════════════
+【2】Q2 — word_id/sense_id 语义从"行"改为"词形"后，哪些约束失效/需改
+════════════════════════════════════════
+判定口径：失效=语义被悄悄放宽或形同虚设；需改=定义仍成立但对象变了必须重写；可留=不需动。
+
+C1  assets.UNIQUE(word_id, sense_id, asset_type, version)  → 【需改，且当前含冗余】
+    sense_id 已唯一决定 word_id（senses.word_id 是它的父），四列唯一键实际是
+    (sense_id, asset_type, version) 三列 + 一个冗余列。冗余列在两处造成实害：
+    a) 若义项重挂到别的词形（B 方案允许 —— 02 已判定 may/May、Pacific/pacific 属同形异义），
+       word_id 与 sense_id 一起变，旧资产行无法"跟随"；
+    b) 若某次迁移把 word_id 写成文本（T2 实测：INTEGER 列接受 'bank' 并存为 text），
+       同列混型后唯一键按类型偏序比较，去重语义不再可控。
+    建议：唯一键收敛为 UNIQUE(sense_id, asset_type, version)，word_id 降为冗余缓存并加守卫（见【3】P3）。
+
+C2  assets.UNIQUE(sha256)  → 【失效/必须删】（决定性，见【4】）
+    它是"行级一图一资产"假设的产物。改为词形级后该假设更不成立：
+    实测 967 组同一 sha 跨不同词形、912 组同一 sha 跨同一词形三个 deck 记录。
+    若按 10,246 有条行逐行入库，只有 4,464 条能成功，5,782 条必被拒。
+
+C3  assets.sense_id → senses(sense_id) FK  → 【需改】
+    4C′-1 要整体重建 senses 且 sense_id 从 'SENSE-W32925-1' 改为 'W000123-S01'，
+    FK 目标表与键值双变。而设计第 9 步用 rename 切表 —— 实测（见【3】P9）rename 会把
+    assets 的 REFERENCES 改写指向被退休的 senses_4b_tmp，且 foreign_key_check 返回 []（静默通过），
+    结果是"校验全绿但写入全挂"。
+
+C4  assets.word_id 无 FK  → 【失效（现在就是空的）】
+    实测：FK=ON 时插入 word_id=123456（words 里不存在）被放行。改为词形级后它指向
+    lexemes_v2(lexeme_id)，若不补 FK，孤儿资产在 4D 期间完全无声。
+
+C5  senses.UNIQUE(word_id, sense_seq)  → 【可留，定义对象变】
+    实测以词形文本作 word_id 时约束仍正常（同词形同 seq 被拒，seq=2 放行）。
+    真正风险不在约束在编号规则：sense_seq 若允许重排（插入更小 deck_id 的记录），
+    引用它的 asset_id 就失效（见【4】A3）。
+
+C6  asset_ingest_log.UNIQUE(task_id, sense_id, sha256)  → 【需改（与 C2 互相矛盾）】
+    实测矛盾：同一 task + 同一 sha + 不同 sense 在幂等表里被接受（3 行），
+    但 assets 只允许 1 行 → 幂等表认为"新任务"，资产表认为"重复"，两处判定打架。
+    且 asset_id 无 FK，可引用不存在的资产（实测放行）。
+    拆文件层后此矛盾自动消失；同时必须补 FK(asset_id)→assets、FK(sense_id)→senses。
+
+C7  senses.word_id 无 FK（4B′ 现状） → 【需改】加 FK→lexemes_v2(lexeme_id)。
+
+C8  words.UNIQUE(deck_id, word) → 【可留】它保证 word_lexeme 一行一映射的前提，没被削弱。
+
+════════════════════════════════════════
+【3】Q3 — 4B′ schema 中阻碍 B 方案的字段/约束，与最小改动建议（设计，不执行）
+════════════════════════════════════════
+设计稿结论是"4B′ 的资产 5 表结构可保留，其 word_id 语义随 senses 一起切换"。
+本轮判定：**该结论不成立**。可原样保留的只有 3 个子表（real_photo/card/ai），
+assets 与 asset_ingest_log 必须重建。逐项最小改动：
+
+P1  UNIQUE(sha256) 移除 + 拆出文件层（唯一真正的结构改动）
+    CREATE TABLE asset_files (
+      sha256 TEXT PRIMARY KEY, file_path TEXT NOT NULL, file_format TEXT NOT NULL,
+      bytes INTEGER NOT NULL, width INTEGER NOT NULL, height INTEGER NOT NULL,
+      first_seen_at TEXT NOT NULL);
+    assets 改为：sense_id 取代 (word_id,sense_id) 进唯一键，新增 file_sha256 REFERENCES asset_files(sha256)，
+    去掉 UNIQUE(sha256)，改 CREATE INDEX idx_assets_sha ON assets(file_sha256)。
+    成本：assets 当前只有 1 行测试残留，重建零迁移代价。收益：一图多词合法化 + 重复图可盘点。
+    若 01 决定"不做文件层"，则等价替代是 UNIQUE(word_id, sha256)（允许跨词复用、禁止同词重复）——
+    但会让 967 组跨词复用仍被拒，等于把 5,782 行的坑留给 4D，不推荐。
+
+P2  唯一键降维：UNIQUE(word_id, sense_id, asset_type, version) → UNIQUE(sense_id, asset_type, version)。
+
+P3  word_id 冗余列加守卫（协议 §7 要求资产记录 word_id，故不能删列）
+    ALTER 语义下加 FK→lexemes(lexeme_id)，并加 BEFORE INSERT/UPDATE 触发器：
+      WHEN NEW.word_id <> (SELECT word_id FROM senses WHERE sense_id=NEW.sense_id) → ABORT 'WORD_ID_MISMATCH'。
+
+P4  硬门槛触发器（当前 0 个，实测 REVISE 可直接入库）
+    BEFORE INSERT ON assets WHEN NOT (NEW.verdict='PASS' AND NEW.verification_status='verified')
+      → ABORT 'VERDICT_GATE'。
+    连带必须新增候选表（否则 06 的 REVISE 记录无处可放）：
+      asset_candidates(candidate_id, sense_id, sha256, verdict, verdict_by, verdict_at, reason, strategy)
+    这是 4C′-1 的决策点，不做就会在 4D 变成"要么违反 08 禁令、要么丢失 06 过程记录"。
+
+P5  实拍完整性：assets_real_photo 的 license_status / rights_status / commercial_use 应当
+    NOT NULL + 触发器断言 license_status='license_confirmed' 且 rights_status='rights_confirmed'。
+    现状 NULL 全放行（实测 (None,None,None) 写入成功）—— 这正是我作为 08 的拒收条件，
+    但库层面拦不住，只能靠应用层自觉。
+
+P6  asset_type 与 source_type 重复：加 CHECK(source_type = asset_type)（实测二者可背离：
+    asset_type=real_photo + source_type=ai_generated 被放行），或直接删列（协议 §15 明确二者同义同枚举）。
+
+P7  version 加 CHECK(version >= 1)（实测 0 与 -3 可入库）；补 is_current/superseded_by，
+    否则同义项 v1/v2 并存时 4D 无法判断哪张是现行（实测两版共存且无失效标记）。
+
+P8  asset_id 方言统一：现存唯一一行是 'ASSET-W32925-01-CARD'（连字符），
+    协议 §12 规定 ASSET_{word_id}_{sense_seq:02d}_{layer}（下划线），设计稿 sense_id 用 'W000123-S01'。
+    三套写法混存 = 4D 幂等键与人工排查全部失真。建议 4C′-1 删测试行 + 冻结一种写法 + 加
+    CHECK(asset_id GLOB 'ASSET_*')。
+
+P9  rename 安全（最危险的一条，实测）
+    默认 pragma 下 `ALTER TABLE senses RENAME TO senses_4b_tmp` 会把 assets 的
+    REFERENCES 自动改写为 "senses_4b_tmp"；随后 `senses_v2 → senses` 不回改 assets。
+    结果：foreign_key_check = []（V7 会判 PASS），而插入新 sense 的资产报
+    "FOREIGN KEY constraint failed" —— 4D 入库直接卡死，且现有验收 SQL 抓不到。
+    最小改动：assets 反正要重建（P1），在 rename 之后 DROP+CREATE assets，不要依赖 rename 修 FK；
+    同时把 V7 从"foreign_key_check=0"升级为"sqlite_master 中 assets.sql 必须含 REFERENCES "senses""。
+    另：设计第 10 步"删除测试资产"顺序错误 —— 实测先删 assets 会被 assets_card 卡住，
+    必须先删 assets_card 再删 assets（或本次事务内临时关 FK）。
+
+P10 legacy_enum_map 与新枚举 100% 不兼容（实测）
+    map 存 'REAL_PHOTO'/'SCENE_SEARCH'/'PROGRAMMATIC_CARD'/'AI_GENERATION'，
+    assets.asset_type CHECK 只收小写三值 —— 4 个值逐条实测全部被 CHECK 拒绝。
+    且 SCENE_SEARCH / AI_GENERATION 是"策略"不是"资产类型"，assets 里根本没有 strategy 列。
+    最小改动：map 拆两列 (legacy_value, asset_type, strategy)，asset_type 用小写枚举。
+
+════════════════════════════════════════
+【4】Q4 — asset_id 规则、UNIQUE(sha256) 与"一图多词"
+════════════════════════════════════════
+A. 副本盘点（我自算 sha256，不采信上游）[verified]
+   引用图片 10,246 行 / 磁盘文件 10,399 个 / 缺失 0 / 孤立 153（153 个 sha 互不相同）
+   全库 distinct sha256 = 4,617；被引用文件的 distinct sha256 = 4,464
+   重复组 1,879 组，拆开看：
+     跨不同词形 967 组（涉及 2,597 个词形；组中位数 4 张、最大 122 张）
+     同一词形内（跨 deck 记录）912 组（全是 2–3 张）
+     → 与 4B′ 报告的 1,879 一致，但**性质完全不同**：967 组是真·一图多词，
+       912 组是同一词形在三个 deck 的重复下载。两者不能用一条策略处理。
+   组大小 ≥10 的有 109 组（最大 122 张同图）→ 这些几乎必然是兜底占位图/通用图，
+   对 06 是可预见的批量 REJECT 来源，需在 4D 前先做占位图识别，否则会白跑一轮审核。
+
+B. 与 UNIQUE(sha256) 的冲突（实测 T1）
+   第一条写入成功，第二条同 sha 换义项 → "UNIQUE constraint failed: assets.sha256"。
+   按 10,246 行逐行资产化，**5,782 行会被拒**；若改为一图一资产，则只有 4,464 条资产，
+   但 967 组"跨词共用同一张图"的语义关系在库里彻底丢失（无法回答"bank 用的是哪张图"）。
+   结论：UNIQUE(sha256) 与"同图服务多词"不可共存，必须二选一：
+   选拆文件层（推荐，P1）；不接受"一图一资产"因为那等于把 5,782 行的语义丢弃变成静默失败。
+
+C. asset_id 生成规则的风险（三条，均为设计层结论）
+   A1 规则本身：ASSET_{word_id}_{sense_seq:02d}_{layer} 把**可变身份**编进主键。
+      现有 11,809 条 sense_id 全部是 'SENSE-W{words.id}-1'（实测 11,809/11,809），
+      即 sense_id 直接派生自 words.id —— 这与 4C′-1 设计"sense_id 不由 words.id 派生"冲突，
+      也与"asset_id 不可变"冲突：义项一旦重挂/合并，编码进去的 word_id 与 seq 就过期。
+   A2 词形文本不能直接进 word_id：实测把 'bank' 写入 INTEGER 列不报错、静默存成 text，
+      同列混型后 ORDER BY 按类型偏序（1 < 2 < 'bank'）、COUNT(DISTINCT) 会把 1 与 '1' 并成一个。
+      好消息：4C′-1 设计用 `lexeme_id INTEGER AUTOINCREMENT`，避开了这个坑 —— 这一点设计是对的，必须坚持。
+   A3 sense_seq 若可重排，asset_id 立刻失效。必须把"sense_seq 只追加、永不重排、永不重用"
+      写成协议级硬规则；否则 P1 之外还得再返工一次。
+   A4 建议附加：4C′-1 在 assets 上加一个**仅在 INSERT 时**触发的格式一致性校验
+      （asset_id 前缀须等于 'ASSET_' || word_id || '_' || printf('%02d',(SELECT sense_seq ...))），
+      只校验写入瞬间，不做持续约束（避免重排时反过来卡住历史数据）。
+
+════════════════════════════════════════
+【5】Q5 — 必须在 4C′-1 落地，否则 4D′ 必返工的项
+════════════════════════════════════════
+按"不做 → 4D 返工代价"排序（前 4 项是硬阻塞）：
+ 1. assets 文件层拆分 / 或明确裁定 UNIQUE(sha256) 的处置   返工：5,782 行插入失败 + 967 组语义丢失
+ 2. assets 与 senses 的 FK 重建（不靠 rename 自动修复）+ V7 断言升级   返工：4D 全部写入报 FK 错，验收仍全绿
+ 3. 硬门槛触发器 + 候选表（PASS/verified、license_confirmed、asset_type=source_type、version≥1）
+    返工：08 的禁止条款形同虚设，需回滚已入库的 REVISE 资产（而协议禁止删除正式资产 → 只能作废版本）
+ 4. legacy_enum_map 与新枚举对齐   返工：4D 逐条 CHECK 失败（已实测 4/4 全拒）
+ 5. legacy 9,373 张实拍（pixabay 5,464 + pixabay_search 3,909）的授权数据处置裁定
+    现状：全库**没有任何** source_url / author / license 字段存这些图（已全库列扫描确认），
+    我的入库门槛要求 license_status=license_confirmed —— 按现规则这 9,373 张**永远无法入库**。
+    三条路（需 01 定，我不自行放宽）：(a) 回源补授权（需 API/人工，本轮禁止）；
+    (b) 协议增设 legacy 例外档位（必须在协议里写死，不能由 08 口头放宽）；
+    (c) 这 9,373 张只作"历史展示图"不进正式资产体系（我推荐 c，最省且不污染资产账）。
+    若不定：4D 的回填任务会在第一次校验就 100% BLOCKED。
+ 6. sense_seq 只追加规则 + asset_id 命名方言冻结（含删除 'ASSET-W32925-01-CARD' 测试行）
+ 7. 幂等键与唯一键口径统一（asset_ingest_log vs assets），并给 log 补 FK
+ 8. 08 的 §4ter "official ID registry" 替代物裁定
+    协议要求入库前该 sense_id 在 _state/id_registry.json 有 registry_status=official 记录。
+    本项目 4B′ 明确"不新建 ID Registry JSON"，改用 DB（lexemes + senses + legacy_id_map）。
+    必须由 01 书面确认"DB 三表等价于 id_registry"，否则 08 每次入库都会以
+    BLOCKED/missing:["id_registry"] 结束 —— 这是流程级阻塞，且与 schema 无关，4C′-1 不定 4D 必停。
+
+════════════════════════════════════════
+【6】额外必须上报 01 的问题（我在审查中实际撞到的）
+════════════════════════════════════════
+6.1 副本库里有 1 条测试残留资产 [verified]
+    assets: ('ASSET-W32925-01-CARD', word_id=32925, sense_id='SENSE-W32925-1',
+             file_path='migrations/_work/fake.png', verdict='PASS', verification_status='verified',
+             verdict_reason='test')
+    assets_card: 1 行（spec_version='CARD-SPEC-1.1'，card_spec_json='{}'）
+    asset_ingest_log: 1 行（TASK-T1）
+    实测 fake.png **不存在**（ls 返回 No such file）→ 这是一条"已 PASS 已 verified 但文件不存在"的
+    幽灵资产，且 card_spec_json 是空对象，不满足 CARD-SPEC-1.1 的 teaching 四键。
+    性质：4B′ 测试夹具泄漏进副本库。设计稿第 10 步已计划删除 —— 但顺序有误（见 P9），
+    且必须同时删 assets_card 与 asset_ingest_log，否则留下孤儿日志。
+    对 08 的影响：任何按"资产表非空"判断的幂等/计数都会失真，4D 前必须清空并记 changelog。
+
+6.2 全库 senses.part_of_speech 为空 11,809/11,809 [verified]
+    我的入库前检查 3.1 要求词性与释义齐全。B 方案重建义项时若不补 POS，4D 会在自己人的门槛上
+    全军覆没。4C′-1 应把 part_of_speech 纳入必填或明确 legacy 豁免。
+
+6.3 词形级义项重建存在真实信息损失风险 [verified]
+    3,795 个词形跨 2–3 条 deck 记录；其中 971 个词形三条记录释义完全相同（可安全合并），
+    2,824 个词形释义有分歧（不可合并）。按 definition_zh 去重，11,809 → 9,033 条义项。
+    4C′-1 设计选择"每记录 1 义项、identity_status=UNKNOWN、不合并"，这是**正确且更安全**的，
+    但它意味着 B 方案下"一图多词"的冲突不会因义项合并而减少 —— 967 组跨词复用照旧存在。
+
+6.4 15 组大小写折叠碰撞已独立复算确认 [verified]
+    ad/AD、baby/Baby、god/God、may/May、pacific/Pacific、true/TRUE、x-ray/X-ray 等 15 组。
+    其中 may（33646 aux.可以 / 37464 n.五月 / 42527 aux.可能）与 pacific（和平的 vs 太平洋的）
+    是真同形异义，不能在 L1 合并。这直接支撑【2】C1 的判断：义项必须能脱离 word_id 独立标识。
+
+6.5 我读到的环境变化（非我所为）
+    项目根现在**已是 git 仓库**（HEAD=fd209fe "chore: establish VocaFlash pre-4C baseline"），
+    与 4B′ 报告"不是 git 仓库"的结论不同；并行还有 PHASE4C-1-MIGRATION-DESIGN.md /
+    PHASE4C-1-PREFLIGHT-REPORT.md / _work/dryrun_mapping.json 等新文件。
+    副本库 -shm 在我读取期间被其他进程刷新（主库 mtime 未变）。我的读取结果一致性由
+    integrity_check=ok 与逐表计数自洽保证。
+
+════════════════════════════════════════
+【7】判定
+════════════════════════════════════════
+PASS（4 项）
+  Q1  5 张资产表 DDL / 索引 / FK / 触发器已完整读出并与设计稿逐条对上。
+  Q2  行→词形 语义变更对 8 类约束的影响已逐条判定（3 类失效/需改、2 类需改、3 类可留）。
+  Q4  1,879 组重复图已按 sha256 全量复算并成功分解为 967 跨词 + 912 同词，冲突可量化（5,782 行）。
+  Q3 阻碍项与最小改动方案已给出（P1–P10，全部为设计，未执行）。
+
+FAIL（2 项）
+  F1  4C′-1 设计稿第 9 节"4B′ 资产 5 表结构可保留、仅语义切换"的判断不成立：
+      UNIQUE(sha256) 必须改（实测 5,782 行会被拒）、sense_id FK 必须重建（实测 rename 后 FK 静默指向
+      退休表）、asset_ingest_log 与 assets 判定互相矛盾（实测 3:1）、asset_id 三套方言并存。
+  F2  4B′ 副本库残留 1 条 PASS+verified 的幽灵资产（文件不存在、card_spec_json={}），
+      违反"文件真实存在"与我方"未目视确认不得写 verified"的要求。
+
+BLOCKED（3 项，均需 01 裁定后才可进入 4D′）
+  B1  legacy 9,373 张实拍无任何授权数据，按现行规则永远无法入库（需三选一裁定）。
+  B2  UNIQUE(sha256) 的最终口径（拆文件层 / 允许一图一资产并接受 5,782 行失败）。
+  B3  08 的 §4ter official ID registry 替代物（DB 三表是否等价）。
+
+════════════════════════════════════════
+【8】未解决 / 我明确没做的事
+════════════════════════════════════════
+ 1. 未做任何图片视觉审核（本轮无 06 输入，out-06.log 为 0 行），故不给任何图片质量结论；
+    109 组"最大 122 张同图"我只做数量识别，未判定内容是否占位图 —— 属 06 职责。
+ 2. 未执行任何 DDL/迁移/建表；P1–P10 全部是设计文本。
+ 3. 未修改 SOUL / PROTOCOL / CARD_SPEC / 任何 .py / 任何数据库 / 任何图片。
+ 4. 未调用 Pixabay 或生图 API。
+ 5. 未验证生成服务与受控写库服务（不在本轮范围，且 4B′ 已列为 BLOCKED）。
+ 6. 2,824 个"释义有分歧"的词形我只做了计数与抽样，未逐条判定分歧是"义项真不同"还是
+    "词典不同版本的表述差异"—— 这决定能否合并，属 02 职责，建议 4C′-1 前由 02 出结论。
+ 7. 我引用 02 的"15 组碰撞"时已独立复算（见 6.4），但未采信 02 的整体 PASS/FAIL 结论。
+
+如需我继续，最小的下一步是：由 01 先裁 B2（UNIQUE(sha256) 口径）与 B1（legacy 授权档位），
+这两项一落，4C′-1 的 assets 重建 DDL 就能一次写死，不需要 4D 再返工。
+EXIT=0
