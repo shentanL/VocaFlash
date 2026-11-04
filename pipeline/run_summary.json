@@ -1,0 +1,340 @@
+{
+ "rows": [
+  {
+   "case": "C01",
+   "word": "apple",
+   "category": "concrete_noun",
+   "record": 35532,
+   "word_id": "W000269",
+   "sense_id": "W000269-S02",
+   "strategy": "REAL_PHOTO",
+   "candidate": "real_photo",
+   "verdict": "REVISE",
+   "score": 90,
+   "ingest": "rejected: verdict/verification gate: need PASS + verified",
+   "teach": true
+  },
+  {
+   "case": "C02",
+   "word": "bridge",
+   "category": "concrete_noun",
+   "record": 35831,
+   "word_id": "W000652",
+   "sense_id": "W000652-S02",
+   "strategy": "REAL_PHOTO",
+   "candidate": "real_photo",
+   "verdict": "REVISE",
+   "score": 91,
+   "ingest": "rejected: verdict/verification gate: need PASS + verified",
+   "teach": true
+  },
+  {
+   "case": "C03",
+   "word": "umbrella",
+   "category": "concrete_noun",
+   "record": 39129,
+   "word_id": "W005496",
+   "sense_id": "W005496-S02",
+   "strategy": "REAL_PHOTO",
+   "candidate": "real_photo",
+   "verdict": "REVISE",
+   "score": 77,
+   "ingest": "rejected: verdict/verification gate: need PASS + verified",
+   "teach": true
+  },
+  {
+   "case": "C04",
+   "word": "abandon",
+   "category": "verb",
+   "record": 35320,
+   "word_id": "W000002",
+   "sense_id": "W000002-S01",
+   "strategy": "REAL_PHOTO",
+   "candidate": "real_photo",
+   "verdict": "REJECT",
+   "score": 57,
+   "ingest": "rejected: verdict/verification gate: need PASS + verified",
+   "teach": true
+  },
+  {
+   "case": "C05",
+   "word": "borrow",
+   "category": "verb",
+   "record": 35795,
+   "word_id": "W000606",
+   "sense_id": "W000606-S02",
+   "strategy": "REAL_PHOTO",
+   "candidate": "real_photo",
+   "verdict": "REVISE",
+   "score": 70,
+   "ingest": "rejected: verdict/verification gate: need PASS + verified",
+   "teach": true
+  },
+  {
+   "case": "C06",
+   "word": "climb",
+   "category": "verb",
+   "record": 36041,
+   "word_id": "W000943",
+   "sense_id": "W000943-S02",
+   "strategy": "REAL_PHOTO",
+   "candidate": "real_photo",
+   "verdict": "REJECT",
+   "score": 63,
+   "ingest": "rejected: verdict/verification gate: need PASS + verified",
+   "teach": true
+  },
+  {
+   "case": "C07",
+   "word": "ancient",
+   "category": "adjective",
+   "record": 35494,
+   "word_id": "W000221",
+   "sense_id": "W000221-S02",
+   "strategy": "SCENE_SEARCH",
+   "candidate": "real_photo",
+   "verdict": "REVISE",
+   "score": 75,
+   "ingest": "rejected: verdict/verification gate: need PASS + verified",
+   "teach": true
+  },
+  {
+   "case": "C08",
+   "word": "brave",
+   "category": "adjective",
+   "record": 35817,
+   "word_id": "W000633",
+   "sense_id": "W000633-S02",
+   "strategy": "PROGRAMMATIC_CARD",
+   "candidate": "programmatic_card",
+   "verdict": "PASS",
+   "score": 90,
+   "ingest": "inserted → ASSET-W000633-S02-CARD-v1",
+   "teach": true
+  },
+  {
+   "case": "C09",
+   "word": "tiny",
+   "category": "adjective",
+   "record": 39020,
+   "word_id": "W005337",
+   "sense_id": "W005337-S02",
+   "strategy": "SCENE_SEARCH",
+   "candidate": "programmatic_card",
+   "verdict": "PASS",
+   "score": 88,
+   "ingest": "inserted → ASSET-W005337-S02-CARD-v1",
+   "teach": true
+  },
+  {
+   "case": "C10",
+   "word": "ability",
+   "category": "abstract",
+   "record": 35321,
+   "word_id": "W000003",
+   "sense_id": "W000003-S02",
+   "strategy": "PROGRAMMATIC_CARD",
+   "candidate": "programmatic_card",
+   "verdict": "PASS",
+   "score": 89,
+   "ingest": "inserted → ASSET-W000003-S02-CARD-v1",
+   "teach": true
+  },
+  {
+   "case": "C11",
+   "word": "freedom",
+   "category": "abstract",
+   "record": 36753,
+   "word_id": "W002136",
+   "sense_id": "W002136-S01",
+   "strategy": "PROGRAMMATIC_CARD",
+   "candidate": "programmatic_card",
+   "verdict": "PASS",
+   "score": 90,
+   "ingest": "inserted → ASSET-W002136-S01-CARD-v1",
+   "teach": true
+  },
+  {
+   "case": "C12",
+   "word": "opportunity",
+   "category": "abstract",
+   "record": 37771,
+   "word_id": "W003537",
+   "sense_id": "W003537-S02",
+   "strategy": "PROGRAMMATIC_CARD",
+   "candidate": "programmatic_card",
+   "verdict": "PASS",
+   "score": 88,
+   "ingest": "inserted → ASSET-W003537-S02-CARD-v1",
+   "teach": true
+  },
+  {
+   "case": "C13",
+   "word": "courage",
+   "category": "abstract",
+   "record": 36189,
+   "word_id": "W001217",
+   "sense_id": "W001217-S02",
+   "strategy": "PROGRAMMATIC_CARD",
+   "candidate": "programmatic_card",
+   "verdict": "PASS",
+   "score": 89,
+   "ingest": "inserted → ASSET-W001217-S02-CARD-v1",
+   "teach": true
+  },
+  {
+   "case": "C14",
+   "word": "bank",
+   "category": "polysemous",
+   "record": 35664,
+   "word_id": "W000440",
+   "sense_id": "W000440-S02",
+   "strategy": "REAL_PHOTO",
+   "candidate": "real_photo",
+   "verdict": "REJECT",
+   "score": 58,
+   "ingest": "rejected: verdict/verification gate: need PASS + verified",
+   "teach": true
+  },
+  {
+   "case": "C15",
+   "word": "light",
+   "category": "polysemous",
+   "record": 37352,
+   "word_id": "W002983",
+   "sense_id": "W002983-S02",
+   "strategy": "REAL_PHOTO",
+   "candidate": "real_photo",
+   "verdict": "REVISE",
+   "score": 86,
+   "ingest": "rejected: verdict/verification gate: need PASS + verified",
+   "teach": true
+  },
+  {
+   "case": "C16",
+   "word": "change",
+   "category": "polysemous",
+   "record": 35964,
+   "word_id": "W000835",
+   "sense_id": "W000835-S02",
+   "strategy": "SCENE_SEARCH",
+   "candidate": "ai_generated",
+   "verdict": "REJECT",
+   "score": 61,
+   "ingest": "rejected: verdict/verification gate: need PASS + verified",
+   "teach": true
+  },
+  {
+   "case": "C17",
+   "word": "although",
+   "category": "function",
+   "record": 35467,
+   "word_id": "W000186",
+   "sense_id": "W000186-S02",
+   "strategy": "PROGRAMMATIC_CARD",
+   "candidate": "programmatic_card",
+   "verdict": "PASS",
+   "score": 86,
+   "ingest": "inserted → ASSET-W000186-S02-CARD-v1",
+   "teach": true
+  },
+  {
+   "case": "C18",
+   "word": "between",
+   "category": "function",
+   "record": 35739,
+   "word_id": "W000530",
+   "sense_id": "W000530-S02",
+   "strategy": "PROGRAMMATIC_CARD",
+   "candidate": "programmatic_card",
+   "verdict": "PASS",
+   "score": 85,
+   "ingest": "inserted → ASSET-W000530-S02-CARD-v1",
+   "teach": true
+  },
+  {
+   "case": "C19",
+   "word": "however",
+   "category": "function",
+   "record": 37058,
+   "word_id": "W002541",
+   "sense_id": "W002541-S02",
+   "strategy": "PROGRAMMATIC_CARD",
+   "candidate": "programmatic_card",
+   "verdict": "REVISE",
+   "score": 79,
+   "ingest": "rejected: verdict/verification gate: need PASS + verified",
+   "teach": true
+  },
+  {
+   "case": "C20",
+   "word": "unless",
+   "category": "function",
+   "record": 39171,
+   "word_id": "W005551",
+   "sense_id": "W005551-S02",
+   "strategy": "PROGRAMMATIC_CARD",
+   "candidate": "programmatic_card",
+   "verdict": "PASS",
+   "score": 88,
+   "ingest": "inserted → ASSET-W005551-S02-CARD-v1",
+   "teach": true
+  }
+ ],
+ "verdicts": {
+  "REVISE": 7,
+  "REJECT": 4,
+  "PASS": 9
+ },
+ "strategies": {
+  "REAL_PHOTO": 8,
+  "SCENE_SEARCH": 3,
+  "PROGRAMMATIC_CARD": 9
+ },
+ "summary": {
+  "assets_total": 9,
+  "by_type": [
+   [
+    "programmatic_card",
+    9
+   ]
+  ],
+  "asset_file": 9,
+  "paths": 9,
+  "log": [
+   [
+    "inserted",
+    9
+   ],
+   [
+    "rejected",
+    16
+   ]
+  ],
+  "fk_check": [],
+  "view_rows": 9,
+  "view_consistent": 0
+ },
+ "self_tests": [
+  {
+   "test": "wrong token",
+   "result": "REJECTED: invalid token"
+  },
+  {
+   "test": "wrong role",
+   "result": "REJECTED: role 'image-retriever' is not authorised to ingest assets"
+  },
+  {
+   "test": "verdict REVISE",
+   "result": "REJECTED: verdict/verification gate: need PASS + verified"
+  },
+  {
+   "test": "sha tampered",
+   "result": "REJECTED: sha256 mismatch (server recomputed)"
+  },
+  {
+   "test": "file missing",
+   "result": "REJECTED: file does not exist: pipeline/candidates/real/nope.jpg"
+  }
+ ]
+}

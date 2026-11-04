@@ -1,0 +1,367 @@
+[
+ {
+  "candidate_id": "CAN-C01-REAL",
+  "exists": true,
+  "sha256_match": true,
+  "width": 532,
+  "height": 340,
+  "verdict": "REVISE",
+  "score": 90,
+  "verification_status": "not_verified",
+  "reasons": [
+   "画面为挂满红苹果的果园，前景与中景多处清晰可见成熟苹果，另有木梯与木桶，与 apple（n. 苹果）指称一致，无歧义。",
+   "苹果在画面中面积充足、颜色对比强烈，主体易辨认；梯子/木桶属场景元素，不构成干扰。",
+   "真实照片，曝光与清晰度正常；532x340 分辨率偏小，放大到卡片尺寸会偏软。",
+   "教学价值高：学习者一眼可取“苹果”概念，无需文字辅助。",
+   "合规证据缺失：候选 payload 仅有 image_source=pixabay，source_url 为空，无 license_name/license_url/author，无法核验授权，按 §15 不能给满分。",
+   "合计 90 分已达 PASS 区间，但合规性未过 §9 门槛（需 合规=10 且 语义≥34），按量表判 REVISE，不得以总分替代维度硬门槛。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C02-REAL",
+  "exists": true,
+  "sha256_match": true,
+  "width": 498,
+  "height": 340,
+  "verdict": "REVISE",
+  "score": 91,
+  "verification_status": "not_verified",
+  "reasons": [
+   "画面为日式庭院中的木质拱桥，桥体完整占据画面中心，与 bridge（n. 桥）匹配度高。",
+   "桥体轮廓清晰、横跨水面与两岸，主体突出，背景树木不干扰。",
+   "真实照片，色彩与锐度良好；498x340 偏小但可用。",
+   "教学价值高：桥的形态、拱形、跨水特征完整，利于建立 bridge 形象记忆。",
+   "合规证据缺失：source_url 为空、无 license_name/license_url/author，仅 image_source=pixabay，无法确认可用授权。",
+   "合计 91 分已达 PASS 区间，但合规性未过 §9 门槛（需 合规=10 且 语义≥34），按量表判 REVISE。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C03-REAL",
+  "exists": true,
+  "sha256_match": true,
+  "width": 500,
+  "height": 340,
+  "verdict": "REVISE",
+  "score": 77,
+  "verification_status": "not_verified",
+  "reasons": [
+   "画面为黄色木墙前跃起的女子，右手撑一把打开的深色雨伞；umbrella（n. 雨伞）确在画面中。",
+   "雨伞面积仅约占画面 5–7%，视觉重心是人物与黄墙，主体不够突出，容易被先读成“人/跳跃”。",
+   "真实照片，清晰度与色彩正常。",
+   "伞型可辨但过小，学习者需借构图提示才能锁定目标词；教学效率偏低。",
+   "合规证据缺失：source_url 为空、无 license 字段，仅 image_source=pixabay。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C04-REAL",
+  "exists": true,
+  "sha256_match": true,
+  "width": 604,
+  "height": 340,
+  "verdict": "REJECT",
+  "score": 57,
+  "verification_status": "not_verified",
+  "reasons": [
+   "画面是燃烧的城市废墟：起火的高楼、浓烟、地面火焰。这与 abandon（v. 遗弃；放弃）不对应，语义指向“灾难/毁灭/战争”。",
+   "废墟与火光视觉冲击强，但没有任何“被遗弃的对象”或“人离开某物”的关系可供解读。",
+   "画面疑为多重合成/绘景，透视与火光反射不自然，烟柱结构生硬。",
+   "教学价值低且有害：会建立“abandon≈灾难/起火”的错误联想，属应避免的负迁移。",
+   "合规证据缺失：source_url 为空、无 license 字段，仅 image_source=pixabay。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C05-REAL",
+  "exists": true,
+  "sha256_match": true,
+  "width": 555,
+  "height": 340,
+  "verdict": "REVISE",
+  "score": 70,
+  "verification_status": "not_verified",
+  "reasons": [
+   "画面为一手递出、一手承接 500 欧元纸币。borrow（v. 借入）要求的“取用后归还”关系无法从画面读出，同样可读成“付钱/给钱/借出”。",
+   "两只手与纸币清晰，白底干净，主体明确；但动作方向（谁借谁）不可判断。",
+   "抠图式白底合成，纸币边缘与手部遮挡处有硬边；500 欧元面额已于 2019 年停发，属过时符号。",
+   "教学价值中等偏低：可作“钱的往来”话题引子，但需文字说明才能锁定 borrow，易与 lend/pay 混淆。",
+   "合规证据缺失：source_url 为空、无 license 字段，仅 image_source=pixabay。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C06-REAL",
+  "exists": true,
+  "sha256_match": true,
+  "width": 510,
+  "height": 340,
+  "verdict": "REJECT",
+  "score": 63,
+  "verification_status": "not_verified",
+  "reasons": [
+   "画面为雪山岩峰景观照，没有人物、绳索或任何攀登动作。climb（v. 爬；攀登）作为动作词未能被表达，可读成 mountain/scenery。",
+   "山峰结构清晰、构图完整，但目标是动作而非景物，主体不对应词义。",
+   "真实照片，画质良好。",
+   "教学价值低：只能靠“山→爬山”二次推理，且与 mountain 竞争，易造成混淆。",
+   "合规证据缺失：source_url 为空、无 license 字段，仅 image_source=pixabay。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C07-REAL",
+  "exists": true,
+  "sha256_match": true,
+  "width": 510,
+  "height": 340,
+  "verdict": "REVISE",
+  "score": 75,
+  "verification_status": "not_verified",
+  "reasons": [
+   "画面为黑底上一件带盖、双耳的青铜/石质古器（疑为古礼器），斑驳锈蚀质感指向“古代文物”，与 ancient（adj. 古代的）方向一致。",
+   "器物居中、轮廓可辨，但大面积纯黑背景与暗调打光吞掉了下半部细节，主体完整度受损。",
+   "510x340 分辨率偏低，暗部噪点与压缩痕迹明显，重暗角偏设计化。",
+   "教学价值中等：能引出“古老器物”，但器物不可名状（壶/鼎/香炉），需文字辅助才能锚定 ancient。",
+   "合规证据缺失：source_url 为空、无 license 字段，仅 image_source=pixabay_search。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C08-REAL",
+  "exists": true,
+  "sha256_match": true,
+  "width": 511,
+  "height": 340,
+  "verdict": "REVISE",
+  "score": 80,
+  "verification_status": "not_verified",
+  "reasons": [
+   "画面为爆炸与火光中的持枪士兵，空中多名伞兵降落。DB 该词例句为“brave soldiers/勇敢的士兵”，图像与既有教学素材口径一致，勇敢语义可成立。",
+   "士兵为绝对主体，姿态与装备清晰；爆炸背景虽抢眼，但服务于“临危不退”的语义。",
+   "明显为剧照式重合成：火光、烟云与人物光照不匹配，画面偏游戏 CG 质感，真实照片质感不足。",
+   "教学价值中等：能引出“勇敢/临危”，但战争元素强烈，且与 soldier/war/battle 竞争，可能偏移词义。",
+   "合规证据缺失：source_url 为空、无 license 字段，仅 image_source=pixabay。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C09-CARD",
+  "exists": true,
+  "sha256_match": true,
+  "width": 900,
+  "height": 620,
+  "verdict": "PASS",
+  "score": 88,
+  "verification_status": "verified",
+  "reasons": [
+   "卡面为“形容词 / tiny / 微小的”。释义与 DB 该词条“adj. 微小的；很少的”一致，词性与义项正确，未出现明显误译。",
+   "gloss 文字实测对比度 4.73:1（#606e80 on #fdf3e4），达到 WCAG AA 正文阈值；字形为无衬线粗体，字号充足。",
+   "版式与同批卡片统一：左上词性标签、居中词形+细横线、下方释义、右下淡色首字母水印。元素不重叠、无溢出/截断。",
+   "教学价值受限：卡面仅词性+词形+释义，无音标、无例句、无搭配，学习者无法自证读音与用法。",
+   "内容合规：无错误信息、无水印、无第三方商标，合规项满分。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C10-REAL",
+  "exists": true,
+  "sha256_match": true,
+  "width": 255,
+  "height": 340,
+  "verdict": "REJECT",
+  "score": 67,
+  "verification_status": "not_verified",
+  "reasons": [
+   "画面为女子在室内攀岩墙上攀爬。ability（n. 能力；才能）为抽象名词，图像只能间接示意“身体技能”，且更直接读作 climbing。",
+   "人物与岩点清晰，构图稳定，主体明确但对不上词义。",
+   "分辨率仅 255x340（本批最低），宽度不足用于卡片主图，放大明显发虚。",
+   "教学价值低：抽象义需靠文字补充，且与 climb 图像语义重叠，易错配。",
+   "合规证据缺失：source_url 为空、无 license 字段，仅 image_source=pixabay。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C11-REAL",
+  "exists": true,
+  "sha256_match": true,
+  "width": 510,
+  "height": 340,
+  "verdict": "REVISE",
+  "score": 85,
+  "verification_status": "not_verified",
+  "reasons": [
+   "画面为海边日落剪影中张开双臂的女子，是“自由/无拘束”的通用视觉约定，与 freedom（n. 自由）指向一致。",
+   "剪影轮廓清晰、居中，天空与海平线干净，主体突出。",
+   "真实照片，色温与层次良好；剪影手臂形态略僵硬，但不影响解读。",
+   "教学价值较高：通用隐喻可直接唤起“自由”联想，属抽象名词可用的可视化路径。",
+   "合规证据缺失：source_url 为空、无 license 字段，仅 image_source=pixabay。",
+   "合计 85 分已达 PASS 区间，但合规性未过 §9 门槛（需 合规=10 且 语义≥34），按量表判 REVISE。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C12-REAL",
+  "exists": true,
+  "sha256_match": true,
+  "width": 637,
+  "height": 340,
+  "verdict": "REVISE",
+  "score": 77,
+  "verification_status": "not_verified",
+  "reasons": [
+   "画面为一排七扇并立的白色门。opportunity（n. 机会）可用“门”作隐喻，但多扇关闭的门更常读作 choice/decision/mystery，“机会”需要“开着的门”才更准确。",
+   "门体排列规整、居中，主体清晰；画面元素高度重复，视觉信息单一。",
+   "3D 渲染质感，墙面花纹与地面反光有塑料感，非实拍。",
+   "教学价值中等：隐喻方向正确，但缺“开启/机会来临”的关键信号，需文字辅助。",
+   "合规证据缺失：source_url 为空、无 license 字段，仅 image_source=pixabay。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C13-REAL",
+  "exists": true,
+  "sha256_match": true,
+  "width": 536,
+  "height": 340,
+  "verdict": "REVISE",
+  "score": 85,
+  "verification_status": "not_verified",
+  "reasons": [
+   "画面为提公文包的男子剪影跨越峭壁裂口，是“勇气/冒险一搏”的经典隐喻，与 courage（n. 勇气）匹配良好。",
+   "人物位于两崖之间、画面中心，剪影轮廓明确，无杂乱背景。",
+   "合成痕迹明显：人物姿态与崖壁比例、光影不完全自洽。",
+   "教学价值较高：跃过深渊的动作直接指向“胆量”，易形成记忆点。",
+   "合规证据缺失：source_url 为空、无 license 字段，仅 image_source=pixabay。",
+   "合计 85 分已达 PASS 区间，但合规性未过 §9 门槛（需 合规=10 且 语义≥34），按量表判 REVISE。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C14-REAL",
+  "exists": true,
+  "sha256_match": true,
+  "width": 510,
+  "height": 340,
+  "verdict": "REJECT",
+  "score": 58,
+  "verification_status": "not_verified",
+  "reasons": [
+   "画面为伦敦街景（街口/车流/行人），可读标识只有地铁圆标“UNDERGROUND”。既无可辨认的银行招牌或金融机构门面，也无河岸水线，bank 的两个主要义项都无法落位。",
+   "街景信息量过大、主体分散（人群、车、路口、地铁牌），无单一视觉焦点。",
+   "真实照片，画质正常。",
+   "教学价值低：学习者只会学到“街道/地铁”，属应避免的错误联想。",
+   "合规证据缺失：source_url 为空、无 license 字段，仅 image_source=pixabay。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C15-REAL",
+  "exists": true,
+  "sha256_match": true,
+  "width": 510,
+  "height": 340,
+  "verdict": "REVISE",
+  "score": 86,
+  "verification_status": "not_verified",
+  "reasons": [
+   "画面为演唱会现场，舞台灯阵向人群射出强烈光束，与 light（n. 光；光线；灯）高度一致。",
+   "光束为画面最亮区域、位于中央，主体明确；前景人群剪影构成层次，不构成干扰。",
+   "真实照片，暗部噪点略高，符合现场光环境，可接受。",
+   "教学价值较高：光束形态直观，可支撑“光/灯光”义项。",
+   "合规证据缺失：source_url 为空、无 license 字段，仅 image_source=pixabay。",
+   "合计 86 分已达 PASS 区间，但合规性未过 §9 门槛（需 合规=10 且 语义≥34），按量表判 REVISE。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C16-AI",
+  "exists": true,
+  "sha256_match": true,
+  "width": 768,
+  "height": 768,
+  "verdict": "REJECT",
+  "score": 61,
+  "verification_status": "not_verified",
+  "reasons": [
+   "画面为彩色玻璃马赛克风格的变色龙停在叶片上，靠“变色”隐喻 change（v./n. 改变），属二次隐喻；更直接读作 chameleon/lizard/colorful。",
+   "变色龙占据画面主体，但花纹极密、色块碎，轮廓辨识度被图案打散。",
+   "AI 缺陷可见：前后肢与叶片交界处融合、爪部结构不成立、背部网格线与体表走向不一致；且右下角有明显“AI生成”水印。",
+   "教学价值低：抽象“改变”与动物本体竞争，需大量文字才能解释，且水印破坏成品感。",
+   "合规扣分：右下角可见“AI生成”水印（未去除的生成标识），且无 model/prompt/seed 等生成溯源字段，按 §15 不能入库。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C17-CARD",
+  "exists": true,
+  "sha256_match": true,
+  "width": 900,
+  "height": 620,
+  "verdict": "PASS",
+  "score": 86,
+  "verification_status": "verified",
+  "reasons": [
+   "卡面为“连词 / although / 尽管如此”。DB 释义为“conj. 尽管；虽然；但是；然而”，卡面 gloss 为“尽管如此”，属改写而非直取“尽管/虽然”，语义正确但措辞与词库不完全同形。",
+   "gloss 对比度实测 4.57:1（#606e80 on #f0f0f3），达 AA 阈值；字号与字重足够。",
+   "模板统一，元素不重叠、无截断；右下“A”水印为装饰，未压字。",
+   "教学价值受限：无音标、无例句、无搭配，though/although 与 but 的用法差异无法在卡面体现。",
+   "内容合规：无错误信息、无水印、无第三方标识。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C18-CARD",
+  "exists": true,
+  "sha256_match": true,
+  "width": 900,
+  "height": 620,
+  "verdict": "PASS",
+  "score": 85,
+  "verification_status": "verified",
+  "reasons": [
+   "卡面为“介词 / between / 在...之间”。DB 释义“prep. 在…之间”，义项一致。",
+   "gloss 对比度 4.57:1，字重字号可读；释义行仅两词组，排版留白偏多。",
+   "模板统一、无溢出；但省略号用了半角英文“...”，与词库及中文排版的“……”不一致，属标点规范小瑕疵。",
+   "教学价值受限：无音标、无例句（between 与 among 的区分无法体现）。",
+   "内容合规：无错误信息、无水印。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C19-CARD",
+  "exists": true,
+  "sha256_match": true,
+  "width": 900,
+  "height": 620,
+  "verdict": "REVISE",
+  "score": 79,
+  "verification_status": "not_verified",
+  "reasons": [
+   "卡面为“副词 / however / 无论如何”。DB 释义首位同为“无论如何”，但该词条自带例句“However, there are dangers./不过有危险”使用的却是“然而”。专升本高频义为“然而、可是”，单给“无论如何”会与例句自相矛盾并弱化核心义项。",
+   "gloss 对比度实测 4.50:1（#606e80 on #f3ecfa），恰在 AA 阈值边缘；字号字重可读。",
+   "模板统一、无溢出、无截断。",
+   "教学价值偏低：唯一释义指向低频义项，学习者按卡面理解会误判 however 在句中作“然而”的功能，属会造成错误联想的释义取舍。",
+   "内容合规：无违规内容；问题在释义取舍而非合规。"
+  ],
+  "visual_checked": true
+ },
+ {
+  "candidate_id": "CAN-C20-CARD",
+  "exists": true,
+  "sha256_match": true,
+  "width": 900,
+  "height": 620,
+  "verdict": "PASS",
+  "score": 88,
+  "verification_status": "verified",
+  "reasons": [
+   "卡面为“连词 / unless / 除非，如果不”。DB 释义“conj. 除非，如果不”，逐字一致，义项与词性正确。",
+   "gloss 对比度 4.57:1，达 AA 阈值；两个义项以全角逗号分隔，层级清楚。",
+   "模板统一，无重叠/溢出；“U”水印与文字保持间距。",
+   "教学价值受限：无音标、无例句，条件句用法未体现。",
+   "内容合规：无错误信息、无水印。"
+  ],
+  "visual_checked": true
+ }
+]

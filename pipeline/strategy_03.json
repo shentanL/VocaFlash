@@ -1,0 +1,212 @@
+[
+ {
+  "case_id": "C01",
+  "word": "apple",
+  "strategy": "REAL_PHOTO",
+  "target_sense_seq": 1,
+  "rationale": "义1是单一常见实体，视觉歧义低，实拍最稳",
+  "fallback_chain": [
+   "SCENE_SEARCH",
+   "PROGRAMMATIC_CARD"
+  ],
+  "photoability": "high"
+ },
+ {
+  "case_id": "C02",
+  "word": "bridge",
+  "strategy": "REAL_PHOTO",
+  "target_sense_seq": 1,
+  "rationale": "义1桥梁轮廓辨识度极高，L1可直接拍到",
+  "fallback_chain": [
+   "SCENE_SEARCH",
+   "PROGRAMMATIC_CARD"
+  ],
+  "photoability": "high"
+ },
+ {
+  "case_id": "C03",
+  "word": "umbrella",
+  "strategy": "REAL_PHOTO",
+  "target_sense_seq": 1,
+  "rationale": "义1撑开的伞是单一常见实体，优先实拍",
+  "fallback_chain": [
+   "SCENE_SEARCH",
+   "PROGRAMMATIC_CARD"
+  ],
+  "photoability": "high"
+ },
+ {
+  "case_id": "C04",
+  "word": "abandon",
+  "strategy": "REAL_PHOTO",
+  "target_sense_seq": 1,
+  "rationale": "义1用弃置物、空屋表现遗弃的结果，可直拍",
+  "fallback_chain": [
+   "SCENE_SEARCH",
+   "PROGRAMMATIC_CARD"
+  ],
+  "photoability": "high"
+ },
+ {
+  "case_id": "C05",
+  "word": "borrow",
+  "strategy": "REAL_PHOTO",
+  "target_sense_seq": 1,
+  "rationale": "义1画面必须体现接收方，以区别于lend，需人工复核",
+  "fallback_chain": [
+   "SCENE_SEARCH",
+   "PROGRAMMATIC_CARD"
+  ],
+  "photoability": "high"
+ },
+ {
+  "case_id": "C06",
+  "word": "climb",
+  "strategy": "REAL_PHOTO",
+  "target_sense_seq": 1,
+  "rationale": "义1攀爬动作鲜明，拍攀岩或爬梯即达意",
+  "fallback_chain": [
+   "SCENE_SEARCH",
+   "PROGRAMMATIC_CARD"
+  ],
+  "photoability": "high"
+ },
+ {
+  "case_id": "C07",
+  "word": "ancient",
+  "strategy": "SCENE_SEARCH",
+  "target_sense_seq": 1,
+  "rationale": "时间属性不可直拍，用遗址、古建筑场景短语检索",
+  "fallback_chain": [
+   "PROGRAMMATIC_CARD"
+  ],
+  "photoability": "medium"
+ },
+ {
+  "case_id": "C08",
+  "word": "brave",
+  "strategy": "PROGRAMMATIC_CARD",
+  "target_sense_seq": 1,
+  "rationale": "勇敢是心理品质，情境图容易被理解为冒险，因此改用词卡",
+  "fallback_chain": [],
+  "photoability": "low"
+ },
+ {
+  "case_id": "C09",
+  "word": "tiny",
+  "strategy": "SCENE_SEARCH",
+  "target_sense_seq": 1,
+  "rationale": "微小要参照物，检索硬币旁小物的场景图",
+  "fallback_chain": [
+   "PROGRAMMATIC_CARD"
+  ],
+  "photoability": "medium"
+ },
+ {
+  "case_id": "C10",
+  "word": "ability",
+  "strategy": "PROGRAMMATIC_CARD",
+  "target_sense_seq": 1,
+  "rationale": "内在潜能无实体，词卡承载释义与搭配",
+  "fallback_chain": [],
+  "photoability": "low"
+ },
+ {
+  "case_id": "C11",
+  "word": "freedom",
+  "strategy": "PROGRAMMATIC_CARD",
+  "target_sense_seq": 1,
+  "rationale": "自由是抽象状态，象征图歧义高，转词卡",
+  "fallback_chain": [],
+  "photoability": "low"
+ },
+ {
+  "case_id": "C12",
+  "word": "opportunity",
+  "strategy": "PROGRAMMATIC_CARD",
+  "target_sense_seq": 1,
+  "rationale": "时机抽象，开门这类隐喻图歧义高，转词卡",
+  "fallback_chain": [],
+  "photoability": "low"
+ },
+ {
+  "case_id": "C13",
+  "word": "courage",
+  "strategy": "PROGRAMMATIC_CARD",
+  "target_sense_seq": 1,
+  "rationale": "心理品质不可拍，危险情境图容易被理解为鲁莽，转词卡",
+  "fallback_chain": [],
+  "photoability": "low"
+ },
+ {
+  "case_id": "C14",
+  "word": "bank",
+  "strategy": "REAL_PHOTO",
+  "target_sense_seq": 1,
+  "rationale": "义1银行网点是常见实体，实拍最直接",
+  "fallback_chain": [
+   "SCENE_SEARCH",
+   "PROGRAMMATIC_CARD"
+  ],
+  "photoability": "high"
+ },
+ {
+  "case_id": "C15",
+  "word": "light",
+  "strategy": "REAL_PHOTO",
+  "target_sense_seq": 1,
+  "rationale": "义1光束可直拍且视觉明确，优先L1实拍",
+  "fallback_chain": [
+   "SCENE_SEARCH",
+   "PROGRAMMATIC_CARD"
+  ],
+  "photoability": "high"
+ },
+ {
+  "case_id": "C16",
+  "word": "change",
+  "strategy": "SCENE_SEARCH",
+  "target_sense_seq": 1,
+  "rationale": "变化需要前后对照，检索改造前后场景；L4条件未满足，不经AI",
+  "fallback_chain": [
+   "PROGRAMMATIC_CARD"
+  ],
+  "photoability": "medium"
+ },
+ {
+  "case_id": "C17",
+  "word": "although",
+  "strategy": "PROGRAMMATIC_CARD",
+  "target_sense_seq": 1,
+  "rationale": "功能词无实体，程序词卡为保底方案",
+  "fallback_chain": [],
+  "photoability": "not_applicable"
+ },
+ {
+  "case_id": "C18",
+  "word": "between",
+  "strategy": "PROGRAMMATIC_CARD",
+  "target_sense_seq": 1,
+  "rationale": "介词只表关系无画面，词卡图解空间关系",
+  "fallback_chain": [],
+  "photoability": "not_applicable"
+ },
+ {
+  "case_id": "C19",
+  "word": "however",
+  "strategy": "PROGRAMMATIC_CARD",
+  "target_sense_seq": 1,
+  "rationale": "功能词仅表逻辑转折，词卡承载",
+  "fallback_chain": [],
+  "photoability": "not_applicable"
+ },
+ {
+  "case_id": "C20",
+  "word": "unless",
+  "strategy": "PROGRAMMATIC_CARD",
+  "target_sense_seq": 1,
+  "rationale": "功能词无视觉对应，词卡是唯一可行方案",
+  "fallback_chain": [],
+  "photoability": "not_applicable"
+ }
+]

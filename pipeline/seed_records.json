@@ -1,0 +1,524 @@
+[
+ {
+  "cat": "concrete_noun",
+  "word": "apple",
+  "id": 32987,
+  "deck": 1,
+  "meaning": "n. 苹果，苹果树，苹果似的东西；[美俚]炸弹，手榴弹，（棒球的）球；[美俚]人，家伙。",
+  "image_url": "/wordimg/32987.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "concrete_noun",
+  "word": "apple",
+  "id": 35532,
+  "deck": 2,
+  "meaning": "n. 苹果，苹果树，苹果似的东西；[美俚]炸弹，手榴弹，（棒球的）球；[美俚]人，家伙。",
+  "image_url": "/wordimg/35532.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "concrete_noun",
+  "word": "apple",
+  "id": 40757,
+  "deck": 3,
+  "meaning": "n. 苹果，苹果树",
+  "image_url": "/wordimg/40757.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "concrete_noun",
+  "word": "bridge",
+  "id": 33078,
+  "deck": 1,
+  "meaning": "n. 桥；桥牌；桥接器；船桥；v. 架桥；渡过",
+  "image_url": "/wordimg/33078.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "concrete_noun",
+  "word": "bridge",
+  "id": 35831,
+  "deck": 2,
+  "meaning": "n. 桥；桥牌；桥接器；船桥；v. 架桥；渡过",
+  "image_url": "/wordimg/35831.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "concrete_noun",
+  "word": "bridge",
+  "id": 40993,
+  "deck": 3,
+  "meaning": "n. 桥，桥梁；桥牌",
+  "image_url": "/wordimg/40993.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "concrete_noun",
+  "word": "umbrella",
+  "id": 34226,
+  "deck": 1,
+  "meaning": "n. 雨伞；保护伞；庇护；伞形结构",
+  "image_url": "/wordimg/34226.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "concrete_noun",
+  "word": "umbrella",
+  "id": 39129,
+  "deck": 2,
+  "meaning": "n. 雨伞；保护伞；庇护；伞形结构",
+  "image_url": "/wordimg/39129.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "concrete_noun",
+  "word": "umbrella",
+  "id": 43663,
+  "deck": 3,
+  "meaning": "n. 伞， 雨伞",
+  "image_url": "/wordimg/43663.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "verb",
+  "word": "abandon",
+  "id": 35320,
+  "deck": 2,
+  "meaning": "n. 放任；狂热；v. 遗弃；放弃",
+  "image_url": "/wordimg/35320.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "verb",
+  "word": "abandon",
+  "id": 40619,
+  "deck": 3,
+  "meaning": "v. 丢弃；放弃，抛弃",
+  "image_url": "/wordimg/40619.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "verb",
+  "word": "borrow",
+  "id": 33064,
+  "deck": 1,
+  "meaning": "v. 借；借用；从其他语言中引入；n. (Borrow)人名；(英)博罗",
+  "image_url": "/wordimg/33064.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "verb",
+  "word": "borrow",
+  "id": 35795,
+  "deck": 2,
+  "meaning": "v. 借；借用；从其他语言中引入；n. (Borrow)人名；(英)博罗",
+  "image_url": "/wordimg/35795.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "verb",
+  "word": "borrow",
+  "id": 40963,
+  "deck": 3,
+  "meaning": "v. 借，借用，借人",
+  "image_url": "/wordimg/40963.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "verb",
+  "word": "climb",
+  "id": 33154,
+  "deck": 1,
+  "meaning": "v. 爬；攀登；上升；n. 爬；攀登",
+  "image_url": "/wordimg/33154.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "verb",
+  "word": "climb",
+  "id": 36041,
+  "deck": 2,
+  "meaning": "v. 爬；攀登；上升；n. 爬；攀登",
+  "image_url": "/wordimg/36041.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "verb",
+  "word": "climb",
+  "id": 41187,
+  "deck": 3,
+  "meaning": "v. 攀登，爬；v. 爬",
+  "image_url": "/wordimg/41187.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "adjective",
+  "word": "ancient",
+  "id": 32974,
+  "deck": 1,
+  "meaning": "adj. 古代的；古老的，过时的；年老的；n. 古代人；老人",
+  "image_url": "/wordimg/32974.jpg",
+  "image_source": "ai"
+ },
+ {
+  "cat": "adjective",
+  "word": "ancient",
+  "id": 35494,
+  "deck": 2,
+  "meaning": "adj. 古代的；古老的，过时的；年老的；n. 古代人；老人",
+  "image_url": "/wordimg/35494.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "cat": "adjective",
+  "word": "ancient",
+  "id": 39501,
+  "deck": 3,
+  "meaning": "adj. 古代的",
+  "image_url": "/wordimg/39501.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "cat": "adjective",
+  "word": "brave",
+  "id": 33073,
+  "deck": 1,
+  "meaning": "adj. 勇敢的；华丽的；v. 勇敢地面对；n. 勇士",
+  "image_url": "/wordimg/33073.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "cat": "adjective",
+  "word": "brave",
+  "id": 35817,
+  "deck": 2,
+  "meaning": "adj. 勇敢的；华丽的；v. 勇敢地面对；n. 勇士",
+  "image_url": "/wordimg/35817.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "cat": "adjective",
+  "word": "brave",
+  "id": 40982,
+  "deck": 3,
+  "meaning": "adj. 勇敢的，华丽的",
+  "image_url": "/wordimg/40982.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "cat": "adjective",
+  "word": "tiny",
+  "id": 34176,
+  "deck": 1,
+  "meaning": "adj. 微小的；很少的；n. (Tiny)人名；(葡、印)蒂尼",
+  "image_url": "/wordimg/34176.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "cat": "adjective",
+  "word": "tiny",
+  "id": 39020,
+  "deck": 2,
+  "meaning": "adj. 微小的；很少的；n. (Tiny)人名；(葡、印)蒂尼",
+  "image_url": "/wordimg/39020_card.png",
+  "image_source": "icon_or_card"
+ },
+ {
+  "cat": "adjective",
+  "word": "tiny",
+  "id": 40223,
+  "deck": 3,
+  "meaning": "adj. 微小的",
+  "image_url": "/wordimg/40223.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "cat": "abstract",
+  "word": "ability",
+  "id": 32925,
+  "deck": 1,
+  "meaning": "n. 能力，能耐；才能",
+  "image_url": "/wordimg/32925.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "cat": "abstract",
+  "word": "ability",
+  "id": 35321,
+  "deck": 2,
+  "meaning": "n. 能力，能耐；才能",
+  "image_url": "/wordimg/35321.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "cat": "abstract",
+  "word": "ability",
+  "id": 40620,
+  "deck": 3,
+  "meaning": "n. 能力；能耐，本领",
+  "image_url": "/wordimg/40620.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "cat": "abstract",
+  "word": "freedom",
+  "id": 36753,
+  "deck": 2,
+  "meaning": "n. 自由，自主；直率",
+  "image_url": "/wordimg/36753.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "abstract",
+  "word": "freedom",
+  "id": 41874,
+  "deck": 3,
+  "meaning": "n. 自由；自主",
+  "image_url": "/wordimg/41874.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "abstract",
+  "word": "opportunity",
+  "id": 34477,
+  "deck": 1,
+  "meaning": "n. 机会， 良机",
+  "image_url": "/wordimg/34477.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "cat": "abstract",
+  "word": "opportunity",
+  "id": 37771,
+  "deck": 2,
+  "meaning": "n. 机会， 良机",
+  "image_url": "/wordimg/37771.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "cat": "abstract",
+  "word": "opportunity",
+  "id": 42803,
+  "deck": 3,
+  "meaning": "n. 机会，良机",
+  "image_url": "/wordimg/42803.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "cat": "abstract",
+  "word": "courage",
+  "id": 33202,
+  "deck": 1,
+  "meaning": "n. 勇气；胆量",
+  "image_url": "/wordimg/33202.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "abstract",
+  "word": "courage",
+  "id": 36189,
+  "deck": 2,
+  "meaning": "n. 勇气；胆量",
+  "image_url": "/wordimg/36189.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "abstract",
+  "word": "courage",
+  "id": 41326,
+  "deck": 3,
+  "meaning": "n. 勇气，胆量，胆识",
+  "image_url": "/wordimg/41326.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "polysemous",
+  "word": "bank",
+  "id": 33020,
+  "deck": 1,
+  "meaning": "n. 银行；岸；浅滩；储库；v. 将…存入银行；倾斜转弯",
+  "image_url": "/wordimg/33020.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "polysemous",
+  "word": "bank",
+  "id": 35664,
+  "deck": 2,
+  "meaning": "n. 银行；岸；浅滩；储库；v. 将…存入银行；倾斜转弯",
+  "image_url": "/wordimg/35664.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "polysemous",
+  "word": "bank",
+  "id": 40849,
+  "deck": 3,
+  "meaning": "n. 银行；库；岩，堤",
+  "image_url": "/wordimg/40849.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "polysemous",
+  "word": "light",
+  "id": 33606,
+  "deck": 1,
+  "meaning": "n. 光；光线；灯；打火机；领悟；浅色；天窗；adj. 轻的；浅色的；明亮的；轻松的；容易的；清淡的；v. 点着；变亮；着火；adv. 轻地；清楚地；轻便地",
+  "image_url": "/wordimg/33606.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "polysemous",
+  "word": "light",
+  "id": 37352,
+  "deck": 2,
+  "meaning": "n. 光；光线；灯；打火机；领悟；浅色；天窗；adj. 轻的；浅色的；明亮的；轻松的；容易的；清淡的；v. 点着；变亮；着火；adv. 轻地；清楚地；轻便地",
+  "image_url": "/wordimg/37352.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "cat": "polysemous",
+  "word": "light",
+  "id": 42414,
+  "deck": 3,
+  "meaning": "adj. 轻的，少量的",
+  "image_url": "/wordimg/42414.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "cat": "polysemous",
+  "word": "change",
+  "id": 33126,
+  "deck": 1,
+  "meaning": "v. 改变；交换；n. 变化；找回的零钱",
+  "image_url": "/wordimg/33126.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "cat": "polysemous",
+  "word": "change",
+  "id": 35964,
+  "deck": 2,
+  "meaning": "v. 改变；交换；n. 变化；找回的零钱",
+  "image_url": "/wordimg/35964.jpg",
+  "image_source": "ai"
+ },
+ {
+  "cat": "polysemous",
+  "word": "change",
+  "id": 41124,
+  "deck": 3,
+  "meaning": "n. 改变，变化；零钱",
+  "image_url": "/wordimg/41124.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "cat": "function",
+  "word": "although",
+  "id": 32969,
+  "deck": 1,
+  "meaning": "conj. 尽管；虽然；但是；然而",
+  "image_url": null,
+  "image_source": null
+ },
+ {
+  "cat": "function",
+  "word": "although",
+  "id": 35467,
+  "deck": 2,
+  "meaning": "conj. 尽管；虽然；但是；然而",
+  "image_url": "/wordimg/35467_card.png",
+  "image_source": "icon_or_card"
+ },
+ {
+  "cat": "function",
+  "word": "although",
+  "id": 40713,
+  "deck": 3,
+  "meaning": "conj. 尽管，虽然",
+  "image_url": null,
+  "image_source": null
+ },
+ {
+  "cat": "function",
+  "word": "between",
+  "id": 33042,
+  "deck": 1,
+  "meaning": "prep. 在…之间；adv. 在中间",
+  "image_url": null,
+  "image_source": null
+ },
+ {
+  "cat": "function",
+  "word": "between",
+  "id": 35739,
+  "deck": 2,
+  "meaning": "prep. 在…之间；adv. 在中间",
+  "image_url": "/wordimg/35739_card.png",
+  "image_source": "icon_or_card"
+ },
+ {
+  "cat": "function",
+  "word": "between",
+  "id": 40914,
+  "deck": 3,
+  "meaning": "prep. 在…中间",
+  "image_url": null,
+  "image_source": null
+ },
+ {
+  "cat": "function",
+  "word": "however",
+  "id": 33501,
+  "deck": 1,
+  "meaning": "adv. 无论如何；不管怎样（接副词或形容词）；然而；可是；conj. 无论以何种方式; 不管怎样",
+  "image_url": "/wordimg/33501.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "cat": "function",
+  "word": "however",
+  "id": 37058,
+  "deck": 2,
+  "meaning": "adv. 无论如何；不管怎样（接副词或形容词）；然而；可是；conj. 无论以何种方式; 不管怎样",
+  "image_url": "/wordimg/37058_card.png",
+  "image_source": "icon_or_card"
+ },
+ {
+  "cat": "function",
+  "word": "however",
+  "id": 42145,
+  "deck": 3,
+  "meaning": "adv. 然而；不管怎样",
+  "image_url": "/wordimg/42145.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "cat": "function",
+  "word": "unless",
+  "id": 34232,
+  "deck": 1,
+  "meaning": "conj. 除非，如果不；prep. 除…之外",
+  "image_url": null,
+  "image_source": null
+ },
+ {
+  "cat": "function",
+  "word": "unless",
+  "id": 39171,
+  "deck": 2,
+  "meaning": "conj. 除非，如果不；prep. 除…之外",
+  "image_url": "/wordimg/39171_card.png",
+  "image_source": "icon_or_card"
+ },
+ {
+  "cat": "function",
+  "word": "unless",
+  "id": 43545,
+  "deck": 3,
+  "meaning": "conj. 除非，如果不",
+  "image_url": null,
+  "image_source": null
+ }
+]

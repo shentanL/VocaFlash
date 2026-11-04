@@ -1,0 +1,222 @@
+[
+ {
+  "case_id": "C01",
+  "category": "concrete_noun",
+  "record_id": 35532,
+  "word_id": "W000269",
+  "sense_id": "W000269-S02",
+  "word": "apple",
+  "meaning": "n. 苹果，苹果树，苹果似的东西；[美俚]炸弹，手榴弹，（棒球的）球；[美俚]人，家伙。",
+  "image_url": "/wordimg/35532.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "case_id": "C02",
+  "category": "concrete_noun",
+  "record_id": 35831,
+  "word_id": "W000652",
+  "sense_id": "W000652-S02",
+  "word": "bridge",
+  "meaning": "n. 桥；桥牌；桥接器；船桥；v. 架桥；渡过",
+  "image_url": "/wordimg/35831.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "case_id": "C03",
+  "category": "concrete_noun",
+  "record_id": 39129,
+  "word_id": "W005496",
+  "sense_id": "W005496-S02",
+  "word": "umbrella",
+  "meaning": "n. 雨伞；保护伞；庇护；伞形结构",
+  "image_url": "/wordimg/39129.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "case_id": "C04",
+  "category": "verb",
+  "record_id": 35320,
+  "word_id": "W000002",
+  "sense_id": "W000002-S01",
+  "word": "abandon",
+  "meaning": "n. 放任；狂热；v. 遗弃；放弃",
+  "image_url": "/wordimg/35320.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "case_id": "C05",
+  "category": "verb",
+  "record_id": 35795,
+  "word_id": "W000606",
+  "sense_id": "W000606-S02",
+  "word": "borrow",
+  "meaning": "v. 借；借用；从其他语言中引入；n. (Borrow)人名；(英)博罗",
+  "image_url": "/wordimg/35795.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "case_id": "C06",
+  "category": "verb",
+  "record_id": 36041,
+  "word_id": "W000943",
+  "sense_id": "W000943-S02",
+  "word": "climb",
+  "meaning": "v. 爬；攀登；上升；n. 爬；攀登",
+  "image_url": "/wordimg/36041.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "case_id": "C07",
+  "category": "adjective",
+  "record_id": 35494,
+  "word_id": "W000221",
+  "sense_id": "W000221-S02",
+  "word": "ancient",
+  "meaning": "adj. 古代的；古老的，过时的；年老的；n. 古代人；老人",
+  "image_url": "/wordimg/35494.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "case_id": "C08",
+  "category": "adjective",
+  "record_id": 35817,
+  "word_id": "W000633",
+  "sense_id": "W000633-S02",
+  "word": "brave",
+  "meaning": "adj. 勇敢的；华丽的；v. 勇敢地面对；n. 勇士",
+  "image_url": "/wordimg/35817.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "case_id": "C09",
+  "category": "adjective",
+  "record_id": 39020,
+  "word_id": "W005337",
+  "sense_id": "W005337-S02",
+  "word": "tiny",
+  "meaning": "adj. 微小的；很少的；n. (Tiny)人名；(葡、印)蒂尼",
+  "image_url": "/wordimg/39020_card.png",
+  "image_source": "icon_or_card"
+ },
+ {
+  "case_id": "C10",
+  "category": "abstract",
+  "record_id": 35321,
+  "word_id": "W000003",
+  "sense_id": "W000003-S02",
+  "word": "ability",
+  "meaning": "n. 能力，能耐；才能",
+  "image_url": "/wordimg/35321.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "case_id": "C11",
+  "category": "abstract",
+  "record_id": 36753,
+  "word_id": "W002136",
+  "sense_id": "W002136-S01",
+  "word": "freedom",
+  "meaning": "n. 自由，自主；直率",
+  "image_url": "/wordimg/36753.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "case_id": "C12",
+  "category": "abstract",
+  "record_id": 37771,
+  "word_id": "W003537",
+  "sense_id": "W003537-S02",
+  "word": "opportunity",
+  "meaning": "n. 机会， 良机",
+  "image_url": "/wordimg/37771.jpg",
+  "image_source": "pixabay_search"
+ },
+ {
+  "case_id": "C13",
+  "category": "abstract",
+  "record_id": 36189,
+  "word_id": "W001217",
+  "sense_id": "W001217-S02",
+  "word": "courage",
+  "meaning": "n. 勇气；胆量",
+  "image_url": "/wordimg/36189.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "case_id": "C14",
+  "category": "polysemous",
+  "record_id": 35664,
+  "word_id": "W000440",
+  "sense_id": "W000440-S02",
+  "word": "bank",
+  "meaning": "n. 银行；岸；浅滩；储库；v. 将…存入银行；倾斜转弯",
+  "image_url": "/wordimg/35664.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "case_id": "C15",
+  "category": "polysemous",
+  "record_id": 37352,
+  "word_id": "W002983",
+  "sense_id": "W002983-S02",
+  "word": "light",
+  "meaning": "n. 光；光线；灯；打火机；领悟；浅色；天窗；adj. 轻的；浅色的；明亮的；轻松的；容易的；清淡的；v. 点着；变亮；着火；adv. 轻地；清楚地；轻便地",
+  "image_url": "/wordimg/37352.jpg",
+  "image_source": "pixabay"
+ },
+ {
+  "case_id": "C16",
+  "category": "polysemous",
+  "record_id": 35964,
+  "word_id": "W000835",
+  "sense_id": "W000835-S02",
+  "word": "change",
+  "meaning": "v. 改变；交换；n. 变化；找回的零钱",
+  "image_url": "/wordimg/35964.jpg",
+  "image_source": "ai"
+ },
+ {
+  "case_id": "C17",
+  "category": "function",
+  "record_id": 35467,
+  "word_id": "W000186",
+  "sense_id": "W000186-S02",
+  "word": "although",
+  "meaning": "conj. 尽管；虽然；但是；然而",
+  "image_url": "/wordimg/35467_card.png",
+  "image_source": "icon_or_card"
+ },
+ {
+  "case_id": "C18",
+  "category": "function",
+  "record_id": 35739,
+  "word_id": "W000530",
+  "sense_id": "W000530-S02",
+  "word": "between",
+  "meaning": "prep. 在…之间；adv. 在中间",
+  "image_url": "/wordimg/35739_card.png",
+  "image_source": "icon_or_card"
+ },
+ {
+  "case_id": "C19",
+  "category": "function",
+  "record_id": 37058,
+  "word_id": "W002541",
+  "sense_id": "W002541-S02",
+  "word": "however",
+  "meaning": "adv. 无论如何；不管怎样（接副词或形容词）；然而；可是；conj. 无论以何种方式; 不管怎样",
+  "image_url": "/wordimg/37058_card.png",
+  "image_source": "icon_or_card"
+ },
+ {
+  "case_id": "C20",
+  "category": "function",
+  "record_id": 39171,
+  "word_id": "W005551",
+  "sense_id": "W005551-S02",
+  "word": "unless",
+  "meaning": "conj. 除非，如果不；prep. 除…之外",
+  "image_url": "/wordimg/39171_card.png",
+  "image_source": "icon_or_card"
+ }
+]

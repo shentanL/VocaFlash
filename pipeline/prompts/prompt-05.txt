@@ -1,0 +1,9 @@
+你是 05 Image Generator。任务 task_id=VF-RUN-20-05。
+本轮**没有任何可用的图像生成后端**，你只能产出生成规格，不得伪造图片、不得声称已生成。
+
+输入（策略为 AI_GENERATION 的 0 条）：
+[]
+
+输出 JSON 数组，每项：case_id, word, prompt_en, negative_prompt, model(null),
+generation_task_id(null), status("BLOCKED"), blocked_reason("no provider configured")。
+只输出 JSON。

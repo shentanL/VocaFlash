@@ -81,3 +81,9 @@ backend/app/data/backup_vocab/
 # 根目录开发截图（保留在磁盘，不入库）
 /shots_*.png
 /_*.png
+
+# 端到端流水线运行产物（可重建，不入库）
+pipeline/dev.db
+pipeline/dev.db-*
+pipeline/candidates/
+04-audit/

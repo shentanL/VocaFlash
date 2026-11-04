@@ -1,0 +1,211 @@
+[
+ {
+  "case_id": "C01",
+  "word": "apple",
+  "strategy": "REAL_PHOTO",
+  "query_primary": "apple fruit",
+  "query_fallback": "single red apple on wooden table",
+  "must_have": [
+   "完整的苹果果实主体（果皮、果柄、果蒂可辨）",
+   "真实摄影质感（自然光影、可见表面纹理）",
+   "果实占画面主体且清晰对焦"
+  ],
+  "must_not_have": [
+   "Apple 品牌 Logo 或 iPhone/Mac 等电子产品",
+   "苹果派、果汁、果酱等加工食品形态",
+   "卡通、插画、3D 渲染或图标式苹果"
+  ],
+  "license_required": true,
+  "api_call": "NOT_CALLED"
+ },
+ {
+  "case_id": "C02",
+  "word": "bridge",
+  "strategy": "REAL_PHOTO",
+  "query_primary": "bridge over water",
+  "query_fallback": "steel arch bridge crossing river landscape",
+  "must_have": [
+   "可辨识的桥面与跨越结构（横跨水面或道路）",
+   "桥墩/拱肋/拉索等支撑构件可见",
+   "真实户外环境（水面、两岸或路面）"
+  ],
+  "must_not_have": [
+   "桥牌扑克牌或牌桌场景",
+   "牙桥、吉他琴桥、眼镜鼻梁架等小构件",
+   "船只驾驶室（船桥）或桥梁工程图纸"
+  ],
+  "license_required": true,
+  "api_call": "NOT_CALLED"
+ },
+ {
+  "case_id": "C03",
+  "word": "umbrella",
+  "strategy": "REAL_PHOTO",
+  "query_primary": "umbrella in rain",
+  "query_fallback": "person holding open umbrella rainy street",
+  "must_have": [
+   "撑开的伞面与放射状伞骨/伞杆结构",
+   "手或人体与伞的连接（持伞动作）",
+   "雨天/湿润环境或明确的挡雨情境"
+  ],
+  "must_not_have": [
+   "降落伞、滑翔伞等空中伞具",
+   "海滩遮阳伞/咖啡座太阳伞（非雨伞义）",
+   "伞形图标、扁平插画或蘑菇伞状结构"
+  ],
+  "license_required": true,
+  "api_call": "NOT_CALLED"
+ },
+ {
+  "case_id": "C04",
+  "word": "abandon",
+  "strategy": "REAL_PHOTO",
+  "query_primary": "abandoned building",
+  "query_fallback": "abandoned house overgrown with weeds daylight",
+  "must_have": [
+   "明显处于废弃状态的建筑物或车辆（破损、空置、无使用痕迹）",
+   "杂草丛生、剥落、积尘等荒废细节可辨",
+   "画面中无人在使用的空置感"
+  ],
+  "must_not_have": [
+   "欢快活跃的城市场景或人群热闹画面",
+   "仅人物情绪特写（无法表达遗弃行为）",
+   "卡通、概念插画或文字标语图"
+  ],
+  "license_required": true,
+  "api_call": "NOT_CALLED"
+ },
+ {
+  "case_id": "C05",
+  "word": "borrow",
+  "strategy": "REAL_PHOTO",
+  "query_primary": "borrowing a book",
+  "query_fallback": "person handing book to another person library",
+  "must_have": [
+   "两人之间的物品递接动作（一递一接）",
+   "被借物品（书/工具/笔）在双方之间清晰可见",
+   "借出方与借入方同时入镜"
+  ],
+  "must_not_have": [
+   "银行借贷合同、钞票、贷款单据（金融义歧义）",
+   "无人图书馆空景或书架静物",
+   "文字/图标/示意图代替真实交接动作"
+  ],
+  "license_required": true,
+  "api_call": "NOT_CALLED"
+ },
+ {
+  "case_id": "C06",
+  "word": "climb",
+  "strategy": "REAL_PHOTO",
+  "query_primary": "rock climbing",
+  "query_fallback": "person climbing steep rock wall upward",
+  "must_have": [
+   "正在向上攀爬的人体动作（四肢抓握/蹬踏支撑面）",
+   "陡峭岩壁、山坡或梯道等需要攀爬的垂直面",
+   "身体与支撑面接触的受力姿态"
+  ],
+  "must_not_have": [
+   "站在山顶或观景台摆拍（无攀爬动作）",
+   "缆车、电梯、自动扶梯等机械上升",
+   "藤蔓植物攀附墙面或飞机爬升仪表"
+  ],
+  "license_required": true,
+  "api_call": "NOT_CALLED"
+ },
+ {
+  "case_id": "C07",
+  "word": "ancient",
+  "strategy": "SCENE_SEARCH",
+  "query_primary": "ancient ruins",
+  "query_fallback": "weathered stone temple columns ruins no tourists",
+  "must_have": [
+   "古代建筑遗存主体（石柱、城墙、神庙、石阶等）",
+   "风化、斑驳、年代感的石材或砖石质感",
+   "画面内无明显现代设施（电线、玻璃幕墙、现代护栏）"
+  ],
+  "must_not_have": [
+   "现代游客人群、自拍杆、导游旗",
+   "现代城市高楼或商业街景",
+   "博物馆室内展柜、复制品模型或 AR 复原图"
+  ],
+  "license_required": true,
+  "api_call": "NOT_CALLED"
+ },
+ {
+  "case_id": "C09",
+  "word": "tiny",
+  "strategy": "SCENE_SEARCH",
+  "query_primary": "tiny insect on fingertip",
+  "query_fallback": "very small object next to human hand scale",
+  "must_have": [
+   "极小主体（昆虫、小物件、小人影）占据画面很小比例",
+   "同框的常见参照物（手指、硬币、手掌、人物）提供尺度",
+   "极小主体仍清晰可辨、非模糊不可识"
+  ],
+  "must_not_have": [
+   "缺少任何参照物、无法判断真实尺寸的微距特写",
+   "画面中贴有 tiny/small 文字标注",
+   "体量本来就巨大的主体（山脉、建筑）占据全幅"
+  ],
+  "license_required": true,
+  "api_call": "NOT_CALLED"
+ },
+ {
+  "case_id": "C14",
+  "word": "bank",
+  "strategy": "REAL_PHOTO",
+  "query_primary": "bank building",
+  "query_fallback": "bank branch exterior with sign and ATM street",
+  "must_have": [
+   "可辨识的银行建筑外观或营业厅柜台",
+   "银行标识/招牌/ATM 机等金融场所标志物",
+   "真实街景或室内实拍，非平面设计"
+  ],
+  "must_not_have": [
+   "河岸、河堤、湖岸、沙滩等水域岸边场景",
+   "成排排列的按键/电池组/服务器机柜（bank 的量词义）",
+   "储蓄罐、卡通钞票或堆叠硬币静物"
+  ],
+  "license_required": true,
+  "api_call": "NOT_CALLED"
+ },
+ {
+  "case_id": "C15",
+  "word": "light",
+  "strategy": "REAL_PHOTO",
+  "query_primary": "light beam",
+  "query_fallback": "sunlight rays through window in dark room",
+  "must_have": [
+   "明确可见的光源（灯泡、灯罩、阳光入射口）",
+   "暗背景衬托出光束或光晕、光斑",
+   "真实光学现象（丁达尔光束、照射面上的亮区）"
+  ],
+  "must_not_have": [
+   "轻的义项画面：羽毛、天平、单手拎轻物",
+   "浅色衣物、浅色油漆色卡等颜色比对图",
+   "手电筒/打火机特写作为主体（工具义偏移）"
+  ],
+  "license_required": true,
+  "api_call": "NOT_CALLED"
+ },
+ {
+  "case_id": "C16",
+  "word": "change",
+  "strategy": "SCENE_SEARCH",
+  "query_primary": "tree changing with seasons",
+  "query_fallback": "same tree four seasons comparison photo",
+  "must_have": [
+   "同一主体在两种或多种状态下的可对比呈现（同一棵树/同一街景的季节差异）",
+   "差异体现在可见的形态或颜色变化上",
+   "两组画面构图、机位一致，便于识别为同一对象"
+  ],
+  "must_not_have": [
+   "硬币、零钱、找零手势（change 的零钱义歧义）",
+   "画面中叠加 before/after 或箭头文字说明贴图",
+   "两个毫不相关的物体并置（无法体现同一主体的改变）"
+  ],
+  "license_required": true,
+  "api_call": "NOT_CALLED"
+ }
+]

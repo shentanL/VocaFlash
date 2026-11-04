@@ -1,0 +1,270 @@
+{
+ "self_tests": [
+  {
+   "test": "wrong token",
+   "result": "REJECTED: invalid token"
+  },
+  {
+   "test": "wrong role",
+   "result": "REJECTED: role 'image-retriever' is not authorised to ingest assets"
+  },
+  {
+   "test": "verdict REVISE",
+   "result": "REJECTED: verdict/verification gate: need PASS + verified"
+  },
+  {
+   "test": "sha tampered",
+   "result": "REJECTED: sha256 mismatch (server recomputed)"
+  },
+  {
+   "test": "file missing",
+   "result": "REJECTED: file does not exist: pipeline/candidates/real/nope.jpg"
+  }
+ ],
+ "ingested": [
+  {
+   "case_id": "C09",
+   "word": "tiny",
+   "asset_type": "programmatic_card",
+   "verdict": "PASS",
+   "status": "reused",
+   "asset_id": "ASSET-W005337-S02-CARD-v1",
+   "deduplicated": true
+  },
+  {
+   "case_id": "C17",
+   "word": "although",
+   "asset_type": "programmatic_card",
+   "verdict": "PASS",
+   "status": "reused",
+   "asset_id": "ASSET-W000186-S02-CARD-v1",
+   "deduplicated": true
+  },
+  {
+   "case_id": "C18",
+   "word": "between",
+   "asset_type": "programmatic_card",
+   "verdict": "PASS",
+   "status": "reused",
+   "asset_id": "ASSET-W000530-S02-CARD-v1",
+   "deduplicated": true
+  },
+  {
+   "case_id": "C20",
+   "word": "unless",
+   "asset_type": "programmatic_card",
+   "verdict": "PASS",
+   "status": "reused",
+   "asset_id": "ASSET-W005551-S02-CARD-v1",
+   "deduplicated": true
+  },
+  {
+   "case_id": "C08",
+   "word": "brave",
+   "asset_type": "programmatic_card",
+   "verdict": "PASS",
+   "status": "inserted",
+   "asset_id": "ASSET-W000633-S02-CARD-v1",
+   "sha256": "fc3afb99c7582f1d077c8f4d64665cc87b2e3c19279107485382473affe79b09",
+   "bytes": 17698
+  },
+  {
+   "case_id": "C10",
+   "word": "ability",
+   "asset_type": "programmatic_card",
+   "verdict": "PASS",
+   "status": "inserted",
+   "asset_id": "ASSET-W000003-S02-CARD-v1",
+   "sha256": "95f389ad90224d85b305eac1887881ff05d619839330be79d26857c0338d571e",
+   "bytes": 15797
+  },
+  {
+   "case_id": "C11",
+   "word": "freedom",
+   "asset_type": "programmatic_card",
+   "verdict": "PASS",
+   "status": "inserted",
+   "asset_id": "ASSET-W002136-S01-CARD-v1",
+   "sha256": "56e8f465e680270f76b88d60c10c648865f1f09ac747b7e7ca982ca76f7f97c8",
+   "bytes": 12490
+  },
+  {
+   "case_id": "C12",
+   "word": "opportunity",
+   "asset_type": "programmatic_card",
+   "verdict": "PASS",
+   "status": "inserted",
+   "asset_id": "ASSET-W003537-S02-CARD-v1",
+   "sha256": "eacdde001a3cdc985427f0e42c7af49a7a3b26789fbdb8b745f833ee54d0b397",
+   "bytes": 19016
+  },
+  {
+   "case_id": "C13",
+   "word": "courage",
+   "asset_type": "programmatic_card",
+   "verdict": "PASS",
+   "status": "inserted",
+   "asset_id": "ASSET-W001217-S02-CARD-v1",
+   "sha256": "9a117488f4ed664f9bb133bfb93df324c8f4828e1840cad4884d6649172114b1",
+   "bytes": 17803
+  }
+ ],
+ "rejected": [
+  {
+   "case_id": "C01",
+   "word": "apple",
+   "asset_type": "real_photo",
+   "verdict": "REVISE",
+   "reason": "verdict/verification gate: need PASS + verified"
+  },
+  {
+   "case_id": "C02",
+   "word": "bridge",
+   "asset_type": "real_photo",
+   "verdict": "REVISE",
+   "reason": "verdict/verification gate: need PASS + verified"
+  },
+  {
+   "case_id": "C03",
+   "word": "umbrella",
+   "asset_type": "real_photo",
+   "verdict": "REVISE",
+   "reason": "verdict/verification gate: need PASS + verified"
+  },
+  {
+   "case_id": "C04",
+   "word": "abandon",
+   "asset_type": "real_photo",
+   "verdict": "REJECT",
+   "reason": "verdict/verification gate: need PASS + verified"
+  },
+  {
+   "case_id": "C05",
+   "word": "borrow",
+   "asset_type": "real_photo",
+   "verdict": "REVISE",
+   "reason": "verdict/verification gate: need PASS + verified"
+  },
+  {
+   "case_id": "C06",
+   "word": "climb",
+   "asset_type": "real_photo",
+   "verdict": "REJECT",
+   "reason": "verdict/verification gate: need PASS + verified"
+  },
+  {
+   "case_id": "C07",
+   "word": "ancient",
+   "asset_type": "real_photo",
+   "verdict": "REVISE",
+   "reason": "verdict/verification gate: need PASS + verified"
+  },
+  {
+   "case_id": "C08",
+   "word": "brave",
+   "asset_type": "real_photo",
+   "verdict": "REVISE",
+   "reason": "verdict/verification gate: need PASS + verified"
+  },
+  {
+   "case_id": "C10",
+   "word": "ability",
+   "asset_type": "real_photo",
+   "verdict": "REJECT",
+   "reason": "verdict/verification gate: need PASS + verified"
+  },
+  {
+   "case_id": "C11",
+   "word": "freedom",
+   "asset_type": "real_photo",
+   "verdict": "REVISE",
+   "reason": "verdict/verification gate: need PASS + verified"
+  },
+  {
+   "case_id": "C12",
+   "word": "opportunity",
+   "asset_type": "real_photo",
+   "verdict": "REVISE",
+   "reason": "verdict/verification gate: need PASS + verified"
+  },
+  {
+   "case_id": "C13",
+   "word": "courage",
+   "asset_type": "real_photo",
+   "verdict": "REVISE",
+   "reason": "verdict/verification gate: need PASS + verified"
+  },
+  {
+   "case_id": "C14",
+   "word": "bank",
+   "asset_type": "real_photo",
+   "verdict": "REJECT",
+   "reason": "verdict/verification gate: need PASS + verified"
+  },
+  {
+   "case_id": "C15",
+   "word": "light",
+   "asset_type": "real_photo",
+   "verdict": "REVISE",
+   "reason": "verdict/verification gate: need PASS + verified"
+  },
+  {
+   "case_id": "C16",
+   "word": "change",
+   "asset_type": "ai_generated",
+   "verdict": "REJECT",
+   "reason": "verdict/verification gate: need PASS + verified"
+  },
+  {
+   "case_id": "C19",
+   "word": "however",
+   "asset_type": "programmatic_card",
+   "verdict": "REVISE",
+   "reason": "verdict/verification gate: need PASS + verified"
+  }
+ ],
+ "idempotency": [
+  {
+   "case_id": "C09",
+   "first": "ASSET-W005337-S02-CARD-v1",
+   "second_status": "reused",
+   "same_asset": true
+  },
+  {
+   "case_id": "C17",
+   "first": "ASSET-W000186-S02-CARD-v1",
+   "second_status": "reused",
+   "same_asset": true
+  },
+  {
+   "case_id": "C18",
+   "first": "ASSET-W000530-S02-CARD-v1",
+   "second_status": "reused",
+   "same_asset": true
+  }
+ ],
+ "summary": {
+  "assets_total": 9,
+  "by_type": [
+   [
+    "programmatic_card",
+    9
+   ]
+  ],
+  "asset_file": 9,
+  "paths": 9,
+  "log": [
+   [
+    "inserted",
+    9
+   ],
+   [
+    "rejected",
+    16
+   ]
+  ],
+  "fk_check": [],
+  "view_rows": 9,
+  "view_consistent": 0
+ }
+}

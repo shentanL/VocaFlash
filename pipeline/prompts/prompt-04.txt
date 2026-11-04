@@ -1,0 +1,9 @@
+你是 04 Image Retriever。任务 task_id=VF-RUN-20-04。
+本轮**不允许调用 Pixabay 或任何网络 API**，只产出可执行的检索任务规格。
+
+输入（策略为 REAL_PHOTO / SCENE_SEARCH 的 11 条）：
+[{"case_id": "C01", "word": "apple", "strategy": "REAL_PHOTO", "target_sense_seq": 1, "meaning": "n. 苹果，苹果树，苹果似的东西；[美俚]炸弹，手榴弹，（棒球的）球；[美俚]人，家伙。"}, {"case_id": "C02", "word": "bridge", "strategy": "REAL_PHOTO", "target_sense_seq": 1, "meaning": "n. 桥；桥牌；桥接器；船桥；v. 架桥；渡过"}, {"case_id": "C03", "word": "umbrella", "strategy": "REAL_PHOTO", "target_sense_seq": 1, "meaning": "n. 雨伞；保护伞；庇护；伞形结构"}, {"case_id": "C04", "word": "abandon", "strategy": "REAL_PHOTO", "target_sense_seq": 1, "meaning": "n. 放任；狂热；v. 遗弃；放弃"}, {"case_id": "C05", "word": "borrow", "strategy": "REAL_PHOTO", "target_sense_seq": 1, "meaning": "v. 借；借用；从其他语言中引入；n. (Borrow)人名；(英)博罗"}, {"case_id": "C06", "word": "climb", "strategy": "REAL_PHOTO", "target_sense_seq": 1, "meaning": "v. 爬；攀登；上升；n. 爬；攀登"}, {"case_id": "C07", "word": "ancient", "strategy": "SCENE_SEARCH", "target_sense_seq": 1, "meaning": "adj. 古代的；古老的，过时的；年老的；n. 古代人；老人"}, {"case_id": "C09", "word": "tiny", "strategy": "SCENE_SEARCH", "target_sense_seq": 1, "meaning": "adj. 微小的；很少的；n. (Tiny)人名；(葡、印)蒂尼"}, {"case_id": "C14", "word": "bank", "strategy": "REAL_PHOTO", "target_sense_seq": 1, "meaning": "n. 银行；岸；浅滩；储库；v. 将…存入银行；倾斜转弯"}, {"case_id": "C15", "word": "light", "strategy": "REAL_PHOTO", "target_sense_seq": 1, "meaning": "n. 光；光线；灯；打火机；领悟；浅色；天窗；adj. 轻的；浅色的；明亮的；轻松的；容易的；清淡的；v. 点着；变亮；着火；adv. 轻地；清楚地；轻便地"}, {"case_id": "C16", "word": "change", "strategy": "SCENE_SEARCH", "target_sense_seq": 1, "meaning": "v. 改变；交换；n. 变化；找回的零钱"}]
+
+输出 JSON 数组，每项：case_id, word, strategy, query_primary(英文检索词), query_fallback(场景短语，可空),
+must_have[3](画面必须出现的元素), must_not_have[3](必须排除的歧义元素), license_required(true), api_call("NOT_CALLED")。
+只输出 JSON。

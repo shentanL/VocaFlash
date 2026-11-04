@@ -1,0 +1,222 @@
+[
+  {
+    "case_id": "C01",
+    "word": "apple",
+    "meaning_zh": "n. 苹果；苹果树；（俚）家伙、球",
+    "mnemonic": "拼写联想：小写 a 圆圆的像个苹果，先记住字母 a 开头；再借谚语 an apple a day keeps the doctor away 把词和「每天吃苹果」的场景绑在一起。俚语义（炸弹/球/家伙）只需眼熟，不主动使用。",
+    "example_en": "She ate an apple for breakfast.",
+    "example_zh": "她早餐吃了一个苹果。",
+    "collocations": ["an apple a day", "apple pie", "the apple of one's eye"],
+    "confusable": ["apply（申请）— 拼写只差一个字母，词性不同", "pineapple（菠萝）— 复合词，不是苹果"],
+    "quiz": {"question": "He is the ______ of his mother's eye.（他是他妈妈的掌上明珠。）", "answer": "apple"}
+  },
+  {
+    "case_id": "C02",
+    "word": "bridge",
+    "meaning_zh": "n. 桥；桥牌；桥接器 v. 架桥；渡过",
+    "mnemonic": "多义串联：先记具体义「过河的桥」→「桥牌」是两家牌手被连接起来玩的牌 →「网桥/桥接器」也是把两段网络连起来。动作义「架桥、渡过」就是「在……之间搭桥」。",
+    "example_en": "The old stone bridge crosses the river near the village.",
+    "example_zh": "那座古老的石桥横跨村边的小河。",
+    "collocations": ["build a bridge over the river", "bridge the gap", "a bridge between A and B"],
+    "confusable": ["ridge（山脊）— 只差首字母", "bright（明亮的）— 拼写相近，读音不同"],
+    "quiz": {"question": "The programme aims to ______ the gap between school and work.（这个项目旨在弥合学校与职场之间的差距。）", "answer": "bridge"}
+  },
+  {
+    "case_id": "C03",
+    "word": "umbrella",
+    "meaning_zh": "n. 雨伞；保护伞；庇护；伞形结构",
+    "mnemonic": "谐音联想：「俺不来了」——下雨没带伞，俺不来了。抽象义由此延伸：伞撑在头顶挡雨，就是「保护伞、庇护」。",
+    "example_en": "Take an umbrella with you; it looks like rain.",
+    "example_zh": "带把伞吧，看样子要下雨了。",
+    "collocations": ["under the umbrella of", "put up an umbrella", "an umbrella term"],
+    "confusable": ["parasol（阳伞）— 遮阳用，不挡雨", "raincoat（雨衣）— 穿在身上，不是撑开"],
+    "quiz": {"question": "Many small firms operate under the ______ of the parent company.（许多小公司在母公司的保护伞下经营。）", "answer": "umbrella"}
+  },
+  {
+    "case_id": "C04",
+    "word": "abandon",
+    "meaning_zh": "v. 遗弃；放弃 n. 放任；狂热",
+    "mnemonic": "构词拆记（人为联想，非词源）：a + band + on——乐队(band)解散，各奔东西，即「抛弃、放弃」。名词 with abandon = 毫无拘束地，是「放弃约束」的引申。",
+    "example_en": "They had to abandon the car in the snow.",
+    "example_zh": "他们不得不把车丢在雪地里。",
+    "collocations": ["abandon hope", "abandon a plan", "with abandon（尽情地）"],
+    "confusable": ["abundant（丰富的）— 拼写只差两个字母，词义无关", "quit（停止、辞职）— 语义比 abandon 轻，不含「弃之不顾」"],
+    "quiz": {"question": "The crew had to ______ the sinking ship.（船员们不得不弃船逃生。）", "answer": "abandon"}
+  },
+  {
+    "case_id": "C05",
+    "word": "borrow",
+    "meaning_zh": "v. 借（入）；借用；引入外来语",
+    "mnemonic": "对比记忆（最有效）：borrow 是「借进来」（向别人借），lend 是「借出去」（借给别人）。记句子：I borrow from you; you lend to me. 语言学术语 borrowing（外来词）也是「从别的语言借进来」。",
+    "example_en": "Can I borrow your pen for a minute?",
+    "example_zh": "我能借用一下你的笔吗？",
+    "collocations": ["borrow money from sb", "borrow a book from the library", "borrow an idea from"],
+    "confusable": ["lend（借出）— 方向相反，最常见错误", "loan（贷款；借出物）— 名词为主"],
+    "quiz": {"question": "I ______ three books from the library last week.（上周我从图书馆借了三本书。）", "answer": "borrowed"}
+  },
+  {
+    "case_id": "C06",
+    "word": "climb",
+    "meaning_zh": "v. 爬；攀登；上升 n. 攀登",
+    "mnemonic": "拼写记忆：climb 中的 b 不发音，可想象爬山时手抓住一块凸起的石头(b)，提醒别漏写这个字母。抽象义「上升」用于价格、气温：Prices are climbing. 构词：climber 登山者。",
+    "example_en": "We climbed to the top of the hill before sunrise.",
+    "example_zh": "我们在日出前爬上了山顶。",
+    "collocations": ["climb a mountain", "climb the stairs", "climb up/down"],
+    "confusable": ["crawl（爬行）— 身体贴地，不是向上攀登", "clamber（攀爬）— 强调手脚并用、很费力"],
+    "quiz": {"question": "House prices have been ______ steadily this year.（今年房价一直在稳步上涨。）", "answer": "climbing"}
+  },
+  {
+    "case_id": "C07",
+    "word": "ancient",
+    "meaning_zh": "adj. 古代的；古老的；过时的 n. 古代人",
+    "mnemonic": "构词联想：anc- 与拉丁语 ante（在前）同源，指「很久以前」→ 古代的。对比记忆：ancient（古代，以千年计）＞ old（年老/旧）＞ antique（古董的，多指器物）。",
+    "example_en": "The museum displays tools used by ancient people.",
+    "example_zh": "博物馆展出古代人使用过的工具。",
+    "collocations": ["ancient history", "ancient times", "in ancient China"],
+    "confusable": ["old（老的、旧的）— 泛指，程度比 ancient 轻得多", "antique（古董的）— 多修饰器物，不修饰时代"],
+    "quiz": {"question": "Rome is famous for its ______ ruins.（罗马以古代遗迹闻名。）", "answer": "ancient"}
+  },
+  {
+    "case_id": "C08",
+    "word": "brave",
+    "meaning_zh": "adj. 勇敢的 v. 勇敢面对 n. 勇士",
+    "mnemonic": "谐音联想：brave 读音近 bravo（观众为勇士叫好）——敢冲上去的人才配得上这一声 Bravo。搭配 be brave enough to do sth 一起记，形容词义最常用。",
+    "example_en": "It was brave of her to speak up in the meeting.",
+    "example_zh": "她敢于在会上发言，很勇敢。",
+    "collocations": ["be brave enough to do sth", "a brave decision", "put on a brave face"],
+    "confusable": ["bold（大胆的）— 常含「冒失、惹眼」意味", "cowardly（胆小的）— 反义词，注意别混用"],
+    "quiz": {"question": "It takes a ______ person to admit a mistake.（承认错误需要勇敢的人。）", "answer": "brave"}
+  },
+  {
+    "case_id": "C09",
+    "word": "tiny",
+    "meaning_zh": "adj. 极小的；很少的",
+    "mnemonic": "近形近义记忆：tiny 与 teeny（极小的）只差一个字母、意思几乎一样，可背押韵组合 tiny teeny；再对比 huge 记反义。程度：tiny＜small＜little（little 常带感情色彩）。",
+    "example_en": "A tiny insect landed on the leaf.",
+    "example_zh": "一只极小的昆虫落在叶子上。",
+    "collocations": ["a tiny bit", "tiny amounts of", "a tiny room"],
+    "confusable": ["little（小的）— 常带感情色彩，且可表「少量」", "teeny（极小的）— 口语同义词，不是另一概念"],
+    "quiz": {"question": "Only a ______ fraction of the water is drinkable.（只有极小一部分水可以饮用。）", "answer": "tiny"}
+  },
+  {
+    "case_id": "C10",
+    "word": "ability",
+    "meaning_zh": "n. 能力；才能；能耐",
+    "mnemonic": "构词派生：able（有能力的）去 e 加 -ity → ability（能力）。固定句型 the ability to do sth 要整句记：the ability to solve problems。",
+    "example_en": "She has the ability to solve problems quickly.",
+    "example_zh": "她有快速解决问题的能力。",
+    "collocations": ["the ability to do sth", "natural ability", "to the best of one's ability"],
+    "confusable": ["capacity（容量；潜在能力）— 多用于抽象容纳量", "capability（能力）— 偏「综合实力/潜力」，常作复数 capabilities"],
+    "quiz": {"question": "He has the ______ to become a good teacher.（他有成为一名好老师的能力。）", "answer": "ability"}
+  },
+  {
+    "case_id": "C11",
+    "word": "freedom",
+    "meaning_zh": "n. 自由；自主；直率",
+    "mnemonic": "构词派生：free（自由的）+ -dom（表状态/领域的名词后缀，如 kingdom 王国、wisdom 智慧）→ freedom，自由的状态。搭配 freedom of speech（言论自由）整块记。",
+    "example_en": "The birds flew away to freedom.",
+    "example_zh": "鸟儿飞向自由。",
+    "collocations": ["freedom of speech", "freedom from fear", "give sb the freedom to do sth"],
+    "confusable": ["liberty（自由）— 多用于政治、法律语境", "independence（独立）— 强调不依附他人，不指「自由状态」"],
+    "quiz": {"question": "Everyone should enjoy the ______ of speech.（人人都应享有言论自由。）", "answer": "freedom"}
+  },
+  {
+    "case_id": "C12",
+    "word": "opportunity",
+    "meaning_zh": "n. 机会；良机",
+    "mnemonic": "构词联想（拆记）：op-（朝向）+ port（港口）+ -unity——顺风朝港口开，正是「良机」。搭配 seize/take an opportunity（抓住机会），比 chance 更正式、更偏「有利时机」。",
+    "example_en": "Don't miss this opportunity to study abroad.",
+    "example_zh": "别错过这次出国学习的机会。",
+    "collocations": ["seize/take an opportunity", "an opportunity to do sth", "equal opportunity"],
+    "confusable": ["chance（机会）— 偏偶然性，口语更常用", "occasion（场合；时机）— 指某一次具体场合，不是「良机」"],
+    "quiz": {"question": "This job is a great ______ to learn new skills.（这份工作是学习新技能的大好机会。）", "answer": "opportunity"}
+  },
+  {
+    "case_id": "C13",
+    "word": "courage",
+    "meaning_zh": "n. 勇气；胆量",
+    "mnemonic": "构词：courage 与拉丁语 cor（心）同源——「从心里生出的力量」就是勇气（同族词 encourage 鼓励、discourage 使气馁）。搭配 have the courage to do sth 整句记。",
+    "example_en": "It takes courage to admit your mistake.",
+    "example_zh": "承认错误需要勇气。",
+    "collocations": ["have the courage to do sth", "pluck up courage", "lose courage"],
+    "confusable": ["bravery（勇敢）— 偏指具体勇敢行为", "confidence（自信）— 指对自己能力的信任，不是胆量"],
+    "quiz": {"question": "She finally found the ______ to tell the truth.（她终于鼓起勇气说出了真相。）", "answer": "courage"}
+  },
+  {
+    "case_id": "C14",
+    "word": "bank",
+    "meaning_zh": "n. 银行；岸 v. 存入银行；倾斜转弯",
+    "mnemonic": "多义串联：bank 原指「长凳/柜台」（意大利语 banca），钱商坐在柜台上做兑换 → 银行；同形另一支指河「岸」（on the bank of the river）。两个义项靠语境区分：钱、账户 → 银行；水、河 → 岸。",
+    "example_en": "I need to go to the bank to withdraw some money.",
+    "example_zh": "我得去银行取点钱。",
+    "collocations": ["bank account", "on the bank of the river", "bank on（指望）"],
+    "confusable": ["bench（长凳）— 拼写相近，正是 bank 的「词源兄弟」", "shore（海岸/湖岸）— 多指海、湖，河岸常用 bank"],
+    "quiz": {"question": "They sat on the ______ of the river and watched the boats.（他们坐在河岸上看船。）", "answer": "bank"}
+  },
+  {
+    "case_id": "C15",
+    "word": "light",
+    "meaning_zh": "n. 光；灯 adj. 轻的；明亮 v. 点燃",
+    "mnemonic": "多义串联：核心是「光」——有光就「明亮、浅色」（light blue 浅蓝），点灯就是「点燃」（light a candle）；「轻的」是与 heavy 相对的另一支义，靠句子区分：a light bag 轻的包 / a light room 明亮的房间。",
+    "example_en": "Please turn on the light; it's getting dark.",
+    "example_zh": "请开灯，天黑了。",
+    "collocations": ["turn on the light", "light blue", "in light of（鉴于）"],
+    "confusable": ["bright（明亮的）— 只有形容词义，无「轻」义", "slight（轻微的）— 拼写相近，词义不同"],
+    "quiz": {"question": "This bag is very ______, so I can carry it easily.（这个包很轻，我很容易就能提起来。）", "answer": "light"}
+  },
+  {
+    "case_id": "C16",
+    "word": "change",
+    "meaning_zh": "v. 改变；交换 n. 变化；零钱",
+    "mnemonic": "多义串联：「改变」是本体；「交换」是双方互换（change seats 换座）；买东西把钱换开，换回来的就是「零钱」（small change）。搭配 change one's mind（改变主意）整块记。",
+    "example_en": "The weather changes quickly in spring.",
+    "example_zh": "春天天气变化很快。",
+    "collocations": ["change one's mind", "small change（零钱）", "change into（变成；换上）"],
+    "confusable": ["exchange（交换）— 更正式，强调对等互换", "alter（改动）— 多指局部修改，如改衣服尺寸"],
+    "quiz": {"question": "Do you have any ______ for the bus?（你有坐公交的零钱吗？）", "answer": "change"}
+  },
+  {
+    "case_id": "C17",
+    "word": "although",
+    "meaning_zh": "conj. 尽管；虽然",
+    "mnemonic": "构词拆记：all + though（虽然）——两个「虽然」叠在一起还是「尽管」。用法要点必须一起记：although 后面接完整从句，且句中不能再加 but（× Although it rained, but we went out）。",
+    "example_en": "Although it was raining, we went out for a walk.",
+    "example_zh": "尽管下着雨，我们还是出去散步了。",
+    "collocations": ["although it is ...", "although + 从句（句首或句中）", "although not（尽管不……）"],
+    "confusable": ["though（虽然）— 更口语，可放句末；although 不能", "despite（尽管）— 介词，后接名词或动名词"],
+    "quiz": {"question": "______ he was tired, he kept working.（尽管他很累，他还是继续工作。）", "answer": "Although"}
+  },
+  {
+    "case_id": "C18",
+    "word": "between",
+    "meaning_zh": "prep. 在…之间 adv. 在中间",
+    "mnemonic": "构词：be-（在）+ tween（二，与 two 同源）→ 在两者之间。使用边界：两者用 between，三者及以上用 among。固定短语 between you and me（私下说）要整块记。",
+    "example_en": "The shop is between the bank and the post office.",
+    "example_zh": "那家店在银行和邮局之间。",
+    "collocations": ["between A and B", "between you and me", "divide sth between"],
+    "confusable": ["among（在……之中）— 用于三者及以上", "amongst（among 的变体）— 更书面，不是另一含义"],
+    "quiz": {"question": "The ball rolled ______ the two chairs.（球滚到了两把椅子之间。）", "answer": "between"}
+  },
+  {
+    "case_id": "C19",
+    "word": "however",
+    "meaning_zh": "adv. 然而；可是；无论如何",
+    "mnemonic": "构词：how + ever → 不管怎样、无论如何（However hard he tried ...）；作「然而」时是副词，位置灵活但必须用逗号隔开：..., however, ... 这是它和 but 最大的区别。",
+    "example_en": "The plan was simple; however, it took weeks to finish.",
+    "example_zh": "这个计划很简单；然而，完成它花了好几周。",
+    "collocations": ["however, ...（句首转折，后加逗号）", "however hard（无论多么努力）", "however much（无论多少）"],
+    "confusable": ["but（但是）— 并列连词，直接连接分句，不加逗号隔断", "nevertheless（然而）— 更正式，多用于书面"],
+    "quiz": {"question": "It was expensive; ______, we decided to buy it.（它很贵；然而，我们还是决定买下。）", "answer": "however"}
+  },
+  {
+    "case_id": "C20",
+    "word": "unless",
+    "meaning_zh": "conj. 除非；如果不",
+    "mnemonic": "构词：un-（不）+ less（少/除去）→「若不是」→ 除非。等价替换：unless = if not。语法要点：unless 从句用一般现在时表将来（× unless you will work），不能再用 not 造成双重否定。",
+    "example_en": "You won't pass unless you work harder.",
+    "example_zh": "除非你更努力，否则不会及格。",
+    "collocations": ["unless otherwise stated（除非另有说明）", "unless and until", "unless + 从句（从句不用 will）"],
+    "confusable": ["if not（如果不是）— 意思相近，但结构和搭配不同", "except（除……之外）— 介词/连词，指排除对象，不含条件"],
+    "quiz": {"question": "We won't go out ______ the rain stops.（除非雨停，否则我们不出门。）", "answer": "unless"}
+  }
+]
