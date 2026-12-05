@@ -5,6 +5,35 @@
 "use strict";
 const API = "";   // 同源部署
 
+/* ---------------- 皮肤系统（2026-11-26）----------------
+   4 套：dark 暗耀 / sakura 樱花白 / tech 科技蓝白 / gold 玫瑰金
+   在共享底座最顶部执行，app.js 在 <head> 同步加载 → 无闪烁。 */
+const THEMES = [
+  { key: "dark",   name: "暗耀",     chip: "#e8a838", bg: "#0a0e14" },
+  { key: "sakura", name: "樱花白",   chip: "#c05075", bg: "#fdf8f9" },
+  { key: "tech",   name: "科技蓝白", chip: "#10859a", bg: "#f5f8fc" },
+  { key: "gold",   name: "玫瑰金",   chip: "#e8a0a6", bg: "#1a1012" },
+];
+const THEME_KEYS = THEMES.map((t) => t.key);
+const theme = {
+  get() {
+    try {
+      const k = localStorage.getItem("vf_theme") || "dark";
+      return THEME_KEYS.indexOf(k) >= 0 ? k : "dark";
+    } catch (e) { return "dark"; }
+  },
+  set(k) {
+    if (THEME_KEYS.indexOf(k) < 0) k = "dark";
+    document.documentElement.dataset.theme = k;
+    try { localStorage.setItem("vf_theme", k); } catch (e) {}
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", (THEMES.find((t) => t.key === k) || {}).bg || "#0a0e14");
+  },
+  name(k) { const t = THEMES.find((x) => x.key === (k || theme.get())); return t ? t.name : "暗耀"; },
+};
+theme.set(theme.get());   // 立即应用
+
+
 /* ---------------- SVG 图标库（Lucide 风格 stroke=currentColor） ---------------- */
 const ICON_PATHS = {
   home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
@@ -21,6 +50,8 @@ const ICON_PATHS = {
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   chevL: '<path d="m15 18-6-6 6-6"/>',
   chevR: '<path d="m9 18 6-6-6-6"/>',
+  chevD: '<path d="m6 9 6 6 6-6"/>',
+  palette: '<path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/><circle cx="13.5" cy="6.5" r=".7" fill="currentColor" stroke="none"/><circle cx="17.5" cy="10.5" r=".7" fill="currentColor" stroke="none"/><circle cx="8.5" cy="7.5" r=".7" fill="currentColor" stroke="none"/><circle cx="6.5" cy="12.5" r=".7" fill="currentColor" stroke="none"/>',
   zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
   clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
   calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>',
@@ -353,6 +384,7 @@ const NAV_ITEMS = [
   { key: "home", href: "/", label: "首页", ic: "home" },
   { key: "study", href: "/study", label: "背单词", ic: "layers" },
   { key: "practice", href: "/practice", label: "练习", ic: "target" },
+  { key: "ability", href: "/ability", label: "能力", ic: "sparkles" },
   { key: "tutorials", href: "/tutorials", label: "教程", ic: "book" },
   { key: "essay", href: "/essay", label: "写作翻译", ic: "pencil" },
   { key: "wrongs", href: "/wrongs", label: "错题本", ic: "rotate" },
@@ -402,6 +434,7 @@ function mountNav(active) {
     + '<nav class="navlinks">' + links + "</nav>"
     + '<div class="nav-right">'
     + '<span class="streak-pill" id="navStreak" title="连续打卡天数">' + icon("flame", 14) + '<span class="num" id="navStreakNum">–</span></span>'
+    + '<button class="icon-btn" id="themeBtn" title="切换皮肤" aria-label="切换皮肤">' + icon("palette", 17) + "</button>"
     + '<button class="icon-btn" id="sfxBtn" title="音效开关" aria-label="音效开关">' + icon(sfx.on ? "volume" : "volumeOff", 17) + "</button>"
     + "</div></div></header>"
     + '<nav class="bottomnav">' + mlinks + "</nav>";
@@ -417,6 +450,7 @@ function mountNav(active) {
     toast(on ? "音效已开启" : "音效已关闭", "");
   };
   $("sfxBtn").classList.toggle("on", sfx.on);
+  $("themeBtn").onclick = () => openThemePicker();
   apiGet("/api/stats/streak").then((d) => {
     const el = $("navStreakNum");
     if (el) el.textContent = d.streak_days;
@@ -577,14 +611,20 @@ const WL_STOP = new Set(("a an the and or but if then else when while for nor so
 /* 把英文词包成可点击 span；text 是原始文本（内部先转义）；alreadyEsc=true 表示传入已是转义文本 */
 function linkWords(text, alreadyEsc) {
   const s = alreadyEsc ? String(text == null ? "" : text) : esc(text == null ? "" : text);
-  // (?<!&) 跳过 HTML 实体(如 &quot; &amp;)里的词，避免把 quot/amp 当单词包进 span 破坏实体
-  return s.replace(/(?<!&)\b([A-Za-z][A-Za-z''\u2019-]{1,})\b/g, (m, w) => {
-    const lw = w.toLowerCase().replace(/['\u2019-]/g, "");
-    if (lw.length < 3) return m;
-    if (/^[A-Z]{2,}$/.test(w)) return m;          // 全大写缩写不点
-    if (WL_STOP.has(lw)) return m;                 // 停用词不点
-    return '<span class="wl" data-w="' + w.replace(/"/g, "&quot;") + '">' + m + "</span>";
-  });
+  // 按 HTML 标签切段，只给「标签外」的纯文本加词链接 ——
+  // 否则会把 <span class="passage-blank"> 这类标签里的 span/class 也包一层，
+  // 导致闭合标签被破坏、页面直接漏出 HTML 源码（2026-11-25 选词填空答题页）。
+  return s.split(/(<[^>]*>)/).map((seg) => {
+    if (!seg || seg.charAt(0) === "<") return seg;
+    // (?<!&) 跳过 HTML 实体(如 &quot; &amp;)里的词，避免把 quot/amp 当单词包进 span 破坏实体
+    return seg.replace(/(?<!&)\b([A-Za-z][A-Za-z''\u2019-]{1,})\b/g, (m, w) => {
+      const lw = w.toLowerCase().replace(/['\u2019-]/g, "");
+      if (lw.length < 3) return m;
+      if (/^[A-Z]{2,}$/.test(w)) return m;          // 全大写缩写不点
+      if (WL_STOP.has(lw)) return m;                 // 停用词不点
+      return '<span class="wl" data-w="' + w.replace(/"/g, "&quot;") + '">' + m + "</span>";
+    });
+  }).join("");
 }
 
 function openWordCard(word, sentence) {
@@ -683,3 +723,29 @@ document.addEventListener("click", (e) => {
   e.preventDefault(); e.stopPropagation();
   openWordCard(el.dataset.w, _wlSentence(el));
 }, true);
+
+
+/* ---------------- 皮肤选择器（顶栏 palette 按钮） ---------------- */
+function openThemePicker() {
+  const cur = theme.get();
+  const mask = document.createElement("div");
+  mask.className = "modal-mask";
+  mask.innerHTML = '<div class="modal theme-modal"><div class="flex-between mb14"><b>' + icon("palette", 16) + " 选择皮肤</b>"
+    + '<button class="icon-btn" id="tmClose" aria-label="关闭">' + icon("x", 16) + "</button></div>"
+    + '<div class="theme-grid">' + THEMES.map((t) =>
+      '<button class="theme-card' + (t.key === cur ? " on" : "") + '" data-t="' + t.key + '" aria-pressed="' + (t.key === cur) + '">'
+      + '<span class="theme-sw" style="background:' + t.bg + ';border-color:' + t.chip + '"><i style="background:' + t.chip + '"></i></span>'
+      + '<span class="theme-nm">' + t.name + "</span>"
+      + (t.key === cur ? '<span class="theme-ck">' + icon("check", 14) + "</span>" : "")
+      + "</button>").join("") + "</div>"
+    + '<div class="fs12 faint mt10">皮肤只换配色，不改布局与字号；选择会记住。</div></div>';
+  document.body.appendChild(mask);
+  const close = () => mask.remove();
+  mask.addEventListener("click", (e) => { if (e.target === mask) close(); });
+  const onEsc = (e) => { if (e.key === "Escape") { close(); document.removeEventListener("keydown", onEsc); } };
+  document.addEventListener("keydown", onEsc);
+  mask.querySelector("#tmClose").onclick = close;
+  mask.querySelectorAll(".theme-card").forEach((b) => {
+    b.onclick = () => { theme.set(b.dataset.t); close(); toast("已切换：" + theme.name(), ""); };
+  });
+}

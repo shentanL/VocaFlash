@@ -37,6 +37,27 @@ def list_decks(request: Request):
     return {"decks": decks}
 
 
+@router.get("/decks/{deck_key}/candidates")
+def candidates_audit(deck_key: str, request: Request,
+                     sample: int = 5):
+    """候选审计（V2.1）：每个词为什么被排除 / 谁才是新词候选。"""
+    db = request.app.state.db
+    did = db._deck_id(deck_key)
+    if did is None:
+        raise HTTPException(404, "词库不存在")
+    return db.audit_candidates(did, sample=max(0, min(sample, 20)))
+
+
+@router.get("/decks/{deck_key}/why")
+def why_not_selected(deck_key: str, word: str, request: Request):
+    """解释某个词为什么在/不在学习队列（V2.1，只读）。"""
+    db = request.app.state.db
+    did = db._deck_id(deck_key)
+    if did is None:
+        raise HTTPException(404, "词库不存在")
+    return db.explain_candidate(did, word)
+
+
 @router.get("/words/{deck_key}")
 def get_words(deck_key: str, limit: int = 20, offset: int = 0,
               tier: str = "all", sort: str = "tier", request: Request = None):

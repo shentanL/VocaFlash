@@ -1,0 +1,16 @@
+﻿year,reading,reading_status,cloze,cloze_status,banked,banked_status,seven_five,seven_five_status,grammar,grammar_status,short_answer,short_answer_status,translation,translation_status,writing,writing_status
+2011,8,complete,0,not_found,0,not_found,0,not_found,0,not_found,0,not_found,0,not_found,0,not_found
+2012,32,complete,20,complete,10,complete,5,complete,0,not_found,0,not_found,0,not_found,0,not_found
+2013,32,complete,20,complete,10,complete,5,complete,0,not_found,0,not_found,0,not_found,0,not_found
+2014,32,complete,20,complete,10,complete,5,complete,0,not_found,0,not_found,0,not_found,0,not_found
+2015,32,complete,20,complete,10,complete,5,complete,0,not_found,0,not_found,0,not_found,0,not_found
+2016,20,complete,20,complete,10,complete,5,complete,0,not_found,0,not_found,0,not_found,0,not_found
+2017,20,complete,20,complete,10,complete,5,complete,0,not_found,0,not_found,20,complete,2,complete
+2018,28,complete,20,complete,10,complete,5,complete,0,not_found,0,not_found,20,complete,2,complete
+2019,48,complete,40,complete,20,complete,10,complete,0,not_found,0,not_found,20,complete,2,complete
+2020,55,complete,50,complete,20,complete,10,complete,0,not_found,0,not_found,20,complete,2,complete
+2021,55,complete,49,complete,20,complete,10,complete,0,not_found,0,not_found,20,complete,2,complete
+2022,55,complete,50,complete,20,complete,10,complete,0,not_found,0,not_found,20,complete,2,complete
+2023,55,complete,50,complete,20,complete,10,complete,0,not_found,0,not_found,20,complete,2,complete
+2024,35,complete,29,complete,10,complete,5,complete,0,not_found,0,not_found,10,complete,1,complete
+2025,20,complete,20,complete,10,complete,5,complete,0,not_found,0,not_found,10,complete,1,complete

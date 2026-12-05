@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 
 router = APIRouter(prefix="/api/wt", tags=["writing-translation"])
 
@@ -69,3 +69,19 @@ def universal_sentences():
     """刘晓燕式万能句型库：开头/主体/结尾/观点/衔接五类高分句型。"""
     data = _load(_SEN)
     return {"sentences": data.get("sentences", [])}
+
+
+# ---------- 作文批改历史（2026-11-25：落库，可回看） ----------
+@router.post("/essay-reviews")
+def essay_review_save(body: dict = None, request: Request = None):
+    if not body:
+        raise HTTPException(400, "缺少内容")
+    rid = request.app.state.db.essay_review_add(
+        body.get("prompt", ""), body.get("essay", ""),
+        body.get("review", ""), body.get("source", ""))
+    return {"id": rid}
+
+
+@router.get("/essay-reviews")
+def essay_review_list(request: Request, limit: int = 20):
+    return {"items": request.app.state.db.essay_reviews_list(limit)}

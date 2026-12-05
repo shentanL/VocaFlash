@@ -5,8 +5,9 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   const app = $("app");
   const qs = new URLSearchParams(location.search);
   let deck = qs.get("deck") || store.get("deck", "zhuanshengben");
-  let mode = qs.get("mode") === "micro" ? "micro" : qs.get("mode") === "battle" ? "battle" : qs.get("mode") === "spelling" ? "spelling" : "normal";
+  let mode = qs.get("mode") === "battle" ? "battle" : qs.get("mode") === "spelling" ? "spelling" : "normal";
   let session = null, cards = [], idx = 0, flipped = false, answering = false, cardShownAt = 0;
+  let gateTries = 0, gatePassed = false, gateFailed = false;   // 拼写门禁（复习卡先拼后翻）
   let allCards = null;   // 本轮全部原始卡（续学后用于背诵默写，不能只剩没背完的）
   let celebrateCtx = null;   // 完成页上下文(f/dictCards/sess), 供一意多词退出时恢复完成页
   let exIdx = 0;                // 例句沉浸：当前例句序号
@@ -24,13 +25,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     session = null; battleListenRef = null; spellListenRef = null;
     allCards = null; cards = []; idx = 0;
     focusMode(false);
-    const saved = progressLoad("study");
     app.innerHTML = '<div class="page-head"><h1>背单词</h1></div>'
       + '<div id="studyOverview"></div>'
-      + (saved ? '<div class="resume-bar card"><span class="q-ic tone-blue">' + icon("rotate", 17) + "</span>"
-        + '<span class="grow rb-t">上次学到第 ' + Math.min(saved.idx + 1, saved.total) + " / " + saved.total + " 张 · 已答的已记录，继续会拿到更新后的队列</span>"
-        + '<button class="btn btn-blue" id="resumeBtn">' + icon("play", 14) + "继续</button>"
-        + '<button class="icon-btn" id="resumeX" title="放弃上次进度">' + icon("x", 14) + "</button></div>" : "")
       + '<div id="pendingZone"></div>'
       + '<div id="rhythmCard"></div>'
       + '<div class="card card-pad" id="day21Card">' + day21Skeleton() + "</div>"
@@ -47,12 +43,6 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<div class="card card-pad quick-card" id="modeSpell" role="button" tabindex="0">'
       + '<span class="q-ic tone-green">' + icon("pencil", 19) + '</span>'
       + '<span class="q-t">拼写训练 · 约 3 分钟</span><span class="q-s">只练学过的词（听音写词）· 慢速反复听 · 错词逐字母标红</span></div>'
-      + '<div class="card card-pad quick-card" id="modeMicro" role="button" tabindex="0">'
-      + '<span class="q-ic tone-gold">' + icon("zap", 19) + '</span>'
-      + '<span class="q-t">闪电微学习 · 2 分钟</span><span class="q-s">只学 3 张卡，拖延时的最低启动门槛</span></div>'
-      + '<div class="card card-pad quick-card" id="modeDash" role="button" tabindex="0" title="翻身期加量：新词 12 + 复习同步涨，量变到质变">'
-      + '<span class="q-ic tone-blue">' + icon("trending", 19) + '</span>'
-      + '<span class="q-t">冲刺模式 · 新词 12</span><span class="q-s">量渐进才有质变 —— 学渣翻身期加量档，复习优先不欠账</span></div>'
       + '<div class="card card-pad quick-card" id="modeBedtime" role="button" tabindex="0">'
       + '<span class="q-ic tone-night">' + icon("moon", 19) + '</span>'
       + '<span class="q-t">睡前 10 分钟 · 顽固词</span><span class="q-s">只复习今天反复卡住的词，睡一觉大脑自动巩固</span></div>'
@@ -79,10 +69,12 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       apiGet("/api/stats/level").catch(() => null),
     ]).then(([_due, lv]) => {
       const d = _due;
-      // 本次量按各词库配额（专升本固定 15/15，其它等级递进；stats/due 已带）
+      // 本次量按各词库配额（专升本一轮 50，其它等级递进；stats/due 已带）
       const planOf = (x) => {
         const nNew = Math.min(x.new, x.new_daily || 5);
-        return { n: nNew, r: (x.review_daily || 12) };  // 复习达标 = review_daily(到期不足从已学补)
+        // 每轮固定目标：专升本 50 张，其它 新词配额 + 复习配额；新词不足由复习补足
+        const tt = (x.key === "zhuanshengben") ? 50 : ((x.new_daily || 5) + (x.review_daily || 12));
+        return { n: nNew, r: Math.max(0, tt - nNew) };
       };
       const decks = d.decks.filter((x) => x.key !== "cartoon");   // 美漫生词不进背单词/拼写训练
       if (!decks.some((x) => x.key === deck)) deck = decks[0].key;
@@ -129,20 +121,58 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       });
       checkPending();
     }).catch(() => { $("deckChips").innerHTML = '<span class="dim fs13">后端未连接</span>'; });
-    if (saved) {
-      $("resumeBtn").onclick = () => { toast("正在恢复上次进度…", ""); resumeStudy(saved); };
-      $("resumeX").onclick = () => { progressClear("study"); renderEntry(); };
-    }
-    $("modeNormal").onclick = () => startSession("normal");
-    $("modeDash").onclick = () => startSession("normal", 12);
-    $("modeBattle").onclick = () => battleSetup();
+    $("modeNormal").onclick = () => guardStart("normal");
+    $("modeBattle").onclick = async () => { if (await guardCheck()) battleSetup(); };
     $("modePhrase").onclick = () => renderPhrase();
 
-  /* 中途退出续学：真正恢复上次未完成会话（不再从头来） */
-  async function resumeStudy(saved) {
+  /* 开新会话前检查未完成会话：有就二选一（继续上次 / 放弃并开始新的）。
+     只有后端这一套 pending 机制，localStorage 进度存档不再渲染恢复条。 */
+  async function guardCheck() {
     try {
-      const dk = deck;
-      const p = await apiGet("/api/sessions/pending?deck_key=" + encodeURIComponent(dk));
+      const p = await apiGet("/api/sessions/pending?deck_key=" + encodeURIComponent(deck));
+      if (p && p.session_id) {
+        const choice = await confirmDlg(
+          "上次还没学完",
+          "还剩 " + p.remaining + " 张卡（" + esc(p.label || "学习") + "）。开始新的会放弃上次进度，已答的会保留。",
+          [["resume", "继续上次"], ["fresh", "开始新的"]]);
+        if (choice === "resume") { resumeStudy(); return false; }
+        if (choice !== "fresh") return false;
+        try { await apiPost("/api/sessions/" + p.session_id + "/abandon"); } catch (e) {}
+      }
+    } catch (e) { /* 后端不可用时直接开新会话 */ }
+    return true;
+  }
+
+  async function guardStart(m, newWords) {
+    if (await guardCheck()) startSession(m, newWords);
+  }
+
+  /* 二选一确认弹窗（复用查词卡的 modal 样式），返回按钮 key 或 null */
+  function confirmDlg(title, text, btns) {
+    return new Promise((resolve) => {
+      document.querySelectorAll(".modal-mask").forEach((x) => x.remove());
+      const mask = document.createElement("div");
+      mask.className = "modal-mask";
+      mask.innerHTML = '<div class="modal" style="max-width:430px">'
+        + '<div class="flex-between mb8"><b>' + esc(title) + "</b>"
+        + '<button class="icon-btn" id="cdX">' + icon("x", 14) + "</button></div>"
+        + '<div class="fs13 dim" style="line-height:1.6">' + text + "</div>"
+        + '<div class="btn-row mt14" style="justify-content:flex-end;gap:8px">'
+        + btns.map((b) => '<button class="btn ' + (b[0] === "resume" ? "btn-primary" : "btn-ghost")
+          + '" data-a="' + b[0] + '">' + esc(b[1]) + "</button>").join("")
+        + "</div></div>";
+      document.body.appendChild(mask);
+      const done = (v) => { mask.remove(); resolve(v); };
+      mask.querySelector("#cdX").onclick = () => done(null);
+      mask.onclick = (e) => { if (e.target === mask) done(null); };
+      mask.querySelectorAll("[data-a]").forEach((b) => { b.onclick = () => done(b.dataset.a); });
+    });
+  }
+
+  /* 中途退出续学：恢复今天进行中的未完成会话（后端为准） */
+  async function resumeStudy() {
+    try {
+      const p = await apiGet("/api/sessions/pending?deck_key=" + encodeURIComponent(deck));
       if (p && p.session_id) {
         const r = await apiPost("/api/sessions/" + p.session_id + "/resume");
         mode = r.session_type === "spelling" ? "spelling" : r.session_type === "micro" ? "micro" : "normal";
@@ -153,12 +183,12 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         toast("已恢复，剩 " + cards.length + " 张接着学", "ok", 2400);
         return;
       }
-    } catch (e) { /* 会话失效则重新开始 */ }
-    const m = saved ? (saved.mode === "micro" ? "micro" : saved.mode === "spelling" ? "spelling" : "normal") : "normal";
-    startSession(m);
+    } catch (e) { /* 会话失效（剩余卡都学过了）→ 开新轮 */ }
+    toast("上次剩下的卡都已学完，为你开新的一轮", "gold", 2600);
+    startSession("normal");
   }
 
-  /* 中途退出续学：接上次未完成会话 */
+  /* 续学入口条：只有后端 pending 这一条（不再与 localStorage 存档重复显示） */
   async function checkPending() {
     const zone = $("pendingZone"); if (!zone) return;
     try {
@@ -167,14 +197,20 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       zone.innerHTML = '<div class="resume-bar card mb14"><span class="q-ic tone-gold">' + icon("rotate", 17) + "</span>"
         + '<span class="grow rb-t">上次还没学完 · ' + esc(d.label || "学习") + " · 剩 " + d.remaining + " 张卡，接着来（进度不丢）</span>"
         + '<button class="btn btn-blue" id="pendResume">' + icon("play", 14) + "继续上次</button>"
+        + '<button class="icon-btn" id="pendAbandon" title="放弃上次进度">' + icon("x", 14) + "</button>"
         + "</div>";
       const pb = $("pendResume");
-      if (pb) pb.onclick = () => { toast("正在恢复上次进度…", ""); resumeStudy(saved); };
+      if (pb) pb.onclick = () => { toast("正在恢复上次进度…", ""); resumeStudy(); };
+      const pa = $("pendAbandon");
+      if (pa) pa.onclick = async () => {
+        try { await apiPost("/api/sessions/" + d.session_id + "/abandon"); toast("已放弃上次进度", "ok"); }
+        catch (e) { toast(e.message, "err"); }
+        checkPending();
+      };
     } catch (e) { zone.innerHTML = ""; }
   }
-    $("modeMicro").onclick = () => startSession("micro");
-    $("modeSpell").onclick = () => startSession("spelling");
-    const _mB = $("modeBedtime"); if (_mB) _mB.onclick = () => startSession("bedtime");
+    $("modeSpell").onclick = () => guardStart("spelling");
+    const _mB = $("modeBedtime"); if (_mB) _mB.onclick = () => guardStart("bedtime");
     const _mT = $("modeTranslate"); if (_mT) _mT.onclick = () => renderTranslate();
     loadRhythm();
     document.querySelectorAll("#spellModeChips .chip").forEach((c) => {
@@ -203,14 +239,19 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       const words = (tw && tw.words) || [];
       let wordChips = "";
       if (words.length) {
-        wordChips = '<div class="flex-between mt10"><span class="fs12 dim">今日背了 <b>' + words.length + '</b> 个词：</span></div>'
-          + '<div class="chips mt8" style="flex-wrap:wrap">'
-          + words.map(function (w) {
-              return '<span class="chip mini' + (w.is_new ? ' gold' : '') + '" style="margin:2px 4px 2px 0"'
+        const show = words.slice(0, 8);
+        const rest = words.length - show.length;
+        wordChips = '<div class="mt10" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
+          + '<span class="fs12" style="color:var(--faint)">今日背了 <b style="color:var(--dim)">' + words.length + '</b> 个词</span>'
+          + '<span style="display:inline-flex;gap:4px;flex-wrap:wrap">'
+          + show.map(function (w) {
+              return '<span class="chip mini' + (w.is_new ? ' gold' : '') + '" style="padding:2px 7px;font-size:11px"'
                 + ' title="' + esc(w.meaning || "") + (w.is_new ? "（新词）" : "（复习）") + ' · 答对 ' + w.correct + '/' + w.total + '">'
                 + esc(w.word) + "</span>";
             }).join("")
-          + "</div>";
+          + '</span>'
+          + (rest > 0 ? '<a class="fs12" href="/history" style="color:var(--faint);text-decoration:none">全部 ' + words.length + ' →</a>' : '')
+          + '</div>';
       }
       z.innerHTML = '<div class="card card-pad mt14"><div class="flex-between"><div class="card-title" style="margin:0">' + icon("book", 15) + " 背单词总览</div>"
         + '<a class="fs12" href="/history" style="color:var(--accent);font-weight:600">完整总览 →</a></div>'
@@ -234,23 +275,23 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       const due = r[0], ov = r[1], lv = r[2], card = $("day21Card");
       if (!card) return;
       const day = Math.min(Math.max(ov.streak_days || 0, 0), 21);
+      const pct = Math.round(day / 21 * 100);
       // 本次计划量(各词库配额, 与后端同公式)
       const _dk = (due.decks || []).find((x) => x.key === deck);
       const _nNew = _dk ? Math.min(_dk.new, _dk.new_daily || 5) : 0;
-      const _nRev = _dk ? (_dk.review_daily || 12) : 0;
-      let nodes = "";
-      for (let d = 1; d <= 21; d++) {
-        const cls = d <= day ? " done" : (d === day + 1 ? " today" : "");
-        nodes += '<div class="d21-node' + cls + '" title="第 ' + d + ' 天">' + d + "</div>"
-          + (d < 21 ? '<div class="d21-link' + (d < day ? " done" : "") + '"></div>' : "");
-      }
+      // 每轮固定：专升本 50 张，其它 新词配额 + 复习配额；新词不足由复习补足
+      const _tt = _dk ? ((_dk.key === "zhuanshengben") ? 50 : ((_dk.new_daily || 5) + (_dk.review_daily || 12))) : 0;
+      const _nRev = _dk ? Math.max(0, _tt - _nNew) : 0;
       card.innerHTML =
-        '<div class="card-title">' + icon("calendar", 17) + "21 天记忆计划"
-        + '<span class="dim fs12">每天学一点，连续 21 天形成长期记忆</span></div>'
-        + '<div class="d21-track">' + nodes + "</div>"
-        + '<div class="d21-meta">' + icon("target", 13)
-        + ' 今日共 <b>' + due.total_due + '</b> 词到期 · 本次先清 <b>' + (_nRev + _nNew) + '</b> 张（复习 ' + _nRev + ' + 新 ' + _nNew + '）· 已连续打卡 <b>' + (ov.streak_days || 0) + '</b> 天'
-        + (day < 21 ? " · 离第 21 天还差 " + (21 - day) + " 天" : " · 21 天达成！长期记忆锁定") + "</div>";
+        '<div class="card-title">' + icon("calendar", 16) + "21 天记忆计划"
+        + '<span class="dim fs12">连续 21 天形成长期记忆</span></div>'
+        + '<div style="display:flex;align-items:baseline;gap:7px">'
+        + '<b class="mono" style="font-size:26px;font-weight:600;letter-spacing:-.02em">' + day + '</b>'
+        + '<span class="fs12" style="color:var(--faint)">/ 21 天' + (day >= 21 ? " · 已达成" : "") + '</span></div>'
+        + '<div class="pbar" style="margin-top:10px"><div style="width:' + pct + '%"></div></div>'
+        + '<div class="d21-meta">' + icon("target", 12)
+        + ' 今日 <b>' + due.total_due + '</b> 词到期 · 本次先清 <b>' + (_nRev + _nNew) + '</b> 张（复习 ' + _nRev + ' + 新 ' + _nNew + '）· 连续 <b>' + (ov.streak_days || 0) + '</b> 天'
+        + (day < 21 ? " · 还差 " + (21 - day) + " 天" : "") + "</div>";
     }).catch(function () { const card = $("day21Card"); if (card) card.innerHTML = ""; });
   }
   /* ---------- 每日计划：晨新词 → 白天复习 → 睡前顽固词 → 次日晨复盘 ---------- */
@@ -297,6 +338,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
 
   /* ---------- 句子翻译(英译汉/汉译英，2026-10) ---------- */
   let trMode = "en2zh", trCards = [], trIdx = 0, trResults = [];
+  let trReqId = "", trLastAns = "";   // 幂等：同一份答案重试复用 request_id，改答案才换新
 
   function renderTranslate() {
     mode = "translate";
@@ -304,8 +346,17 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     apiGet("/api/translate/stats").then((st) => {
       const done = (st && st.total) || 0;
       const mis = (st && st.mistakes) || 0;
+      const _sv = trLoadBatch();
+      const _resume = _sv
+        ? '<div class="card card-pad mt14"><div class="flex-between wrap" style="gap:10px">'
+          + '<span class="fs13 dim">上次' + (_sv.mode === "en2zh" ? "英译汉" : "汉译英")
+          + "还剩 <b style=\"color:var(--primary)\">" + (_sv.cards.length - _sv.idx) + "</b> / "
+          + _sv.cards.length + " 句没做</span>"
+          + '<button class="btn btn-primary" id="trResumeBtn">继续上次</button></div></div>'
+        : "";
       app.innerHTML = '<div class="page-head"><h1>' + icon("type", 20) + " 句子翻译</h1>"
         + '<div class="sub">句子用词全在专升本词库内 · AI 按要点逐点精判 · 每次 5 句</div></div>'
+        + _resume
         + '<div class="tr-modes">'
         + '<div class="card card-pad quick-card" id="trEn2zh" role="button" tabindex="0">'
         + '<span class="q-ic tone-blue">' + icon("type", 19) + '</span>'
@@ -324,8 +375,9 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         + '<button class="btn btn-ghost mt8" id="trHistory" style="width:100%">'
         + icon("type", 15) + " 答题记录</button>"
         + '</div>';
-      $("trEn2zh").onclick = () => startTranslate("en2zh");
-      $("trZh2en").onclick = () => startTranslate("zh2en");
+      $("trEn2zh").onclick = () => pickTranslate("en2zh");
+      $("trZh2en").onclick = () => pickTranslate("zh2en");
+      const _rb = $("trResumeBtn"); if (_rb) _rb.onclick = () => trResume();
       const _tm = $("trMistakes"); if (_tm) _tm.onclick = () => showMistakes();
       const _th = $("trHistory"); if (_th) _th.onclick = () => renderTrHistory();
     }).catch((e) => toast(e.message, "err"));
@@ -521,8 +573,60 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     }).catch((e) => toast(e.message, "err"));
   }
 
+  /* ---- 翻译进度存档（2026-11-25 用户要求：退出后进度不丢，24h 内可续） ----
+     只存 localStorage，不落库；记录本批 5 句的题目、进行到第几句、已判结果 */
+  var TR_SAVE = "tr_batch";
+  function trSaveBatch(nextIdx) {
+    try {
+      if (!trCards || !trCards.length) return;
+      var i = (typeof nextIdx === "number") ? nextIdx : trIdx;
+      if (i >= trCards.length) { store.set(TR_SAVE, ""); return; }
+      store.set(TR_SAVE, JSON.stringify({
+        v: 1, ts: Date.now(), mode: trMode, idx: i, cards: trCards, results: trResults,
+      }));
+    } catch (e) { /* 隐私模式下 localStorage 不可用则静默 */ }
+  }
+  function trLoadBatch() {
+    try {
+      var raw = store.get(TR_SAVE, "");
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s || s.v !== 1 || !Array.isArray(s.cards) || !s.cards.length) return null;
+      if (!s.idx || s.idx >= s.cards.length) return null;         // 已做完的存档无效
+      if (Date.now() - (s.ts || 0) > 24 * 3600 * 1000) return null; // 超 24h 作废
+      return s;
+    } catch (e) { return null; }
+  }
+  function trClearBatch() { store.set(TR_SAVE, ""); }
+  function trResume() {
+    var s = trLoadBatch();
+    if (!s) { renderTranslate(); return; }
+    trMode = s.mode || "en2zh";
+    trCards = s.cards;
+    trIdx = s.idx;
+    trResults = s.results || [];
+    trReqId = ""; trLastAns = "";
+    mode = "translate"; focusMode(true);
+    renderTrCard();
+  }
+
+  /* 点「英译汉 / 汉译英」：上次同模式还有没做完的句子 → 先问一句，避免误清进度 */
+  function pickTranslate(m) {
+    const sv = trLoadBatch();
+    if (sv && sv.mode === m) {
+      const left = sv.cards.length - sv.idx;
+      const name = m === "en2zh" ? "英译汉" : "汉译英";
+      if (window.confirm("上次" + name + "还有 " + left + " 句没做完。\n\n确定：接着上次做\n取消：重新开一批")) {
+        trResume();
+        return;
+      }
+    }
+    startTranslate(m);
+  }
+
   function startTranslate(m) {
-    trMode = m; trIdx = 0; trResults = [];
+    trClearBatch();          // 主动重新开始 → 丢掉上次未完成的存档
+    trMode = m; trIdx = 0; trResults = []; trReqId = ""; trLastAns = "";
     mode = "translate"; focusMode(true);
     app.innerHTML = '<div class="page-head"><h1>' + icon("type", 20) + " 句子翻译</h1></div>"
       + '<div id="trBody"><div class="sk" style="height:220px"></div></div>';
@@ -538,7 +642,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     const c = trCards[trIdx];
     const isEn = trMode === "en2zh";
     const lvMap = { easy: "入门", mid: "进阶", hard: "冲刺" };
-    const words = (c.words || []).map((w) => '<span class="chip mini">' + esc(w) + "</span>").join("");
+    const words = (c.words || []).map((w) => '<span class="chip mini tr-wd" role="button" tabindex="0" data-w="'
+      + esc(w) + '" title="点击看释义">' + esc(w) + "</span>").join("");
     app.innerHTML = '<div class="page-head"><h1>' + icon("type", 20) + " " + (isEn ? "英译汉" : "汉译英")
         + " · " + (trIdx + 1) + " / " + trCards.length + "</h1>"
       + '<div class="sub">' + (lvMap[c.level] || "") + " 难度 · " + (isEn ? "把英文译成中文" : "把中文译成英文")
@@ -562,7 +667,11 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<textarea class="tr-input" id="trInput" rows="3" placeholder="' + (isEn ? "写出你的中文翻译…" : "写出你的英文翻译…") + '"></textarea>'
       + '<div class="btn-row mt12"><button class="btn btn-primary btn-lg" id="trSubmit">' + icon("check", 16) + " 提交判定</button>"
       + '<button class="btn btn-ghost" id="trQuit">退出</button></div></div>';
-    $("trQuit").onclick = () => renderEntry();
+    $("trQuit").onclick = () => {
+      trSaveBatch();
+      toast("进度已保留，下次点「继续上次」接着做", "ok");
+      renderEntry();
+    };
     $("trSubmit").onclick = () => submitTranslate(c);
     const skBtn = $("skelToggle");
     if (skBtn) skBtn.onclick = () => {
@@ -573,10 +682,18 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     };
     const phEl = document.querySelector(".tr-ph");
     if (phEl) phEl.onclick = () => showPhrase(phEl);
+    // 单词 chip 可点：弹出释义（2026-11-25 用户要求「不会的时候可以看看」）
+    document.querySelectorAll(".tr-wd").forEach((el) => {
+      el.onclick = (e) => { e.stopPropagation(); showWord(el); };
+      el.onkeydown = (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showWord(el); }
+      };
+    });
+    trSaveBatch();           // 进入某句即存档（中途关页面也能续上）
     const ta = $("trInput"); if (ta) ta.focus();
   }
 
-  /* 点短语 → 弹出中文意思(2026-10 用户要求) */
+  /* 点短语 → 弹出中文意思（2026-10 用户要求；2026-11-25 改为查库补全释义） */
   function showPhrase(el) {
     let box = $("trPhBox");
     if (box) box.remove();
@@ -584,14 +701,81 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     const cn = el.getAttribute("data-cn") || "";
     box = document.createElement("div");
     box.id = "trPhBox";
-    box.className = "tr-phbox";
+    box.className = "tr-phbox tr-wdbox";
     box.innerHTML = "<b>" + esc(ph) + "</b>"
-      + (cn ? "<span>" + esc(cn) + "</span>" : '<span class="dim">词库暂无这条搭配的释义</span>');
+      + (cn ? "<span>" + esc(cn) + "</span>" : "<span class='dim'>查询中…</span>");
     document.body.appendChild(box);
+    positionBox(box, el);
+    if (!cn) {
+      apiGet("/api/phrases/lookup?phrase=" + encodeURIComponent(ph)).then((d) => {
+        if (!box.isConnected) return;
+        if (!d || !d.found) {
+          box.innerHTML = "<b>" + esc(ph) + "</b><span class='dim'>词库暂无这条搭配的释义</span>";
+        } else {
+          const ex = (d.examples || [])[0] || {};
+          box.innerHTML = "<b>" + esc(d.phrase) + "</b>"
+            + "<span>" + esc(d.meaning || "") + "</span>"
+            + (d.cat ? "<span class='dim tr-wd-f'>" + esc(d.cat) + "</span>" : "")
+            + (ex.en ? "<em class='tr-wd-ex'>" + esc(ex.en) + "</em>" : "")
+            + (ex.cn ? "<em class='tr-wd-cn'>" + esc(ex.cn) + "</em>" : "");
+        }
+        positionBox(box, el);
+      }).catch(() => {
+        if (box.isConnected) {
+          box.innerHTML = "<b>" + esc(ph) + "</b><span class='dim'>查询失败，稍后再试</span>";
+        }
+      });
+    }
+    const off = (ev) => {
+      if (box && !box.contains(ev.target)) { box.remove(); document.removeEventListener("click", off); }
+    };
+    setTimeout(() => document.addEventListener("click", off), 0);
+  }
+
+  /* 弹窗定位（短语/单词弹窗共用，2026-11-25）
+     优先显示在触发元素「上方」——翻译页输入框在下，弹窗挡输入框会看不全 */
+  function positionBox(box, el) {
     const r = el.getBoundingClientRect();
-    const w = box.offsetWidth || 200;
+    const w = box.offsetWidth || 220;
+    const h = box.offsetHeight || 120;
+    const spaceAbove = r.top - 8;
+    const top = (spaceAbove >= h + 8)
+      ? r.top - h - 8
+      : Math.min(r.bottom + 8, window.innerHeight - h - 8);
     box.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + "px";
-    box.style.top = Math.min(r.bottom + 8, window.innerHeight - box.offsetHeight - 8) + "px";
+    box.style.top = Math.max(8, top) + "px";
+  }
+
+  /* 点翻译页单词 → 弹出释义（音标 / 中文义 / 例句 / 真题频次）
+     2026-11-25 用户要求：不会的时候可以看看，不打断答题 */
+  function showWord(el) {
+    const old = document.getElementById("trWdBox");
+    if (old) old.remove();
+    const w = el.getAttribute("data-w") || "";
+    const box = document.createElement("div");
+    box.id = "trWdBox";
+    box.className = "tr-phbox tr-wdbox";
+    box.innerHTML = "<b>" + esc(w) + "</b><span class='dim'>查询中…</span>";
+    document.body.appendChild(box);
+    positionBox(box, el);
+    apiGet("/api/words/lookup?word=" + encodeURIComponent(w)).then((d) => {
+      if (!box.isConnected) return;
+      if (!d || !d.found) {
+        box.innerHTML = "<b>" + esc(w) + "</b><span class='dim'>词库暂无这个词</span>";
+      } else {
+        box.innerHTML = "<b>" + esc(d.word) + "</b>"
+          + (d.phonetic ? "<i class='tr-wd-p'>/" + esc(d.phonetic) + "/</i>" : "")
+          + "<span>" + esc(d.meaning || "") + "</span>"
+          + (d.example ? "<em class='tr-wd-ex'>" + esc(d.example) + "</em>" : "")
+          + (d.example_cn ? "<em class='tr-wd-cn'>" + esc(d.example_cn) + "</em>" : "")
+          + (d.exam_freq ? "<span class='dim tr-wd-f'>真题出现 " + d.exam_freq + " 次</span>" : "");
+      }
+      positionBox(box, el);
+    }).catch(() => {
+      if (box.isConnected) {
+        box.innerHTML = "<b>" + esc(w) + "</b><span class='dim'>查询失败，稍后再试</span>";
+      }
+    });
     const off = (ev) => {
       if (box && !box.contains(ev.target)) { box.remove(); document.removeEventListener("click", off); }
     };
@@ -602,11 +786,25 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     const ans = ($("trInput").value || "").trim();
     if (!ans) { toast("先写出你的翻译再提交", "err"); return; }
     const btn = $("trSubmit");
+    if (!btn || btn.disabled) return;          // 防重复点击（网络慢时连点也只提交一次）
+    // 同一份答案重试复用 request_id；改了答案才生成新 id
+    if (!trReqId || ans !== trLastAns) {
+      trReqId = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : "tr-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+      trLastAns = ans;
+    }
     btn.disabled = true; btn.innerHTML = "AI 判定中…";
-    apiPost("/api/translate/check", { sid: c.id, mode: trMode, answer: ans }).then((r) => {
+    apiPost("/api/translate/check", { sid: c.id, mode: trMode, answer: ans, request_id: trReqId }).then((r) => {
+      if (!r || r.error) { toast((r && r.error) || "判定失败", "err"); btn.disabled = false; btn.innerHTML = icon("check", 16) + " 提交判定"; return; }
       trResults.push(r || {});
+      trSaveBatch(trIdx + 1);   // 本句已判分 → 存档指向下一句，退出不重做
       renderTrFeedback(c, ans, r || {});
-    }).catch((e) => { toast(e.message, "err"); btn.disabled = false; btn.innerHTML = icon("check", 16) + " 提交判定"; });
+    }).catch((e) => {
+      // 网络异常：保留用户输入与同一 request_id，允许安全重试
+      toast(e.message, "err");
+      btn.disabled = false; btn.innerHTML = icon("check", 16) + " 重试提交";
+    });
   }
 
   function renderTrFeedback(c, ans, r) {
@@ -614,10 +812,11 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     const M = { correct: { t: "正确", ic: "check", cls: "good" },
                 partial: { t: "基本正确", ic: "alert", cls: "warn" },
                 wrong: { t: "错误", ic: "x", cls: "bad" },
-                unknown: { t: "请对照自评", ic: "bulb", cls: "dim" } }[v];
+                unknown: { t: "暂不可判分（已保留你的答案，可重试）", ic: "bulb", cls: "dim" } }[v];
     const isEn = trMode === "en2zh";
     const pts = (r.points || []).map((p) =>
-      '<div class="tr-point ' + (p.ok ? "ok" : "no") + '">' + icon(p.ok ? "check" : "x", 13) + " " + esc(p.point) + "</div>").join("");
+      '<div class="tr-point ' + (p.ok ? "ok" : "no") + '">' + icon(p.ok ? "check" : "x", 13) + " "
+      + esc(p.point) + (p.why ? '<span class="tr-why">' + esc(p.why) + "</span>" : "") + "</div>").join("");
     app.innerHTML = '<div class="page-head"><h1>' + icon("type", 20) + " " + (trIdx + 1) + " / " + trCards.length + " · 判定</h1></div>"
       + '<div class="card card-pad">'
       + '<div class="tr-verdict ' + M.cls + '">' + icon(M.ic, 22) + " " + M.t + "</div>"
@@ -630,7 +829,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<div class="tr-row"><b>你的译文</b><span>' + esc(ans) + "</span></div>"
       + (pts ? '<div class="tr-points">' + pts + "</div>" : "")
       + (r.issues ? '<div class="tr-issues">' + icon("alert", 13) + " " + esc(r.issues) + "</div>" : "")
-      + '<div class="tr-ref"><b>' + (isEn ? "参考译文" : "参考英文") + "</b><span>" + esc(r.reference || "") + "</span></div>"
+      + '<div class="tr-ref"><b>' + (isEn ? "题库参考译文" : "题库参考英文") + "</b><span>" + esc(r.reference || "") + "</span></div>"
+      + (r.alt ? '<div class="tr-alt"><b>AI 补充译法（非题库答案，仅供参考）</b><span>' + esc(r.alt) + "</span></div>" : "")
       + (r.comment ? '<div class="tr-comment">' + icon("bulb", 13) + " " + esc(r.comment) + "</div>" : "")
       + ((r.analysis && r.analysis.length) ? '<div class="tr-analysis"><div class="tr-ana-t">' + icon("book", 14) + " 详细解析</div>"
           + r.analysis.map((a) => '<div class="tr-ana-row"><b>' + esc(a.h) + "</b><span>" + esc(a.b) + "</span></div>").join("")
@@ -641,6 +841,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   }
 
   function finishTranslate() {
+    trClearBatch();          // 一批做完 → 清掉存档
     const total = trResults.length;
     const ok = trResults.filter((r) => r.verdict === "correct").length;
     const part = trResults.filter((r) => r.verdict === "partial").length;
@@ -670,7 +871,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     if (m !== "spelling" && deck === "cartoon") { deck = "zhuanshengben"; store.set("deck", deck); toast("美漫生词不参与背单词，已切回核心词库", "gold"); } // 兼容旧数据: 历史 cartoon deck 已下线
     try {
       const body = { deck_key: deck, session_type: m };
-      if (newWords) body.new_words = newWords;   // P2-2 冲刺模式: 自定义新词量
+      if (newWords) body.new_words = newWords;   // 自定义新词量（旧冲刺模式参数，保留兼容）
       const d = await apiPost("/api/sessions/start", body);
       if (!d.cards.length) { toast("这个词库暂时没有可学的卡", "err"); return; }
       session = d; cards = d.cards; idx = 0; allCards = null;
@@ -691,27 +892,35 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<span class="fs12 dim mono" id="pText"></span>'
       + '<span class="streak-flame" id="streakFlame">' + icon("flame", 17) + '<span class="num" id="streakNum">0</span></span>'
       + "</div>"
+      + (session.carryover_count
+        ? '<div class="fb-panel mb10" style="max-width:620px;margin:0 auto 10px">' + icon("rotate", 14)
+          + " 已接上上次没背完的 <b>" + session.carryover_count + "</b> 个词，先把它们清掉。</div>"
+        : "")
       + (session.plan.suggest_break
         ? '<div class="fb-panel mb14" style="max-width:620px;margin:0 auto 14px">' + icon("bulb", 15)
           + " 检测到刚连错几题 —— 本轮已自动减量。喝口水，慢慢来。</div>"
         : "")
 
-      + (session.plan.due_remaining > 0
-        ? '<div class="fs12 dim mb10 tac" style="max-width:620px;margin:0 auto">' + icon("clock", 13)
-          + " 今天还有 " + session.plan.due_remaining + " 个到期没清完，做完这轮点「再来一轮」能接着清。</div>"
+      + ((session.plan && (session.plan.round === 2 || session.plan.due_remaining > 0))
+        ? '<div class="fs12 dim mb10 tac" style="max-width:620px;margin:0 auto">'
+          + (session.plan.round === 2 ? icon("layers", 13) + " 二轮巩固 · 先拼后翻" : "")
+          + (session.plan.round === 2 && session.plan.due_remaining > 0 ? " · " : "")
+          + (session.plan.due_remaining > 0 ? "还有 " + session.plan.due_remaining + " 个到期" : "")
+          + "</div>"
         : "")
       + '<div class="fc-stage"><div class="fc" id="fcard" role="button" tabindex="0" aria-label="单词卡，点击翻面">'
       + '<div class="fc-face fc-front" id="fcFront"></div>'
       + '<div class="fc-face fc-back" id="fcBack"></div>'
       + "</div></div>"
       + '<div class="rate-row hidden-row" id="rateRow">'
-      + '<button class="rate-btn r-no" data-q="1">不认识<small>今天再学一次</small></button>'
-      + '<button class="rate-btn r-mid" data-q="3">模糊<small>缩短间隔</small></button>'
-      + '<button class="rate-btn r-yes" data-q="5">认识<small>拉长间隔</small></button>'
+      + '<button class="rate-btn r-no" data-q="1">忘记了<small>没回忆出来</small></button>'
+      + '<button class="rate-btn r-hard" data-q="2">很费力<small>想起来了但吃力</small></button>'
+      + '<button class="rate-btn r-yes" data-q="4">正常想起<small>正常速度回忆</small></button>'
+      + '<button class="rate-btn r-easy" data-q="5">轻松<small>几乎不费力</small></button>'
       + "</div>"
-      + '<div class="kbd-hint">点卡片翻面 · 认识 / 模糊 / 不认识 三选一</div>';
+      + '<div class="kbd-hint">点卡片翻面 · 忘记 / 很费力 / 正常 / 轻松 四选一</div>';
     $("quitBtn").onclick = () => { toast("进度已保留，下次可继续", "ok"); renderEntry(); };  // 中途退出不重置：保留续学进度
-    $("fcard").onclick = (e) => { if (!e.target.closest(".listen-btn")) flip(); };
+    $("fcard").onclick = (e) => { if (e.target.closest(".listen-btn, #gateBox, #gateCheck, #gateShow, .lb, .lb-input")) return; flip(); };
     document.querySelectorAll("#rateRow .rate-btn").forEach((b) => {
       b.onclick = () => answer(parseInt(b.dataset.q, 10));
     });
@@ -772,7 +981,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     return out;
   }
   function shouldHintLetter(i) { return i === 0 || i % 3 === 0; }
-  function letterBoxHtml(word, id, mode, mc) {
+  function letterBoxHtml(word, id, mode, mc, full) {
     const w = String(word || "");
     const n = w.length;
     // 已显示的字母 = 锁定格（pre），输入框只收空位字母
@@ -783,15 +992,25 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       const show = mode === "hint" && shouldHintLetter(i);
       slots += "<span class=\"lb" + (show ? " pre" : "") + "\" data-i=\"" + i + "\">" + (show ? esc(w[i]) : "") + "</span>";
     }
+    // full=true：允许整词输入（maxlength=字母数），只补空位也照常工作
     return "<div class=\"letter-box" + (mc ? " mc-w-" + (mc === "adj_v" ? "adjv" : mc) : "") + "\" data-len=\"" + n + "\" style=\"--lbfs:" + fs + "px\">" + slots
-      + "<input class=\"lb-input\" id=\"" + id + "\" maxlength=\"" + blanks + "\" autocomplete=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"拼写单词\"></div>";
+      + "<input class=\"lb-input\" id=\"" + id + "\" maxlength=\"" + (full ? n : blanks) + "\" autocomplete=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"拼写单词\"></div>";
   }
-  function bindLetterBox(id, onEnter) {
+  function bindLetterBox(id, onEnter, full) {
     const input = $(id); if (!input) return;
     const box = input.closest(".letter-box");
     const slots = box ? box.querySelectorAll(".lb") : [];
     const update = () => {
       const v = input.value;
+      // 整词输入：按位置铺满格子，但「已给提示字母」的锁定格永不覆盖（半盲提示必须定死）
+      if (full && slots.length && v.length >= slots.length) {
+        slots.forEach((s, i) => {
+          if (s.classList.contains("pre")) return;
+          s.textContent = v[i] || "";
+          s.classList.toggle("filled", !!v[i]);
+        });
+        return;
+      }
       let bi = 0; // 只消费输入里的字母，逐个填空位格
       slots.forEach((s) => {
         if (s.classList.contains("pre")) return; // 已显示字母：锁定格，不可输入也不覆盖
@@ -804,6 +1023,58 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); onEnter && onEnter(); } });
     return update;
   }
+  /* ---------- 拼写门禁（复习卡先拼后翻，2026-11 v2 方案） ---------- */
+  /* 严格判定（2026-11 用户拍板）：大小写、连字符、空格都要一致，只去首尾空白 */
+  function normWord(s) { return String(s == null ? "" : s).trim(); }
+
+  /* 半盲提示：第 1/4/7… 个字母已给，用户只补空位（复用拼写训练规则） */
+  function gateEffective(c, raw) {
+    const w = String(c.word_secret || "");
+    const hintN = w.split("").filter((_, i) => shouldHintLetter(i)).length;
+    if (raw.length !== w.length - hintN) return raw;
+    let out = "", t = 0;
+    for (let i = 0; i < w.length; i++) {
+      if (shouldHintLetter(i)) out += w[i]; else out += raw[t++] || "";
+    }
+    return out;
+  }
+
+  function checkGate() {
+    if (answering || gatePassed) return;   // 拼对后忽略重复点击，防止二次翻转
+    const c = cur();
+    const inp = $("gateInput");
+    const raw = ((inp && inp.value) || "").trim();
+    if (!raw) { toast("先把单词敲出来", "gold"); return; }
+    const typed = gateEffective(c, raw);
+    if (normWord(typed) === normWord(c.word_secret || c.word)) {
+      gatePassed = true;
+      sfx.play("correct");
+      flip();                       // 拼对 → 翻面核对，进入自评
+      return;
+    }
+    gateTries++;
+    if (gateTries >= 2) { gateReveal(); return; }
+    sfx.play("wrong");
+    const fb = $("gateFb");
+    if (fb) fb.innerHTML = '<div class="gate-tip">正确写法（红格是你拼错的字母）</div>'
+      + '<div class="gate-diff">' + spellDiff(c.word_secret || "", typed) + "</div>";
+    toast("差一点，再试一次（大小写、连字符都要一致；错两次直接给答案）", "gold", 2600);
+    if (inp) { inp.value = ""; inp.focus(); }
+    const box = $("gateBox");
+    if (box) box.querySelectorAll(".lb:not(.pre)").forEach((s) => { s.textContent = ""; s.classList.remove("filled"); });
+  }
+
+  /* 看答案 / 连错两次：翻面看完整卡，计「不认识」→ 本轮重学 + 进生词本 */
+  function gateReveal() {
+    if (answering || gatePassed) return;   // 已翻面/已提交则忽略
+    gatePassed = true; gateFailed = true;
+    flip();
+    $("rateRow").classList.add("hidden-row");
+    // 提示交给 answer() 统一发一条，避免两条 toast 叠在一起
+    const typed = (($("gateInput") && $("gateInput").value) || "").trim();
+    setTimeout(() => { if (!answering) answer(1, typed || "zzz"); }, 2400);
+  }
+
   function showSpellCard() {
     answering = false;
     const c = cur();
@@ -826,9 +1097,9 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     $("spellFb").innerHTML = "";
     const sm = spellModeOf();
     const sb = $("spellBox");
-    if (sb) sb.innerHTML = letterBoxHtml(c.word_secret || c.word, "spellInput", sm, c.multiclass);
+    if (sb) sb.innerHTML = letterBoxHtml(c.word_secret || c.word, "spellInput", sm, c.multiclass, true);
     const sinp = $("spellInput");
-    if (sinp) { sinp.disabled = false; bindLetterBox("spellInput", () => checkSpell()); sinp.focus(); }
+    if (sinp) { sinp.disabled = false; bindLetterBox("spellInput", () => checkSpell(), true); sinp.focus(); }
     // 看图拼写：中文释义默认收起，卡住再展开
     const smb = $("spellMeanBtn");
     if (smb) smb.onclick = () => {
@@ -847,13 +1118,13 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   }
   function spellShowHint() { const h = $("spellHint"); if (h) { h.classList.remove("hidden"); sfx.play("tap"); } }
   function spellDiff(word, typed) {
-    const w = String(word || "").toLowerCase(), t = String(typed || "").toLowerCase();
+    const w = String(word || ""), t = String(typed || "");
     let html = "";
     for (let i = 0; i < w.length; i++) {
       const cls = t[i] === w[i] ? "ok" : "bad";
       html += '<span class="spell-ltr ' + cls + '">' + esc(w[i]) + "</span>";
     }
-    if (t.length > w.length) html += '<span class="spell-extra">+多打 ' + (t.length - w.length) + " 字母</span>";
+    if (t.length > w.length) html += '<span class="spell-extra">+多打 ' + (t.length - w.length) + " 字符</span>";
     return html;
   }
   async function checkSpell() {
@@ -935,14 +1206,35 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
 
   function showCard() {
     flipped = false; answering = false; exIdx = 0;
+    gateTries = 0; gatePassed = false; gateFailed = false;
     const c = cur();
     const fc = $("fcard");
     fc.classList.remove("flipped", "correct-flash", "wrong-flash");
     $("rateRow").classList.add("hidden-row");
     const _nx = (cards || []).slice(idx + 1, idx + 4).map((x) => x && x.word).filter(Boolean);
     warmTts([c.word].concat((c.examples || []).map((e) => e.en).filter(Boolean).slice(0, 3), _nx));
-    $("fcFront").innerHTML =
-      (c.is_new
+    const gate = !!c.spell_required;   // 复习卡拼写门禁：先拼后翻
+    /* 门禁卡布局（单主操作）：
+       释义 → 音标 + 喇叭 → [场景图] → 输入格 → 主按钮「检查拼写」→ 弱化文字链「看答案」
+       例句与词卡图一律到翻面才出现。 */
+    const _front = gate
+      ? '<div class="gate-head">'
+        + '<span class="pill blue">复习 · 先拼后翻</span>'
+        + (c.is_recall ? '<span class="pill gold" style="margin-left:6px">回访 · 老词抽查</span>' : "")
+        + '<div class="gate-mean">' + esc(c.meaning || "") + "</div>"
+        + '<div class="gate-phon">'
+        + '<span class="gate-ipa">/' + esc(mainPhonetic(c.phonetic) || "…") + "/</span>"
+        + '<button class="icon-btn gate-listen" id="gateListen" title="听发音">' + icon("volume", 16) + "</button>"
+        + "</div></div>"
+        + (c.front_image_url
+          ? '<div class="fc-img gate-img"><img src="' + esc(c.front_image_url) + '" alt="" loading="lazy"'
+            + ' referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\'"></div>'
+          : "")
+        + '<div id="gateBox"></div>'
+        + '<div id="gateFb" class="tac"></div>'
+        + '<button class="btn btn-primary btn-block gate-check-btn" id="gateCheck">' + icon("check", 16) + " 检查拼写</button>"
+        + '<button class="gate-skip" id="gateShow">想不起来？看答案</button>'
+      : (c.is_new
         ? '<span class="pill green" style="margin-bottom:12px">新词 · 先学再看</span>'
           + '<div class="fc-word ' + mcWordClass(c.multiclass) + '">' + esc(c.word) + "</div>"
           + '<div class="fc-phonetic">/' + esc(mainPhonetic(c.phonetic)) + '/</div>'
@@ -959,11 +1251,23 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
             ? '<div class="fc-img"><img src="' + esc(c.image_url) + '" alt="" loading="lazy"'
               + ' referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\'"></div>'
             : "")
-          + '<div class="fc-ex" id="fcEx" style="display:none"></div>')
-      + '<div class="btn-row" style="justify-content:center;margin-top:20px">'
-      + '<button class="btn btn-ghost listen-btn" onclick="event.stopPropagation()">' + icon("volume", 15) + (c.is_new ? "听发音" : "听发音猜词") + "</button>"
-      + "</div>"
-      + '<div class="fc-hint">' + icon("eye", 14) + (c.is_new ? "点击卡片查看释义" : "翻面核对，别偷看") + "</div>";
+          + '<div class="fc-ex" id="fcEx" style="display:none"></div>');
+    $("fcFront").innerHTML = _front
+      + (gate ? "" :
+        '<div class="btn-row" style="justify-content:center;margin-top:20px">'
+        + '<button class="btn btn-ghost listen-btn" onclick="event.stopPropagation()">' + icon("volume", 15) + (c.is_new ? "听发音" : "听发音猜词") + "</button>"
+        + "</div>"
+        + '<div class="fc-hint">' + icon("eye", 14) + (c.is_new ? "点击卡片查看释义" : "翻面核对，别偷看") + "</div>");
+    if (gate) {
+      const gb = $("gateBox");
+      if (gb) gb.innerHTML = letterBoxHtml(c.word_secret || "", "gateInput", "hint", c.multiclass, true)
+        + '<div class="gate-hint">Enter 检查 · 半盲已给第 1/4/7 个字母</div>';
+      const gi = $("gateInput");
+      if (gi) { bindLetterBox("gateInput", () => checkGate(), true); gi.focus(); }
+      $("gateCheck").onclick = (e) => { e.stopPropagation(); checkGate(); };
+      $("gateShow").onclick = (e) => { e.stopPropagation(); gateReveal(); };
+      $("gateListen").onclick = (e) => { e.stopPropagation(); listen(); };
+    }
     const _lb = $("fcFront").querySelector(".listen-btn");
     if (_lb) _lb.onclick = (e) => { e.stopPropagation(); listen(); };
     renderFrontEx();
@@ -998,7 +1302,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
           + "</div>" });
     if (c.phonemes && c.phonemes.length) extras.push({ t: "音素拆解", h: '<div class="ph-chips" style="margin-top:12px">' + c.phonemes.map((x) => '<span class="ph-chip">/' + esc(x.ipa) + "/</span>").join("") + "</div>" });
     $("fcBack").innerHTML =
-      '<div class="fc-word fc-back-word ' + mcWordClass(c.multiclass) + '">' + esc(c.word) + "</div>"
+      '<div class="fc-word fc-back-word ' + mcWordClass(c.multiclass) + '">' + esc(c.word || c.word_secret || "") + "</div>"
       + '<div class="fc-meaning">' + esc(c.meaning || "（暂无释义）") + countBadge(c.countability) + pluralBadge(c.plural) + multiclassBadge(c.multiclass) + "</div>"
       + (c.image_url
         ? '<div class="fc-img"><img src="' + esc(c.image_thumb || c.image_url) + '" alt="' + esc(c.word)
@@ -1007,8 +1311,9 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + (c.example ? '<div class="fc-block"><div>' + coloredWords(c.example, c.example_roles) + "</div>"
         + (c.example_cn ? '<div class="b-cn">' + esc(c.example_cn) + "</div>" : "") + "</div>" : "")
       + ((c.collocations && c.collocations.length) ? '<div class="fc-block fc-coll"><div class="b-t">' + icon("layers", 13) + "常考搭配"
-        + (c.collocations.some((x) => x.src === "真题") ? ' <span class="pill red" style="padding:0 6px;font-size:9px">真题高频</span>' : "") + "</div>"
-        + c.collocations.slice(0, 5).map((x) => '<div class="coll-row' + (x.src === "真题" ? " wz" : "") + '"><span class="coll-p">' + esc(x.p) + "</span>"
+        + (c.collocations.some((x) => x.src === "真题") ? ' <span class="pill red" style="padding:0 6px;font-size:9px">真题高频</span>' : "")
+        + (c.collocations.length > 3 ? '<span style="margin-left:auto;font-size:10px;color:var(--faint);font-weight:400">共 ' + c.collocations.length + ' 条</span>' : "") + "</div>"
+        + c.collocations.slice(0, 3).map((x) => '<div class="coll-row' + (x.src === "真题" ? " wz" : "") + '"><span class="coll-p">' + esc(x.p) + "</span>"
           + '<span class="coll-m">' + esc(x.m) + "</span></div>").join("") + "</div>" : "")
       + (c.homophone ? '<div class="fc-block fc-homophone"><div class="b-t">' + icon("zap", 13) + "谐音记 · " + esc(c.homophone.phon || "") + "</div>"
         + esc(c.homophone.text) + "</div>" : "")
@@ -1037,11 +1342,12 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   }
   /* 自动播放：单词原声 →（播完）→ 当前例句原声（调用时机已保证安全：新卡进卡即读，复习翻面核对后读） */
   function autoSpeakNewCard(c) {
-    if (!c || !c.word) return;
+    const w = c && (c.word || c.word_secret);
+    if (!w) return;
     const token = ++autoSpeakSeq;
     const exs = frontExs();
     const exText = exs && exs[0] ? exs[0].en : (c.example || "");
-    speak(c.word, {
+    speak(w, {
       onEnd: () => { if (token === autoSpeakSeq && exText) speak(exText); },
     });
   }
@@ -1117,6 +1423,13 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   }
   function flip() {
     if (answering) return;
+    const _gc = cur();
+    // 拼写门禁：复习卡拼对（或点「看答案」）之前不许翻面
+    if (_gc && _gc.spell_required && !gatePassed) {
+      toast("先拼出这个单词（或点「看答案」）", "gold");
+      sfx.play("tap");
+      return;
+    }
     // 可来回翻：再点一次翻回正面看单词，评分按钮随翻面显示/收起
     flipped = !flipped;
     // 翻到背面=已核对答案 → 自动读单词+例句（复习卡也百分百落实）
@@ -1134,7 +1447,13 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     if (_bi && !_bi.complete) _bi.onload = () => sizeCard();
     sfx.play("flip");
   }
-  function listen() { const c = cur(); if (c) speak(c.word); }
+  function listen() {
+    const c = cur();
+    if (!c) return;
+    // 拼写门禁卡：单词文本不下发，走服务端发音地址
+    if (c.audio_url) playAudio(c.audio_url, c.word_secret || c.word || "");
+    else speak(c.word || c.word_secret || "");
+  }
 
 
   function updateProgress() {
@@ -1143,14 +1462,24 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   }
 
   /* ---------- 作答 ---------- */
-  async function answer(q) {
+  async function answer(q, spelling) {
     if (!flipped || answering) return;
     answering = true;
     const c = cur();
     const rt = Math.round(performance.now() - cardShownAt);
+    const _body = { word_id: c.word_id, quality: q, response_time_ms: rt };
+    // 拼写门禁：服务端复判拼写（显式 spelling 优先——看答案/拼错时传错误串）
+    if (spelling != null) _body.spelling = spelling;
+    else if (c.spell_required && c.word_secret) _body.spelling = c.word_secret;
+    // V3 客观行为上报（仅门禁卡）：首次是否答对 / 提交次数 / 是否看答案
+    if (c.spell_required && c.word_secret) {
+      _body.first_try_correct = (gatePassed && !gateFailed && gateTries === 0) ? 1 : 0;
+      _body.attempts = gateTries + 1;
+      _body.saw_answer = gateFailed ? 1 : 0;
+      _body.hints_used = 0;
+    }
     try {
-      const r = await apiPost("/api/sessions/" + session.session_id + "/answer",
-        { word_id: c.word_id, quality: q, response_time_ms: rt });
+      const r = await apiPost("/api/sessions/" + session.session_id + "/answer", _body);
       const fc = $("fcard");
       fc.classList.add(r.correct ? "correct-flash" : "wrong-flash");
       const flame = $("streakFlame"), sn = $("streakNum");
@@ -1194,6 +1523,12 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     if (session && session.bedtime) { apiPost("/api/rhythm/bedtime/done", { word_count: (cards || []).length }).catch(() => {}); }
     if (session && session.morning) { apiPost("/api/rhythm/morning/done").catch(() => {}); }
     celebrateCtx = { f: f, dictCards: dictCards, sess: session };
+    // 专升本：50 张复习完成 → 直接进入这 50 个词的默写打字（2026-11 用户要求）
+    if (deck === "zhuanshengben" && mode === "normal" && dictCards.length) {
+      session = null;
+      dictate(dictCards);
+      return;
+    }
     renderCelebrate();
     session = null;
   }
@@ -1201,6 +1536,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     const ctx = celebrateCtx;
     if (!ctx) { renderEntry(); return; }
     const f = ctx.f, dictCards = ctx.dictCards, sess = ctx.sess;
+    const dueLeft = (sess && sess.plan && sess.plan.due_remaining) || 0;
     app.innerHTML =
       '<div class="card celebrate">'
       + '<div class="cel-badge" id="celBadge">' + icon("check", 40) + "</div>"
@@ -1221,7 +1557,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<div class="btn-row mt26" style="justify-content:center">'
       + '<button class="btn btn-blue btn-lg" id="dictateBtn">' + icon("pencil", 16) + "背诵默写（趁热打铁）</button>"
       + (weakWords.length ? '<button class="btn btn-red btn-lg" id="weakBtn">' + icon("refresh", 16) + "重练错词（" + weakWords.length + "）</button>" : "")
-      + '<button class="btn btn-primary btn-lg" id="againBtn">' + icon("refresh", 16) + "再来一组</button>"
+      + '<button class="btn btn-primary btn-lg" id="againBtn">' + icon("refresh", 16)
+      + (dueLeft > 0 ? "再加一轮（还有 " + dueLeft + " 个到期）" : "再来一组") + "</button>"
       + '<a class="btn btn-blue" href="/pronounce">' + icon("mic", 15) + "去练发音</a>"
       + '<a class="btn btn-ghost" href="/">' + icon("home", 15) + "回首页</a>"
       + "</div></div>";
@@ -1247,74 +1584,152 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     }
   }
 
-  /* ---------- 固定搭配学习(独立入口, FSRS 间隔重复, 5→8 组/天按周递增) ---------- */
+  /* ---------- 固定搭配学习（独立 FSRS：到期复习优先 + 新学补足 + 四档自评） ---------- */
+  let phrSeq = 0;
+
+  function phraseRatingBtns() {
+    return '<div class="flex gap8 mt14 phr-rate" id="phrActions" style="display:none">'
+      + '<button class="btn btn-red grow" data-r="1">' + icon("x", 15) + " 忘了</button>"
+      + '<button class="btn btn-ghost grow" data-r="2">' + icon("alert", 15) + " 很费力</button>"
+      + '<button class="btn btn-green grow" data-r="3">' + icon("check", 15) + " 正常想起</button>"
+      + '<button class="btn btn-primary grow" data-r="4">' + icon("bolt", 15) + " 轻松</button>"
+      + "</div>";
+  }
+
   function renderPhrase() {
     apiGet("/api/phrase/today").then((d) => {
-      if (!d || !(d.cards || []).length) { toast("今天没有固定搭配可学", ""); return; }
+      if (!d) { toast("固定搭配加载失败", "err"); return; }
       mode = "phrase";
       focusMode(true);
-      // 保留上次进度(当天有效): 用卡片快照+位置直接恢复, 无提示条; 跨天自动作废重新开始
+      if (!(d.cards || []).length) { renderPhraseEmpty(d); return; }
       const saved = progressLoad("phrase");
       const _t = new Date();
       const todayStr = _t.getFullYear() + "-" + String(_t.getMonth() + 1).padStart(2, "0") + "-" + String(_t.getDate()).padStart(2, "0");
       const valid = saved && saved.date === todayStr;
       const cards = (valid && saved.cards && saved.cards.length) ? saved.cards : d.cards;
       let i = (valid && saved.idx != null) ? saved.idx : 0;
+
       const render = () => {
-        if (i >= cards.length) { finishPhrase(d); return; }
+        if (i >= cards.length) { finishPhrase(d, cards.length); return; }
         const c = cards[i];
         const catBadge = c.cat ? '<span class="pill blue">' + esc(c.cat) + "</span>" : "";
-        const rev = (c.reps || 0) > 0 ? '<span class="pill gold">复习 · 第' + c.reps + "次</span>" : '<span class="pill green">新搭配</span>';
+        const isRev = c.event_type === "review";
+        const evTag = isRev
+          ? '<span class="pill gold">到期复习</span>'
+          : '<span class="pill green">新搭配</span>';
+        const stTag = c.state === "long_term" ? '<span class="pill">长期保持</span>' : "";
         const exs = (c.examples || []).map((e) => '<div class="ex-line"><span class="ex-en">' + esc(e.en) + '</span><span class="ex-cn">' + esc(e.cn) + "</span></div>").join("");
         const syns = (c.synonyms || []).length ? '<div class="phr-row"><b>同义词</b><span class="grow">' + c.synonyms.map((s) => '<span class="pill">' + esc(s) + "</span>").join("") + "</span></div>" : "";
         const usage = c.usage ? '<div class="phr-row"><b>用法</b><span class="grow">' + esc(c.usage) + "</span></div>" : "";
         const diff = c.diff ? '<div class="phr-row"><b>辨析</b><span class="grow">' + esc(c.diff) + "</span></div>" : "";
+        const enEx = (c.en_examples || []).length ? '<div class="phr-sec"><div class="phr-sec-t">' + icon("type", 13) + " 英文例句</div>"
+          + c.en_examples.map((e) => '<div class="ex-line"><span class="ex-en">' + esc(e) + "</span></div>").join("") + "</div>" : "";
+        const meta = (isRev && c.due_date) ? " · 上次到期 " + esc(c.due_date) : "";
         app.innerHTML = '<div class="page-head"><div class="flex-between"><h1>' + icon("link", 20) + " 固定搭配</h1>"
           + '<button class="btn btn-ghost" id="phrExit">' + icon("x", 14) + " 退出</button></div>"
-          + '<div class="sub">第 ' + (i + 1) + " / " + cards.length + " 组 · 每周 " + d.per_day + " 组</div></div>"
+          + '<div class="sub">第 ' + (i + 1) + " / " + cards.length + " 组 · 复习 " + (d.due_in_plan || 0)
+          + " · 新学 " + (d.new_in_plan || 0)
+          + (d.remaining_due ? " · 另有 " + d.remaining_due + " 条到期未排入" : "") + meta + "</div></div>"
           + '<div class="card card-pad phrase-card mt14" id="phrCard">'
-          + '<div class="flex-between" style="gap:6px;flex-wrap:wrap">' + rev + catBadge + "</div>"
+          + '<div class="flex-between" style="gap:6px;flex-wrap:wrap">' + evTag + stTag + catBadge + "</div>"
           + '<div id="phrFront"><div class="phr-word">' + esc(c.phrase) + '</div>'
           + '<div class="dim mt8">' + icon("eye", 14) + " 回想意思，点击翻面</div></div>"
-          + '<div id="phrBack" style="display:none"><div class="phr-meaning">' + esc(c.meaning) + "</div>"
+          + '<div id="phrBack" style="display:none"><div class="phr-meaning">' + esc(c.meaning || "暂无释义") + "</div>"
           + (exs ? '<div class="phr-sec"><div class="phr-sec-t">' + icon("type", 13) + " 双语例句</div>" + exs + "</div>" : "")
-          + usage + diff + syns
+          + enEx + usage + diff + syns
           + "</div></div>"
-          + '<div class="flex gap8 mt14" id="phrActions" style="display:none">'
-          + '<button class="btn btn-red grow" id="phrWrong">' + icon("x", 15) + " 忘了</button>"
-          + '<button class="btn btn-green grow" id="phrRight">' + icon("check", 15) + " 记得</button>"
-          + "</div>";
-        $("phrCard").onclick = () => { $("phrFront").style.display = "none"; $("phrBack").style.display = ""; $("phrActions").style.display = "flex"; };
+          + phraseRatingBtns();
+        $("phrCard").onclick = () => {
+          $("phrFront").style.display = "none";
+          $("phrBack").style.display = "";
+          $("phrActions").style.display = "flex";
+        };
         $("phrExit").onclick = () => renderEntry();
-        $("phrRight").onclick = () => answerPhrase(c, true);
-        $("phrWrong").onclick = () => answerPhrase(c, false);
+        document.querySelectorAll("#phrActions .btn").forEach((b) => {
+          b.onclick = () => answerPhrase(c, parseInt(b.dataset.r, 10));
+        });
       };
-      const answerPhrase = (c, correct) => {
-        apiPost("/api/phrase/review", { phrase: c.phrase, correct }).then(() => {
-          toast(correct ? "记得" : "已标忘记，明天再练", correct ? "ok" : "");
+
+      const answerPhrase = (c, rating) => {
+        const btns = Array.from(document.querySelectorAll("#phrActions .btn"));
+        if (btns.some((b) => b.disabled)) return;      // 防连点
+        btns.forEach((b) => { b.disabled = true; });
+        const rid = "phr-" + Date.now() + "-" + (++phrSeq);
+        apiPost("/api/phrase/review", {
+          phrase: c.phrase, rating: rating, request_id: rid, formal: c.is_formal !== false,
+        }).then((r) => {
+          if (r && r.error) { toast(r.error, "err"); btns.forEach((b) => { b.disabled = false; }); return; }
+          const label = { 1: "忘了", 2: "很费力", 3: "正常想起", 4: "轻松" }[rating] || "";
+          const when = (r && r.due_date) ? " · 下次 " + r.due_date : "";
+          toast(label + when, rating >= 3 ? "ok" : "");
           i += 1;
           progressSave("phrase", { cards: cards, idx: i, date: todayStr });
           render();
-        }).catch((e) => toast(e.message, "err"));
+        }).catch((e) => { toast(e.message, "err"); btns.forEach((b) => { b.disabled = false; }); });
       };
-      const finishPhrase = (d) => {
+
+      const finishPhrase = (d, total) => {
         apiPost("/api/phrase/done").then(() => {
           progressClear("phrase");
-          app.innerHTML = '<div class="page-head"><h1>' + icon("link", 20) + " 固定搭配</h1></div>"
-            + '<div class="card card-pad mt14"><div class="ta-c">'
-            + '<div class="q-ic tone-gold" style="margin:0 auto">' + icon("check", 24) + "</div>"
-            + '<div class="q-t mt8">本批固定搭配完成</div>'
-            + '<div class="q-s dim">每周 ' + d.per_day + " 组 · 连续学习每周 +1 组（封顶 8 组），可继续学更多</div>"
-            + '<div class="flex gap8 mt14" style="justify-content:center">'
-            + '<button class="btn btn-primary" id="phrMore">' + icon("link", 15) + " 再学一批</button>"
-            + '<button class="btn btn-ghost" id="phrBack">' + icon("arrowR", 15) + " 返回背单词</button>"
-            + "</div></div></div>";
-          $("phrBack").onclick = () => renderEntry();
-          $("phrMore").onclick = () => renderPhrase();
-        }).catch((e) => toast(e.message, "err"));
+        }).catch(() => {});
+        const rev = (d.due_in_plan || 0), nw = (d.new_in_plan || 0);
+        app.innerHTML = '<div class="page-head"><h1>' + icon("link", 20) + " 固定搭配</h1></div>"
+          + '<div class="card card-pad mt14"><div class="ta-c">'
+          + '<div class="q-ic tone-gold" style="margin:0 auto">' + icon("check", 24) + "</div>"
+          + '<div class="q-t mt8">本批固定搭配完成</div>'
+          + '<div class="q-s dim">共 ' + total + " 组 · 到期复习 " + rev + " · 新学 " + nw
+          + (d.remaining_due ? " · 还有 " + d.remaining_due + " 条到期，明天继续" : "")
+          + '</div><div class="flex gap8 mt14" style="justify-content:center;flex-wrap:wrap">'
+          + '<button class="btn btn-primary" id="phrAll">' + icon("layers", 15) + " 全部短语回顾</button>"
+          + '<button class="btn btn-ghost" id="phrMore">' + icon("link", 15) + " 再学一批</button>"
+          + '<button class="btn btn-ghost" id="phrBack">' + icon("arrowR", 15) + " 返回背单词</button>"
+          + "</div></div></div>";
+        $("phrBack").onclick = () => renderEntry();
+        $("phrMore").onclick = () => renderPhrase();
+        $("phrAll").onclick = () => renderPhraseAll();
       };
       render();
     }).catch((e) => toast(e.message, "err"));
+  }
+
+  function renderPhraseEmpty(d) {
+    app.innerHTML = '<div class="page-head"><h1>' + icon("link", 20) + " 固定搭配</h1></div>"
+      + '<div class="card card-pad mt14"><div class="ta-c">'
+      + '<div class="q-ic tone-blue" style="margin:0 auto">' + icon("clock", 24) + "</div>"
+      + '<div class="q-t mt8">今天暂无到期复习</div>'
+      + '<div class="q-s dim">已学 ' + (d.done_days || 0) + " 天 · 剩余新搭配 " + (d.new_remaining || 0) + " 条</div>"
+      + '<div class="flex gap8 mt14" style="justify-content:center;flex-wrap:wrap">'
+      + '<button class="btn btn-primary" id="phrAll2">' + icon("layers", 15) + " 全部短语回顾</button>"
+      + '<button class="btn btn-ghost" id="phrMore2">' + icon("link", 15) + " 继续学新搭配</button>"
+      + '<button class="btn btn-ghost" id="phrBack2">' + icon("arrowR", 15) + " 返回背单词</button>"
+      + "</div></div></div>";
+    $("phrBack2").onclick = () => renderEntry();
+    $("phrMore2").onclick = () => renderPhrase();
+    $("phrAll2").onclick = () => renderPhraseAll();
+  }
+
+  /* 全部短语回顾：额外练习，不改未到期 FSRS */
+  function renderPhraseAll() {
+    mode = "phrase";
+    focusMode(true);
+    app.innerHTML = '<div class="page-head"><h1>' + icon("layers", 20) + ' 全部短语回顾</h1></div><div class="sk" style="height:200px"></div>';
+    apiGet("/api/phrase/all").then((d) => {
+      const items = (d && d.cards) || [];
+      if (!items.length) { toast("暂无短语", ""); renderPhrase(); return; }
+      const groups = {};
+      items.forEach((c) => { (groups[c.cat || "未分类"] = groups[c.cat || "未分类"] || []).push(c); });
+      app.innerHTML = '<div class="page-head"><div class="flex-between"><h1>' + icon("layers", 20) + " 全部短语回顾</h1>"
+        + '<button class="btn btn-ghost" id="phrAllExit">' + icon("x", 14) + " 退出</button></div>"
+        + '<div class="sub">共 ' + items.length + " 条 · 额外练习，不会改变到期时间</div></div>"
+        + Object.keys(groups).map((k) =>
+          '<div class="card card-pad mt10"><div class="phr-sec-t">' + esc(k) + " · " + groups[k].length + " 条</div>"
+          + groups[k].map((c) =>
+            '<div class="phr-row" style="align-items:flex-start"><b style="min-width:180px">' + esc(c.phrase) + "</b>"
+            + '<span class="grow">' + esc(c.meaning || "—")
+            + (c.due_date ? ' <span class="dim fs12">· 下次 ' + esc(c.due_date) + "</span>" : "") + "</span></div>").join("")
+          + "</div>").join("");
+      $("phrAllExit").onclick = () => renderPhrase();
+    }).catch((e) => { toast(e.message, "err"); renderPhrase(); });
   }
 
   /* ---------- 一意多词训练(一天一次, 一个中文意思多个英文词) ---------- */
@@ -1388,7 +1803,9 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
        3) 每组内部由易到难：短词先、长词后（默写越短越容易成功）
        4) 默错的词自动回炉：排到末尾隔几秒补考一次，当场纠错加固
     */
-    const src = words.filter((c) => c.word);
+    const src = words
+      .filter((c) => c.word || c.word_secret)
+      .map((c) => (c.word ? c : Object.assign({}, c, { word: c.word_secret })));
     // 主键：新词严格在前（趁热打铁），复习词在后（间隔巩固）；
     // 组内次键：词长短→长（默写由易到难，先成功热身再攻难点）
     const list = src.slice().sort((a, b) => {
@@ -1422,9 +1839,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         + '<div class="btn-row mt16" style="justify-content:center">'
         + '<button class="btn btn-ghost" id="dListen">' + icon("volume", 15) + "听发音</button>"
         + '<button class="btn btn-ghost" id="dEx">' + icon("volume", 15) + "听例句</button>"
-        + '<button class="btn btn-ghost" id="dBlind">' + icon("eye", 15) + " 去提示</button>"
         + "</div>"
-        + '<div class="dim fs12 tac mt4" style="opacity:.75">半盲默写：已显示第 1、4、7… 个字母，补上空位即可</div>'
+        + '<div class="dim fs12 tac mt4" style="opacity:.75">全盲默写：不给任何提示字母，大小写、连字符都要一致</div>'
         + '<div id="dBox"></div>'
         + '<button class="btn btn-primary btn-block mt12" id="dCheck">' + icon("check", 15) + "检查</button>"
         + '<div id="dFb"></div>'
@@ -1432,24 +1848,10 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       $("quitBtn").onclick = () => renderEntry();
       $("dListen").onclick = () => { playAudio("/api/speech/audio?word=" + encodeURIComponent(c.word), c.word); };
       $("dEx").onclick = () => { if (c.example) speak(c.example); };
-      $("dBlind").onclick = () => {
-        sfx.play("tap");
-        blindN = (blindN || 0) + 1;
-        // 去提示: 已显示的提示字母逐个隐去(从尾部开始), 逐步逼近全盲
-        const slots = document.querySelectorAll("#dBox .lb.pre");
-        if (!slots.length) return;
-        const s = slots[slots.length - 1];
-        s.classList.remove("pre"); s.textContent = "";
-        const v = $("dInput").value;
-        $("dInput").maxLength = String(parseInt($("dInput").maxLength, 10) + 1);
-        bindLetterBox("dInput", check);
-        $("dInput").value = v; bindLetterBox("dInput", check);
-        $("dInput").focus();
-      };
       $("dCheck").onclick = check;
-      // 半盲字母盒: 显示 1/4/7… 提示字母, 只填空位(复用拼写训练交互)
+      // 全盲默写（2026-11 用户拍板）：不给任何提示字母，整词从零打出
       const box = $("dBox");
-      box.innerHTML = letterBoxHtml(c.word, "dInput", spellModeOf() === "blind" ? "blind" : "hint", c.multiclass);
+      box.innerHTML = letterBoxHtml(c.word, "dInput", "blind", c.multiclass);
       bindLetterBox("dInput", check);
       const di = $("dInput");
       di.focus();
@@ -1464,7 +1866,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       if (raw.length < slots.length) { toast("还有空位没补完", "gold"); return; }
       answering = true;
       const typed = spellEffective(c, raw);   // 半盲: 空位字母填回提示格重建全词
-      const ok = typed.replace(/[^a-z]/g, "") === c.word.toLowerCase().replace(/[^a-z]/g, "");
+      // 严格判定（2026-11 用户拍板）：大小写、连字符、空格都必须一致，只去首尾空白
+      const ok = String(typed).trim() === String(c.word).trim();
       if (ok) { correct++; streak++; best = Math.max(best, streak); sfx.play("correct"); }
       else {
         streak = 0; sfx.play("wrong");
@@ -1558,6 +1961,19 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     xray: { name: "音标透视", ic: "eye", desc: "显示音素拆解，拼写更有谱" },
     revive: { name: "复活", ic: "refresh", desc: "血槽空了自动满血复活一次" },
   };
+  /* 美术资产映射（2026-11-28 阶段 4）
+     有图则叠加显示；加载失败自动移除，露出既有内联 SVG（fallback）。
+     新增栅格资产时只需填 src，无需改渲染逻辑。 */
+  const BT_ART = {
+    hero: "/static/assets/battle-art/hero-knight.svg",
+    slime: "/static/assets/battle-art/slime-v2.svg",
+    arena: "/static/assets/battle-art/arena-ember.svg",
+  };
+  function btArtImg(src, cls, extra) {
+    if (!src) return "";
+    return '<img class="' + cls + '" src="' + src + '" alt="" aria-hidden="true" loading="eager"'
+      + (extra || "") + ' onerror="this.remove()">';
+  }
   const CAMP_LEVELS = [
     { words: 5, boss: false, name: "史莱姆草原" },
     { words: 5, boss: false, name: "蝙蝠洞窟" },
@@ -1580,9 +1996,15 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   function saveCampaign(p) { store.set("vfb_camp_" + deck, JSON.stringify(p)); }
   function campStarRow(got) {
     let h = "";
-    for (let k = 0; k < 3; k++) h += '<span class="camp-star' + (k < got ? " on" : "") + '">' + icon("star", 15) + "</span>";
+    for (let k = 0; k < 3; k++) h += '<span class="' + (k < got ? "on" : "") + '">' + icon("star", 12) + "</span>";
     return h;
   }
+  const BT_CHAPTERS = [
+    { name: "第一章 · 灰烬边境", from: 1, to: 3, mood: "试炼从这里开始" },
+    { name: "第二章 · 幽影林地", from: 4, to: 6, mood: "精英开始出没" },
+    { name: "第三章 · 荒骨山脉", from: 7, to: 9, mood: "长词与陷阱" },
+    { name: "第四章 · 龙息深处", from: 10, to: 12, mood: "终焉之战" },
+  ];
   function renderCampaignMap(diff) {
     focusMode(false);
     battleReset();
@@ -1592,42 +2014,52 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     const prog = loadCampaign();
     let totalScore = 0, totalStars = 0;
     for (let n = 1; n <= CAMP_LEVELS.length; n++) { totalScore += prog.best[n] || 0; totalStars += prog.stars[n] || 0; }
-    let nodes = "";
-    for (let n = 1; n <= CAMP_LEVELS.length; n++) {
-      const lv = CAMP_LEVELS[n - 1];
-      const done = n < prog.unlocked;
-      const cur = n === prog.unlocked;
-      const locked = n > prog.unlocked;
-      const cls = (done ? " done" : "") + (cur ? " cur" : "") + (locked ? " locked" : "") + (lv.boss ? " boss" : "");
-      const dot = locked ? icon("lock", 15) : lv.boss ? icon("trophy", 15) : done ? icon("star", 15) : icon("flag", 15);
-      nodes +=
-        '<div class="camp-node' + cls + '" data-n="' + n + '" role="button" tabindex="0">'
-        + '<div class="camp-dot">' + dot + "</div>"
-        + '<div class="camp-card">'
-        + '<div class="camp-name">' + (lv.boss ? icon("trophy", 13) + " " : "") + esc(lv.name)
-        + '<span class="pill mini">' + lv.words + "词</span>"
-        + (lv.boss ? '<span class="pill gold mini">BOSS</span>' : "")
-        + (done ? '<span class="pill green mini">已通关</span>' : cur ? '<span class="pill gold mini">当前</span>' : "")
-        + "</div>"
-        + '<div class="camp-stars">' + campStarRow(prog.stars[n] || 0) + "</div>"
-        + '<div class="camp-sub">' + (prog.best[n] ? "最高分 <b class='num'>" + prog.best[n] + "</b>" : (locked ? "通关上一关解锁" : "点击开始战斗")) + "</div>"
-        + "</div>"
-        + "</div>";
-    }
+    let chaptersHtml = "";
+    BT_CHAPTERS.forEach(function (ch) {
+      let nodes = "";
+      for (let n = ch.from; n <= ch.to; n++) {
+        const lv = CAMP_LEVELS[n - 1];
+        const done = n < prog.unlocked;
+        const cur = n === prog.unlocked;
+        const locked = n > prog.unlocked;
+        const cls = (done ? " is-done" : "") + (cur ? " is-cur" : "") + (locked ? " is-locked" : "") + (lv.boss ? " is-boss" : "");
+        const dot = locked ? icon("lock", 16) : lv.boss ? icon("trophy", 16) : done ? icon("check", 16) : icon("flag", 16);
+        nodes +=
+          '<div class="bt-node' + cls + '" data-n="' + n + '" role="button" tabindex="' + (locked ? "-1" : "0") + '"'
+          + ' aria-label="第 ' + n + ' 关 ' + esc(lv.name) + (locked ? "（未解锁）" : "") + '">'
+          + '<div class="bt-node-dot">' + (locked ? dot : dot) + "</div>"
+          + '<div class="bt-node-body">'
+          + '<div class="bt-node-name">' + esc(lv.name)
+          + (lv.boss ? '<span class="bt-boss-tag">BOSS</span>' : "")
+          + "</div>"
+          + '<div class="bt-node-sub">'
+          + '<span class="bt-words-tag">' + lv.words + " 词</span>"
+          + '<span class="bt-node-stars" aria-label="星级 ' + (prog.stars[n] || 0) + '">' + campStarRow(prog.stars[n] || 0) + "</span>"
+          + '<span>' + (prog.best[n] ? "最高 " + prog.best[n] + " 分" : (locked ? "通关第 " + (n - 1) + " 关解锁" : "点击开始战斗")) + "</span>"
+          + "</div></div></div>";
+      }
+      chaptersHtml +=
+        '<section class="bt-chapter">'
+        + '<div class="bt-chapter-head"><span class="bt-chapter-name">' + esc(ch.name) + "</span>"
+        + '<span class="bt-chapter-range">第 ' + ch.from + "–" + ch.to + " 关</span>"
+        + '<span class="bt-chapter-range" style="margin-left:auto">' + esc(ch.mood) + "</span></div>"
+        + '<div class="bt-nodes">' + nodes + "</div></section>";
+    });
     app.innerHTML =
-      '<div class="page-head"><h1>闯关地图</h1>'
-      + '<div class="sub">每关一个节点 · 通关解锁下一关 · 星级评价 · 逐关冲最高分</div></div>'
-      + '<div class="camp-stats card card-pad">'
-      + '<div class="camp-stat">' + icon("trophy", 16) + "总得分<b class='num'>" + totalScore + "</b></div>"
-      + '<div class="camp-stat">' + icon("star", 16) + "已集星<b class='num'>" + totalStars + " / " + (CAMP_LEVELS.length * 3) + "</b></div>"
-      + '<div class="camp-stat">' + icon("flag", 16) + "进度<b class='num'>" + Math.min(prog.unlocked, CAMP_LEVELS.length) + " / " + CAMP_LEVELS.length + "</b></div>"
+      '<div class="bt-page">'
+      + '<div class="page-head"><div class="bt-eyebrow">Campaign</div><h1>闯关地图</h1>'
+      + '<div class="sub">四章十二关，逐关变难。通关解锁下一关，按击杀率与剩余生命评星。</div></div>'
+      + '<div class="bt-map-stats">'
+      + '<div class="bt-map-stat"><span class="k">' + icon("trophy", 13) + "总得分</span><span class=\"v\">" + totalScore + "</span></div>"
+      + '<div class="bt-map-stat"><span class="k">' + icon("star", 13) + "已集星</span><span class=\"v\">" + totalStars + " <span style=\"font-size:13px;color:var(--faint)\">/ " + (CAMP_LEVELS.length * 3) + "</span></span></div>"
+      + '<div class="bt-map-stat"><span class="k">' + icon("flag", 13) + "进度</span><span class=\"v\">" + Math.min(prog.unlocked, CAMP_LEVELS.length) + ' <span style="font-size:13px;color:var(--faint)">/ ' + CAMP_LEVELS.length + "</span></span></div>"
       + "</div>"
-      + '<div class="camp-map">' + nodes + "</div>"
+      + chaptersHtml
       + '<div class="btn-row mt20" style="justify-content:center">'
       + '<button class="btn btn-ghost" id="bMode">' + icon("repeat", 15) + "换模式</button>"
       + '<button class="btn btn-ghost" id="bHome">' + icon("home", 15) + "回首页</button>"
-      + "</div>";
-    document.querySelectorAll(".camp-node").forEach(function (el) {
+      + "</div></div>";
+    document.querySelectorAll(".bt-node").forEach(function (el) {
       el.onclick = () => {
         const n = parseInt(el.dataset.n, 10);
         const p = loadCampaign();
@@ -1635,6 +2067,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         sfx.play("tap");
         startCampLevel(n);
       };
+      el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); } };
     });
     $("bMode").onclick = () => battleSetup();
     $("bHome").onclick = () => location.href = "/";
@@ -1667,24 +2100,27 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     saveCampaign(prog);
     sfx.play(stars > 0 ? "victory" : "defeat");
     const starsHtml = [0, 1, 2].map(function (k) {
-      return '<span class="camp-star big' + (k < stars ? " on" : "") + '" style="animation-delay:' + (k * 0.18) + 's">' + icon("star", 44) + "</span>";
+      return '<span class="' + (k < stars ? "on" : "") + '" style="color:' + (k < stars ? "var(--bt-gold)" : "color-mix(in srgb, var(--faint) 45%, transparent)") + ';animation:btFbIn 320ms ' + (k * 0.18) + 's both">' + icon("star", 40) + "</span>";
     }).join("");
     app.innerHTML =
-      '<div class="card celebrate">'
-      + '<div class="camp-stars big-row" id="campStars">' + starsHtml + "</div>"
-      + '<h2 style="font-size:22px">' + (stars > 0 ? "第 " + n + " 关通关！" : "差一点…再试一次") + "</h2>"
-      + '<div class="dim fs13 mt8">' + esc(lv.name) + (lv.boss ? " · BOSS" : "") + " · 击杀率 " + acc + "%</div>"
-      + '<div class="camp-result-score">' + icon("trophy", 18) + "本关得分 <b class='num' id='campScore'>0</b></div>"
-      + (isNewBest ? '<div class="rank-newbest mt8">' + icon("trophy", 14) + " 新纪录！</div>" : (prog.best[n] ? '<div class="dim fs12 mt8">本关最高分 <b class="num">' + prog.best[n] + "</b></div>" : ""))
-      + '<div class="mt18">' + ringSVG(acc, 120, "击杀率") + "</div>"
-      + '<div class="grid grid-3 mt18">'
-      + miniStat(s.score, "得分") + miniStat(s.best, "最高连击") + miniStat(stars, "星级")
+      '<div class="bt-page"><div class="bt-result">'
+      + '<div class="bt-result-hero' + (stars > 0 ? "" : " is-fail") + '">'
+      + '<div class="bt-rank bt-rank--' + (stars >= 3 ? "s" : stars === 2 ? "a" : "b") + '" id="campStars" style="width:76px;height:76px;font-size:24px">' + (stars > 0 ? stars + "★" : "—") + "</div>"
+      + '<div><div class="bt-eyebrow">' + esc(lv.name) + (lv.boss ? " · BOSS" : "") + "</div>"
+      + '<div class="bt-result-title">' + (stars > 0 ? "第 " + n + " 关通关" : "差一点，再来一次") + "</div>"
+      + '<div class="bt-result-sub">击杀率 ' + acc + "% · 剩余生命 " + s.hp + " / " + s.maxHp
+      + (isNewBest ? '<span class="bt-newbest">' + icon("trophy", 12) + "新纪录</span>" : (prog.best[n] ? " · 本关最高 " + prog.best[n] : "")) + "</div></div></div>"
+      + '<div class="bt-stats">'
+      + '<div class="bt-stat"><div class="v" id="campScore">0</div><div class="k">本关得分</div></div>'
+      + '<div class="bt-stat"><div class="v">' + s.best + '</div><div class="k">最高连击</div></div>'
+      + '<div class="bt-stat"><div class="v">' + stars + ' / 3</div><div class="k">星级</div></div>'
       + "</div>"
-      + '<div class="btn-row mt26" style="justify-content:center">'
+      + '<div style="display:flex;justify-content:center;margin-top:14px">' + ringSVG(acc, 120, "击杀率") + "</div>"
+      + '<div class="bt-result-actions">'
       + (stars > 0 && n < CAMP_LEVELS.length ? '<button class="btn btn-primary btn-lg" id="cNext">' + icon("chevR", 16) + "下一关</button>" : "")
-      + '<button class="btn btn-blue" id="cAgain">' + icon("refresh", 16) + (stars > 0 ? "重打本关" : "再试一次") + "</button>"
-      + '<button class="btn btn-ghost" id="cMap">' + icon("grid", 15) + "回地图</button>"
-      + "</div></div>";
+      + '<button class="btn btn-blue btn-lg" id="cAgain">' + icon("refresh", 16) + (stars > 0 ? "重打本关" : "再试一次") + "</button>"
+      + '<button class="btn btn-ghost btn-lg" id="cMap">' + icon("grid", 15) + "回地图</button>"
+      + "</div></div></div>";
     setTimeout(function () { const el = $("campStars"); if (el) burstOn(el); }, 300);
     const scoreEl = $("campScore");
     if (scoreEl) countUp(scoreEl, s.score, 900);
@@ -1702,32 +2138,42 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     battleReset();
     mode = "battle";
     battleListenRef = null;
-    const pick = (mode, diff) => {
-      if (mode === "campaign") { renderCampaignMap(diff); return; }
-      battleCfg = { mode: mode, diff: diff };
+    let diff = "std";
+    const pick = (m, d) => {
+      if (m === "campaign") { renderCampaignMap(d); return; }
+      battleCfg = { mode: m, diff: d };
       startBattleRun();
     };
     app.innerHTML =
-      '<div class="page-head"><h1>热血打字</h1>'
-      + '<div class="sub">闯关地图拿星 · 无尽波浪冲分 · 过关选增益 · 决战 BOSS（借鉴「热血单词」轻肉鸽）</div></div>'
-      + '<div class="grid grid-2 mt14">'
-      + '<div class="card card-pad quick-card" id="bCamp" role="button" tabindex="0">'
-      + '<span class="q-ic tone-gold">' + icon("flag", 19) + '</span>'
-      + '<span class="q-t">闯关模式 · 关卡地图</span><span class="q-s">12 关节点地图：通关解锁下一关 · 星级评价 · 逐关冲最高分</span></div>'
-      + '<div class="card card-pad quick-card" id="bEndless" role="button" tabindex="0">'
-      + '<span class="q-ic tone-red">' + icon("infinity", 19) + '</span>'
-      + '<span class="q-t">无尽模式 · 想打多久打多久</span><span class="q-s">一波接一波 · 词数递增 · 每波选增益 · 冲最高分</span></div>'
+      '<div class="bt-page">'
+      + '<div class="page-head"><div class="bt-eyebrow">Trial of Words</div><h1>热血打字</h1>'
+      + '<div class="sub">拼对一个词，斩杀一只怪。闯关拿星、无尽冲分，过关选增益，最后一战是巨龙。</div></div>'
+      + '<div class="bt-modes">'
+      + '<div class="bt-mode bt-mode--campaign" id="bCamp" role="button" tabindex="0" aria-label="闯关模式：关卡地图">'
+      + '<div class="bt-mode-art">' + icon("flag", 46) + '</div>'
+      + '<div><div class="bt-mode-title">闯关 · 关卡地图</div>'
+      + '<div class="bt-mode-sub">12 个关卡节点，逐关变难。通关解锁下一关，按击杀率与剩余血量评 1–3 星。</div></div>'
+      + '<div class="bt-mode-meta"><span class="bt-words-tag">12 关</span><span class="bt-words-tag">5–9 词/关</span><span class="bt-words-tag">3 场 BOSS</span></div>'
+      + '<div class="bt-mode-cta"><span>进入地图</span><span class="bt-arrow">' + icon("chevR", 16) + '</span></div>'
       + "</div>"
-      + '<div class="card card-pad mt14"><div class="card-title">' + icon("target", 17) + "难度</div>"
-      + '<div class="chips">'
-      + '<button class="chip" id="bDiffStd">标准 · 3❤</button>'
-      + '<button class="chip" id="bDiffEasy">简单 · 5❤ + 音标透视</button>'
+      + '<div class="bt-mode bt-mode--endless" id="bEndless" role="button" tabindex="0" aria-label="无尽模式：波浪挑战">'
+      + '<div class="bt-mode-art">' + icon("infinity", 46) + '</div>'
+      + '<div><div class="bt-mode-title">无尽 · 波浪挑战</div>'
+      + '<div class="bt-mode-sub">一波接一波，每波词数递增（5→12），每 3 波一只 BOSS，清空词库才算真正通关。</div></div>'
+      + '<div class="bt-mode-meta"><span class="bt-words-tag">无上限</span><span class="bt-words-tag">每波选增益</span><span class="bt-words-tag">冲最高分</span></div>'
+      + '<div class="bt-mode-cta"><span>开始第一波</span><span class="bt-arrow">' + icon("chevR", 16) + '</span></div>'
+      + "</div>"
+      + "</div>"
+      + '<div class="card card-pad mt16"><div class="card-title">' + icon("target", 16) + " 试炼难度</div>"
+      + '<div class="bt-diff">'
+      + '<button class="bt-diff-opt" id="bDiffStd" aria-pressed="true"><b>标准 · 3 ❤</b><span>拼错即被反击掉血，没有多余容错。</span></button>'
+      + '<button class="bt-diff-opt" id="bDiffEasy" aria-pressed="false"><b>简单 · 5 ❤ + 音标透视</b><span>多两颗心，常驻音素拆解，适合第一次上手。</span></button>'
       + "</div></div>"
-      + '<div class="dim fs13 mt10">' + icon("bulb", 14) + " 拼错会被反击掉血，连对 3 个自动获得护盾；词库学完会自动结算，不会卡死。</div>";
-    let diff = "std";
+      + '<div class="dim fs13 mt12">' + icon("bulb", 14) + " 拼错会被反击掉血，连对 3 个自动获得护盾；词库学完会自动结算，不会卡死。</div>"
+      + "</div>";
     const paintDiff = () => {
-      $("bDiffStd").classList.toggle("active", diff === "std");
-      $("bDiffEasy").classList.toggle("active", diff === "easy");
+      $("bDiffStd").setAttribute("aria-pressed", diff === "std" ? "true" : "false");
+      $("bDiffEasy").setAttribute("aria-pressed", diff === "easy" ? "true" : "false");
     };
     $("bDiffStd").onclick = () => { diff = "std"; paintDiff(); sfx.play("tap"); };
     $("bDiffEasy").onclick = () => { diff = "easy"; paintDiff(); sfx.play("tap"); };
@@ -1801,44 +2247,55 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         ? (isBoss ? "BOSS 波 · 决战巨龙" : "第 " + (s.level + 1) + " 波 · 怪物浪潮")
         : (s.level === 0 ? "第 1 关 · 小怪来袭" : s.level === 1 ? "第 2 关 · 精英出没" : "BOSS 关 · 决战巨龙");
     let heartsHtml = "";
-    for (let k = 0; k < s.maxHp; k++) heartsHtml += '<span class="b-heart' + (k < s.hp ? "" : " lost") + '">' + icon("heart", 15) + "</span>";
+    for (let k = 0; k < s.maxHp; k++) heartsHtml += '<span class="bt-heart' + (k < s.hp ? "" : " lost") + '">' + icon("heart", 14) + "</span>";
+    const showArenaArt = !!(BT_ART.arena && (s.campLevel ? s.campLevel <= 3 : (s.mode === "endless" && s.level === 0)));
     app.innerHTML =
-      '<div class="session-bar">'
-      + '<button class="btn btn-ghost" id="quitBtn">' + icon("chevL", 15) + "退出</button>"
-      + '<span class="b-hearts">' + heartsHtml + "</span>"
-      + '<div class="pbar grow red"><div id="pFill" style="width:' + (s.i / s.cards.length * 100) + '%"></div></div>'
-      + '<span class="fs12 dim mono">' + (s.campLevel ? "第 " + s.campLevel + " 关 · " : (s.mode === "endless" ? "第 " + (s.level + 1) + " 波 · " : "第 " + (s.level + 1) + " 关 · ")) + (s.i + 1) + " / " + s.cards.length + "</span>"
-      + '<span class="b-score mono">' + s.score + '</span>'
-      + '<span class="streak-flame' + (s.combo >= 2 ? " lit" : "") + '">' + icon("flame", 17) + '<span class="num">' + s.combo + "</span></span>"
+      '<div class="bt-page bt-shell">'
+      + '<div class="bt-hud">'
+      + '<button class="bt-hud-quit" id="quitBtn">' + icon("chevL", 14) + " 退出</button>"
+      + '<span class="bt-hearts" aria-label="生命 ' + s.hp + " / " + s.maxHp + '">' + heartsHtml + "</span>"
+      + '<div class="bt-hud-progress"><i id="pFill" style="width:' + (s.i / s.cards.length * 100) + '%"></i></div>'
+      + '<span class="bt-hud-seg">' + (s.campLevel ? "第 " + s.campLevel + " 关" : (s.mode === "endless" ? "第 " + (s.level + 1) + " 波" : "第 " + (s.level + 1) + " 关"))
+      + ' <b>' + (s.i + 1) + "<span style=\"font-size:11px;color:var(--faint)\"> / " + s.cards.length + "</span></b></span>"
+      + '<span class="bt-hud-seg is-score">得分 <b>' + s.score + "</b></span>"
+      + '<span class="bt-hud-seg"><span class="bt-combo' + (s.combo >= 2 ? " is-lit" : "") + (s.combo >= 4 ? " is-hot" : "") + '">' + icon("flame", 14) + " <b>" + s.combo + "</b></span></span>"
       + "</div>"
-      + '<div class="b-buffs">' + battleBuffsHtml(s) + "</div>"
-      + '<div class="b-arena card" id="bArena">'
-      + '<div class="b-level-tag' + (isBoss ? " boss" : "") + '">' + icon(isBoss ? "trophy" : "flag", 13) + " " + lvTag + "</div>"
-      + '<div class="b-stage">'
-      + '<div class="b-hero" id="bHero">' + icon("swords", 26) + "</div>"
-      + '<div class="b-vs">' + icon("zap", 15) + "</div>"
-      + '<div class="b-mon-wrap">'
-      + '<div class="b-mon ' + m.cls + (isBoss ? " boss" : "") + '" id="bMon">' + m.svg + "</div>"
-      + '<div class="b-mon-name">' + (isBoss ? icon("trophy", 13) + " " : "") + esc(m.name) + "</div>"
+      + '<div class="bt-buffs">' + battleBuffsHtml(s) + "</div>"
+      + '<div class="bt-stage' + (isBoss ? " is-boss" : "") + (showArenaArt ? " has-arena-art" : "") + '" id="bArena">'
+      + (showArenaArt ? btArtImg(BT_ART.arena, "bt-arena-bg") : "")
+      + '<span class="bt-crack" aria-hidden="true"></span>'
+      + '<div class="bt-hero">'
+      + '<div class="bt-hero-badge" id="bHero">' + icon("swords", 26)
+      + (BT_ART.hero ? btArtImg(BT_ART.hero, "bt-hero-art") : "") + "</div>"
+      + '<div class="bt-hero-name">挑战者</div>'
       + "</div>"
+      + '<div class="bt-vs' + (isBoss ? " is-boss" : "") + '">' + (isBoss ? "BOSS" : "VS") + "</div>"
+      + '<div class="bt-mon-wrap">'
+      + '<div class="bt-mon ' + m.cls + (isBoss ? " is-boss" : "") + '" id="bMon">' + m.svg
+      + (m.cls === "bm-slime" && BT_ART.slime ? btArtImg(BT_ART.slime, "bt-mon-art") : "")
       + "</div>"
-      + '<div class="b-word">'
-      + '<div class="tac"><span class="pill ' + (isBoss ? "gold" : "red") + '">' + (isBoss ? "BOSS · 拼对才能击杀" : m.tag + " · 拼对击杀") + "</span></div>"
-      + '<div class="spell-phon">/' + esc(mainPhonetic(c.phonetic) || "…") + '/</div>'
-      + '<div class="spell-mean">' + esc(c.meaning || "") + "</div>"
-      + (s.xray ? '<div class="ph-chips" style="margin-top:8px">' + (c.phonemes && c.phonemes.length ? c.phonemes.map((p) => '<span class="ph-chip">/' + esc(p.ipa) + "/</span>").join("") : '<span class="ph-chip">/…/</span>') + "</div>" : "")
+      + '<div class="bt-mon-name">' + esc(m.name)
+      + (isBoss ? "" : '<span class="bt-mon-tag' + (m.tag === "精英" ? " is-elite" : "") + '">' + m.tag + "</span>")
+      + "</div></div></div>"
+      + '<div class="bt-console">'
+      + '<div class="bt-console-head">'
+      + '<span class="bt-level-tag' + (isBoss ? " is-boss" : "") + '">' + icon(isBoss ? "trophy" : "flag", 13) + " " + lvTag + "</span>"
+      + '<span class="bt-console-aux">'
+      + '<button class="bt-aux" id="bListen">' + icon("volume", 13) + " 听发音</button>"
+      + '<button class="bt-aux" id="bHint">' + icon("bulb", 13) + " 记忆法</button>"
+      + "</span></div>"
+      + '<div class="bt-word">'
+      + '<div class="bt-phon">/' + esc(mainPhonetic(c.phonetic) || "…") + "/</div>"
+      + '<div class="bt-mean">' + esc(c.meaning || "") + "</div>"
+      + (s.xray ? '<div class="bt-xray">' + (c.phonemes && c.phonemes.length ? c.phonemes.map((p) => "<span>/" + esc(p.ipa) + "/</span>").join("") : "<span>/…/</span>") + "</div>" : "")
       + "</div>"
+      + '<div class="bt-input-row">'
+      + '<div id="bBox" class="bt-cells-host"></div>'
+      + '<button class="bt-attack" id="bAttack">' + icon("zap", 17) + "攻击</button>"
       + "</div>"
-      + '<div class="btn-row mt14" style="justify-content:center">'
-      + '<button class="btn btn-ghost" id="bListen">' + icon("volume", 15) + "听发音</button>"
-      + '<button class="btn btn-ghost" id="bHint">' + icon("eye", 15) + "记忆法</button>"
-      + "</div>"
-      + '<div class="b-input-row">'
-      + '<div id="bBox"></div>'
-      + '<button class="btn btn-primary b-attack" id="bAttack">' + icon("zap", 16) + "攻击</button>"
-      + "</div>"
-      + '<div id="bFb"></div>'
-      + '<div class="kbd-hint">在框里输入单词后回车攻击</div>';
+      + '<div id="bFb" class="bt-fb" aria-live="polite"></div>'
+      + '<div class="bt-kbd-hint">在框里输入单词后 <kbd>回车</kbd> 攻击</div>'
+      + "</div></div>";
     s.listen = () => {
       const cc = s.cards[s.i];
       if (!cc) return;
@@ -1858,13 +2315,32 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     setTimeout(s.listen, 400);
     if (isBoss) setTimeout(() => sfx.play("boss"), 500);
   }
+  function battlePaintHearts(s) {
+    const box = document.querySelector(".bt-hud .bt-hearts");
+    if (!box || !s) return;
+    let h = "";
+    for (let k = 0; k < s.maxHp; k++) h += '<span class="bt-heart' + (k < s.hp ? "" : " lost") + '">' + icon("heart", 14) + "</span>";
+    box.innerHTML = h;
+    box.setAttribute("aria-label", "生命 " + s.hp + " / " + s.maxHp);
+  }
+  function battlePaintScore(s) {
+    const sc = document.querySelector(".bt-hud-seg.is-score b");
+    if (sc) sc.textContent = String(s.score);
+    const cb = document.querySelector(".bt-combo");
+    if (cb) {
+      const num = cb.querySelector("b");
+      if (num) num.textContent = String(s.combo);
+      cb.classList.toggle("is-lit", s.combo >= 2);
+      cb.classList.toggle("is-hot", s.combo >= 4);
+    }
+  }
   function battleBuffsHtml(s) {
     let chips = "";
-    if (s.shield) chips += '<span class="b-buff shield">' + icon("shield", 13) + "护盾 · 挡一次反击</span>";
-    if (s.hot || s.combo >= 4) chips += '<span class="b-buff hot">' + icon("flame", 13) + "连击热力 ×2</span>";
-    if (s.xray) chips += '<span class="b-buff xray">' + icon("eye", 13) + "音标透视 · 拆解音素</span>";
-    if (s.iron) chips += '<span class="b-buff got">' + icon("heart", 13) + "铁壁 · 下关 +1❤</span>";
-    if (s.revive) chips += '<span class="b-buff revive">' + icon("refresh", 13) + "复活 · 1 次</span>";
+    if (s.shield) chips += '<span class="bt-buff bt-buff--shield">' + icon("shield", 12) + "护盾 · 挡一次反击</span>";
+    if (s.hot || s.combo >= 4) chips += '<span class="bt-buff bt-buff--hot">' + icon("flame", 12) + "连击热力 ×2</span>";
+    if (s.xray) chips += '<span class="bt-buff bt-buff--xray">' + icon("eye", 12) + "音标透视 · 拆解音素</span>";
+    if (s.iron) chips += '<span class="bt-buff bt-buff--iron">' + icon("heart", 12) + "铁壁 · 下关 +1❤</span>";
+    if (s.revive) chips += '<span class="bt-buff bt-buff--revive">' + icon("refresh", 12) + "复活 · 1 次</span>";
     return chips;
   }
   async function battleAttack() {
@@ -1887,34 +2363,38 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         if (s.combo === 3 && !s.shield) s.shield = true;
         sfx.play("hit"); sfx.play(s.combo >= 3 ? "kill" : "correct");
         if (hero) { hero.classList.remove("swing"); void hero.offsetWidth; hero.classList.add("swing"); }
-        if (monEl) { monEl.classList.add("hit"); setTimeout(() => { if (monEl) monEl.classList.add("dead"); }, 240); }
+        if (monEl) { monEl.classList.add("is-hit"); setTimeout(() => { if (monEl) monEl.classList.add("is-dead"); }, 240); }
         battleFloatDmg(arena, "+" + gain, "good");
         $("bFb").innerHTML =
-          '<div class="fb-panel good">'
-          + '<div class="flex" style="font-weight:700">' + icon("check", 15) + " 命中！击杀 " + esc(battleCurrentMon(s).name)
-          + " · <b>" + esc(r.word || c.word || "") + "</b> +" + gain + " 分</div>"
-          + (s.combo === 3 ? '<div class="fb-row dim">3 连击 → 获得护盾（挡一次反击）</div>' : "")
-          + (mult > 1 ? '<div class="fb-row dim">连击热力生效：得分 ×2</div>' : "")
+          '<div class="bt-fb-panel is-good">'
+          + '<div class="bt-fb-head">' + icon("check", 15) + " 命中 · 击杀 " + esc(battleCurrentMon(s).name)
+          + " +" + gain + " 分</div>"
+          + '<div class="bt-fb-row">正确写法：<b>' + esc(r.word || c.word || "") + "</b></div>"
+          + (s.combo === 3 ? '<div class="bt-fb-row">3 连击 → 获得护盾（挡一次反击）</div>' : "")
+          + (mult > 1 ? '<div class="bt-fb-row">连击热力生效：得分 ×2</div>' : "")
           + "</div>";
       } else {
         s.combo = 0;
         s.wrong.push(Object.assign({}, c, { word: r.word || "" }));
         let hurt = true;
         if (s.shield) { s.shield = false; hurt = false; sfx.play("shield"); }
-        else { s.hp--; sfx.play("hurt"); }
-        if (arena) { arena.classList.remove("shake"); void arena.offsetWidth; arena.classList.add("shake"); }
-        if (monEl) monEl.classList.add("counter");
+        else { s.hp--; sfx.play("hurt"); battlePaintHearts(s); }
+        if (arena) { arena.classList.remove("is-hit"); void arena.offsetWidth; arena.classList.add("is-hit"); }
+        if (monEl) monEl.classList.add("is-counter");
         battleFloatDmg(arena, hurt ? "-1" : "格挡", hurt ? "bad" : "shield");
         $("bFb").innerHTML =
-          '<div class="fb-panel bad">'
-          + '<div class="flex" style="font-weight:700">' + icon("x", 15)
-          + (hurt ? " 被反击 -1 ❤" : " 护盾挡下反击！") + "</div>"
-          + '<div class="fb-row">正确写法：<b>' + esc(r.word || c.word || "") + "</b> · " + esc(r.meaning || c.meaning || "") + "</div>"
+          '<div class="bt-fb-panel is-bad">'
+          + '<div class="bt-fb-head">' + icon("x", 15)
+          + (hurt ? " 被反击 · 生命 -1" : " 护盾挡下反击") + "</div>"
+          + '<div class="bt-fb-row">正确写法：<b>' + esc(r.word || c.word || "") + "</b> · " + esc(r.meaning || c.meaning || "") + "</div>"
           + "</div>";
       }
       $("bInput").disabled = true;
+      battlePaintScore(s);
+      const bfBox = document.querySelector(".bt-buffs");
+      if (bfBox) bfBox.innerHTML = battleBuffsHtml(s);
       if (s.hp <= 0) {
-        if (s.revive) { s.revive = false; s.hp = s.maxHp; sfx.play("buff"); toast("满血复活！再战一次", "ok"); }
+        if (s.revive) { s.revive = false; s.hp = s.maxHp; battlePaintHearts(s); sfx.play("buff"); toast("满血复活！再战一次", "ok"); }
         else { s.over = true; setTimeout(() => finishBattleRun(false), 1000); return; }
       }
       s.i++;
@@ -1925,7 +2405,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   function battleFloatDmg(arena, txt, kind) {
     if (!arena) return;
     const el = document.createElement("div");
-    el.className = "b-dmg " + kind;
+    el.className = "bt-dmg" + (kind === "good" ? " is-good" : kind === "bad" ? " is-bad" : " is-shield");
     el.textContent = txt;
     arena.appendChild(el);
     setTimeout(() => el.remove(), 900);
@@ -1948,20 +2428,29 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     const arr = pool.slice();
     for (let j = arr.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); const t = arr[j]; arr[j] = arr[k]; arr[k] = t; }
     const opts = arr.slice(0, 2);
+    const clearTitle = s.mode === "endless" ? "第 " + (s.level + 1) + " 波清剿" : "第 " + (s.level + 1) + " 关通关";
     app.innerHTML =
-      '<div class="card celebrate" style="max-width:560px;margin:40px auto">'
-      + '<div class="tac"><span class="pill gold">' + (s.mode === "endless" ? "第 " + (s.level + 1) + " 波清剿！" : "第 " + (s.level + 1) + " 关通关！") + "</span></div>"
-      + '<h2 style="font-size:22px;margin-top:14px;text-align:center">选择一个增益 Buff</h2>'
-      + '<div class="grid grid-2 mt20">'
-      + opts.map(function (b) {
-          return '<div class="card card-pad quick-card b-buff-opt" data-b="' + b + '" role="button" tabindex="0">'
-            + '<span class="q-ic tone-gold">' + icon(B_BUFFS[b].ic, 22) + '</span>'
-            + '<span class="q-t">' + esc(B_BUFFS[b].name) + '</span>'
-            + '<span class="q-s">' + esc(B_BUFFS[b].desc) + "</span></div>";
-        }).join("")
+      '<div class="bt-page"><div class="bt-buff-screen">'
+      + '<div class="bt-eyebrow">' + clearTitle + "</div>"
+      + '<div class="bt-buff-title">' + (opts.length ? "选择一个增益" : "增益已满") + "</div>"
+      + '<div class="bt-buff-sub">' + (opts.length ? "增益只在本局生效，进入下一关后继续叠加。" : "本局五种增益都拿到了，直接进入下一关。") + "</div>"
+      + (opts.length
+        ? '<div class="bt-buff-grid">' + opts.map(function (b) {
+            return '<div class="bt-buff-card" data-b="' + b + '" role="button" tabindex="0" aria-label="选择增益 ' + esc(B_BUFFS[b].name) + '">'
+              + '<div class="bt-buff-ic">' + icon(B_BUFFS[b].ic, 22) + "</div>"
+              + '<div class="bt-buff-name">' + esc(B_BUFFS[b].name) + "</div>"
+              + '<div class="bt-buff-desc">' + esc(B_BUFFS[b].desc) + "</div>"
+              + '<div class="bt-buff-pick"><span>选择</span>' + icon("chevR", 15) + "</div>"
+              + "</div>";
+          }).join("") + "</div>"
+        : '<div class="bt-result-actions"><button class="btn btn-primary btn-lg" id="bNoBuff">继续挑战</button></div>')
       + "</div></div>";
-    document.querySelectorAll(".b-buff-opt").forEach(function (el) {
-      el.onclick = () => {
+    if (!opts.length) {
+      $("bNoBuff").onclick = () => { sfx.play("tap"); startBattleLevel(nextLv); };
+      return;
+    }
+    document.querySelectorAll(".bt-buff-card").forEach(function (el) {
+      const choose = () => {
         const b = el.dataset.b;
         s.buffs.push(b);
         if (b === "shield") s.shield = true;
@@ -1972,6 +2461,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         sfx.play("buff");
         startBattleLevel(nextLv);
       };
+      el.onclick = choose;
+      el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(); } };
     });
   }
   async function finishBattleRun(victory) {
@@ -1992,30 +2483,33 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     store.set(bestKey, String(newBest));
     const isNewBest = s.score > oldBest && s.score > 0;
     sfx.play(victory ? "victory" : "defeat");
+    const rk = String(rank).toLowerCase();
     app.innerHTML =
-      '<div class="card celebrate">'
-      + '<div class="cel-badge' + (victory ? "" : " fail") + '" id="celBadge">' + icon(victory ? "award" : "alert", 40) + "</div>"
-      + '<h2 style="font-size:22px">' + (s.mode === "endless"
-          ? (victory ? "词库清空！无尽通关" : "无尽挑战 · 止步第 " + (s.level + 1) + " 波")
-          : (victory ? "讨伐成功！" : "血槽空了…")) + "</h2>"
-      + '<div class="dim fs13 mt8">' + (s.mode === "endless"
-          ? (victory ? "击败 " + s.kills + " 个怪物，词库被你清空！" : "清剿 " + s.waves + " 波 · 击杀 " + s.kills + " 个怪物，错词已记下")
-          : (victory ? "击败 " + s.kills + " 个怪物，三关全通。" : "错词已记下，复活专打它们。")) + "</div>"
-      + '<div class="rank-row mt16"><span class="rank-badge rk-' + rank + '">' + rank + "</span>"
-      + '<span class="rank-name">' + esc(rankName) + '</span>'
-      + (isNewBest ? '<span class="rank-newbest">' + icon("trophy", 14) + " 新纪录！</span>" : "") + "</div>"
-      + '<div class="mt18">' + ringSVG(acc, 120, "击杀率") + "</div>"
-      + '<div class="grid grid-3 mt18">'
-      + miniStat(s.score, "得分") + miniStat(s.best, "最高连击") + miniStat(s.kills, "击杀")
+      '<div class="bt-page"><div class="bt-result">'
+      + '<div class="bt-result-hero' + (victory ? "" : " is-fail") + '">'
+      + '<div class="bt-rank bt-rank--' + rk + '" id="celBadge" aria-label="评级 ' + rank + '">' + esc(rank) + "</div>"
+      + '<div><div class="bt-eyebrow">' + esc(rankName) + "</div>"
+      + '<div class="bt-result-title">' + (s.mode === "endless"
+          ? (victory ? "词库清空 · 无尽通关" : "止步第 " + (s.level + 1) + " 波")
+          : (victory ? "讨伐成功" : "血槽空了"))
+      + (isNewBest ? '<span class="bt-newbest">' + icon("trophy", 12) + "新纪录</span>" : "") + "</div>"
+      + '<div class="bt-result-sub">' + (s.mode === "endless"
+          ? (victory ? "击败 " + s.kills + " 个怪物，词库被你清空。" : "清剿 " + s.waves + " 波 · 击杀 " + s.kills + " 个怪物，错词已记下。")
+          : (victory ? "击败 " + s.kills + " 个怪物，三关全通。" : "错词已记下，可以只打错词再来。")) + "</div></div></div>"
+      + '<div class="bt-stats mt16">'
+      + '<div class="bt-stat"><div class="v">' + s.score + '</div><div class="k">得分</div></div>'
+      + '<div class="bt-stat"><div class="v">' + s.best + '</div><div class="k">最高连击</div></div>'
+      + '<div class="bt-stat"><div class="v">' + s.kills + '</div><div class="k">击杀</div></div>'
       + "</div>"
-      + (s.buffs.length ? '<div class="dim fs12 mt10">本局增益：' + s.buffs.map(function (b) { return B_BUFFS[b] ? esc(B_BUFFS[b].name) : ""; }).join(" · ") + "</div>" : "")
-      + '<div class="dim fs12 mt6">' + (s.mode === "endless" ? "无尽最高分" : "本词库最高分") + '：<b class="num">' + newBest + "</b></div>"
-      + '<div class="btn-row mt26" style="justify-content:center">'
+      + '<div style="display:flex;justify-content:center;margin-top:14px">' + ringSVG(acc, 120, "击杀率") + "</div>"
+      + (s.buffs.length ? '<div class="dim fs12 mt10" style="text-align:center">本局增益：' + s.buffs.map(function (b) { return B_BUFFS[b] ? esc(B_BUFFS[b].name) : ""; }).join(" · ") + "</div>" : "")
+      + '<div class="dim fs12 mt6" style="text-align:center">' + (s.mode === "endless" ? "无尽最高分" : "本词库最高分") + '：<b class="num">' + newBest + "</b></div>"
+      + '<div class="bt-result-actions">'
       + '<button class="btn btn-primary btn-lg" id="bAgain">' + icon("refresh", 16) + (s.mode === "endless" ? "再来无尽" : "再战一轮") + "</button>"
       + (s.wrong.length ? '<button class="btn btn-blue" id="bWrong">' + icon("pencil", 15) + "只打错词（" + s.wrong.length + "）</button>" : "")
       + '<button class="btn btn-ghost" id="bMode">' + icon("repeat", 15) + "换模式</button>"
       + '<button class="btn btn-ghost" id="bHome">' + icon("home", 15) + "回首页</button>"
-      + "</div></div>";
+      + "</div></div></div>";
     setTimeout(() => burstOn($("celBadge")), 250);
     $("bAgain").onclick = () => startBattleRun();
     $("bMode").onclick = () => battleSetup();

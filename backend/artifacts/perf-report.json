@@ -1,0 +1,62 @@
+{
+  "base": "http://127.0.0.1:8301",
+  "n": 20,
+  "workers": 8,
+  "measured_at": "2026-12-05T23:13:34",
+  "endpoints": {
+    "/api/health": {
+      "count": 20,
+      "errors": 0,
+      "error_rate": 0.0,
+      "p50_ms": 17.4,
+      "p95_ms": 28.7,
+      "p99_ms": 28.9,
+      "max_ms": 28.9
+    },
+    "/api/today/plan": {
+      "count": 20,
+      "errors": 0,
+      "error_rate": 0.0,
+      "p50_ms": 349.4,
+      "p95_ms": 541.7,
+      "p99_ms": 545.7,
+      "max_ms": 545.7
+    },
+    "/api/ability/summary": {
+      "count": 20,
+      "errors": 0,
+      "error_rate": 0.0,
+      "p50_ms": 30.6,
+      "p95_ms": 53.9,
+      "p99_ms": 63.4,
+      "max_ms": 63.4
+    },
+    "/api/stats/selection_quality?days=365": {
+      "count": 20,
+      "errors": 0,
+      "error_rate": 0.0,
+      "p50_ms": 27.8,
+      "p95_ms": 4191.8,
+      "p99_ms": 4288.8,
+      "max_ms": 4288.8
+    },
+    "/api/reading/passages?limit=10": {
+      "count": 20,
+      "errors": 0,
+      "error_rate": 0.0,
+      "p50_ms": 22.7,
+      "p95_ms": 41.5,
+      "p99_ms": 44.0,
+      "max_ms": 44.0
+    },
+    "/api/practice/grammar/status": {
+      "count": 20,
+      "errors": 0,
+      "error_rate": 0.0,
+      "p50_ms": 30.8,
+      "p95_ms": 52.7,
+      "p99_ms": 52.8,
+      "max_ms": 52.8
+    }
+  }
+}

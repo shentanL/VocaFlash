@@ -199,3 +199,19 @@ def grammar_reference_daily():
     day = str(date.today())
     idx = int(hashlib.md5(day.encode("utf-8")).hexdigest(), 16) % len(items)
     return {"item": items[idx], "date": day}
+
+
+# ---------- 教程进度上云（2026-11-25） ----------
+@router.get("/progress/all")
+def progress_all(request: Request):
+    """教程进度的云端副本：完成标记 / 速览偏好 / 随堂练习最好成绩。"""
+    return {"items": request.app.state.db.tutorial_progress_all()}
+
+
+@router.post("/progress/set")
+def progress_set(body: dict = None, request: Request = None):
+    if not body or not body.get("tutorial_id"):
+        raise HTTPException(400, "缺少 tutorial_id")
+    return request.app.state.db.tutorial_progress_set(
+        int(body["tutorial_id"]), done=body.get("done"), speed=body.get("speed"),
+        ex_best=body.get("ex_best"), ex_total=body.get("ex_total"))

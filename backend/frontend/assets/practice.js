@@ -69,12 +69,21 @@
             + esc(x.category) + ' <b class="num" style="color:var(--accent)">' + x.unmastered + "</b> 题待清</button>").join("")
           + "</div></div>";
       }
-      let chips = '<button class="chip' + (gCategory ? "" : " active") + '" data-c="">全部考点'
-        + (totalU ? " · 未做 " + totalU.unseen : "") + "</button>";
-      d.categories.forEach((c) => {
-        const info = stMap[c];
-        chips += '<button class="chip' + (gCategory === c ? " active" : "") + '" data-c="' + esc(c) + '">' + esc(c)
-          + (info ? " · 未做 " + info.unseen : "") + "</button>";
+      // 考点 chips：按大类分组（词法/动词/从句/句式/词汇/浙江真题），避免 22 个平铺
+      const grpOf = (c) => {
+        if (c.indexOf("浙江真题") === 0) return "浙江真题";
+        const i = c.indexOf("·");
+        return i > 0 ? c.slice(0, i) : "其他";
+      };
+      const groups = {};
+      d.categories.forEach((c) => { (groups[grpOf(c)] = groups[grpOf(c)] || []).push(c); });
+      const chipHtml = (c, info) => '<button class="chip' + (gCategory === c ? " active" : "") + '" data-c="' + esc(c) + '">' + esc(c)
+        + (info ? ' <b class="num">' + info.unseen + "</b>" : "") + "</button>";
+      let chips = '<button class="chip chip-all' + (gCategory ? "" : " active") + '" data-c="">全部考点'
+        + (totalU ? " <b class=\"num\">" + totalU.unseen + "</b>" : "") + "</button>";
+      Object.keys(groups).forEach((g) => {
+        chips += '<div class="chip-group"><span class="chip-gt">' + esc(g) + "</span>"
+          + groups[g].map((c) => chipHtml(c, stMap[c])).join("") + "</div>";
       });
       const summary = totalU
         ? '<div class="fs12 dim mb10">' + icon("target", 13) + " 题库共 <b>" + totalU.total + "</b> 题 · 未做 <b>" + totalU.unseen
@@ -134,70 +143,125 @@
     } catch (e) { toast(e.message, "err"); }
   }
 
-  /* ---------- 真题入口 ---------- */
+  /* ---------- 真题入口（2026-11-25 改为按题型分，不按试卷分） ---------- */
+  var EXAM_TYPE_NAMES = { reading: "阅读理解", cloze: "完形填空",
+                          banked: "选词填空（15选10）", seven_five: "七选五（句意还原）",
+                          vocabulary: "词汇语法",
+                          saq: "篇章问答", translation: "翻译", writing: "写作" };
+  var EXAM_TYPE_DESC = { reading: "长篇阅读 Passage",
+                         cloze: "四选一完形填空",
+                         banked: "15 个词选 10 个填空（Banked Cloze）",
+                         seven_five: "7 个句子选 5 个还原到文中",
+                         vocabulary: "词汇与结构选择",
+                         saq: "短答 / 篇章问答",
+                         translation: "汉译英 + 英译汉",
+                         writing: "作文" };
+  var EXAM_TYPE_ORDER = ["reading", "cloze", "banked", "seven_five", "vocabulary",
+                         "saq", "translation", "writing"];
+
+  /* 原始数据里 cloze 混了三种（完形/选词填空/七选五），reading 里也混进了完形填空。
+     按小节标题细分，保证每种题型单独成卡（2026-11-25 用户要求）。 */
+  function refineExamType(s) {
+    const t = s.title || "";
+    if (/七选五/.test(t)) return "seven_five";
+    if (/选词填空|Banked\s*Cloze/i.test(t)) return "banked";
+    if (/完形填空/.test(t)) return "cloze";
+    return s.type;
+  }
+
   function renderExamHome() {
     apiGet("/api/practice/exams").then((d) => {
-      // 浙江优先，其余按年份倒序
-      const exams = d.exams.slice().sort((a, b) => {
-        const az = a.province === "浙江" ? 0 : 1, bz = b.province === "浙江" ? 0 : 1;
-        // 完整卷（题型全覆盖）优先于分题型卷
-        const af = (a.title || "").includes("完整卷") ? 0 : 1, bf = (b.title || "").includes("完整卷") ? 0 : 1;
-        return az - bz || af - bf || b.year - a.year;
+      const exams = (d && d.exams) || [];
+      // 跨卷展平成「段落」列表，每段带年份/来源
+      const secs = [];
+      exams.forEach((e) => (e.sections || []).forEach((s) => {
+        secs.push(Object.assign({}, s, {
+          source: e.source, year: e.year, province: e.province, examTitle: e.title,
+          noAnswer: s.has_answer === false,
+        }));
+      }));
+      const byType = {};
+      secs.forEach((s) => {
+        s.rtype = refineExamType(s);
+        (byType[s.rtype] = byType[s.rtype] || []).push(s);
       });
-      let html = '<div class="fs12 dim mb10">' + icon("check", 13) + ' 题型全覆盖：阅读×4 · 七选五 · 选词填空 · 完形填空 · 篇章问答 · 翻译 · 写作</div>'
-      + '<div class="card card-pad"><div class="card-title">' + icon("grad", 17)
-      + '选择试卷 <span class="pill gold">浙江 ' + exams.filter((e) => e.province === "浙江").length + " 套</span></div>"
-      + '<div class="grid grid-2" id="examList">';
-      // P0-1: 浙江同年多版本折叠 —— 官方完整卷为主卡, 其余同卷版本折叠成小行
-      const zjPrimary = new Set();
-      {
-        const byYear = {};
-        exams.filter((e) => e.province === "浙江").forEach((e) => {
-          (byYear[e.year] = byYear[e.year] || []).push(e);
-        });
-        Object.values(byYear).forEach((list) => {
-          const main = list.find((x) => (x.title || "").includes("完整卷")) || list[0];
-          if (main) zjPrimary.add(main.source);
-        });
-      }
-      const noAnsSecs = new Set();
-      exams.forEach((e) => (e.sections || []).forEach((s) => { if (s.has_answer === false) noAnsSecs.add(e.source); }));
-      exams.forEach((e) => {
-        const dupOfZj = e.province === "浙江" && !zjPrimary.has(e.source);
-        if (dupOfZj) {
-          // 同卷另一版本: 折叠小行
-          html += '<div class="card card-pad quick-card dim-bg" data-src="' + esc(e.source) + '" role="button" tabindex="0" style="border-style:dashed;opacity:.82">'
-            + '<div class="flex"><span class="fs13">' + icon("file", 13) + " 同卷另一版本 · " + esc(e.year) + "</span>"
-            + (noAnsSecs.has(e.source) ? '<span class="pill faint">部分无答案</span>' : "") + "</div>"
-            + '<span class="q-s">' + esc(e.title) + " · " + e.sections.length + " 个部分（与官方完整卷同卷, 默认折叠）</span></div>";
-        } else {
-          html += '<div class="card card-pad quick-card" data-src="' + esc(e.source) + '" role="button" tabindex="0">'
-            + '<div class="flex"><span class="q-t">' + esc(e.year + " 年 " + e.province) + "</span>"
-            + (e.province === "浙江" ? '<span class="pill gold">浙江</span>' : "")
-            + (noAnsSecs.has(e.source) ? '<span class="pill faint">部分无答案</span>' : "") + "</div>"
-            + '<span class="q-s">' + esc(e.title) + " · " + e.sections.length + " 个部分</span></div>";
-        }
+      const types = EXAM_TYPE_ORDER.filter((t) => byType[t] && byType[t].length)
+        .concat(Object.keys(byType).filter((t) => EXAM_TYPE_ORDER.indexOf(t) < 0));
+      const totalQ = secs.reduce((a, x) => a + (x.question_count || 0), 0);
+
+      let html = '<div class="fs12 dim mb10">' + icon("check", 13)
+        + " 按题型练：同一题型跨年份集中刷，比按整卷做更容易看出规律（共 "
+        + secs.length + " 段 · " + totalQ + " 题）</div>"
+        + '<div class="grid grid-2" id="typeList">';
+      types.forEach((t) => {
+        const list = byType[t];
+        const qn = list.reduce((a, x) => a + (x.question_count || 0), 0);
+        const years = list.map((x) => x.year).filter(Boolean);
+        const span = years.length ? (Math.min.apply(null, years) + "–" + Math.max.apply(null, years)) : "";
+        html += '<div class="card card-pad quick-card" data-type="' + esc(t) + '" role="button" tabindex="0">'
+          + '<div class="flex"><span class="q-t">' + esc(EXAM_TYPE_NAMES[t] || t) + "</span>"
+          + '<span class="pill gold">' + list.length + " 段</span></div>"
+          + '<span class="q-s">' + qn + " 题" + (span ? " · " + span : "")
+          + " · " + esc(EXAM_TYPE_DESC[t] || "") + "</span></div>";
       });
-      $("tabBody").innerHTML = html + "</div></div><div id='secZone'></div>";
-      document.querySelectorAll("#examList .quick-card").forEach((el) => {
-        el.onclick = () => showSections(exams.find((x) => x.source === el.dataset.src));
+      $("tabBody").innerHTML = html + '</div><div id="secZone"></div>';
+      document.querySelectorAll("#typeList .quick-card").forEach((el) => {
+        el.onclick = () => showTypeSections(el.dataset.type, byType[el.dataset.type] || []);
       });
-      // URL 直达：?tab=exam&source=<source>&section=<小节索引>（首页主任务一键直达，杜绝摆设）
+      // URL 直达：?tab=exam&source=<source>&section=<section_id>（首页主任务一键直达）
       const wantSrc = qs.get("source"), wantSec = qs.get("section");
       if (wantSrc && wantSec !== null) {
-        // 找不到指定卷时回退到最新的浙江完整卷（避免 404/白屏）
         let target = exams.find((x) => x.source === wantSrc);
         if (!target) target = exams.find((x) => (x.title || "").includes("完整卷"));
         if (target) {
-          const idx = parseInt(wantSec, 10);
-          if (!isNaN(idx) && target.sections[idx]) {
-            showSections(target);
-            startExam(target.source, target.sections[idx].section_id);
-          }
+          const sec = (target.sections || []).find((s) => s.section_id === wantSec)
+            || target.sections[parseInt(wantSec, 10)];
+          if (sec) startExam(target.source, sec.section_id);
         }
       }
     }).catch((e) => { $("tabBody").innerHTML = emptyState("alert", "加载失败", e.message); });
   }
+
+  /* 某题型下的段落列表（跨年份倒序，可搜索） */
+  function showTypeSections(type, list) {
+    list = list.slice().sort((a, b) => (b.year || 0) - (a.year || 0));
+    let html = '<div class="mt14"><div class="flex-between wrap" style="gap:10px">'
+      + '<div class="card-title">' + icon("grad", 15) + " " + esc(EXAM_TYPE_NAMES[type] || type)
+      + ' <span class="pill gold">' + list.length + " 段</span></div>"
+      + '<button class="btn btn-ghost" id="typeBack">' + icon("chevL", 13) + " 返回题型</button></div>"
+      + '<input class="input mt10" id="secSearch" placeholder="搜索：年份 / Part / Passage / Section（共 ' + list.length + ' 段）">'
+      + '<div id="secList">';
+    list.forEach((s) => {
+      const key = ((s.year || "") + " " + (s.title || "") + " " + (s.province || "")).toLowerCase();
+      html += '<div class="card card-pad quick-card mt8 sec-row" data-sid="' + esc(s.section_id)
+        + '" data-src="' + esc(s.source) + '" data-k="' + esc(key) + '" role="button" tabindex="0">'
+        + '<div class="flex"><span class="fs13">' + esc(s.year) + " 年 · " + esc(s.title) + "</span>"
+        + (s.noAnswer ? '<span class="pill faint">部分无答案</span>' : "") + "</div>"
+        + '<span class="q-s">' + (s.question_count || 0) + " 题"
+        + (s.province ? " · " + esc(s.province) : "") + "</span></div>";
+    });
+    $("secZone").innerHTML = html + "</div></div>";
+    $("typeBack").onclick = () => renderExamHome();
+    const bindRows = () => document.querySelectorAll("#secList .sec-row").forEach((el) => {
+      el.onclick = () => startExam(el.dataset.src, el.dataset.sid);
+    });
+    bindRows();
+    const si = $("secSearch");
+    if (si) {
+      si.addEventListener("input", () => {
+        const q = (si.value || "").trim().toLowerCase();
+        let shown = 0;
+        document.querySelectorAll("#secList .sec-row").forEach((el) => {
+          const hit = !q || (el.dataset.k || "").indexOf(q) >= 0;
+          el.style.display = hit ? "" : "none";
+          if (hit) shown++;
+        });
+        si.placeholder = q ? "匹配 " + shown + " 段" : "搜索：年份 / Part / Passage / Section（共 " + list.length + " 段）";
+      });
+    }
+    $("secZone").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function showSections(exam) {
     let wrongLink = "";
     const wn = exam.wrong && exam.wrong.unmastered;
@@ -957,6 +1021,11 @@
       if (!r.correct) fb += '<div class="fs12 faint mt8">' + icon("rotate", 13) + " 已自动收入错题本</div>";
       if (!r.correct && r.collected_words > 0) fb += '<div class="fs12 faint mt8">' + icon("book", 13) + " 已自动把本题 " + r.collected_words + " 个生词收入生词本，明天复习</div>";
       if (r.tutorial_id) fb += '<a class="btn btn-ghost mt8" href="/tutorials?open=' + r.tutorial_id + '">' + icon("book", 14) + "看对应教程</a>";
+      // 自评题（翻译/写作）：可让 AI 点评一次（2026-11-25）
+      const isSelfQ = q.type === "c2e" || q.type === "e2c" || q.type === "writing";
+      // 无官方答案的题（自评题 / has_answer=false）→ AI 判分（2026-11-26）
+      if (isSelfQ || !r.correct_answer) fb += '<button class="btn btn-ghost mt8" id="aiJudgeBtn">' + icon("sparkles", 14)
+        + ' AI 判分 / 点评</button><div id="aiJudgeRes" class="mt8"></div>';
       fb += "</div>";
       const isLast = answered >= total;
       fb += '<div class="btn-row mt14">' + (r.done
@@ -964,6 +1033,27 @@
         : '<button class="btn btn-primary btn-block" id="nextBtn">' + (isLast ? "查看小结" : "下一题") + icon("arrowR", 15) + "</button>")
         + "</div>";
       $("fbZone").innerHTML = fb;
+      const ajb = $("aiJudgeBtn");
+      if (ajb) {
+        ajb.onclick = () => {
+          if (ajb.disabled) return;
+          const box = $("aiJudgeRes");
+          const ans = q.myAnswer || "";
+          if (!ans) { box.innerHTML = '<div class="fs12 faint">这题没有记录你的作答内容</div>'; return; }
+          ajb.disabled = true;
+          box.innerHTML = '<div class="fs12 dim">AI 点评中…</div>';
+          const stem = q.question || q.prompt || q.stem || "";
+          apiPost("/api/ai/judge", { stem: stem, options: q.options || {}, answer: ans, qtype: q.type || "" })
+            .then((res) => {
+              const V = { correct: "判定：答对了", partial: "判定：部分正确", wrong: "判定：不对", unknown: "暂无法判定" };
+              box.innerHTML = '<div class="fb-row"><b>' + (V[res.verdict] || "") + "</b> " + esc(res.reason || "") + "</div>"
+                + (res.suggest ? '<div class="fb-row dim">建议：' + esc(res.suggest) + "</div>" : "")
+                + (res.source === "local" ? '<div class="fs12 faint mt4">AI 暂不可用，请对照参考答案自行判断</div>' : "");
+              ajb.disabled = false;
+            })
+            .catch((e) => { box.innerHTML = '<div class="fs12 faint">' + esc(e.message) + "</div>"; ajb.disabled = false; });
+        };
+      }
       $("fbZone").scrollIntoView({ behavior: "smooth", block: "nearest" });
       if (r.done) {
         $("summaryBtn").onclick = () => showSummary(r.summary);

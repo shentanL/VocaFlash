@@ -32,6 +32,11 @@ class AnswerBody(BaseModel):
     quality: int = Field(ge=0, le=5)
     response_time_ms: int = 0
     spelling: str = ""  # 拼写训练：用户输入的单词
+    # V3 B2 客观行为（评分校准）：-1=未上报；前端门禁/拼写模式会上报真实值
+    first_try_correct: int = -1   # 首次提交即对=1，首错=0
+    attempts: int = 1             # 提交次数（含本次）
+    saw_answer: int = 0           # 是否点过「看答案」
+    hints_used: int = 0           # 提示使用次数
 
 
 @router.post("/weak")
@@ -64,6 +69,15 @@ def resume_session(session_id: int, request: Request):
         raise HTTPException(400, str(e))
 
 
+@router.post("/{session_id}/abandon")
+def abandon_session(session_id: int, request: Request):
+    """主动放弃未完成会话：已答题照常计入历史，剩余卡不再提供续学。"""
+    try:
+        return _service(request).abandon_session(session_id)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 @router.post("/start")
 def start_session(body: StartBody, request: Request):
     try:
@@ -79,7 +93,9 @@ def answer(session_id: int, body: AnswerBody, request: Request):
     try:
         return _service(request).answer(session_id, body.word_id,
                                         body.quality, body.response_time_ms,
-                                        body.spelling)
+                                        body.spelling,
+                                        body.first_try_correct, body.attempts,
+                                        body.saw_answer, body.hints_used)
     except ValueError as e:
         raise HTTPException(400, str(e))
 

@@ -130,8 +130,8 @@ class TestApi(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         sess = r.json()
         sid = sess["session_id"]
-        self.assertEqual(len(sess["cards"]), 25)
-        self.assertEqual(sess["plan"]["new_words"], 25)
+        self.assertEqual(len(sess["cards"]), 30)
+        self.assertEqual(sess["plan"]["new_words"], 30)
 
         # 答 5 张卡
         for i, card in enumerate(sess["cards"]):
@@ -149,12 +149,12 @@ class TestApi(unittest.TestCase):
         self.assertEqual(r2.status_code, 200)
         summary = r2.json()
         self.assertEqual(summary["correct"], 3)
-        self.assertEqual(summary["wrong"], 22)
-        self.assertAlmostEqual(summary["accuracy"], 0.12)
+        self.assertEqual(summary["wrong"], 27)
+        self.assertAlmostEqual(summary["accuracy"], 0.1)
 
         # 统计已更新
         r3 = self.client.get("/api/stats/overview")
-        self.assertEqual(r3.json()["learned_words"], 25)
+        self.assertEqual(r3.json()["learned_words"], 30)
         self.assertEqual(r3.json()["streak_days"], 1)
 
     def test_answer_duplicate_rejected(self):

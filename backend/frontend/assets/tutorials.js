@@ -13,6 +13,23 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     { key: "B2", label: "B2 冲高分" },
   ];
   let speedMode = store.get("tutSpeed", "0") === "1";
+  /* 教程进度上云（2026-11-25）：云端为准，本地 localStorage 保留为离线兜底 */
+  let cloudProg = {};
+  function loadCloudProgress() {
+    return apiGet("/api/grammar/tutorials/progress/all").then((d) => {
+      cloudProg = (d && d.items) || {};
+      Object.keys(cloudProg).forEach((id) => {
+        if (cloudProg[id] && cloudProg[id].done) store.set("tut_done_" + id, "1");
+      });
+    }).catch(() => { /* 离线：继续用本地 */ });
+  }
+  function saveProgress(tid, patch) {
+    cloudProg[tid] = Object.assign({}, cloudProg[tid] || {}, patch);
+    return apiPost("/api/grammar/tutorials/progress/set",
+      Object.assign({ tutorial_id: tid }, patch)).catch(() => {});
+  }
+  // 启动时拉一次云端进度，回来后重渲染一次目录（本地已有则不被覆盖）
+  loadCloudProgress().then(() => { try { renderList(); } catch (e) {} });
   let lsMode = false;   // false=语法教程, true=长难句
   let refMode = false;  // true=语法速查（Grammar Reference）
   if (new URLSearchParams(location.search).get("tab") === "ref") refMode = true;
@@ -38,7 +55,9 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     return '<span class="t-badge tone-' + m[1] + '" title="' + esc(cat) + '">' + icon(m[0], 16) + "</span>";
   }
 
-  function isDone(id) { return store.get("tut_done_" + id, "0") === "1"; }
+  function isDone(id) {
+    return (cloudProg[id] && cloudProg[id].done) || store.get("tut_done_" + id, "0") === "1";
+  }
   function bandOf(c) { return (c === "A1" || c === "A2") ? "A1-A2" : c; }
   function exBest(id) {
     try { const v = JSON.parse(store.get("tut_ex_" + id, "null")); return v && v.best != null ? v : null; } catch (e) { return null; }
@@ -64,7 +83,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + "</div>"
 
       + (!lsMode && !refMode
-        ? '<a class="card card-pad quick-card mb14" href="/pronounce" style="text-decoration:none;color:inherit">'
+        ? '<a class="card card-pad quick-card pr-entry mb14" href="/pronounce" style="text-decoration:none;color:inherit">'
           + '<span class="q-ic tone-red">' + icon("mic", 19) + "</span>"
           + '<span class="q-t">发音训练 · 单词跟读 + 44 音素表</span><span class="q-s">口语教程：麦克风 5 级评分，读到 3 级算过</span></a>'
         : "")
@@ -613,6 +632,7 @@ function openLesson(id) {
 
       $("doneBtn").onclick = () => {
         store.set("tut_done_" + d.id, "1");
+        saveProgress(d.id, { done: true });   // 2026-11-25 进度上云
         // 永久保存跟做记录（焊死）
         if (Object.keys(followRec).length) {
           try { apiPost("/api/grammar/tutorials/" + d.id + "/follow-records",

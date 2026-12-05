@@ -675,6 +675,10 @@ class PracticeService:
         items = list(_flatten(sec.get("questions") or []))
         if not items:
             return True
+        pool = {str(o.get("key")) for o in (sec.get("options") or []) if isinstance(o, dict)}
+        if pool:
+            # 池化作答（七选五/选词填空）：答案必须落在选项池里，至少一题可判
+            return any(q.get("answer") in pool for q in items)
         return all(not (q.get("options") or {}) or bool(q.get("answer")) for q in items)
 
     def start_exam(self, source: str, section_type: str = None,
@@ -701,13 +705,28 @@ class PracticeService:
             section = next((s for s in exam["sections"] if s["type"] == section_type), None)
             if section is None:
                 raise ValueError(f"真题 {source} 无 {section_type} 节")
-        pool = [q for q in section["questions"] if q.get("answer") or not q.get("options")]
+        section_options = section.get("options", []) or []
+        # 选项池去重（OCR 可能产生重复 key / 噪声条目）
+        _dedup, _seen = [], set()
+        for o in section_options:
+            k = str(o.get("key") or "")
+            if k and k not in _seen:
+                _seen.add(k)
+                _dedup.append(o)
+        section_options = _dedup
+        pool_keys = {str(o.get("key")) for o in section_options}
+        if pool_keys:
+            # 池化作答：只保留答案确实在选项池中的题（个别 OCR 缺选项的题跳过，不让用户踩坑）
+            pool = [q for q in section["questions"] if q.get("answer") in pool_keys]
+            skipped = len(section["questions"]) - len(pool)
+        else:
+            pool = [q for q in section["questions"] if q.get("answer") or not q.get("options")]
+            skipped = len(section["questions"]) - len(pool)
         if not pool:
             # P0-2: 整节题目无答案(无解析来源条目) → 拒开, 避免每题必判错污染错题本
             raise ValueError("本小节题目尚未收录答案, 无法判题。请换有答案解析的套卷(如浙江官方完整卷)练习。")
         if count:
             pool = pool[:count]
-        section_options = section.get("options", []) or []
         has_pool = bool(section_options)
         is_self = bool(pool) and not pool[0].get("options") and not has_pool
         if is_self:
@@ -741,7 +760,7 @@ class PracticeService:
             "section_type": section_type, "format": fmt,
             "passage": section.get("passage", ""),
             "options": section.get("options", []),
-            "total": len(pool), "questions": questions,
+            "total": len(pool), "questions": questions, "skipped": skipped,
         }
 
     def answer_exam(self, session_id: int, question_no: int, choice: str = None,

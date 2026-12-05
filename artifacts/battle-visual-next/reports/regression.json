@@ -1,0 +1,100 @@
+{
+ "layout": [
+  {
+   "viewport": "1440x900",
+   "overflowX": false,
+   "scrollW": 1440,
+   "hudH": 45,
+   "atkH": 46,
+   "atkInView": true,
+   "meanInView": true,
+   "heroLoaded": true,
+   "errors": []
+  },
+  {
+   "viewport": "1366x768",
+   "overflowX": false,
+   "scrollW": 1366,
+   "hudH": 45,
+   "atkH": 46,
+   "atkInView": true,
+   "meanInView": true,
+   "heroLoaded": true,
+   "errors": []
+  },
+  {
+   "viewport": "768x1024",
+   "overflowX": false,
+   "scrollW": 768,
+   "hudH": 45,
+   "atkH": 46,
+   "atkInView": true,
+   "meanInView": true,
+   "heroLoaded": true,
+   "errors": []
+  },
+  {
+   "viewport": "390x844",
+   "overflowX": false,
+   "scrollW": 390,
+   "hudH": 79,
+   "atkH": 48,
+   "atkInView": true,
+   "meanInView": true,
+   "heroLoaded": true,
+   "errors": []
+  },
+  {
+   "viewport": "360x800",
+   "overflowX": false,
+   "scrollW": 360,
+   "hudH": 79,
+   "atkH": 48,
+   "atkInView": true,
+   "meanInView": true,
+   "heroLoaded": true,
+   "errors": []
+  }
+ ],
+ "themes": {
+  "dark": {
+   "bodyBg": "rgb(0, 0, 0)",
+   "mean": "rgba(0, 0, 0, 0)",
+   "cells": "rgb(16, 16, 18)",
+   "arenaImg": 198,
+   "atkColor": "rgb(27, 18, 4)"
+  },
+  "sakura": {
+   "bodyBg": "rgb(253, 248, 249)",
+   "mean": "rgba(0, 0, 0, 0)",
+   "cells": "rgb(255, 255, 255)",
+   "arenaImg": 198,
+   "atkColor": "rgb(255, 255, 255)"
+  },
+  "tech": {
+   "bodyBg": "rgb(245, 248, 252)",
+   "mean": "rgba(0, 0, 0, 0)",
+   "cells": "rgb(255, 255, 255)",
+   "arenaImg": 198,
+   "atkColor": "rgb(255, 255, 255)"
+  },
+  "gold": {
+   "bodyBg": "rgb(26, 16, 18)",
+   "mean": "rgba(0, 0, 0, 0)",
+   "cells": "rgb(46, 30, 34)",
+   "arenaImg": 198,
+   "atkColor": "rgb(43, 20, 24)"
+  }
+ },
+ "func": {
+  "wrong": {
+   "lost": 1,
+   "fb": "bt-fb-panel is-bad"
+  },
+  "correct": {
+   "score": "0",
+   "combo": "0"
+  },
+  "exitToMap": true
+ }
+}

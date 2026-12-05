@@ -80,33 +80,23 @@ class ExamAnswerableTest(unittest.TestCase):
     def _load_exam_bank(self):
         return json.loads((DATA / "exam_bank.json").read_text(encoding="utf-8"))
 
-    def test_no_answer_jilin_section_marked(self):
+    def test_jilin_section_is_now_answerable_after_repair(self):
+        """2026-12-05 补齐：吉林 2023 缺答案已跨卷补全，不再整节禁用。"""
         svc = PracticeService()
-        found = None
-        for e in svc.list_exams():
-            for s in e["sections"]:
-                if s["has_answer"] is False:
-                    found = (e["title"], s["title"])
-                    break
-            if found:
-                break
-        self.assertIsNotNone(found, "题库中应存在被标注的真题无答案节(吉林2023 无解析条目)")
-        self.assertIn("吉林", found[0])
+        jl = next(e for e in svc.list_exams() if "2023_吉林_5" in e["source"])
+        self.assertTrue(all(s["has_answer"] for s in jl["sections"]))
+        sec = jl["sections"][0]
+        res = svc.start_exam(jl["source"], section_id=sec["section_id"])
+        self.assertGreater(res["total"], 0)
 
-    def test_start_exam_rejects_no_answer_section(self):
-        svc = PracticeService()
-        bank = self._load_exam_bank()
-        target = None
-        for e in bank:
-            for i, sec in enumerate(e.get("sections") or []):
-                if not PracticeService._sec_answerable(sec):
-                    target = (e["source"], f"{e['source']}__{i}")
-                    break
-            if target:
-                break
-        self.assertIsNotNone(target, "题库中应存在整节有选项无答案的真题")
-        with self.assertRaises(ValueError):
-            svc.start_exam(target[0], section_id=target[1])
+    def test_sec_answerable_detects_missing_answer(self):
+        """仍有「有选项但无答案」的题时，该节必须判定不可练（防止错题污染）。"""
+        synthetic = {"type": "vocabulary", "questions": [
+            {"no": 1, "question": "x", "options": {"A": "a", "B": "b"}, "answer": None}]}
+        self.assertFalse(PracticeService._sec_answerable(synthetic))
+        ok = {"type": "vocabulary", "questions": [
+            {"no": 1, "question": "x", "options": {"A": "a", "B": "b"}, "answer": "A"}]}
+        self.assertTrue(PracticeService._sec_answerable(ok))
 
     def test_grammar_bank_has_no_missing_answer(self):
         gb = json.loads((DATA / "grammar_bank.json").read_text(encoding="utf-8"))

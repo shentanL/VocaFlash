@@ -1,0 +1,1251 @@
+{
+ "grammar_exact_duplicates": [
+  {
+   "fingerprint": "lookthechildrenintheplayground",
+   "stem": "Look! The children ______ in the playground."
+  },
+  {
+   "fingerprint": "theproblematthemeetingtomorrow",
+   "stem": "The problem ______ at the meeting tomorrow."
+  },
+  {
+   "fingerprint": "thewindowbytheboyyesterday",
+   "stem": "The window ______ by the boy yesterday."
+  },
+  {
+   "fingerprint": "anewhospitalinourcitynow",
+   "stem": "A new hospital ______ in our city now."
+  },
+  {
+   "fingerprint": "fromthetopofthehillthecitylooksbeautiful",
+   "stem": "______ from the top of the hill, the city looks beautiful."
+  },
+  {
+   "fingerprint": "moreattentionthetreescouldhavegrownbetter",
+   "stem": "______ more attention, the trees could have grown better."
+  },
+  {
+   "fingerprint": "itsnouseoverspiltmilk",
+   "stem": "It's no use ______ over spilt milk."
+  },
+  {
+   "fingerprint": "wouldyoumindthewindow",
+   "stem": "Would you mind ______ the window?"
+  },
+  {
+   "fingerprint": "eitheryouorhewrong",
+   "stem": "Either you or he ______ wrong."
+  },
+  {
+   "fingerprint": "theteacherwithhisstudentsgonetothemuseum",
+   "stem": "The teacher with his students ______ gone to the museum."
+  },
+  {
+   "fingerprint": "whathesaidtrue",
+   "stem": "What he said ______ true."
+  },
+  {
+   "fingerprint": "withoutyourhelpithetaskontime",
+   "stem": "Without your help, I ______ the task on time."
+  },
+  {
+   "fingerprint": "itshightimethatwetobed",
+   "stem": "It's high time that we ______ to bed."
+  },
+  {
+   "fingerprint": "itwasnotuntilmidnighthefinishedhiswork",
+   "stem": "It was not until midnight ______ he finished his work."
+  },
+  {
+   "fingerprint": "letsgoswimming",
+   "stem": "Let's go swimming, ______?"
+  },
+  {
+   "fingerprint": "thereislittlewaterinthebottle",
+   "stem": "There is little water in the bottle, ______?"
+  },
+  {
+   "fingerprint": "thisisthebookiboughtyesterday",
+   "stem": "This is the book ______ I bought yesterday."
+  },
+  {
+   "fingerprint": "shedidntgotobedhermothercameback",
+   "stem": "She didn't go to bed ______ her mother came back."
+  },
+  {
+   "fingerprint": "therearetreesonsideofthestreet",
+   "stem": "There are trees on ______ side of the street."
+  },
+  {
+   "fingerprint": "thestudentscleanedtheclassroom",
+   "stem": "The students cleaned the classroom ______."
+  },
+  {
+   "fingerprint": "thisboxisthanthatone",
+   "stem": "This box is ______ than that one."
+  },
+  {
+   "fingerprint": "thedoctoradvisedhimtosmoking",
+   "stem": "The doctor advised him to ______ smoking."
+  },
+  {
+   "fingerprint": "pleasethenewwordsinthedictionary",
+   "stem": "Please ______ the new words in the dictionary."
+  },
+  {
+   "fingerprint": "thefirewasfinallybythefirefighters",
+   "stem": "The fire was finally ______ by the firefighters."
+  },
+  {
+   "fingerprint": "fromthetopofthehillthecitylooksbeautiful",
+   "stem": "____ from the top of the hill, the city looks beautiful."
+  },
+  {
+   "fingerprint": "moreattentionthetreescouldhavegrownbetter",
+   "stem": "____ more attention, the trees could have grown better."
+  },
+  {
+   "fingerprint": "ifiyouiwouldaccepttheoffer",
+   "stem": "If I ____ you, I would accept the offer."
+  },
+  {
+   "fingerprint": "ifittomorrowwewillstayathome",
+   "stem": "If it ____ tomorrow, we will stay at home."
+  },
+  {
+   "fingerprint": "withoutyourhelpithetaskontime",
+   "stem": "Without your help, I ____ the task on time."
+  },
+  {
+   "fingerprint": "itshightimethatwemeasurestoprotecttheenvironment",
+   "stem": "It's high time that we ____ measures to protect the environment."
+  },
+  {
+   "fingerprint": "thebookcoverisredismine",
+   "stem": "The book ____ cover is red is mine."
+  },
+  {
+   "fingerprint": "heistheonlyoneofthestudentswhopassedtheexam",
+   "stem": "He is the only one of the students who ____ passed the exam."
+  },
+  {
+   "fingerprint": "allcanbedonehasbeendone",
+   "stem": "All ____ can be done has been done."
+  },
+  {
+   "fingerprint": "illneverforgetthedayswespenttogether",
+   "stem": "I'll never forget the days ____ we spent together."
+  },
+  {
+   "fingerprint": "hesaidatthemeetingsurprisedeveryone",
+   "stem": "____ he said at the meeting surprised everyone."
+  },
+  {
+   "fingerprint": "thequestioniswecanfinishitontime",
+   "stem": "The question is ____ we can finish it on time."
+  },
+  {
+   "fingerprint": "idontknowhewillcomeornot",
+   "stem": "I don't know ____ he will come or not."
+  },
+  {
+   "fingerprint": "hehiskeyshecantfindthemanywhere",
+   "stem": "He ____ his keys. He can't find them anywhere."
+  },
+  {
+   "fingerprint": "hardlyhadigothomeitbegantorain",
+   "stem": "Hardly had I got home ____ it began to rain."
+  },
+  {
+   "fingerprint": "themeetinghasbeenuntilnextweek",
+   "stem": "The meeting has been ____ until next week."
+  },
+  {
+   "fingerprint": "neversuchabeautifulplacebefore",
+   "stem": "Never ____ such a beautiful place before."
+  },
+  {
+   "fingerprint": "onlyinthiswayimproveyourenglish",
+   "stem": "Only in this way ____ improve your English."
+  },
+  {
+   "fingerprint": "thenumberofstudentsinourschool2000",
+   "stem": "The number of students in our school ____ 2,000."
+  },
+  {
+   "fingerprint": "eitheryouorhewrong",
+   "stem": "Either you or he ____ wrong."
+  },
+  {
+   "fingerprint": "physicsmyfavoritesubject",
+   "stem": "Physics ____ my favorite subject."
+  },
+  {
+   "fingerprint": "whathesaidtrue",
+   "stem": "What he said ____ true."
+  },
+  {
+   "fingerprint": "herunsofallthestudents",
+   "stem": "He runs ____ of all the students."
+  },
+  {
+   "fingerprint": "ofthetwocoatsthisoneis",
+   "stem": "Of the two coats, this one is ____."
+  },
+  {
+   "fingerprint": "youwillsucceedyouworkhard",
+   "stem": "You will succeed ____ you work hard."
+  },
+  {
+   "fingerprint": "heisastudent",
+   "stem": "He is a student, ____?"
+  },
+  {
+   "fingerprint": "letsgoshopping",
+   "stem": "Let's go shopping, ____?"
+  },
+  {
+   "fingerprint": "hemusthavefinishedthework",
+   "stem": "He must have finished the work, ____?"
+  },
+  {
+   "fingerprint": "ihavetwopensoneisredisblue",
+   "stem": "I have two pens. One is red, ____ is blue."
+  },
+  {
+   "fingerprint": "hehavefinishedtheworkyesterdaybuthedidnt",
+   "stem": "He ____ have finished the work yesterday, but he didn't."
+  },
+  {
+   "fingerprint": "itwasintheparkimethimyesterday",
+   "stem": "It was in the park ____ I met him yesterday."
+  },
+  {
+   "fingerprint": "itwasbecausehewasillhedidntcome",
+   "stem": "It was because he was ill ____ he didn't come."
+  },
+  {
+   "fingerprint": "sunrisesintheeast",
+   "stem": "____ sun rises in the east."
+  },
+  {
+   "fingerprint": "thereisawillthereisaway",
+   "stem": "____ there is a will, there is a way."
+  },
+  {
+   "fingerprint": "shehasneverbeentoshanghai",
+   "stem": "She has never been to Shanghai, ____?"
+  },
+  {
+   "fingerprint": "heseldomgoestothecinema",
+   "stem": "He seldom goes to the cinema, ____?"
+  },
+  {
+   "fingerprint": "heisalwaysreadyothers",
+   "stem": "He is always ready ____ others."
+  }
+ ],
+ "exam_exact_duplicates": [
+  {
+   "fingerprint": "sandrafinishedputtinghertoothbrushandtoothpasteintohertravelthosewerethelasttwoitemsonhertopack",
+   "stem": "Sandra finished putting her toothbrush and toothpaste into her travel … ; those ",
+   "section_id": "src-4d7ef651b4cc2496__6"
+  },
+  {
+   "fingerprint": "sheputdowna100nonrefundabledepositonaroomtwonights",
+   "stem": "… , she put down a $100 nonrefundable deposit on a room ____ two nights.（完形填空）",
+   "section_id": "src-4d7ef651b4cc2496__6"
+  },
+  {
+   "fingerprint": "toitkindlyjanicewasnotthemostorganizedpersonintheworld",
+   "stem": "To … it kindly, Janice was not ____ the most organized person in the world.（完形填空",
+   "section_id": "src-4d7ef651b4cc2496__6"
+  },
+  {
+   "fingerprint": "thefromthe50ormoredinersmakeshardtohaveaconversation",
+   "stem": "The … from the 50 or more diners makes ____ hard to have a conversation.（完形填空）",
+   "section_id": "src-33e746bf6802949d__6"
+  },
+  {
+   "fingerprint": "whencustomersareaskediftheyfinditnoisythemostresponseissorrywhatdidyousayanditswonder",
+   "stem": "When customers are asked if they find it noisy, the most … response is “Sorry，wh",
+   "section_id": "src-33e746bf6802949d__6"
+  },
+  {
+   "fingerprint": "fiveminutesinsidetherestaurantiseatinginafactoryanddiningataliverockconcertanoiselevelthatcancausepermanentharmlessthantenminutes",
+   "stem": "Five minutes inside the restaurant is … eating in a factory and ____ dining at a",
+   "section_id": "src-33e746bf6802949d__6"
+  },
+  {
+   "fingerprint": "fiveminutesinsidetherestaurantiseatinginafactoryanddiningataliverockconcertanoiselevelthatcancausepermanentharmlessthantenminutes",
+   "stem": "Five minutes inside the restaurant is … eating in a factory and … dining at a li",
+   "section_id": "src-33e746bf6802949d__6"
+  },
+  {
+   "fingerprint": "okyesitsnoisysaysawaitresswhohastoleaninclosetohearusaskshecanworkinthisnoisyplaceeighthourseachdaybutimsotoitidontevennoticeitanymorefromrestaurantstopublictransportshoppingmallstoschoolyardsweallliveworkandplaybynoiseloudenoughtocausehearingloss",
+   "stem": "“OK, yes, it’s noisy,” says a waitress, who has to lean in close to hear us ask ",
+   "section_id": "src-33e746bf6802949d__6"
+  },
+  {
+   "fingerprint": "okyesitsnoisysaysawaitresswhohastoleaninclosetohearusaskshecanworkinthisnoisyplaceeighthourseachdaybutimsotoitidontevennoticeitanymorefromrestaurantstopublictransportshoppingmallstoschoolyardsweallliveworkandplaybynoiseloudenoughtocausehearingloss",
+   "stem": "“OK, yes, it’s noisy,” says a waitress, who has to lean in close to hear us ask ",
+   "section_id": "src-33e746bf6802949d__6"
+  },
+  {
+   "fingerprint": "liketherestaurantwaitressmostofusarenotabouttheharmnoisepollutionisdoingtous",
+   "stem": "… like the restaurant waitress, most of us are not ____ about the harm noise pol",
+   "section_id": "src-33e746bf6802949d__6"
+  },
+  {
+   "fingerprint": "liketherestaurantwaitressmostofusarenotabouttheharmnoisepollutionisdoingtous",
+   "stem": "… like the restaurant waitress, most of us are not … about the harm noise pollut",
+   "section_id": "src-33e746bf6802949d__6"
+  },
+  {
+   "fingerprint": "sotoraisetheaboutjusthowlouditisouttherewethenoiselevelwithacertifiedsoundlevelmeterinvariouspublicspaces",
+   "stem": "So to raise the … about just how loud it is out there, we ____ the noise level w",
+   "section_id": "src-33e746bf6802949d__6"
+  },
+  {
+   "fingerprint": "everywherethenoisewaswellabovewhattheworldhealthorganizationconsidersthelimitof70decibelsandsomeplaceswereloudenoughtocauseseverehearingandhealthproblemsafterjustafewminutes",
+   "stem": "Everywhere the noise was well above what the World Health Organization considers",
+   "section_id": "src-33e746bf6802949d__6"
+  },
+  {
+   "fingerprint": "thenoisearoundyouseemslessbothersomeitsbecauseyouareslowlylosingyourhearing",
+   "stem": "… the noise around you seems less bothersome, it’s ____ because you are slowly l",
+   "section_id": "src-33e746bf6802949d__6"
+  },
+  {
+   "fingerprint": "thepassageismainlyabout",
+   "stem": "The passage is mainly about ______.",
+   "section_id": "src-8f16bfc079673e80__0"
+  },
+  {
+   "fingerprint": "thatmaysoundimpossibleaccordingtoeducationataglance2013theinternationalreportonthestateofeducationtuesdaybytheorganizationforeconomiccooperationanddevelopmentoecdtheisstilltheworldleaderinproducingcollegegraduates",
+   "stem": "That may sound impossible, … according to Education at a Glance 2013, the ____ i",
+   "section_id": "src-8f16bfc079673e80__6"
+  },
+  {
+   "fingerprint": "thatmaysoundimpossibleaccordingtoeducationataglance2013theinternationalreportonthestateofeducationtuesdaybytheorganizationforeconomiccooperationanddevelopmentoecdtheisstilltheworldleaderinproducingcollegegraduates",
+   "stem": "That may sound impossible, … according to Education at a Glance 2013, the … inte",
+   "section_id": "src-8f16bfc079673e80__6"
+  },
+  {
+   "fingerprint": "thatmaysoundimpossibleaccordingtoeducationataglance2013theinternationalreportonthestateofeducationtuesdaybytheorganizationforeconomiccooperationanddevelopmentoecdtheisstilltheworldleaderinproducingcollegegraduates",
+   "stem": "That may sound impossible, … according to Education at a Glance 2013, the … inte",
+   "section_id": "src-8f16bfc079673e80__6"
+  },
+  {
+   "fingerprint": "oecddatathatalmosthalfoftheworldsuniversitygraduatescomefromthreecountriestheunitedstateschinaandjapan",
+   "stem": "… , OECD data ____ that almost half of the world’s university graduates come fro",
+   "section_id": "src-8f16bfc079673e80__6"
+  },
+  {
+   "fingerprint": "the34oecdcountries26percentofthetotal255millioncollegeeducatedbetweentheagesof25and64comefromtheunitedstates",
+   "stem": "… the 34 OECD countries, ____ 26 percent of the total 255 million college-educat",
+   "section_id": "src-8f16bfc079673e80__6"
+  },
+  {
+   "fingerprint": "the34oecdcountries26percentofthetotal255millioncollegeeducatedbetweentheagesof25and64comefromtheunitedstates",
+   "stem": "… the 34 OECD countries, … 26 percent of the total 255 million college-educated ",
+   "section_id": "src-8f16bfc079673e80__6"
+  },
+  {
+   "fingerprint": "globalprosperitywontincreaseifonlythreenationshighereducationoutputsoitsexcitingtoseethatthenumberofstudentstocollegeincreased25percentacrossalloecdcountries1995and2012",
+   "stem": "Global prosperity( 繁 荣 ) won’t increase if only three nations … higher education",
+   "section_id": "src-8f16bfc079673e80__6"
+  },
+  {
+   "fingerprint": "globalprosperitywontincreaseifonlythreenationshighereducationoutputsoitsexcitingtoseethatthenumberofstudentstocollegeincreased25percentacrossalloecdcountries1995and2012",
+   "stem": "Global prosperity( 繁 荣 ) won’t increase if only three nations … higher education",
+   "section_id": "src-8f16bfc079673e80__6"
+  },
+  {
+   "fingerprint": "ifthatcontinues59percentofyoungadultsinthosecountrieswillgoontocollege19percentwillentervocationalprogramsovertheirlifetimes",
+   "stem": "If that … continues, 59 percent of young adults in those countries will go on to",
+   "section_id": "src-8f16bfc079673e80__6"
+  },
+  {
+   "fingerprint": "bucklinghimintohiscarseatishutthereardoorandwentroundtothedriversdoortocollecttheonlytofindthatitwaslocked",
+   "stem": "… buckling(系统)him into his car seat, I shut the rear door and went round to the ",
+   "section_id": "src-a16c6df958218dc7__6"
+  },
+  {
+   "fingerprint": "irealizedthatthecentrallockingmeanttherewasnowayicouldthecar",
+   "stem": "… I realized that the central locking meant there was no way I could ____ the ca",
+   "section_id": "src-a16c6df958218dc7__6"
+  },
+  {
+   "fingerprint": "mygrowinganxietyiforcedmyselftotalktomaxexplainingthesituation",
+   "stem": "… my growing anxiety, I forced myself to talk ____ to Max, explaining the situat",
+   "section_id": "src-a16c6df958218dc7__6"
+  },
+  {
+   "fingerprint": "sweatrolleddownhisfacearmsandlegsbuthewascalmanditoldhimthatsomeonewascomingtohim",
+   "stem": "Sweat rolled down his face, arms and legs, but he was calm and … ・ I told him th",
+   "section_id": "src-a16c6df958218dc7__6"
+  },
+  {
+   "fingerprint": "iliftedmaxthecanitwasonlywhentheofficerpouredbottlesofwateroverthetwoofustocoolhimdownthathebegantoithankedtheyoungmanforhiskindnessbutherefusedtotellhisname",
+   "stem": "I lifted Max … the can It was only when the officer poured bottles of water over",
+   "section_id": "src-a16c6df958218dc7__6"
+  },
+  {
+   "fingerprint": "iliftedmaxthecanitwasonlywhentheofficerpouredbottlesofwateroverthetwoofustocoolhimdownthathebegantoithankedtheyoungmanforhiskindnessbutherefusedtotellhisname",
+   "stem": "I lifted Max … the can It was only when the officer poured bottles of water over",
+   "section_id": "src-a16c6df958218dc7__6"
+  },
+  {
+   "fingerprint": "38",
+   "stem": "第 38 空",
+   "section_id": "src-95c78aa4d4386aa9__6"
+  },
+  {
+   "fingerprint": "39",
+   "stem": "第 39 空",
+   "section_id": "src-95c78aa4d4386aa9__6"
+  },
+  {
+   "fingerprint": "40",
+   "stem": "第 40 空",
+   "section_id": "src-95c78aa4d4386aa9__6"
+  },
+  {
+   "fingerprint": "41",
+   "stem": "第 41 空",
+   "section_id": "src-95c78aa4d4386aa9__6"
+  },
+  {
+   "fingerprint": "42",
+   "stem": "第 42 空",
+   "section_id": "src-95c78aa4d4386aa9__6"
+  },
+  {
+   "fingerprint": "43",
+   "stem": "第 43 空",
+   "section_id": "src-95c78aa4d4386aa9__6"
+  },
+  {
+   "fingerprint": "44",
+   "stem": "第 44 空",
+   "section_id": "src-95c78aa4d4386aa9__6"
+  },
+  {
+   "fingerprint": "45",
+   "stem": "第 45 空",
+   "section_id": "src-95c78aa4d4386aa9__6"
+  },
+  {
+   "fingerprint": "46",
+   "stem": "第 46 空",
+   "section_id": "src-95c78aa4d4386aa9__6"
+  },
+  {
+   "fingerprint": "47",
+   "stem": "第 47 空",
+   "section_id": "src-95c78aa4d4386aa9__6"
+  },
+  {
+   "fingerprint": "48",
+   "stem": "第 48 空",
+   "section_id": "src-95c78aa4d4386aa9__6"
+  },
+  {
+   "fingerprint": "49",
+   "stem": "第 49 空",
+   "section_id": "src-95c78aa4d4386aa9__6"
+  },
+  {
+   "fingerprint": "50",
+   "stem": "第 50 空",
+   "section_id": "src-95c78aa4d4386aa9__6"
+  },
+  {
+   "fingerprint": "51",
+   "stem": "第 51 空",
+   "section_id": "src-95c78aa4d4386aa9__6"
+  },
+  {
+   "fingerprint": "52",
+   "stem": "第 52 空",
+   "section_id": "src-95c78aa4d4386aa9__6"
+  },
+  {
+   "fingerprint": "53",
+   "stem": "第 53 空",
+   "section_id": "src-95c78aa4d4386aa9__6"
+  },
+  {
+   "fingerprint": "54",
+   "stem": "第 54 空",
+   "section_id": "src-95c78aa4d4386aa9__6"
+  },
+  {
+   "fingerprint": "55",
+   "stem": "第 55 空",
+   "section_id": "src-95c78aa4d4386aa9__6"
+  },
+  {
+   "fingerprint": "hewillnotrest",
+   "stem": "He will not rest ______.",
+   "section_id": "src-49d35feeb25ce7a9__0"
+  },
+  {
+   "fingerprint": "imighthavecometoschool",
+   "stem": "______, I might have come to school.",
+   "section_id": "src-49d35feeb25ce7a9__0"
+  },
+  {
+   "fingerprint": "tellhimtogo",
+   "stem": "Tell him to go ______.",
+   "section_id": "src-49d35feeb25ce7a9__0"
+  },
+  {
+   "fingerprint": "thecolor",
+   "stem": "The color ______.",
+   "section_id": "src-49d35feeb25ce7a9__0"
+  },
+  {
+   "fingerprint": "andyouwillwantittocheckeverydetailofyourreport",
+   "stem": "______, and you will want it to check every detail of your report.",
+   "section_id": "src-49d35feeb25ce7a9__0"
+  },
+  {
+   "fingerprint": "iheardashockingconversationbetweentwodinersinarestauranttheotherday",
+   "stem": "I heard a shocking conversation between two diners in a restaurant the other day",
+   "section_id": "src-49d35feeb25ce7a9__0"
+  },
+  {
+   "fingerprint": "herfriendsaiddontgetthefruitoritwillmakeyoufat",
+   "stem": "Her friend said, \"Don't get the fruit, or it will make you fat.\"",
+   "section_id": "src-49d35feeb25ce7a9__0"
+  },
+  {
+   "fingerprint": "noonegetsfatfromeatingbananashesays",
+   "stem": "\"No one gets fat from eating bananas,\" he says.",
+   "section_id": "src-49d35feeb25ce7a9__0"
+  },
+  {
+   "fingerprint": "ofcoursethewomaninthefirstconversationisrighttoo",
+   "stem": "Of course, the woman in the first conversation is right too.",
+   "section_id": "src-49d35feeb25ce7a9__0"
+  },
+  {
+   "fingerprint": "butfortheaveragepersonwhowantstoeatahealthydietfruitisagoodthing",
+   "stem": "But for the average person who wants to eat a healthy diet, fruit is a good thin",
+   "section_id": "src-49d35feeb25ce7a9__0"
+  },
+  {
+   "fingerprint": "whyisonlineshoppingsopopular",
+   "stem": "Why Is Online Shopping So Popular?",
+   "section_id": "src-49d35feeb25ce7a9__1"
+  },
+  {
+   "fingerprint": "whatisthemainideaofthepassage",
+   "stem": "What is the main idea of the passage?",
+   "section_id": "src-dcbf93515b03b3f5__1"
+  },
+  {
+   "fingerprint": "36",
+   "stem": "第 36 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "37",
+   "stem": "第 37 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "38",
+   "stem": "第 38 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "39",
+   "stem": "第 39 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "40",
+   "stem": "第 40 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "41",
+   "stem": "第 41 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "42",
+   "stem": "第 42 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "43",
+   "stem": "第 43 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "44",
+   "stem": "第 44 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "45",
+   "stem": "第 45 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "46",
+   "stem": "第 46 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "47",
+   "stem": "第 47 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "48",
+   "stem": "第 48 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "49",
+   "stem": "第 49 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "50",
+   "stem": "第 50 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "51",
+   "stem": "第 51 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "52",
+   "stem": "第 52 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "53",
+   "stem": "第 53 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "54",
+   "stem": "第 54 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "55",
+   "stem": "第 55 空",
+   "section_id": "src-3cea363175759a7b__6"
+  },
+  {
+   "fingerprint": "shadowplaybecamepopularamongordinarypeopleinthetangdynasty",
+   "stem": "______(起源于汉朝), shadow play became popular among ordinary people in the Tang Dyna",
+   "section_id": "src-ad71338434729575__0"
+  },
+  {
+   "fingerprint": "tradebetweenwestandeastmovedthroughcentralasiaalongthefamedsilkroadbringing",
+   "stem": "Trade between West and East moved through Central Asia along the famed Silk Road",
+   "section_id": "src-ad71338434729575__0"
+  },
+  {
+   "fingerprint": "thegrandcanalflowssouthwardsofhebeishandongjiangsuandzhejiang",
+   "stem": "The Grand Canal flows southwards ______ of Hebei, Shandong, Jiangsu and Zhejiang",
+   "section_id": "src-ad71338434729575__0"
+  },
+  {
+   "fingerprint": "bydisnowfamousforitspluginelectrichybridcarswhichcanberechargedbypluggingthemintoelectricitysockets",
+   "stem": "BYD is now famous for its \"plug-in\" electric hybrid cars, which, ______, can be ",
+   "section_id": "src-ad71338434729575__0"
+  },
+  {
+   "fingerprint": "ifyouaretostudyforyouhavetotakestandardizedexaminationsonacoupleofsubjects",
+   "stem": "If you are to study for ______, you have to take standardized examinations on a ",
+   "section_id": "src-ad71338434729575__0"
+  },
+  {
+   "fingerprint": "oncehumansdevelopartificialintelligenceitwouldtakeoffonitsown",
+   "stem": "Once humans develop artificial intelligence, it would take off on its own.",
+   "section_id": "src-ad71338434729575__0"
+  },
+  {
+   "fingerprint": "aihashistoricallyfailedtocopyhumanmentalityanditwillcontinuetofail",
+   "stem": "AI has historically failed to copy human mentality, and it will continue to fail",
+   "section_id": "src-ad71338434729575__0"
+  },
+  {
+   "fingerprint": "ifarobotexperiencesaconscioussensationasitinteractswiththeworldconsciousnesswillexistineverythingeverywhere",
+   "stem": "if a robot experiences a conscious sensation as it interacts with the world, con",
+   "section_id": "src-ad71338434729575__0"
+  },
+  {
+   "fingerprint": "thesesystemscanengagethemselvesinmilitaryactionwithouthumaninstruction",
+   "stem": "These systems can engage themselves in military action without human instruction",
+   "section_id": "src-ad71338434729575__0"
+  },
+  {
+   "fingerprint": "aimayposeanexistentialthreattohumanitybutitwiltneverbecomemoreintelligentthanus",
+   "stem": "AI may pose an existential threat to humanity, but it wilt never become more int",
+   "section_id": "src-ad71338434729575__0"
+  },
+  {
+   "fingerprint": "2018",
+   "stem": "2018年浙江专升本英语写作",
+   "section_id": "src-ad71338434729575__1"
+  },
+  {
+   "fingerprint": "whatisthethemeofthispassage",
+   "stem": "What is the theme of this passage?",
+   "section_id": "src-5dec13c234fc4b12__0"
+  },
+  {
+   "fingerprint": "whatisthethemeofthispassage",
+   "stem": "What is the theme of this passage?",
+   "section_id": "src-5dec13c234fc4b12__1"
+  },
+  {
+   "fingerprint": "lastmonthafteroflatenightsandweekendsofcourseworkandstudyinghefinally",
+   "stem": "Last month, after … of late nights and weekends of ____ course work and studying",
+   "section_id": "src-5dec13c234fc4b12__6"
+  },
+  {
+   "fingerprint": "lastmonthafteroflatenightsandweekendsofcourseworkandstudyinghefinally",
+   "stem": "Last month, after … of late nights and weekends of … course work and studying, h",
+   "section_id": "src-5dec13c234fc4b12__6"
+  },
+  {
+   "fingerprint": "heremainedinourhometownafterschoolbutmostofhisfriendsmyselfincludedleftourlongagotootherstatesforuniversityandemployment",
+   "stem": "He remained in our hometown after … school, but most of his friends, myself incl",
+   "section_id": "src-5dec13c234fc4b12__6"
+  },
+  {
+   "fingerprint": "oneofourmutualfriendsawonderfulideaofkindnessplanaweekendthatwedallbetoflybacktoourhometowntohimandcelebratehisaccomplishment",
+   "stem": "One of our mutual friends … a wonderful idea of kindness: plan a weekend that we",
+   "section_id": "src-5dec13c234fc4b12__6"
+  },
+  {
+   "fingerprint": "oneofourmutualfriendsawonderfulideaofkindnessplanaweekendthatwedallbetoflybacktoourhometowntohimandcelebratehisaccomplishment",
+   "stem": "One of our mutual friends … a wonderful idea of kindness: plan a weekend that we",
+   "section_id": "src-5dec13c234fc4b12__6"
+  },
+  {
+   "fingerprint": "thebaithismomtoldthathewasgoingtohavewithjusthisgrandparentstocelebrate",
+   "stem": "The bait: His mom told … that he was going to have ____ with just his grandparen",
+   "section_id": "src-5dec13c234fc4b12__6"
+  },
+  {
+   "fingerprint": "littledidhethatthedinnerwouldturnintoa20personwithfriendspresentfrombothcoasts",
+   "stem": "Little did he … that the dinner would turn into a 20-person ____ with friends pr",
+   "section_id": "src-5dec13c234fc4b12__6"
+  },
+  {
+   "fingerprint": "theguestofhonorarrivedtodinnerwiththewasthoroughlysurprisedandtoldushowmuchmeanttohimthatweallflewintomakehimfeelspecialthekindnessmissionwas",
+   "stem": "… the guest of honor arrived to “dinner with the ____ ”, was thoroughly surprise",
+   "section_id": "src-5dec13c234fc4b12__6"
+  },
+  {
+   "fingerprint": "theguestofhonorarrivedtodinnerwiththewasthoroughlysurprisedandtoldushowmuchmeanttohimthatweallflewintomakehimfeelspecialthekindnessmissionwas",
+   "stem": "… the guest of honor arrived to “dinner with the … ”, was thoroughly surprised a",
+   "section_id": "src-5dec13c234fc4b12__6"
+  },
+  {
+   "fingerprint": "theguestofhonorarrivedtodinnerwiththewasthoroughlysurprisedandtoldushowmuchmeanttohimthatweallflewintomakehimfeelspecialthekindnessmissionwas",
+   "stem": "… the guest of honor arrived to “dinner with the … ”, was thoroughly surprised a",
+   "section_id": "src-5dec13c234fc4b12__6"
+  },
+  {
+   "fingerprint": "whatweretheboyssupposedtodoonthefarm",
+   "stem": "What were the boys supposed to do on the farm?",
+   "section_id": "src-d52351b1d9f4f01f__0"
+  },
+  {
+   "fingerprint": "howmanypeoplearethereintheauthorsfamily",
+   "stem": "How many people are there in the author's family?",
+   "section_id": "src-d52351b1d9f4f01f__0"
+  },
+  {
+   "fingerprint": "whendidtheauthorgotothebathroom",
+   "stem": "When did the author go to the bathroom?",
+   "section_id": "src-d52351b1d9f4f01f__0"
+  },
+  {
+   "fingerprint": "momironedclothesforthefourboyslateinthemiddleofthenightbecause",
+   "stem": "Mom ironed clothes for the four boys late in the middle of the night because .",
+   "section_id": "src-d52351b1d9f4f01f__0"
+  },
+  {
+   "fingerprint": "whatisthethemeofthispassage",
+   "stem": "What is the theme of this passage?",
+   "section_id": "src-d52351b1d9f4f01f__0"
+  },
+  {
+   "fingerprint": "astatewidetaxonsugarydrinkswasplacedinthisweek",
+   "stem": "A statewide tax on sugary drinks was placed in this week.",
+   "section_id": "src-d52351b1d9f4f01f__1"
+  },
+  {
+   "fingerprint": "whatisoneofthereasonswhythegovernmentputataxonsugarsweeteneddrinks",
+   "stem": "What is one of the reasons why the government put a tax on sugar-sweetened drink",
+   "section_id": "src-d52351b1d9f4f01f__1"
+  },
+  {
+   "fingerprint": "wecaninferfromthepassagethatkrismadsenbelievesthat",
+   "stem": "We can infer from the passage that Kris Madsen believes that .",
+   "section_id": "src-d52351b1d9f4f01f__1"
+  },
+  {
+   "fingerprint": "thetaxonsugarsweeteneddrinksislesseffectiveinmexicothanintheusbecause",
+   "stem": "The tax on sugar-sweetened drinks is less effective in Mexico than in the U.S. b",
+   "section_id": "src-d52351b1d9f4f01f__1"
+  },
+  {
+   "fingerprint": "whatisthethemeofthispassage",
+   "stem": "What is the theme of this passage?",
+   "section_id": "src-d52351b1d9f4f01f__1"
+  },
+  {
+   "fingerprint": "whatdoestheunderlinedworddetestinparagraph1mean",
+   "stem": "What does the underlined word “detest”in paragraph 1 mean?",
+   "section_id": "src-d52351b1d9f4f01f__2"
+  },
+  {
+   "fingerprint": "whywasitfabioschvartsmanwhohadtofacethepublicafterthedisaster",
+   "stem": "Why was it Fabio Schvartsman who had to face the public after the disaster?",
+   "section_id": "src-d52351b1d9f4f01f__2"
+  },
+  {
+   "fingerprint": "whatisthebiggestproblemthateduardodesallesbartolomeofacesafterhehasbeenappointedinterimchiefexecutive",
+   "stem": "What is the biggest problem that Eduardo deSalles Bartolomeo faces after he has ",
+   "section_id": "src-d52351b1d9f4f01f__2"
+  },
+  {
+   "fingerprint": "whatmayhelpvalesurvivethedisaster",
+   "stem": "What may help Vale survive the disaster?",
+   "section_id": "src-d52351b1d9f4f01f__2"
+  },
+  {
+   "fingerprint": "whydidthecompanystailingsdaminbrumadinhocollapse",
+   "stem": "Why did the company's tailings dam in Brumadinho collapse?",
+   "section_id": "src-d52351b1d9f4f01f__2"
+  },
+  {
+   "fingerprint": "accordingtothe321backupstrategyweneedtokeepaltogethercopiesofourimportantfiles",
+   "stem": "According to the \"3-2-1 backup Strategy\", we need to keep altogether copies of o",
+   "section_id": "src-d52351b1d9f4f01f__3"
+  },
+  {
+   "fingerprint": "whatdoweknowaboutjimmy",
+   "stem": "What do we know about Jimmy?",
+   "section_id": "src-d52351b1d9f4f01f__3"
+  },
+  {
+   "fingerprint": "wheredoesjimmykeephisclientsimagesaftereditingthem",
+   "stem": "Where does Jimmy keep his clients images after editing them?",
+   "section_id": "src-d52351b1d9f4f01f__3"
+  },
+  {
+   "fingerprint": "whatmightpeoplefeelwhentheybackuptheirfilesforthefirsttime",
+   "stem": "What might people feel when they back up their files for the first time?",
+   "section_id": "src-d52351b1d9f4f01f__3"
+  },
+  {
+   "fingerprint": "whatcanweinferfromthepassage",
+   "stem": "What can we infer from the passage?",
+   "section_id": "src-d52351b1d9f4f01f__3"
+  },
+  {
+   "fingerprint": "lastmonthafteroflatenightsandweekendsofcourseworkandstudyinghefinally",
+   "stem": "Last month, after ____ of late nights and weekends of … course work and studying",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "lastmonthafteroflatenightsandweekendsofcourseworkandstudyinghefinally",
+   "stem": "Last month, after … of late nights and weekends of ____ course work and studying",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "lastmonthafteroflatenightsandweekendsofcourseworkandstudyinghefinally",
+   "stem": "Last month, after … of late nights and weekends of … course work and studying, h",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "heremainedinourhometownafterschoolbutmostofhisfriendsmyselfincludedleftourlongagotootherstatesforuniversityandemployment",
+   "stem": "He remained in our hometown after ____ school, but most of his friends, myself i",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "heremainedinourhometownafterschoolbutmostofhisfriendsmyselfincludedleftourlongagotootherstatesforuniversityandemployment",
+   "stem": "He remained in our hometown after … school, but most of his friends, myself incl",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "overtimenewfoundresponsibilitiesfamiliesandotherengagementshavemadeitthatwerebackinourhometownatthesametime",
+   "stem": "Over time, newfound responsibilities, families, and other engagements have made ",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "oneofourmutualfriendsawonderfulideaofkindnessplanaweekendthatwedallbetoflybacktoourhometowntohimandcelebratehisaccomplishment",
+   "stem": "One of our mutual friends ____ a wonderful idea of kindness: plan a weekend that",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "oneofourmutualfriendsawonderfulideaofkindnessplanaweekendthatwedallbetoflybacktoourhometowntohimandcelebratehisaccomplishment",
+   "stem": "One of our mutual friends … a wonderful idea of kindness: plan a weekend that we",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "oneofourmutualfriendsawonderfulideaofkindnessplanaweekendthatwedallbetoflybacktoourhometowntohimandcelebratehisaccomplishment",
+   "stem": "One of our mutual friends … a wonderful idea of kindness: plan a weekend that we",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "itwassomuchfunthebehindthescenes",
+   "stem": "It was so much fun ____ the behind-the-scenes!（完形填空）",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "thebaithismomtoldthathewasgoingtohavewithjusthisgrandparentstocelebrate",
+   "stem": "The bait: His mom told ____ that he was going to have … with just his grandparen",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "thebaithismomtoldthathewasgoingtohavewithjusthisgrandparentstocelebrate",
+   "stem": "The bait: His mom told … that he was going to have ____ with just his grandparen",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "littledidhethatthedinnerwouldturnintoa20personwithfriendspresentfrombothcoasts",
+   "stem": "Little did he ____ that the dinner would turn into a 20-person … with friends pr",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "littledidhethatthedinnerwouldturnintoa20personwithfriendspresentfrombothcoasts",
+   "stem": "Little did he … that the dinner would turn into a 20-person ____ with friends pr",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "igottoorderthisnondairycakeeveryoneattendingcouldenjoyit",
+   "stem": "I got to order this non-dairy cake ____ everyone attending could enjoy it.（完形填空）",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "iaskedhismomfortipsaflavorhewouldlike",
+   "stem": "I asked his mom for tips ____ a flavor he would like.（完形填空）",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "theguestofhonorarrivedtodinnerwiththewasthoroughlysurprisedandtoldushowmuchmeanttohimthatweallflewintomakehimfeelspecialthekindnessmissionwas",
+   "stem": "____ the guest of honor arrived to “dinner with the … ”, was thoroughly surprise",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "theguestofhonorarrivedtodinnerwiththewasthoroughlysurprisedandtoldushowmuchmeanttohimthatweallflewintomakehimfeelspecialthekindnessmissionwas",
+   "stem": "… the guest of honor arrived to “dinner with the ____ ”, was thoroughly surprise",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "theguestofhonorarrivedtodinnerwiththewasthoroughlysurprisedandtoldushowmuchmeanttohimthatweallflewintomakehimfeelspecialthekindnessmissionwas",
+   "stem": "… the guest of honor arrived to “dinner with the … ”, was thoroughly surprised a",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "theguestofhonorarrivedtodinnerwiththewasthoroughlysurprisedandtoldushowmuchmeanttohimthatweallflewintomakehimfeelspecialthekindnessmissionwas",
+   "stem": "… the guest of honor arrived to “dinner with the … ”, was thoroughly surprised a",
+   "section_id": "src-d52351b1d9f4f01f__6"
+  },
+  {
+   "fingerprint": "thewordzhejiangcrookedriverwastheoldnameoftheqiantangriverwhichpasses",
+   "stem": "The word Zhejiang (crooked river) was the old name of the Qiantang River, which ",
+   "section_id": "src-6aa4e95eeed52f6b__0"
+  },
+  {
+   "fingerprint": "ancientwaterfronttownsaremainlydistributedamongthefamoustownsarezhouzhuanglujiaoandtongliinjiangsuandxitangwuzhenandnanxuninzhejiang",
+   "stem": "Ancient waterfront towns are mainly distributed ______ . Among the famous towns ",
+   "section_id": "src-6aa4e95eeed52f6b__0"
+  },
+  {
+   "fingerprint": "technicalenglishdiffersfromeverydayenglishbecauseofthespecializedcontextsinwhichitisusedandbecauseofthespecializedinterestsof",
+   "stem": "Technical English differs from everyday English because of the specialized conte",
+   "section_id": "src-6aa4e95eeed52f6b__0"
+  },
+  {
+   "fingerprint": "technologicaladvancesineverythingfromproductdesignsoftwaretodigitalvideocamerasarebreakingdownthecostbarriersthatonce",
+   "stem": "Technological advances in everything from product design software to digital vid",
+   "section_id": "src-6aa4e95eeed52f6b__0"
+  },
+  {
+   "fingerprint": "railwayministrypersonnelpresentedthatthisnetworkconstructionisapartof",
+   "stem": "Railway Ministry personnel presented that this network construction is a part of",
+   "section_id": "src-6aa4e95eeed52f6b__0"
+  },
+  {
+   "fingerprint": "theirwordsconfirmedwhatihadheardmywholelife",
+   "stem": "Their words confirmed what I had heard my whole life",
+   "section_id": "src-6aa4e95eeed52f6b__0"
+  },
+  {
+   "fingerprint": "andtomethemostdisappointingthingwasthatifeltitatall",
+   "stem": "And to me, the most disappointing thing was that I felt it at all.",
+   "section_id": "src-6aa4e95eeed52f6b__0"
+  },
+  {
+   "fingerprint": "anditwasinthisrealizationthatifeltadifferentshame",
+   "stem": "And it was in this realization that I felt a different shame",
+   "section_id": "src-6aa4e95eeed52f6b__0"
+  },
+  {
+   "fingerprint": "iamnotthefirstpersontohavegrownupthisway",
+   "stem": "I am not the first person to have grown up this way.",
+   "section_id": "src-6aa4e95eeed52f6b__0"
+  },
+  {
+   "fingerprint": "andthisistheworldthatiwillcontinuetoworktoward",
+   "stem": "And this is the world that I will continue to work toward.",
+   "section_id": "src-6aa4e95eeed52f6b__0"
+  },
+  {
+   "fingerprint": "2019",
+   "stem": "2019年浙江专升本英语写作",
+   "section_id": "src-6aa4e95eeed52f6b__1"
+  },
+  {
+   "fingerprint": "whatisthemainideaofthispassage",
+   "stem": "What is the main idea of this passage?",
+   "section_id": "src-d0c2090fb7756b5c__1"
+  },
+  {
+   "fingerprint": "whatisthethemeofthispassage",
+   "stem": "What is the theme of this passage?",
+   "section_id": "src-227e300cd3f11fdf__0"
+  },
+  {
+   "fingerprint": "whatisthemainideaofthispassage",
+   "stem": "What is the main idea of this passage?",
+   "section_id": "src-227e300cd3f11fdf__1"
+  },
+  {
+   "fingerprint": "whatisthemainideaofthepassage",
+   "stem": "What is the main idea of the passage?",
+   "section_id": "src-227e300cd3f11fdf__3"
+  },
+  {
+   "fingerprint": "andinnewtonshisscientificworkwasthefactandthestoryabouttheapplewasall",
+   "stem": "And in Newton’s…, his scientific work was the fact, and the story about the appl",
+   "section_id": "src-227e300cd3f11fdf__6"
+  },
+  {
+   "fingerprint": "onedaywhilehewasunderanappletreeanapplefellfromabranchaboveandhithimonthehead",
+   "stem": "One day while he was …under an apple tree, an apple fell from a branch above and",
+   "section_id": "src-227e300cd3f11fdf__6"
+  },
+  {
+   "fingerprint": "someofthescientificknowledgefromschoolnewtownrealizedthatinsideearthwerealwayspullingobjectstowarditscenter",
+   "stem": "…some of the scientific knowledge from school， Newtown realized that____inside E",
+   "section_id": "src-227e300cd3f11fdf__6"
+  },
+  {
+   "fingerprint": "howmanyhoursdopeoplespendonlineonaverage",
+   "stem": "How many hours do people spend online on average?",
+   "section_id": "src-e104214148b17a40__0"
+  },
+  {
+   "fingerprint": "whatdoesthestudyincomputersandhumanbehaviorfindaboutpeopleusingmoresocialmedia",
+   "stem": "What does the study in Computers and Human Behavior find about people using more",
+   "section_id": "src-e104214148b17a40__0"
+  },
+  {
+   "fingerprint": "theunderlinedwordthisinparagraphfourprobablyrefersto",
+   "stem": "The underlined word \"this\" in Paragraph Four probably refers to ?",
+   "section_id": "src-e104214148b17a40__0"
+  },
+  {
+   "fingerprint": "socialmediaaffectspeopledifferentlydependingon",
+   "stem": "Social media affects people differently, depending on .",
+   "section_id": "src-e104214148b17a40__0"
+  },
+  {
+   "fingerprint": "whatisthethemeofthispassage",
+   "stem": "What is the theme of this passage?",
+   "section_id": "src-e104214148b17a40__0"
+  },
+  {
+   "fingerprint": "accordingtothepassagewhathavesavedmanylives",
+   "stem": "According to the passage. What have saved many lives?",
+   "section_id": "src-e104214148b17a40__1"
+  },
+  {
+   "fingerprint": "theunderlinedwordflourishinparagraphtwoprobablymeans",
+   "stem": "The underlined word “flourish” in Paragraph Two probably means",
+   "section_id": "src-e104214148b17a40__1"
+  },
+  {
+   "fingerprint": "thenumberofdeathsandinfectionscausedbygermsthatresistantibioticsdropped",
+   "stem": "The number of deaths and infections caused by germs that resist antibiotics drop",
+   "section_id": "src-e104214148b17a40__1"
+  },
+  {
+   "fingerprint": "accordingtothecdcreporthowshouldwedealwiththeantibioticsresistantgerms",
+   "stem": "According to the CDC report, how should we deal with the antibiotics-resistant g",
+   "section_id": "src-e104214148b17a40__1"
+  },
+  {
+   "fingerprint": "whatisthemainideaofthispassage",
+   "stem": "What is the main idea of this passage?",
+   "section_id": "src-e104214148b17a40__1"
+  },
+  {
+   "fingerprint": "howdidtheresearchersconducttheresearch",
+   "stem": "How did the researchers conduct the research?",
+   "section_id": "src-e104214148b17a40__2"
+  },
+  {
+   "fingerprint": "couldcutairpollutantlevels",
+   "stem": "____ could cut air pollutant levels.",
+   "section_id": "src-e104214148b17a40__2"
+  },
+  {
+   "fingerprint": "whatismorecosteffectivethantreesandplants",
+   "stem": "What is more cost-effective than trees and plants?",
+   "section_id": "src-e104214148b17a40__2"
+  },
+  {
+   "fingerprint": "theunderlinedphrasemakeadifferenceinparagraphfiveprobablymeans",
+   "stem": "The underlined phrase \"make a difference\" in Paragraph Five probably means",
+   "section_id": "src-e104214148b17a40__2"
+  },
+  {
+   "fingerprint": "whatdocsthepassagemainlytellus",
+   "stem": "What docs the pas sage mainly tell us?",
+   "section_id": "src-e104214148b17a40__2"
+  },
+  {
+   "fingerprint": "partofthejobofapsychologistmightbetostudy",
+   "stem": "Part of the job of a psychologist might be to study .",
+   "section_id": "src-e104214148b17a40__3"
+  },
+  {
+   "fingerprint": "theunderlinedwordhypothesizedinparagraphthreeprobablymeans",
+   "stem": "The underlined word “hypothesized” in Paragraph Three probably means .",
+   "section_id": "src-e104214148b17a40__3"
+  },
+  {
+   "fingerprint": "whatdocstheexampleaboutthenameofroeandalesindicate",
+   "stem": "What docs the example about the name of Roe and Ales indicate?",
+   "section_id": "src-e104214148b17a40__3"
+  },
+  {
+   "fingerprint": "whatistheauthorsattitudetowardsthestudy",
+   "stem": "What is the author's attitude towards the study?",
+   "section_id": "src-e104214148b17a40__3"
+  },
+  {
+   "fingerprint": "whatisthemainideaofthepassage",
+   "stem": "What is the main idea of the passage?",
+   "section_id": "src-e104214148b17a40__3"
+  },
+  {
+   "fingerprint": "hisapplebecametheforagreatscientificdiscoverytheforceofgravity",
+   "stem": "His apple became the____for a great scientific discovery: the force of gravity (",
+   "section_id": "src-e104214148b17a40__6"
+  },
+  {
+   "fingerprint": "somehistoriansquestioniftheappleevenexisted",
+   "stem": "____, some historians question if the apple even existed.（完形填空）",
+   "section_id": "src-e104214148b17a40__6"
+  },
+  {
+   "fingerprint": "whenexamininghistorypeopletrytothefactfromthefiction",
+   "stem": "When examining history, people try to____the fact from the fiction.（完形填空）",
+   "section_id": "src-e104214148b17a40__6"
+  },
+  {
+   "fingerprint": "andinnewtonshisscientificworkwasthefactandthestoryabouttheapplewasall",
+   "stem": "And in Newton’s____, his scientific work was the fact, and the story about the a",
+   "section_id": "src-e104214148b17a40__6"
+  },
+  {
+   "fingerprint": "andinnewtonshisscientificworkwasthefactandthestoryabouttheapplewasall",
+   "stem": "And in Newton’s…, his scientific work was the fact, and the story about the appl",
+   "section_id": "src-e104214148b17a40__6"
+  },
+  {
+   "fingerprint": "ayoungmannewtonleftleaveleftlefthometostudyscienceatcambridgeuniversity",
+   "stem": "____a young man, Newton left (leave-left-left) home to study science at Cambridg",
+   "section_id": "src-e104214148b17a40__6"
+  },
+  {
+   "fingerprint": "onedaywhilehewasunderanappletreeanapplefellfromabranchaboveandhithimonthehead",
+   "stem": "One day while he was ____under an apple tree, an apple fell from a branch above ",
+   "section_id": "src-e104214148b17a40__6"
+  },
+  {
+   "fingerprint": "onedaywhilehewasunderanappletreeanapplefellfromabranchaboveandhithimonthehead",
+   "stem": "One day while he was …under an apple tree, an apple fell from a branch above and",
+   "section_id": "src-e104214148b17a40__6"
+  },
+  {
+   "fingerprint": "helookedattheappleandtothinkwhytheapplefell",
+   "stem": "He looked at the apple and____to think why the apple fell.（完形填空）",
+   "section_id": "src-e104214148b17a40__6"
+  },
+  {
+   "fingerprint": "someofthescientificknowledgefromschoolnewtownrealizedthatinsideearthwerealwayspullingobjectstowarditscenter",
+   "stem": "____some of the scientific knowledge from school， Newtown realized that…inside E",
+   "section_id": "src-e104214148b17a40__6"
+  },
+  {
+   "fingerprint": "someofthescientificknowledgefromschoolnewtownrealizedthatinsideearthwerealwayspullingobjectstowarditscenter",
+   "stem": "…some of the scientific knowledge from school， Newtown realized that____inside E",
+   "section_id": "src-e104214148b17a40__6"
+  },
+  {
+   "fingerprint": "thatswhytheapplefelldownanddidnotstayhighupinthetree",
+   "stem": "That’s why the apple fell down and did not stay ____high up in the tree.（完形填空）",
+   "section_id": "src-e104214148b17a40__6"
+  },
+  {
+   "fingerprint": "whenapersonjumpsheorshedoesnotrisequicklyspacelikealostballoon",
+   "stem": "When a person jumps, he or she does not rise quickly____space like a lost balloo",
+   "section_id": "src-e104214148b17a40__6"
+  },
+  {
+   "fingerprint": "gravityeverythingtowardstheground",
+   "stem": "Gravity____everything towards the ground.（完形填空）",
+   "section_id": "src-e104214148b17a40__6"
+  },
+  {
+   "fingerprint": "whatstheproblemwiththisfamousandapplestory",
+   "stem": "What’s the problem with this famous and____ apple story?（完形填空）",
+   "section_id": "src-e104214148b17a40__6"
+  },
+  {
+   "fingerprint": "mosthistoriansdontbelieveithappened",
+   "stem": "Most historians don’t believe it____happened.（完形填空）",
+   "section_id": "src-e104214148b17a40__6"
+  },
+  {
+   "fingerprint": "thenwhydidhetellthis",
+   "stem": "Then why did he tell this____?（完形填空）",
+   "section_id": "src-e104214148b17a40__6"
+  },
+  {
+   "fingerprint": "todaythegeneralbeliefisthatnewtonthatappletomakehistheorymorememorable",
+   "stem": "Today the general belief is that Newton____that apple to make his theory more me",
+   "section_id": "src-e104214148b17a40__6"
+  },
+  {
+   "fingerprint": "nowsomepeopledontevenremembertheapplefellonnewtonshead",
+   "stem": "Now some people don’t even remember____the apple fell on Newton’s head.（完形填空）",
+   "section_id": "src-e104214148b17a40__6"
+  }
+ ],
+ "note": "精确重复（题干归一化后相同）。近似匹配未执行，需人工复核。"
+}

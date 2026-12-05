@@ -75,21 +75,21 @@ class TestStudySession(unittest.TestCase):
         self.assertEqual(r2["quality"], 1)
 
 
-    def test_new_user_session_is_15_new_words(self):
+    def test_new_user_session_is_30_new_words(self):
         sess = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
-        self.assertEqual(len(sess["cards"]), 25)   # 专升本固定 25 新词(2026-09 50:25)
+        self.assertEqual(len(sess["cards"]), 30)   # 专升本固定 30 新词 + 70 复习 = 一轮 100
         self.assertTrue(all(c["is_new"] for c in sess["cards"]))
-        self.assertEqual(sess["plan"]["new_words"], 25)
+        self.assertEqual(sess["plan"]["new_words"], 30)
 
     def test_new_session_all_core(self):
         """2026-09 拍板: 背单词只背核心层 —— 专升本新词应全部为 core(浏览页才全量)。"""
         from app.vocab_features import tier_of
         sess = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
-        self.assertEqual(len(sess["cards"]), 25)
+        self.assertEqual(len(sess["cards"]), 30)
         new_cards = [c for c in sess["cards"] if c["is_new"]]
-        self.assertEqual(len(new_cards), 25)
+        self.assertEqual(len(new_cards), 30)
         tiers = [tier_of(c["word"]) for c in new_cards]
-        self.assertEqual(tiers.count("core"), 25, tiers)
+        self.assertEqual(tiers.count("core"), 30, tiers)
 
     def test_split_targets_four_levels(self):
         """智能分层档位：起步 3:2:0 → 进阶 2:2:1 → 攻坚 1:3:1 → 冲刺 0:3:2。"""
@@ -188,12 +188,14 @@ class TestStudySession(unittest.TestCase):
 
     # ---------- 心流调节（跨会话记忆） ----------
 
-    def test_boost_after_3_consecutive_correct(self):
+    def test_new_quota_exhausted_no_boost(self):
+        """心流加成不改数量；且当天新词额度用完 → 第二轮不再发新词（2026-11-25）。"""
         sess1 = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
         for card in sess1["cards"]:
             self.svc.answer(sess1["session_id"], card["word_id"], quality=5, response_time_ms=400)
         sess2 = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
-        self.assertEqual(sess2["plan"]["new_words"], 27)  # 25+2 心流奖励
+        # 今天已学满 30 个新词 → 第二轮新词配额 = 0，心流也不会加量
+        self.assertEqual(sess2["plan"]["new_words"], 0)
         self.assertFalse(sess2["plan"]["suggest_break"])
 
     def test_cooldown_after_2_consecutive_wrong(self):
@@ -296,8 +298,10 @@ class TestStudySession(unittest.TestCase):
         self.svc.today_fn = lambda: date(2026, 8, 14)
         sess2 = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
         due_ids = {c["word_id"] for c in sess2["cards"] if not c["is_new"]}
-        self.assertEqual(due_ids, set(learned))
-        self.assertGreaterEqual(sess2["plan"]["review_words"], 5)
+        # 专升本一轮 50 = 30 新 + 20 复习（新词优先占配额）→ 复习卡应是已学词的子集
+        self.assertTrue(due_ids.issubset(set(learned)))
+        self.assertGreaterEqual(len(due_ids), 20)
+        self.assertGreaterEqual(sess2["plan"]["review_words"], 20)
 
     # ---------- 会话完成 + 统计 ----------
 
@@ -308,11 +312,11 @@ class TestStudySession(unittest.TestCase):
             self.svc.answer(sess["session_id"], card["word_id"], quality=q, response_time_ms=500)
         summary = self.svc.finish_session(sess["session_id"])
         self.assertEqual(summary["correct"], 3)
-        self.assertEqual(summary["wrong"], 22)
-        self.assertEqual(summary["accuracy"], 0.12)
+        self.assertEqual(summary["wrong"], 27)
+        self.assertEqual(summary["accuracy"], 0.1)
         day = self.db.get_daily_stats("2026-08-12")
         self.assertIsNotNone(day)
-        self.assertEqual(day["new_count"], 25)
+        self.assertEqual(day["new_count"], 30)
 
     def test_streak_3_consecutive_days(self):
         for i in range(3):
@@ -331,25 +335,60 @@ class TestStudySession(unittest.TestCase):
             self.svc.answer(sess["session_id"], card["word_id"], quality=5, response_time_ms=400)
         self.svc.finish_session(sess["session_id"])
         ov = self.svc.overview()
-        self.assertEqual(ov["learned_words"], 25)
+        self.assertEqual(ov["learned_words"], 30)
         self.assertGreater(ov["total_words"], 5000)
         self.assertIn("mastery_levels", ov)
 
     def test_review_topup_when_due_insufficient(self):
-        """标准学习：到期不足时，从「未来 7 天内会到期」的已学词补足（2026-10 效率优化）。"""
+        """标准学习：到期不足时补足「未来 7 天内到期」的已学词，
+        但**不补最近 3 天复习过的**（2026-11-24 修复「又是背过的」）。"""
         from datetime import date
         # 第 1 天学 25 词(Good → FSRS 排若干天后)
         s1 = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        day1_ids = {c["word_id"] for c in s1["cards"]}
         for c in s1["cards"]:
             self.svc.answer(s1["session_id"], c["word_id"], quality=4)
         self.svc.finish_session(s1["session_id"])
-        # 第 2 天（时间正向推进一天）：到期 0，但从「7 天内会到期」的已学词补足
+        # 第 2 天（时间正向推进一天）：昨天刚背过的不得再补进复习
         self.svc.today_fn = lambda: date(2026, 8, 13)
         s2 = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
         review_cards = [c for c in s2["cards"] if not c["is_new"]]
-        # 补足后应等于实际补到的数量（不再硬凑满 25）
+        self.assertFalse({c["word_id"] for c in review_cards} & day1_ids,
+                         "最近 3 天复习过的词不得补进复习")
         self.assertEqual(s2["plan"]["review_words"], len(review_cards))
-        self.assertGreater(len(review_cards), 0, "7 天内到期的已学词应被补进复习")
+
+    def test_daily_new_quota_accumulates(self):
+        """同一天开第二轮：新词配额要扣掉今天已学的，不能重置成 30。
+
+        2026-11-25 用户投诉「吞新学词」——每轮都发 30 个新词，进度被重置。
+        """
+        s1 = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        news = [c for c in s1["cards"] if c["is_new"]][:10]
+        self.assertEqual(len(news), 10)
+        for c in news:
+            self.svc.answer(s1["session_id"], c["word_id"], quality=4)
+        self.svc.finish_session(s1["session_id"])
+        s2 = self.svc.start_session("zhuanshengben", SessionType.NORMAL)  # 同一天
+        self.assertLessEqual(s2["plan"]["new_words"], 20,
+                             "今天已学 10 个新词，第二轮新词配额最多 20")
+        self.assertGreaterEqual(s2["plan"]["new_words"], 0)
+
+    def test_review_topup_uses_words_older_than_3_days(self):
+        """补足仍然工作：5 天前复习过、未来到期的词会被补进复习。"""
+        did = self.db._deck_id("zhuanshengben")
+        rows = self.db._query(
+            "SELECT w.id FROM words w WHERE w.deck_id=?" + self.db._core_only_cond("w")
+            + " LIMIT 12", (did,))
+        ids = [r[0] for r in rows]
+        self.assertEqual(len(ids), 12)
+        for wid in ids:
+            self.db.upsert_review_state(
+                wid, 3, 5, 2.5, "2026-08-20", 0, 0, 0, stability=5.0, difficulty=5.0,
+                fsrs_state=2, last_review="2026-08-05", reps=3, commit=False)
+        self.db._commit()
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        got = {c["word_id"] for c in s["cards"] if not c["is_new"]}
+        self.assertTrue(got & set(ids), "5 天前复习过的词应可补足，实际补到 0 个")
 
 
 
@@ -510,18 +549,18 @@ class TestReviewCountAccumulates(unittest.TestCase):
         from datetime import date, timedelta
         # 第 1 天学 5 个新词（Good → FSRS 排 2 天）
         s1 = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
-        self.assertEqual(s1["plan"]["new_words"], 25)
+        self.assertEqual(s1["plan"]["new_words"], 30)
         for c in s1["cards"]:
             self.svc.answer(s1["session_id"], c["word_id"], quality=4)
         self.svc.finish_session(s1["session_id"])
         d1 = self.db.get_daily_stats("2026-08-01")
-        self.assertEqual(d1["new_count"], 25)
+        self.assertEqual(d1["new_count"], 30)
         self.assertEqual(d1["review_count"], 0)
 
         # 2 天后到期复习
         self.svc.today_fn = lambda: date(2026, 8, 3)
         due = self.db.due_count(self.db._deck_id("zhuanshengben"), "2026-08-03")
-        self.assertEqual(due, 25)
+        self.assertEqual(due, 30)
         s2 = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
         review_cards = [c for c in s2["cards"] if not c["is_new"]]
         self.assertGreaterEqual(len(review_cards), 5)
@@ -620,3 +659,415 @@ class TestSpellingLearnedOnly(unittest.TestCase):
         # 什么都没学过 → 拼写训练 0 卡(宁可空, 也不塞新词)
         s = self.svc.start_session("zhuanshengben", SessionType.SPELLING)
         self.assertEqual(s["card_count"], 0)
+
+
+class TestStaleResumeGuard(unittest.TestCase):
+    """2026-11 修复：隔天旧会话不再续学 + 续学逐卡重校验 + is_new 实时判定。
+
+    背景 BUG：点「上次还没学完」会拿到几天前的旧会话快照，里面的「新词」
+    早已在别的会话学过，又被当新词重复背、重复计入当日统计。
+    """
+
+    def setUp(self):
+        self.svc = make_service()
+        self.db = self.svc.db
+        self.addCleanup(self._cleanup)
+
+    def _cleanup(self):
+        try:
+            self.svc.db.close()
+            Path(self.svc._tmp_path).unlink()
+        except OSError:
+            pass
+
+    def test_pending_ignores_session_started_yesterday(self):
+        """隔天旧会话不进 pending —— 根治「继续上次拿到旧快照」。"""
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        first = s["cards"][0]
+        self.svc.answer(s["session_id"], first["word_id"], 5)
+        self.assertIsNotNone(self.svc.pending_session("zhuanshengben"))
+        self.svc.today_fn = lambda: date(2026, 8, 13)   # 过了一天
+        self.assertIsNone(self.svc.pending_session("zhuanshengben"))
+
+    def test_new_session_settles_yesterday_session(self):
+        """隔天开新会话：旧会话自动收尾，已答题统计补写进旧日期。"""
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        for c in s["cards"][:3]:
+            self.svc.answer(s["session_id"], c["word_id"], 5)
+        self.svc.today_fn = lambda: date(2026, 8, 13)
+        s2 = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        self.assertGreater(s2["card_count"], 0)
+        old = self.db.get_session(s["session_id"])
+        self.assertTrue(old["ended_at"], "旧会话应被自动收尾")
+        d = self.db.get_daily_stats("2026-08-12")
+        self.assertEqual(d["new_count"], 3, "已答题应结算进 08-12")
+
+    def test_resume_drops_cards_learned_elsewhere(self):
+        """续学逐卡重校验：快照标新词的卡已在别处学过 → 丢弃并自动收尾。"""
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        first = s["cards"][0]
+        self.svc.answer(s["session_id"], first["word_id"], 5)   # 答 1 张后退出
+        remaining_new = [c["word_id"] for c in s["cards"][1:] if c["is_new"]]
+        self.assertTrue(remaining_new)
+        # 模拟「这些词后来在别的会话学过了」
+        for wid in remaining_new:
+            self.db.upsert_review_state(wid, 1, 1, 2.5, "2026-08-20", 1, 0, 0,
+                                        stability=3.0, difficulty=5.0, fsrs_state=2,
+                                        last_review="2026-08-12", reps=1)
+        with self.assertRaises(ValueError):
+            self.svc.resume_session(s["session_id"])
+        self.assertTrue(self.db.get_session(s["session_id"])["ended_at"],
+                        "无剩余可学卡时会话应自动收尾")
+
+    def test_resume_keeps_retry_cards(self):
+        """重学队列的卡（答错排尾）即使今天已复习过也要保留。"""
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        first = s["cards"][0]
+        self.svc.answer(s["session_id"], first["word_id"], 1)   # 答错 → 重学队列
+        r = self.svc.resume_session(s["session_id"])
+        self.assertTrue(r["cards"])
+        self.assertIn(first["word_id"], {c["word_id"] for c in r["cards"]},
+                      "答错的词还在重学队列里，续学不能丢")
+
+    def test_answer_is_new_uses_live_state(self):
+        """旧快照 is_new=1 但词已学过：答题按复习计，不再重复计新词。"""
+        did = self.db._deck_id("zhuanshengben")
+        rows = self.db._query(
+            "SELECT w.id FROM words w WHERE w.deck_id=?"
+            + self.db._core_only_cond("w") + " LIMIT 1", (did,))
+        wid = rows[0][0]
+        self.db.upsert_review_state(wid, 3, 5, 2.5, "2026-08-20", 1, 0, 0,
+                                    stability=5.0, difficulty=5.0, fsrs_state=2,
+                                    last_review="2026-08-11", reps=3)
+        sid = self.db.create_session(did, "normal", 1, 0, "2026-08-12 09:00:00")
+        self.db.add_session_cards(sid, [(wid, 1, 0)])   # 快照：标成新词
+        self.svc.answer(sid, wid, 5)
+        stats = self.db.session_answer_stats(sid)
+        self.assertEqual(stats["new_answered"], 0, "已学过的词不能重复计为新词")
+        self.assertEqual(stats["total"], 1)
+
+    def test_abandon_closes_and_settles(self):
+        """主动放弃：会话结束、已答题计入历史、pending 消失。"""
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        first = s["cards"][0]
+        self.svc.answer(s["session_id"], first["word_id"], 5)
+        self.svc.abandon_session(s["session_id"])
+        self.assertTrue(self.db.get_session(s["session_id"])["ended_at"])
+        self.assertIsNone(self.svc.pending_session("zhuanshengben"))
+        d = self.db.get_daily_stats("2026-08-12")
+        self.assertEqual(d["new_count"], 1)
+        with self.assertRaises(ValueError):
+            self.svc.abandon_session(s["session_id"])   # 已结束，不可重复放弃
+
+    def test_finish_settles_stats_by_answer_date(self):
+        """跨午夜会话：答题统计按各自归属日落账（不再整段记到错误日期）。"""
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        for c in s["cards"][:2]:
+            self.svc.answer(s["session_id"], c["word_id"], 5)
+        self.svc.today_fn = lambda: date(2026, 8, 13)   # 跨天继续答
+        for c in s["cards"][2:4]:
+            self.svc.answer(s["session_id"], c["word_id"], 5)
+        self.svc.finish_session(s["session_id"])
+        d1 = self.db.get_daily_stats("2026-08-12")
+        d2 = self.db.get_daily_stats("2026-08-13")
+        self.assertEqual(d1["new_count"], 2)
+        self.assertEqual(d2["new_count"], 2)
+
+
+class TestQueueOrdering(unittest.TestCase):
+    """2026-11 队列排序（研究依据版）：
+
+    1) 可提取性 R 升序（最可能忘的先）
+    2) 每日种子扰动（同天稳定、隔天变化）
+    3) 形近/同义词至少隔 CLUSTER_GAP 张
+    4) 前 2 张热身（前 8 里最短/最熟）
+    5) 复习与新词交错（每 5 张复习插 1 张新词）
+    """
+
+    def setUp(self):
+        self.svc = make_service()
+        self.db = self.svc.db
+        self.addCleanup(self._cleanup)
+
+    def _cleanup(self):
+        try:
+            self.svc.db.close()
+            Path(self.svc._tmp_path).unlink()
+        except OSError:
+            pass
+
+    def _core_words(self, n: int) -> list[int]:
+        did = self.db._deck_id("zhuanshengben")
+        return [r[0] for r in self.db._query(
+            "SELECT w.id FROM words w WHERE w.deck_id=?"
+            + self.db._core_only_cond("w") + " ORDER BY w.id LIMIT ?", (did, n))]
+
+    def _seed_due(self, ids, stability: float = 5.0,
+                  last_review: str = "2026-08-01", due: str = "2026-08-12"):
+        for wid in ids:
+            self.db.upsert_review_state(wid, 3, 5, 2.5, due, 1, 0, 0,
+                                        stability=stability, difficulty=5.0,
+                                        fsrs_state=2, last_review=last_review, reps=3)
+
+    def test_review_order_by_retrievability(self):
+        """R 升序：越久没复习（越可能忘）的越先出现。"""
+        ids = self._core_words(3)
+        self._seed_due([ids[0]], last_review="2026-08-01")   # 11 天前 → R 最低
+        self._seed_due([ids[1]], last_review="2026-08-10")   # 2 天前 → R 最高
+        self._seed_due([ids[2]], last_review="2026-08-06")   # 6 天前 → 居中
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        review = [c["word_id"] for c in s["cards"] if not c["is_new"]]
+        self.assertEqual(review[:3], [ids[0], ids[2], ids[1]])
+
+    def test_review_block_then_new_block(self):
+        """一轮模式：**分块不混搭** —— 先全部复习卡，再全部新词（2026-11 用户拍板）。"""
+        self._seed_due(self._core_words(12))
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        flags = [c["is_new"] for c in s["cards"]]
+        self.assertGreaterEqual(len(flags), 17)
+        self.assertTrue(any(flags), "必须有新词卡")
+        first_new = flags.index(True)
+        self.assertGreater(first_new, 0, "新词块不能出现在最前面（复习优先）")
+        self.assertTrue(all(flags[first_new:]),
+                        "新词块之后不得再出现复习卡，实际: %s" % flags)
+
+    def test_semantic_cluster_spaced(self):
+        """形近/同义词在队列里至少隔 CLUSTER_GAP 张。"""
+        from collections import defaultdict
+        from app.core.study import _clusters_of
+        self._seed_due(self._core_words(40))
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        words = {c["word_id"]: c["word"] for c in s["cards"]}
+        order = [c["word_id"] for c in s["cards"] if not c["is_new"]]
+        # 在本次真实队列里找「成员数恰为 2」的同簇词对（典型形近/同义词）
+        members = defaultdict(list)
+        for wid in order:
+            for cid in _clusters_of(words.get(wid, "")):
+                members[cid].append(wid)
+        pair = next((tuple(mem) for mem in members.values() if len(mem) == 2), None)
+        if not pair:
+            self.skipTest("队列里没有成对同簇词")
+        i, j = order.index(pair[0]), order.index(pair[1])
+        self.assertGreaterEqual(abs(i - j), self.svc.CLUSTER_GAP)
+
+    def test_daily_jitter_stable_same_day(self):
+        """每日扰动：同一天内顺序稳定（刷新不重排），隔天变化。"""
+        words = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel"]
+        cards = [{"id": 900000 + i, "word": w, "_prio": 0.5} for i, w in enumerate(words)]
+
+        def run(day):
+            return [c["id"] for c in
+                    self.svc._order_review_cards([dict(c) for c in cards], day)]
+
+        self.assertEqual(run("2026-08-12"), run("2026-08-12"), "同一天内顺序必须稳定")
+        self.assertNotEqual(run("2026-08-12"), run("2026-08-13"), "隔天顺序应变化")
+
+    def test_warmup_never_displaces_urgent(self):
+        """V2.1：队首含高危词（R<0.5）时不做热身，不得把高危词挤后。"""
+        words = ["internationalization", "counterrevolutionary", "cat", "dog",
+                 "elephant", "computer", "book", "tree", "sun", "moon"]
+        cards = [{"id": 910000 + i, "word": w,
+                  "_prio": 0.1 if i < 4 else 0.5} for i, w in enumerate(words)]
+        out = self.svc._order_review_cards([dict(c) for c in cards], "2026-08-12")
+        head = [c["word"] for c in out[:2]]
+        # 队首只能是高危组（前 4 个）内部，不得插入热身短词
+        self.assertTrue(set(head) <= {"internationalization", "counterrevolutionary",
+                                      "cat", "dog"},
+                        "队首必须是高危词，实际: %s" % head)
+
+    def test_warmup_picks_short_words_when_safe(self):
+        """V2.1：没有高危词时，热身取前 8 里最短的 2 张。"""
+        words = ["elephant", "computer", "cat", "dog", "book", "tree", "sun", "moon"]
+        cards = [{"id": 920000 + i, "word": w, "_prio": 0.9} for i, w in enumerate(words)]
+        out = self.svc._order_review_cards([dict(c) for c in cards], "2026-08-12")
+        head = {c["word"] for c in out[:2]}
+        self.assertTrue(head <= {"cat", "dog", "sun", "moon", "book", "tree"},
+                        "安全档下热身应是短词，实际: %s" % head)
+        self.assertEqual(len(head), 2)
+
+class TestSameDayNoRepeat(unittest.TestCase):
+    """2026-11-24 用户投诉「中考复习又是今天背过的」回归测试。
+
+    到期池枯竭时（中考大量词已 mastered），补足会从「未来到期」里拉，
+    结果把当天刚背过的词再发一遍。修复：补足路径 skip_reviewed_days=3。
+    """
+
+    def setUp(self):
+        self.svc = make_service()
+        self.db = self.svc.db
+        self.addCleanup(self._cleanup)
+
+    def _cleanup(self):
+        try:
+            self.db.close()
+            Path(self.svc._tmp_path).unlink()
+        except OSError:
+            pass
+
+    def _seed(self, today_n: int, old_n: int):
+        """造 today_n 个「今天复习过」+ old_n 个「5 天前复习过」的词，到期日都在未来。"""
+        did = self.db._deck_id("zhuanshengben")
+        rows = self.db._query(
+            "SELECT w.id FROM words w WHERE w.deck_id=?" + self.db._core_only_cond("w")
+            + " LIMIT ?", (did, today_n + old_n))
+        self.assertEqual(len(rows), today_n + old_n)
+        today_ids, old_ids = [], []
+        for i, (wid,) in enumerate(rows):
+            lr = "2026-08-12" if i < today_n else "2026-08-07"
+            (today_ids if i < today_n else old_ids).append(wid)
+            self.db.upsert_review_state(
+                wid, 3, 5, 2.5, "2026-08-25", 0, 0, 0, stability=5.0, difficulty=5.0,
+                fsrs_state=2, last_review=lr, reps=3, commit=False)
+        self.db._commit()
+        return did, today_ids, old_ids
+
+    def test_learned_words_skip_flag(self):
+        did, today_ids, old_ids = self._seed(3, 3)
+        plain = {w["id"] for w in self.db.learned_words(did, 10, today="2026-08-12")}
+        skip = {w["id"] for w in self.db.learned_words(
+            did, 10, today="2026-08-12", skip_reviewed_days=1)}
+        self.assertTrue(plain & set(today_ids), "不传 flag 时应包含今天复习过的词")
+        self.assertFalse(skip & set(today_ids), "skip_reviewed_days 必须排除今天复习过的词")
+        self.assertTrue(skip & set(old_ids), "更早复习过的词仍应可用")
+
+    def test_session_does_not_repeat_same_day(self):
+        did, today_ids, _ = self._seed(3, 3)
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        got = {c["word_id"] for c in s["cards"]}
+        self.assertFalse(got & set(today_ids),
+                         "新一轮不得包含今天已经复习过的词: %s" % (got & set(today_ids)))
+
+
+class TestRoundTwoSpellGate(unittest.TestCase):
+    """二轮复习 + 拼写门禁（2026-11 用户设定 v2）。
+
+    - 一轮：新词不锁，复习卡锁（先拼后翻）
+    - 二轮（core 池全部学过）：新词归零、全部复习卡、全部锁拼写
+    - 拼错 → 服务端强制 quality=1 + 本轮重学；拼对 → 保留自评
+    """
+
+    def setUp(self):
+        self.svc = make_service()
+        self.db = self.svc.db
+        self.addCleanup(self._cleanup)
+
+    def _cleanup(self):
+        try:
+            self.db.close()
+            Path(self.svc._tmp_path).unlink()
+        except OSError:
+            pass
+
+    def _seed_full_pool(self) -> int:
+        """给 core 池全部词造复习记录 → 词库进入二轮。"""
+        did = self.db._deck_id("zhuanshengben")
+        rows = self.db._query(
+            "SELECT w.id FROM words w WHERE w.deck_id=?" + self.db._core_only_cond("w"),
+            (did,))
+        due = "2026-01-01"
+        for (wid,) in rows:
+            self.db.upsert_review_state(
+                wid, 3, 5, 2.5, due, 0, 0, 0, stability=5.0, difficulty=5.0,
+                fsrs_state=2, last_review=due, reps=3, commit=False)
+        self.db._commit()
+        return len(rows)
+
+    def test_round_two_plan_and_gate(self):
+        n = self._seed_full_pool()
+        self.assertGreater(n, 0)
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        self.assertEqual(s["plan"]["round"], 2)
+        self.assertEqual(s["plan"]["new_words"], 0)
+        self.assertFalse(any(c["is_new"] for c in s["cards"]))
+        self.assertTrue(s["cards"])
+        for c in s["cards"]:
+            self.assertTrue(c["spell_required"], "二轮复习卡必须全部锁拼写")
+            self.assertEqual(c["word"], "", "门禁卡正面不能下发单词")
+            self.assertTrue(c.get("word_secret"), "门禁卡需要前端即时判定用 word_secret")
+            self.assertTrue(c.get("audio_url"))
+
+    def test_round_two_quota_matches_deck(self):
+        """二轮复习量按词库区分：专升本 50 张、中考 _nd+_rd=100 —— 与首页 totalTarget 一致。
+
+        回归自 2026-11-24：二轮分支曾无条件 `_nd + _rd`，把专升本 50 覆盖成 100，
+        导致首页显示 50、学习页显示 1/100 的口径分裂。
+        """
+        self._seed_full_pool()
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        self.assertEqual(s["plan"]["round"], 2)
+        self.assertEqual(s["plan"]["review_words"], 50)
+        self.assertEqual(s["plan"]["total_cards"], 50)
+        self.assertEqual(len(s["cards"]), 50)
+
+    def test_round_two_zhongkao_keeps_hundred(self):
+        """中考池学完 → 二轮仍是 100 张（30 新 + 70 复习全部并入复习）。"""
+        did = self.db._deck_id("zhongkao")
+        rows = self.db._query(
+            "SELECT w.id FROM words w WHERE w.deck_id=?" + self.db._learn_cond(did, "w"),
+            (did,))
+        self.assertGreater(len(rows), 0)
+        due = "2026-01-01"
+        for (wid,) in rows:
+            self.db.upsert_review_state(
+                wid, 3, 5, 2.5, due, 0, 0, 0, stability=5.0, difficulty=5.0,
+                fsrs_state=2, last_review=due, reps=3, commit=False)
+        self.db._commit()
+        s = self.svc.start_session("zhongkao", SessionType.NORMAL)
+        self.assertEqual(s["plan"]["round"], 2)
+        self.assertEqual(s["plan"]["total_cards"], 100)
+
+    def test_round_one_new_cards_not_gated(self):
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        self.assertEqual(s["plan"]["round"], 1)
+        news = [c for c in s["cards"] if c["is_new"]]
+        self.assertTrue(news, "新用户第一轮必须有新词")
+        for c in news:
+            self.assertFalse(c["spell_required"])
+            self.assertTrue(c["word"])
+
+    def test_spell_wrong_forces_quality_one(self):
+        self._seed_full_pool()
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        c = s["cards"][0]
+        r = self.svc.answer(s["session_id"], c["word_id"], 5, 0, spelling="zzz")
+        self.assertFalse(r["correct"])
+        self.assertEqual(r["quality"], 1)
+        self.assertFalse(r["spell_ok"])
+        self.assertTrue(self.db.card_in_retry(s["session_id"], c["word_id"]))
+
+    def test_spell_correct_keeps_self_rating(self):
+        self._seed_full_pool()
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        c = s["cards"][0]
+        real = self.db.get_word_by_id(c["word_id"])["word"]
+        # 严格判定（2026-11 用户拍板）：完全一致才判对，拼对保留用户自评
+        r = self.svc.answer(s["session_id"], c["word_id"], 3, 0, spelling=real)
+        self.assertTrue(r["spell_ok"])
+        self.assertEqual(r["quality"], 3)
+        self.assertTrue(r["correct"])
+
+    def test_spell_case_mismatch_fails(self):
+        """大小写不一致必须判错（全严格判定）。"""
+        self._seed_full_pool()
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        c = s["cards"][1]
+        real = self.db.get_word_by_id(c["word_id"])["word"]
+        r = self.svc.answer(s["session_id"], c["word_id"], 3, 0, spelling=real.upper() + "-")
+        self.assertFalse(r["spell_ok"])
+        self.assertEqual(r["quality"], 1)
+
+    def test_micro_round_two_no_new(self):
+        self._seed_full_pool()
+        s = self.svc.start_session("zhuanshengben", SessionType.MICRO)
+        self.assertEqual(s["plan"]["new_words"], 0)
+        self.assertLessEqual(s["card_count"], 3)
+
+    def test_bedtime_not_gated(self):
+        """睡前/晨读是快速回忆流程，不锁拼写。"""
+        self._seed_full_pool()
+        try:
+            s = self.svc.start_bedtime_session("zhuanshengben")
+        except ValueError:
+            self.skipTest("今天没有顽固词")
+        for c in s["cards"]:
+            self.assertFalse(c["spell_required"])

@@ -759,13 +759,6 @@
   "cat": "只接 doing"
  },
  {
-  "phrase": "can't help doing sth",
-  "meaning": "忍不住做某事",
-  "example": "I can't help worrying about you.",
-  "example_cn": "我忍不住担心你。",
-  "cat": "固定句式"
- },
- {
   "phrase": "help (to) do sth",
   "meaning": "帮助做某事",
   "example": "I helped (to) clean the room.",
@@ -779,13 +772,6 @@
   "example_cn": "你能帮我搬箱子吗？",
   "freq": 15,
   "cat": "动词+sb+to do"
- },
- {
-  "phrase": "help sb (to) do sth",
-  "meaning": "帮助某人做某事",
-  "example": "She helped me (to) carry the bag.",
-  "example_cn": "她帮我拿包。",
-  "cat": "使役/感官动词"
  },
  {
   "phrase": "turn to sb for help",
@@ -885,13 +871,6 @@
   "cat": "to doing 易混"
  },
  {
-  "phrase": "be used to doing sth",
-  "meaning": "习惯于做某事",
-  "example": "He is used to living alone.",
-  "example_cn": "他习惯独居。",
-  "cat": "固定句式"
- },
- {
   "phrase": "used to do sth",
   "meaning": "过去常常做某事",
   "example": "I used to get up late.",
@@ -941,13 +920,6 @@
   "example": "I feel like going for a walk.",
   "example_cn": "我想去散步。",
   "cat": "只接 doing"
- },
- {
-  "phrase": "feel like doing sth",
-  "meaning": "想要做某事",
-  "example": "I don't feel like eating now.",
-  "example_cn": "我现在不想吃。",
-  "cat": "固定句式"
  },
  {
   "phrase": "feel sb do sth",

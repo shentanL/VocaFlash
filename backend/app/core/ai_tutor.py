@@ -81,6 +81,23 @@ _ESSAY_PROMPT = """你是浙江专升本英语作文阅卷老师，用中文给�
 改写示范：从作文里挑最差的一句，给出改后版本
 控制在280字以内，短句，别啰嗦。"""
 
+_JUDGE_PROMPT = """你是浙江专升本英语阅卷老师。下面这道题**没有官方标准答案**，请判断学生的作答是否成立。
+
+题型：{qtype}
+题干：{stem}
+选项：{options}
+学生作答：{answer}
+
+判定规则：
+- correct：意思/语法基本正确，能得分（主观题只要要点齐、语法可读即可；客观题与你的判断一致）
+- partial：核心方向对，但缺要点或有局部错误
+- wrong：方向错、关键要点缺失、语法严重错误
+- unknown：题目信息不足无法判断
+
+只输出 JSON（不要 markdown）：
+{{"verdict":"correct|partial|wrong|unknown","reason":"60字内说明依据","suggest":"如果不对，给出更好的答案或要点；对则留空"}}
+"""
+
 class _LRU:
     """线程安全 LRU 缓存（容量默认 200）。"""
 
@@ -159,6 +176,40 @@ class AITutorService:
             return {"source": "ai", **result}
         return {"source": "local", "kind": "grammar", "topic": topic,
                 "explain": self._offline(f"关于「{topic}」的讲解")}
+
+    def judge_answer(self, stem: str, options: dict, answer: str, qtype: str = "") -> dict:
+        """无官方答案的题 → AI 判分（2026-11-26 用户要求「无答案就走 AI 自评」）。
+
+        返回 {source, verdict, reason, suggest}；AI 不可用时返回 source=local + unknown，
+        由前端提示用户自行对照，绝不伪造判定。
+        """
+        stem = (stem or "").strip()
+        answer = (answer or "").strip()
+        if not stem or not answer:
+            return {"source": "local", "verdict": "unknown", "reason": "缺少题干或作答内容", "suggest": ""}
+        cache_key = f"j:{qtype}:{stem[:60]}:{answer[:60]}"
+        cached = self._cache.get(cache_key)
+        if cached:
+            return {"source": "cache", **json.loads(cached)}
+        opts_txt = " ".join(f"{k}.{v}" for k, v in (options or {}).items()) or "（无选项）"
+        text = self._chat(_JUDGE_PROMPT.format(qtype=qtype or "未标注", stem=stem[:600],
+                                              options=opts_txt[:600], answer=answer[:600]),
+                          max_tokens=400, temperature=0.1)
+        if text:
+            m = re.search(r"\{.*\}", text, re.S)
+            try:
+                d = json.loads(m.group(0)) if m else None
+            except Exception:
+                d = None
+            if isinstance(d, dict):
+                v = str(d.get("verdict", "")).strip().lower()
+                if v in ("correct", "partial", "wrong", "unknown"):
+                    out = {"verdict": v, "reason": str(d.get("reason", ""))[:200],
+                           "suggest": str(d.get("suggest", ""))[:300]}
+                    self._cache.set(cache_key, json.dumps(out, ensure_ascii=False))
+                    return {"source": "ai", **out}
+        return {"source": "local", "verdict": "unknown",
+                "reason": "AI 暂时不可用，请对照参考答案/解析自行判断", "suggest": ""}
 
     def explain_wrong(self, question: str, options: dict, your_answer: str,
                       correct_answer: str) -> dict:

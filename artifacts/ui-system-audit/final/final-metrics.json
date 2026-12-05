@@ -1,0 +1,167 @@
+{
+ "fonts": {
+  "variants": 17,
+  "nonInteger": {
+   "10.5px": 1,
+   "16.5px": 3,
+   "12.5px": 5
+  }
+ },
+ "pages": {
+  "home": {
+   "els": 375,
+   "small": 1,
+   "inter": 20,
+   "fs": {
+    "14px": 241,
+    "13px": 72,
+    "12px": 27,
+    "21px": 1,
+    "11px": 12,
+    "44px": 1,
+    "17px": 4,
+    "10.5px": 1,
+    "15px": 15,
+    "30px": 1
+   }
+  },
+  "study": {
+   "els": 331,
+   "small": 3,
+   "inter": 26,
+   "fs": {
+    "14px": 162,
+    "13px": 47,
+    "12px": 37,
+    "24px": 1,
+    "15px": 27,
+    "11px": 21,
+    "21px": 25,
+    "10px": 2,
+    "17px": 8,
+    "26px": 1
+   }
+  },
+  "practice": {
+   "els": 212,
+   "small": 1,
+   "inter": 37,
+   "fs": {
+    "14px": 100,
+    "13px": 82,
+    "12px": 17,
+    "24px": 1,
+    "15px": 6,
+    "11px": 6
+   }
+  },
+  "tutorials": {
+   "els": 647,
+   "small": 1,
+   "inter": 45,
+   "fs": {
+    "14px": 480,
+    "13px": 77,
+    "12px": 33,
+    "24px": 1,
+    "15px": 28,
+    "10px": 28
+   }
+  },
+  "writing": {
+   "els": 234,
+   "small": 1,
+   "inter": 24,
+   "fs": {
+    "14px": 158,
+    "13px": 42,
+    "12px": 23,
+    "24px": 1,
+    "15px": 10
+   }
+  },
+  "vocab": {
+   "els": 428,
+   "small": 25,
+   "inter": 67,
+   "fs": {
+    "14px": 98,
+    "13px": 86,
+    "12px": 33,
+    "24px": 1,
+    "18px": 169,
+    "10px": 24,
+    "11px": 17
+   }
+  },
+  "wrongs": {
+   "els": 424,
+   "small": 2,
+   "inter": 26,
+   "fs": {
+    "14px": 255,
+    "13px": 114,
+    "12px": 10,
+    "24px": 1,
+    "15px": 38,
+    "11px": 3,
+    "16.5px": 3
+   }
+  },
+  "pronounce": {
+   "els": 342,
+   "small": 1,
+   "inter": 58,
+   "fs": {
+    "14px": 124,
+    "13px": 60,
+    "12px": 52,
+    "24px": 1,
+    "11px": 45,
+    "12.5px": 5,
+    "44px": 1,
+    "15px": 10,
+    "22px": 44
+   }
+  },
+  "history": {
+   "els": 1665,
+   "small": 1,
+   "inter": 101,
+   "fs": {
+    "14px": 615,
+    "13px": 492,
+    "12px": 5,
+    "24px": 1,
+    "15px": 92,
+    "11px": 460
+   }
+  }
+ },
+ "mobile": {
+  "home": {
+   "total": 20,
+   "under40": 8,
+   "overflowX": false
+  },
+  "study": {
+   "total": 26,
+   "under40": 3,
+   "overflowX": false
+  },
+  "practice": {
+   "total": 37,
+   "under40": 1,
+   "overflowX": false
+  },
+  "tutorials": {
+   "total": 45,
+   "under40": 1,
+   "overflowX": false
+  }
+ },
+ "touch": {
+  "interactive": 404,
+  "under24px": 36
+ }
+}

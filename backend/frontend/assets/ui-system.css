@@ -1,0 +1,307 @@
+/* ============================================================
+   VocaFlash · 全站设计系统层（UI System v2）
+   2026-11-28 · 依据 ui-ux-pro-max / design-system / ui-styling / frontend-design
+   ------------------------------------------------------------
+   作用：在 app.css（历史样式，双套设计语言叠加）之后做一次统一收口：
+     1) 尺度令牌：字号 / 间距 / 圆角 / 时长
+     2) 组件归一：按钮、卡片、输入、胶囊、标题、表格
+     3) 交互统一：focus-visible、触控尺寸、reduced-motion
+     4) 排版统一：字体继承（消灭 13.3333px 表单默认）、行高、数字等宽
+   不改：布局结构、信息层级、业务组件尺寸语义、四套主题配色
+   ============================================================ */
+
+:root {
+  /* —— 字号阶（整数，消灭半像素） —— */
+  --fs-2xs: 10px;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-base: 14px;
+  --fs-lg: 15px;
+  --fs-xl: 16px;
+  --fs-2xl: 18px;
+  --fs-3xl: 21px;
+  --fs-4xl: 24px;
+  --fs-5xl: 28px;
+
+  /* —— 行高 —— */
+  --lh-tight: 1.3;
+  --lh-snug: 1.45;
+  --lh-body: 1.65;
+
+  /* —— 间距阶（4 的倍数，允许 2px 用于细部） —— */
+  --sp-0: 0;
+  --sp-1: 2px;
+  --sp-2: 4px;
+  --sp-3: 6px;
+  --sp-4: 8px;
+  --sp-5: 12px;
+  --sp-6: 16px;
+  --sp-7: 20px;
+  --sp-8: 24px;
+  --sp-9: 32px;
+  --sp-10: 40px;
+
+  /* —— 圆角阶 —— */
+  --rs-sm: 6px;
+  --rs-md: 8px;
+  --rs-lg: 12px;
+  --rs-xl: 16px;
+  --rs-pill: 999px;
+
+  /* —— 动效时长 —— */
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 260ms;
+  --ease-out: cubic-bezier(.2, .7, .3, 1);
+
+  /* —— 层级 —— */
+  --z-nav: 40;
+  --z-pop: 60;
+  --z-modal: 80;
+
+  /* 强调色上的文字色：暗耀主题此前未定义，导致主按钮出现"浅底白字" */
+  --accent-ink: #1b1408;
+}
+
+/* ============================================================
+   1. 排版基线
+   ============================================================ */
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-size: var(--fs-base);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* 表单控件继承字体：浏览器默认 13.3333px 是半像素字号的主要来源 */
+input, select, textarea, button {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* 标题节奏（不改变既有字号意图，只统一行高与字距） */
+h1, .page-head h1 { line-height: var(--lh-tight); letter-spacing: -0.01em; }
+h2, h3, .card-title { line-height: var(--lh-snug); }
+p { max-width: 72ch; }
+
+/* 数字等宽：分数、天数、进度不跳动 */
+.num, .mono, .tl-table td:last-child, .bt-stat .v, .bt-hud-seg b {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* 字号工具类补齐为整数阶（app.css 只有 12/13/18） */
+.fs10 { font-size: var(--fs-2xs); }
+.fs11 { font-size: var(--fs-xs); }
+.fs12 { font-size: var(--fs-sm); }
+.fs13 { font-size: var(--fs-md); }
+.fs14 { font-size: var(--fs-base); }
+.fs15 { font-size: var(--fs-lg); }
+.fs16 { font-size: var(--fs-xl); }
+.fs18 { font-size: var(--fs-2xl); }
+
+/* ============================================================
+   2. 按钮：一套尺寸语义（高度 36/40/44），一套圆角
+   ============================================================ */
+.btn {
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 1px;
+  border-radius: var(--rs-md);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  gap: var(--sp-3);
+  transition: background-color var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out),
+              color var(--dur-base) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-base) var(--ease-out);
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-lg { min-height: 46px; padding: 10px 24px; font-size: var(--fs-lg); border-radius: var(--rs-lg); }
+.btn-sm { min-height: 30px; padding: 5px 10px; font-size: var(--fs-sm); }
+.btn-ghost { border-color: var(--border); }
+.btn[disabled], .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+/* 胶囊按钮 / 标签：统一字号与内距，不再出现 11.5 / 10.5 */
+.chip {
+  font-size: var(--fs-md);
+  padding: 7px 14px;
+  border-width: 1px;
+  border-bottom-width: 1px;
+  border-radius: var(--rs-pill);
+  min-height: 34px;
+  transition: color var(--dur-base) var(--ease-out),
+              background-color var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out);
+}
+.pill {
+  font-size: var(--fs-xs);
+  padding: 3px 9px;
+  border-width: 1px;
+  border-radius: var(--rs-pill);
+  font-weight: 700;
+}
+.pill.mini, .chip.mini { font-size: var(--fs-2xs); padding: 2px 7px; }
+
+/* ============================================================
+   3. 卡片与面板：一层阴影 + 1px 描边，去掉双层重边框
+   ============================================================ */
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--rs-lg);
+  box-shadow: 0 1px 0 rgba(255,255,255,.02) inset,
+              0 1px 2px rgba(0,0,0,.16),
+              0 12px 28px -26px rgba(0,0,0,.55);
+}
+.card-pad { padding: var(--sp-7); }
+@media (max-width: 560px) { .card-pad { padding: var(--sp-6); } }
+
+.card-title {
+  font-size: var(--fs-lg);
+  margin-bottom: var(--sp-5);
+  gap: var(--sp-4);
+}
+
+/* 表单控件：统一高度、圆角、描边，错误/聚焦一致 */
+input[type="text"], input[type="search"], input[type="number"],
+input[type="password"], input[type="email"], select, textarea {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--rs-md);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--fs-md);
+  transition: border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+textarea { min-height: 96px; line-height: var(--lh-snug); }
+input::placeholder, textarea::placeholder { color: var(--faint); opacity: 1; }
+
+/* 表格：统一行高与分隔线，数字列等宽 */
+table { border-collapse: collapse; }
+th { font-size: var(--fs-xs); letter-spacing: .04em; text-transform: none; }
+td { font-size: var(--fs-md); }
+
+/* 链接：底色下划线偏移，避免贴字 */
+a { text-underline-offset: 3px; }
+
+/* ============================================================
+   4. 交互统一
+   ============================================================ */
+:where(a, button, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--rs-sm);
+}
+:where(button, [role="button"], .btn, .chip):disabled,
+[aria-disabled="true"] { cursor: not-allowed; }
+
+/* 触控：移动端最小可点 40px（chip 36px），不改变桌面密度 */
+@media (max-width: 768px) {
+  .btn, button:not(.bt-attack), .navlink, [role="button"] { min-height: 40px; }
+  .chip { min-height: 36px; }
+  .icon-btn { min-width: 40px; min-height: 40px; display: inline-grid; place-items: center; }
+}
+
+/* 减少动效：全局尊重系统设置 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   5. 滚动条与选区（跨页面一致）
+   ============================================================ */
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+
+/* ============================================================
+   6. 打印：只留正文
+   ============================================================ */
+@media print {
+  .topnav, .bottomnav, .theme-modal, #toastRoot, .btn-row { display: none !important; }
+  body { background: #fff; color: #000; }
+}
+
+/* ============================================================
+   7. 补缺：考点分组（原 CSS 缺失，label 与 chip 挤成一行）
+   ============================================================ */
+.chips { gap: var(--sp-4) var(--sp-5); }
+.chip-group {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+}
+.chip-group + .chip-group { margin-top: var(--sp-1); }
+.chip-gt {
+  flex: 0 0 auto;
+  min-width: 3.2em;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--faint);
+}
+.chip-all { align-self: flex-start; }
+
+/* ============================================================
+   8. 主按钮统一为主题强调色（消除深色主题下的"白底主按钮"）
+   ============================================================ */
+.btn-primary {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 92%, white 8%),
+    var(--accent));
+  border: 1px solid var(--accent-edge);
+  color: var(--accent-ink, #1b1408);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.btn-primary:hover {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 84%, white 16%),
+    color-mix(in srgb, var(--accent) 94%, black 6%));
+  filter: none;
+}
+.btn-primary:active { transform: translateY(1px); box-shadow: none; }
+
+/* 次按钮：低权重但可辨（替换原白底/黑边） */
+.btn-blue {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 42%, transparent);
+  color: color-mix(in srgb, var(--primary) 70%, var(--text));
+}
+.btn-blue:hover { background: color-mix(in srgb, var(--primary) 22%, transparent); }
+
+/* ============================================================
+   9. 触控尺寸兜底（实测：主页 chip 30px / 品牌链接 23px）
+   ============================================================ */
+.icon-btn, .tl-toggle { min-width: 24px; min-height: 24px; }
+
+@media (max-width: 768px) {
+  button.btn, a.btn, .btn { min-height: 42px; }
+  button.chip, a.chip, .chip { min-height: 36px; display: inline-flex; align-items: center; }
+  .brand { min-height: 40px; display: inline-flex; align-items: center; }
+  .navlink { min-height: 40px; }
+  .tl-head { min-height: 44px; }
+}
+
+/* 触控兜底（覆盖页面内更高特异性的局部规则；仅用于可点击尺寸） */
+@media (max-width: 768px) {
+  body .btn { min-height: 42px !important; }
+  body .chip { min-height: 36px !important; display: inline-flex; align-items: center; }
+  body .brand { min-height: 40px; display: inline-flex; align-items: center; }
+  body .icon-btn { min-width: 36px; min-height: 36px; }
+}

@@ -10,6 +10,7 @@ from typing import Optional
 
 from .vocab import LEVEL_META, load_level, VISIBLE_DECKS
 from .core.sm2 import DEFAULT_EASE
+from .core import eligibility
 
 # 背单词屏蔽：长度≤3（"三位数"）+ 过于基础的功能词（代词/be/助动词/情态/介词/疑问词/数字序数）。
 # 这类词学渣也绝不可能不会，出现在卡片里只会浪费时间。
@@ -19,6 +20,25 @@ being been have has had does could would should might must shall
 about after before between because through under upon into with without from
 first second third four five seven eight nine
 """.split())
+
+_SCHEMA_V2 = """
+CREATE TABLE IF NOT EXISTS tutorial_progress (
+  tutorial_id INTEGER PRIMARY KEY,
+  done INTEGER DEFAULT 0,
+  speed INTEGER DEFAULT 0,
+  ex_best INTEGER,
+  ex_total INTEGER,
+  updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS essay_reviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  prompt TEXT DEFAULT '',
+  essay TEXT DEFAULT '',
+  review TEXT DEFAULT '',
+  source TEXT DEFAULT '',
+  created_at TEXT
+);
+"""
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS decks (
@@ -89,7 +109,11 @@ CREATE TABLE IF NOT EXISTS session_answers (
   word_id INTEGER NOT NULL,
   quality INTEGER NOT NULL,
   response_time_ms INTEGER DEFAULT 0,
-  is_new INTEGER DEFAULT 0
+  is_new INTEGER DEFAULT 0,
+  answered_at TEXT DEFAULT '',
+  event_type TEXT DEFAULT 'legacy',
+  is_formal INTEGER DEFAULT 1,
+  modality TEXT DEFAULT 'recall'
 );
 CREATE TABLE IF NOT EXISTS tutorial_ex_done (
   tutorial_id INTEGER PRIMARY KEY,
@@ -129,7 +153,8 @@ CREATE TABLE IF NOT EXISTS daily_stats (
   review_count INTEGER DEFAULT 0,
   correct INTEGER DEFAULT 0,
   wrong INTEGER DEFAULT 0,
-  study_seconds INTEGER DEFAULT 0
+  study_seconds INTEGER DEFAULT 0,
+  source TEXT DEFAULT 'legacy'   -- answers=由逐卡记录重算（可对账）/ legacy=无逐卡记录
 );
 CREATE TABLE IF NOT EXISTS synonym_done (
   date TEXT PRIMARY KEY
@@ -157,6 +182,35 @@ CREATE TABLE IF NOT EXISTS translate_log (
   pattern TEXT DEFAULT '',
   comment TEXT DEFAULT ''
 );
+CREATE TABLE IF NOT EXISTS translate_request (
+  request_id TEXT PRIMARY KEY,
+  sid INTEGER,
+  mode TEXT,
+  answer TEXT,
+  result TEXT,
+  ts TEXT
+);
+CREATE TABLE IF NOT EXISTS phrase_request (
+  request_id TEXT PRIMARY KEY,
+  phrase TEXT,
+  result TEXT,
+  ts TEXT
+);
+CREATE TABLE IF NOT EXISTS phrase_event (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  phrase TEXT NOT NULL,
+  rating INTEGER NOT NULL,
+  formal INTEGER NOT NULL DEFAULT 1,
+  day TEXT NOT NULL,
+  ts TEXT NOT NULL,
+  request_id TEXT,
+  due_after TEXT,
+  interval_days INTEGER
+);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_phrase_event_req ON phrase_event(request_id)
+  WHERE request_id IS NOT NULL AND request_id <> '';
+CREATE UNIQUE INDEX IF NOT EXISTS ux_phrase_event_formal ON phrase_event(phrase, day)
+  WHERE formal = 1;
 CREATE TABLE IF NOT EXISTS phrase_review (
   phrase TEXT PRIMARY KEY,
   due_date TEXT,
@@ -282,6 +336,7 @@ class VocabDB:
         self._conn.execute("PRAGMA synchronous=NORMAL")
         self._conn.execute("PRAGMA busy_timeout=5000")
         self._conn.executescript(_SCHEMA)
+        self._conn.executescript(_SCHEMA_V2)   # 2026-11-25: 教程进度上云 + 作文批改历史
         # 迁移：老库 words 表无 example_video 列 → ALTER 补列
         cols = {r[1] for r in self._conn.execute("PRAGMA table_info(words)").fetchall()}
         if "example_video" not in cols:
@@ -305,7 +360,106 @@ class VocabDB:
             self._conn.execute("ALTER TABLE words ADD COLUMN exam_freq INTEGER DEFAULT 0")
         if "in_zsb_syllabus" not in cols:
             self._conn.execute("ALTER TABLE words ADD COLUMN in_zsb_syllabus INTEGER DEFAULT 0")
-        # wrong_questions 迁移：老库无 context 列（大题干/原文材料）
+        # daily_stats.source（2026-12-03）：标注该日统计来自逐卡重算(answers)还是历史(legacy)。
+        _dcols = {r[1] for r in self._conn.execute("PRAGMA table_info(daily_stats)").fetchall()}
+        if "source" not in _dcols:
+            self._conn.execute("ALTER TABLE daily_stats ADD COLUMN source TEXT DEFAULT 'legacy'")
+                # 性能（2026-12-05）：能力/保持率查询按 (word_id, answered_at) 走索引
+        self._conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_answers_word_time"
+            " ON session_answers(word_id, answered_at)")
+                # V3 能力模型（2026-12-05）：四维能力事件 / 聚合 / 延迟验证。
+        self._conn.executescript("""
+            CREATE TABLE IF NOT EXISTS ability_events(
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              word_id INTEGER,
+              dim TEXT NOT NULL,
+              mode TEXT DEFAULT '',
+              correct INTEGER DEFAULT 0,
+              quality INTEGER DEFAULT 0,
+              ts TEXT DEFAULT '',
+              source TEXT DEFAULT '',
+              meta TEXT DEFAULT ''
+            );
+            CREATE INDEX IF NOT EXISTS idx_ability_word_dim ON ability_events(word_id, dim);
+            CREATE INDEX IF NOT EXISTS idx_ability_dim_ts ON ability_events(dim, ts);
+            CREATE TABLE IF NOT EXISTS word_ability(
+              word_id INTEGER NOT NULL,
+              dim TEXT NOT NULL,
+              attempts INTEGER DEFAULT 0,
+              correct INTEGER DEFAULT 0,
+              last_ts TEXT DEFAULT '',
+              PRIMARY KEY(word_id, dim)
+            );
+            CREATE TABLE IF NOT EXISTS delayed_tests(
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              word_id INTEGER NOT NULL,
+              window_hours INTEGER NOT NULL,
+              due_at TEXT NOT NULL,
+              tested_at TEXT DEFAULT '',
+              correct INTEGER DEFAULT -1,
+              quality INTEGER DEFAULT 0,
+              status TEXT DEFAULT 'pending',
+              UNIQUE(word_id, window_hours)
+            );
+            CREATE INDEX IF NOT EXISTS idx_delayed_due ON delayed_tests(status, due_at);
+            CREATE TABLE IF NOT EXISTS reading_explanations(
+                pid INTEGER NOT NULL,
+                question_no TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'ai_draft',
+                evidence TEXT DEFAULT '',
+                analysis TEXT DEFAULT '',
+                wrong_options TEXT DEFAULT '',
+                causes TEXT DEFAULT '',
+                model TEXT DEFAULT '',
+                created_at TEXT DEFAULT '',
+                PRIMARY KEY(pid, question_no)
+            );
+            CREATE TABLE IF NOT EXISTS reading_causes(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                pid INTEGER NOT NULL,
+                question_no TEXT NOT NULL,
+                choice TEXT DEFAULT '',
+                causes TEXT DEFAULT '',
+                ts TEXT DEFAULT ''
+            );
+            CREATE INDEX IF NOT EXISTS idx_reading_causes_q ON reading_causes(pid, question_no);
+        """)
+        # V2.1 抽词可观测性（2026-12-05）：每张卡的选择原因 + 会话规则版本。
+        _sc2 = {r[1] for r in self._conn.execute("PRAGMA table_info(session_cards)").fetchall()}
+        if "reason" not in _sc2:
+            self._conn.execute("ALTER TABLE session_cards ADD COLUMN reason TEXT DEFAULT ''")
+        _ss2 = {r[1] for r in self._conn.execute("PRAGMA table_info(study_sessions)").fetchall()}
+        if "rule_version" not in _ss2:
+            self._conn.execute("ALTER TABLE study_sessions ADD COLUMN rule_version TEXT DEFAULT ''")
+                # 结算台账（2026-12-03 严谨化）：按 (session_id, date) 记录已入账数量，
+        # 结算只写「增量」，重复结算 = 0 增量；中途续学补答也能正确补记。
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS daily_settlements("
+            " session_id INTEGER NOT NULL, date TEXT NOT NULL,"
+            " new_count INTEGER DEFAULT 0, review_count INTEGER DEFAULT 0,"
+            " correct INTEGER DEFAULT 0, wrong INTEGER DEFAULT 0,"
+            " PRIMARY KEY(session_id, date))")
+                # 结算幂等（2026-12-03）：study_sessions.settled_at 记录「已写入每日统计」，
+        # 防止会话被重新打开/重复收尾时 daily_stats 累加两次（曾导致 12-01 多算 13 张）。
+        _scols = {r[1] for r in self._conn.execute("PRAGMA table_info(study_sessions)").fetchall()}
+        if "settled_at" not in _scols:
+            self._conn.execute("ALTER TABLE study_sessions ADD COLUMN settled_at TEXT DEFAULT ''")
+                # V3 回访卡（2026-12-01）：session_cards 增 is_recall，标记「老词抽查」卡。
+        _ccols = {r[1] for r in self._conn.execute("PRAGMA table_info(session_cards)").fetchall()}
+        if "is_recall" not in _ccols:
+            self._conn.execute("ALTER TABLE session_cards ADD COLUMN is_recall INTEGER DEFAULT 0")
+                # V3 B2 迁移（2026-12-01）：客观行为列（评分校准）。
+        # first_try_correct: 1=首次提交即对, 0=首错, -1=未上报/不适用
+        # attempts: 提交次数（含本次）; saw_answer: 是否点了「看答案」; hints_used: 提示使用次数
+        acols = {r[1] for r in self._conn.execute("PRAGMA table_info(session_answers)").fetchall()}
+        for _ac, _ddl in (("first_try_correct", "INTEGER DEFAULT -1"),
+                          ("attempts", "INTEGER DEFAULT 1"),
+                          ("saw_answer", "INTEGER DEFAULT 0"),
+                          ("hints_used", "INTEGER DEFAULT 0")):
+            if _ac not in acols:
+                self._conn.execute(f"ALTER TABLE session_answers ADD COLUMN {_ac} {_ddl}")
+                # wrong_questions 迁移：老库无 context 列（大题干/原文材料）
         wcols = {r[1] for r in self._conn.execute("PRAGMA table_info(wrong_questions)").fetchall()}
         if "context" not in wcols:
             self._conn.execute("ALTER TABLE wrong_questions ADD COLUMN context TEXT DEFAULT ''")
@@ -327,7 +481,17 @@ class VocabDB:
             self._conn.execute("ALTER TABLE custom_questions ADD COLUMN qtype TEXT DEFAULT ''")
         if "difficulty" not in ccols:
             self._conn.execute("ALTER TABLE custom_questions ADD COLUMN difficulty INTEGER DEFAULT 2")
-        # review_state 迁移：老库无 collected 列 → 补列；仅首次迁移时把「收藏但未学过」的词回填为已收藏
+        # V3 迁移（2026-12-01）：掌握状态机（与 FSRS 调度分离）。
+        # mastery_state: learning/consolidating/long_term/relearning
+        # mastery_src:   fsrs(新状态机写入) / legacy(历史 mastered=1 回填，诚实标注)
+        # 回填不改变现有队列行为：mastered=1 的词 → long_term；其余 → learning。
+        rcols = {r[1] for r in self._conn.execute("PRAGMA table_info(review_state)").fetchall()}
+        if "mastery_state" not in rcols:
+            self._conn.execute("ALTER TABLE review_state ADD COLUMN mastery_state TEXT DEFAULT 'learning'")
+            self._conn.execute("ALTER TABLE review_state ADD COLUMN mastery_src TEXT DEFAULT ''")
+            self._conn.execute("UPDATE review_state SET mastery_state='long_term', mastery_src='legacy' WHERE mastered=1")
+            self._conn.execute("UPDATE review_state SET mastery_src='fsrs' WHERE mastery_state='learning' AND mastered=0 AND reps>0")
+                # review_state 迁移：老库无 collected 列 → 补列；仅首次迁移时把「收藏但未学过」的词回填为已收藏
         rcols = {r[1] for r in self._conn.execute("PRAGMA table_info(review_state)").fetchall()}
         if "collected" not in rcols:
             self._conn.execute("ALTER TABLE review_state ADD COLUMN collected INTEGER DEFAULT 0")
@@ -348,6 +512,20 @@ class VocabDB:
         for _tcol, _tddl in (("cause", "TEXT DEFAULT ''"), ("due_date", "TEXT"), ("step", "INTEGER DEFAULT 0")):
             if _tcol not in _tcols:
                 self._conn.execute(f"ALTER TABLE translate_done ADD COLUMN {_tcol} {_tddl}")
+        # session_answers 迁移: 老库无 answered_at(答题时刻) → 补列。
+        # 之前「今天背了哪些词」按会话开始日归属，跨天续学/跨午夜学习会把答题记到错误的日期。
+        _acols = {r[1] for r in self._conn.execute("PRAGMA table_info(session_answers)").fetchall()}
+        if "answered_at" not in _acols:
+            self._conn.execute("ALTER TABLE session_answers ADD COLUMN answered_at TEXT DEFAULT ''")
+        # 迁移：正式 FSRS 复习与强化练习分轨（2026-11 审计）
+        _acols = {r[1] for r in self._conn.execute("PRAGMA table_info(session_answers)").fetchall()}
+        for _acol, _addl in (
+            ("event_type", "TEXT DEFAULT 'legacy'"),
+            ("is_formal", "INTEGER DEFAULT 1"),
+            ("modality", "TEXT DEFAULT 'recall'"),
+        ):
+            if _acol not in _acols:
+                self._conn.execute(f"ALTER TABLE session_answers ADD COLUMN {_acol} {_addl}")
         self._conn.commit()
 
     def close(self):
@@ -475,6 +653,16 @@ class VocabDB:
         items = ",".join("'%s'" % w for w in BLOCKED_WORDS)
         return " AND LENGTH(%s.word) >= 4 AND LOWER(%s.word) NOT IN (%s)" % (alias, alias, items)
 
+    def _not_blocked_cond(self, alias: str = "w") -> str:
+        """只排除黑名单词（长度/格式/缩写交由 eligibility 统一判定）。
+
+        为什么分开：`_blocked_cond` 里的 `LENGTH >= 4` 是字符长度（连字符也算），
+        与 eligibility 的「字母数 >= 3」不是一个口径，会导致池统计与取词不一致。
+        新词池、池统计统一走本条件 + Python 精筛。
+        """
+        items = ",".join("'%s'" % w for w in BLOCKED_WORDS)
+        return " AND LOWER(%s.word) NOT IN (%s)" % (alias, items)
+
     def _core_only_cond(self, alias: str = "w") -> str:
         """学习/复习池分层条件(2026-09 修正): 只背核心层。
 
@@ -567,16 +755,16 @@ class VocabDB:
         return rows[0][0]
 
     def pool_count(self, deck_id: int) -> int:
-        """背单词池大小（学习侧实际可取的词数）：与 due/new 取词同样过滤。
+        """背单词池大小（学习侧实际可取的词数）：与取词共用 eligibility 规则。
 
         浏览/搜索是全量，学习池按核心层收敛（2026-09 用户拍板: 背单词只背核心词）。
         """
         rows = self._query(
-            "SELECT COUNT(*) FROM words w WHERE w.deck_id=?"
-            + self._blocked_cond("w")
+            "SELECT w.word, COALESCE(w.exam_freq,0) FROM words w WHERE w.deck_id=?"
+            + self._not_blocked_cond("w")
             + self._learn_cond(deck_id, "w"),
             (deck_id,))
-        return rows[0][0]
+        return sum(1 for (w, f) in rows if eligibility.is_eligible(w, f))
 
     def pool_learned_count(self, deck_id: int) -> int:
         """背单词池内「已学」词数（与 pool_count 同过滤 + 有复习记录）。
@@ -584,11 +772,51 @@ class VocabDB:
         进度 = pool_learned_count / pool_count —— 学习侧唯一正确口径。
         """
         rows = self._query(
-            "SELECT COUNT(*) FROM words w JOIN review_state r ON r.word_id=w.id"
-            " WHERE w.deck_id=?" + self._blocked_cond("w")
+            "SELECT w.word, COALESCE(w.exam_freq,0) FROM words w JOIN review_state r ON r.word_id=w.id"
+            " WHERE w.deck_id=?" + self._not_blocked_cond("w")
             + self._learn_cond(deck_id, "w"),
             (deck_id,))
-        return rows[0][0]
+        return sum(1 for (w, f) in rows if eligibility.is_eligible(w, f))
+
+    def pool_breakdown(self, deck_id: int) -> dict:
+        """池数量可解释（任务 3.2）：原始 / 候选 / 排除原因 / 有效池 / 已首学 / 待首学。
+
+        不变量：pool = learned + cross_deck_excluded + new_remaining
+        （cross_deck_excluded = 池内合法但已在别的词库学过，不再算新词）
+        """
+        total = self._query("SELECT COUNT(*) FROM words WHERE deck_id=?", (deck_id,))[0][0]
+        cand_rows = self._query(
+            "SELECT w.word, COALESCE(w.exam_freq,0) FROM words w WHERE w.deck_id=?"
+            + self._not_blocked_cond("w") + self._learn_cond(deck_id, "w"),
+            (deck_id,))
+        reasons = {"empty": 0, "too_short": 0, "short_low_freq": 0,
+                   "invalid_format": 0, "all_caps_acronym": 0}
+        pool = 0
+        for row in cand_rows:
+            w = row[0]
+            ok, reason = eligibility.classify(w, row[1] if len(row) > 1 else 0)
+            if ok:
+                pool += 1
+            else:
+                reasons[reason] = reasons.get(reason, 0) + 1
+        learned_rows = self._query(
+            "SELECT w.word, COALESCE(w.exam_freq,0) FROM words w"
+            " JOIN review_state r ON r.word_id=w.id"
+            " WHERE w.deck_id=?" + self._not_blocked_cond("w")
+            + self._learn_cond(deck_id, "w"),
+            (deck_id,))
+        learned = sum(1 for (w, f) in learned_rows if eligibility.is_eligible(w, f))
+        remaining = self.new_word_count(deck_id)
+        return {
+            "deck_total": total,
+            "candidate": pool,
+            "excluded": reasons,
+            "pool": pool,
+            "learned": learned,
+            "cross_deck_excluded": max(0, pool - learned - remaining),
+            "new_remaining": remaining,
+            "new_available": remaining,
+        }
 
     def _word_dict(self, r) -> dict:
         """words 表行 → dict（含 example_video 解析）。"""
@@ -731,6 +959,12 @@ class VocabDB:
             self._conn.commit()
         return {"word": w, "in_library": False, "collected": True,
                 "status": "已加入生词本（超纲词，自动记录原句）"}
+
+    def release_word(self, word_id: int) -> bool:
+        """生词本退出（V2.1）：达到长期掌握后自动移出顽固词队列，保留历史答题记录。"""
+        cur = self._exec(
+            "UPDATE review_state SET collected=0 WHERE word_id=? AND collected=1", (word_id,))
+        return cur.rowcount > 0
 
     def collect_word_by_id(self, word_id: int, source: str = "") -> dict:
         """按 word_id 收藏生词（自动收录用）：词库内标记 collected，保留 SM-2 进度。"""
@@ -926,13 +1160,13 @@ class VocabDB:
             " WHERE r.session_id=? AND r.consumed=0 ORDER BY r.position", (session_id,))
         out = []
         for r in rows:
-            d = {"word_id": r[0], "is_new": r[1], "position": r[2]}
+            d = {"word_id": r[0], "is_new": r[1], "position": r[2], "in_retry": False}
             w = self._word_dict((r[0],) + r[3:9])
             d.update({k: w[k] for k in ("word", "phonetic", "meaning", "example",
                                         "example_cn", "example_video")})
             out.append(d)
         for r in rrows:
-            d = {"word_id": r[0], "is_new": r[1], "position": r[2]}
+            d = {"word_id": r[0], "is_new": r[1], "position": r[2], "in_retry": True}
             w = self._word_dict((r[0],) + r[3:9])
             d.update({k: w[k] for k in ("word", "phonetic", "meaning", "example",
                                         "example_cn", "example_video")})
@@ -940,19 +1174,81 @@ class VocabDB:
         out.sort(key=lambda x: x["position"])
         return out
 
-    def unfinished_session(self, deck_id: int) -> Optional[int]:
-        """最近一个「有答题记录」的未结束会话 id（中途退出续学用）。
+    def unfinished_session(self, deck_id: int, today: str = "") -> Optional[int]:
+        """最近一个「有答题记录」且未结束的会话 id（中途退出续学用）。
 
         只按 id 取最近会踩坑：用户点开学习页会产生一个空会话（0 答案），
         它会把上一轮真正有进度的会话顶掉，「继续上次」就变成了空壳。
         因此要求至少答过 1 题。
+
+        today 非空时只认 **今天开始** 的会话：隔天的旧会话是过期快照
+        （词可能已在别的会话学过、到期队列已变），续学只会重复背——
+        这类会话由 StudyService 收尾结算，不再上屏。
+        """
+        sql = ("SELECT s.id FROM study_sessions s"
+               " WHERE s.deck_id=? AND (s.ended_at IS NULL OR s.ended_at='')"
+               " AND EXISTS (SELECT 1 FROM session_answers a WHERE a.session_id=s.id)")
+        params: list = [deck_id]
+        if today:
+            sql += " AND date(s.started_at)=?"
+            params.append(today)
+        sql += " ORDER BY s.id DESC LIMIT 1"
+        rows = self._query(sql, tuple(params))
+        return rows[0][0] if rows else None
+
+    def open_sessions(self, deck_id: int) -> list[int]:
+        """该词库全部未结束会话 id（开新会话前统一收尾用）。"""
+        rows = self._query(
+            "SELECT id FROM study_sessions WHERE deck_id=? AND (ended_at IS NULL OR ended_at='')",
+            (deck_id,))
+        return [r[0] for r in rows]
+
+    def extra_practice_ids_on(self, day: str) -> set[int]:
+        """某天以「强化练习」身份答过的词 id。
+
+        用途：昨日被拉来凑数的未到期词（event_type=extra_practice），今天按原
+        到期日照样进队列，会形成「昨天刚背过、今天又出现」。开新会话时跳过这批词，
+        等它们真正到期再复习（2026-12-01 用户反馈「一直出现」）。
         """
         rows = self._query(
-            "SELECT s.id FROM study_sessions s"
-            " WHERE s.deck_id=? AND (s.ended_at IS NULL OR s.ended_at='')"
-            " AND EXISTS (SELECT 1 FROM session_answers a WHERE a.session_id=s.id)"
-            " ORDER BY s.id DESC LIMIT 1", (deck_id,))
-        return rows[0][0] if rows else None
+            "SELECT DISTINCT word_id FROM session_answers"
+            " WHERE date(COALESCE(NULLIF(answered_at,''),'')) = ?"
+            " AND event_type = 'extra_practice'", (day,))
+        return {r[0] for r in rows}
+
+    def last_unfinished_cards(self, deck_id: int, before: str, limit: int = 50) -> list[int]:
+        """上一次跨天会话里「没答过」的卡（昨日未完成），按原顺序返回。
+
+        before: 今天日期（ISO）。只取 started_at 日期早于今天、且已结束的最近一条
+        同词库会话，避免把今天中途退出的会话也算进来。
+        用途：今日开新会话时把这些词排到最前，用户的昨日进度不会被新计划冲掉。
+        """
+        rows = self._query(
+            "SELECT id FROM study_sessions WHERE deck_id=? AND started_at < ?"
+            " AND ended_at IS NOT NULL AND ended_at<>'' ORDER BY id DESC LIMIT 1",
+            (deck_id, before))
+        if not rows:
+            return []
+        sid = rows[0][0]
+        left = self._query(
+            "SELECT word_id FROM session_cards WHERE session_id=?"
+            " AND word_id NOT IN (SELECT word_id FROM session_answers WHERE session_id=?)"
+            " ORDER BY position LIMIT ?", (sid, sid, limit))
+        return [r[0] for r in left]
+
+    def session_answer_dates(self, session_id: int) -> list[tuple]:
+        """会话答题按日期分组：(date, total, correct, wrong, new)。
+
+        归属日 = 答题时刻(answered_at)的日期，老数据无答题时刻则退回会话开始日。
+        供 finish/收尾 把统计写进正确的那一天（跨午夜会话不再整段记到错误日期）。
+        """
+        return self._query(
+            "SELECT date(COALESCE(NULLIF(a.answered_at,''), s.started_at)) AS d,"
+            " COUNT(*), SUM(CASE WHEN a.quality>=3 THEN 1 ELSE 0 END),"
+            " SUM(CASE WHEN a.quality<3 THEN 1 ELSE 0 END),"
+            " SUM(CASE WHEN a.is_new=1 THEN 1 ELSE 0 END)"
+            " FROM session_answers a JOIN study_sessions s ON s.id=a.session_id"
+            " WHERE a.session_id=? GROUP BY d", (session_id,))
 
     # ---------- 复习状态 ----------
 
@@ -960,7 +1256,8 @@ class VocabDB:
         rows = self._query(
             "SELECT word_id, n, interval_days, ease, due_date,"
             " consecutive_correct, consecutive_wrong, mastered, collected,"
-            " stability, difficulty, fsrs_state, fsrs_step, last_review, reps, lapses"
+            " stability, difficulty, fsrs_state, fsrs_step, last_review, reps, lapses,"
+            " mastery_state, mastery_src"
             " FROM review_state WHERE word_id=?",
             (word_id,),
         )
@@ -969,7 +1266,8 @@ class VocabDB:
         row = rows[0]
         keys = ("word_id", "n", "interval_days", "ease", "due_date",
                 "consecutive_correct", "consecutive_wrong", "mastered", "collected",
-                "stability", "difficulty", "fsrs_state", "fsrs_step", "last_review", "reps", "lapses")
+                "stability", "difficulty", "fsrs_state", "fsrs_step", "last_review", "reps", "lapses",
+                "mastery_state", "mastery_src")
         return dict(zip(keys, row))
 
     def upsert_review_state(self, word_id: int, n: int, interval_days: int, ease: float,
@@ -977,12 +1275,15 @@ class VocabDB:
                             mastered: int = 0, commit: bool = True,
                             stability: float = 0, difficulty: float = 0,
                             fsrs_state: int = 1, fsrs_step: int = 0,
-                            last_review: str = "", reps: int = 0, lapses: int = 0):
+                            last_review: str = "", reps: int = 0, lapses: int = 0,
+                            mastery_state: str | None = None,
+                            mastery_src: str | None = None):
         self._execute(
             "INSERT INTO review_state(word_id, n, interval_days, ease, due_date,"
             " consecutive_correct, consecutive_wrong, mastered,"
-            " stability, difficulty, fsrs_state, fsrs_step, last_review, reps, lapses)"
-            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+            " stability, difficulty, fsrs_state, fsrs_step, last_review, reps, lapses,"
+            " mastery_state, mastery_src)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,COALESCE(?,'learning'),COALESCE(?,''))"
             " ON CONFLICT(word_id) DO UPDATE SET n=excluded.n,"
             " interval_days=excluded.interval_days, ease=excluded.ease,"
             " due_date=excluded.due_date,"
@@ -991,9 +1292,12 @@ class VocabDB:
             " mastered=excluded.mastered,"
             " stability=excluded.stability, difficulty=excluded.difficulty,"
             " fsrs_state=excluded.fsrs_state, fsrs_step=excluded.fsrs_step,"
-            " last_review=excluded.last_review, reps=excluded.reps, lapses=excluded.lapses",
+            " last_review=excluded.last_review, reps=excluded.reps, lapses=excluded.lapses,"
+            " mastery_state=COALESCE(excluded.mastery_state, review_state.mastery_state),"
+            " mastery_src=COALESCE(excluded.mastery_src, review_state.mastery_src)",
             (word_id, n, interval_days, ease, due_date, consec_correct, consec_wrong, mastered,
-             stability, difficulty, fsrs_state, fsrs_step, last_review, reps, lapses),
+             stability, difficulty, fsrs_state, fsrs_step, last_review, reps, lapses,
+             mastery_state, mastery_src),
         )
         if commit:
             self._commit()
@@ -1037,6 +1341,49 @@ class VocabDB:
         keys = ("id", "word", "phonetic", "meaning", "example", "example_cn", "example_video", "mnemonic")
         return [dict(zip(keys, r)) for r in rows]
 
+    @staticmethod
+    def _retrievability(now_d, last_review: str, stability, interval_days) -> float:
+        """可提取性 R = 0.9 ^ (距上次复习天数 / stability)。越低越可能忘，越该先复习。"""
+        import datetime as _dt
+        try:
+            days = max(0.0, (now_d - _dt.date.fromisoformat((last_review or "")[:10])).days)
+        except Exception:
+            days = max(0.0, float(interval_days or 0))
+        return 0.9 ** (days / max(float(stability or 0), 1.0))
+
+    RISK_BAND_HIGH = 0.5    # R < 0.5 → 高危档（可配置）
+    RISK_BAND_SAFE = 0.85   # R ≥ 0.85 → 安全档
+
+    @classmethod
+    def _risk_band(cls, r: float) -> int:
+        """遗忘风险分档（V2.1，阈值依据生产分布：R<0.5 占 249 张、0.5~0.85 仅 52 张）。
+
+        0 = 高危（R < 0.5，约 0.9^7 天/稳定性）
+        1 = 警戒（0.5 ≤ R < 0.85）
+        2 = 安全（R ≥ 0.85）
+        排序规则：先比风险档，再比真题频率 —— 频率不会把高危词压到低危词后面。
+        """
+        r = float(r or 0.0)
+        return 0 if r < cls.RISK_BAND_HIGH else (1 if r < cls.RISK_BAND_SAFE else 2)
+
+    @staticmethod
+    def _freq_factor(freq) -> float:
+        """真题频率权重（对数刻度）：freq=0 → 1.0，freq≈270 → 1.5。
+
+        一个词出现 270 次和一个词出现 1 次，遗忘概率相同时前者对分数的
+        边际收益高得多；最多把优先级提升 50%，不颠倒「快忘了 vs 很熟」。
+        """
+        import math as _math
+        return 1.0 + 0.5 * (_math.log1p(max(0, int(freq or 0))) / _math.log1p(270.0))
+
+    @staticmethod
+    def _days_since(today_d, last_review: str, interval_days) -> int:
+        import datetime as _dt
+        try:
+            return max(0, (today_d - _dt.date.fromisoformat((last_review or "")[:10])).days)
+        except Exception:
+            return max(0, int(interval_days or 0))
+
     def due_words(self, deck_id: int, today: str, limit: int) -> list[dict]:
         """到期复习队列 —— 按 **遗忘风险 × 真题频率** 排序（最该复习的排最前）。
 
@@ -1060,7 +1407,7 @@ class VocabDB:
             " WHERE w.deck_id=? AND r.due_date <= ?"
             " AND (r.reps > 0 OR r.n > 0 OR r.interval_days > 0)"
             " AND COALESCE(r.mastered, 0) = 0"
-            + self._blocked_cond("w")
+            + self._not_blocked_cond("w")
             + self._learn_cond(deck_id, "w")
             + self._cross_deck_review_cond(deck_id, "w"),
             (deck_id, today),
@@ -1071,37 +1418,34 @@ class VocabDB:
             today_d = _dt.date.today()
         out = []
         for r in rows:
+            if not eligibility.is_eligible(r[1], r[12]):
+                continue
             d = self._word_dict(r[:8])
             d["due_date"], d["interval_days"] = r[8], r[9]
             # 可提取性 R：越低越该复习
-            stab = max(float(r[10] or 0), 1.0)
-            lr = (r[11] or "")[:10]
-            try:
-                days = max(0.0, (today_d - _dt.date.fromisoformat(lr)).days)
-            except Exception:
-                days = max(0.0, float(d.get("interval_days") or 0))
-            R = 0.9 ** (days / stab)
+            R = self._retrievability(today_d, r[11], r[10], r[9])
             freq = int(r[12] or 0)
-            # 真题频率权重：对数刻度，freq=0 → 1.0，freq≈270 → 1.5
-            # 用对数而非线性+封顶，保证 20 次和 200 次的词仍有区分度
-            import math as _math
-            freq_factor = 1.0 + 0.5 * (_math.log1p(freq) / _math.log1p(270.0))
-            d["_prio"] = R / freq_factor
+            d["_risk"] = R
+            d["_freq"] = freq
+            d["_days"] = self._days_since(today_d, r[11], r[9])
+            # 兼容旧字段（离线模拟/旧排序对照用）
+            d["_prio"] = R / self._freq_factor(freq)
             d["exam_freq"] = freq
             out.append(d)
-        # 优先级升序（越该复习越靠前）；同档用日期种子洗牌
+        # V2.1 分层比较：风险档 → 真题频率 → 逾期天数 → 日期种子扰动
         import random as _random
         rnd = _random.Random(today)
         for it in out:
             it["_jit"] = rnd.random() * 0.005
-        out.sort(key=lambda x: (round(x["_prio"], 4), x["_jit"]))
+        out.sort(key=lambda x: (self._risk_band(x["_risk"]), -x["_freq"],
+                                -x["_days"], x["_jit"]))
         for it in out:
-            it.pop("_prio", None)
             it.pop("_jit", None)
         return out[:limit]
 
     def learned_words(self, deck_id: int, limit: int, exclude_ids=None,
-                      today: str = "", within_days=None) -> list[dict]:
+                      today: str = "", within_days=None,
+                      skip_reviewed_days: int = 0) -> list[dict]:
         """已学过但（可能）未到期的词 —— 复习量不足时补足用。
 
         **这是「鬼打墙」的关键路径**：到期词不够时，学习计划会从这里补足。
@@ -1111,14 +1455,18 @@ class VocabDB:
         - 池内按「日期种子」洗牌 → 同一天稳定、换一天顺序变化
         - 排除已掌握（mastered=1）
         - within_days：只补「未来 N 天内也会到期」的词（避免早早复习没到点的词）
+        - skip_reviewed_days：排除「最近 N 天已经复习过」的词（N=1 即今天）。
+          到期池枯竭时补足会把刚背过的词再发一遍（2026-11-24 用户投诉
+          「中考复习又是背过的」），因此学习侧统一传 3。
         """
         sql = ("SELECT w.id, w.word, w.phonetic, w.meaning, w.example, w.example_cn,"
                " w.example_video, w.mnemonic, r.due_date, r.interval_days,"
-               " COALESCE(w.exam_freq, 0), COALESCE(r.last_review, '') FROM words w"
+               " COALESCE(w.exam_freq, 0), COALESCE(r.last_review, ''),"
+               " COALESCE(r.stability, 0) FROM words w"
                " JOIN review_state r ON r.word_id = w.id"
                " WHERE w.deck_id=? AND (r.reps > 0 OR r.n > 0 OR r.interval_days > 0)"
                " AND COALESCE(r.mastered, 0) = 0"
-               + self._blocked_cond("w")
+               + self._not_blocked_cond("w")
                + self._learn_cond(deck_id, "w")
                + self._cross_deck_review_cond(deck_id, "w"))
         params = [deck_id]
@@ -1126,6 +1474,22 @@ class VocabDB:
         if ex:
             sql += " AND w.id NOT IN (%s)" % ",".join("?" * len(ex))
             params += ex
+        if skip_reviewed_days:
+            # 排除「最近 N 天已经复习过」的词（N=1 即今天）。
+            # 到期池枯竭时补足会把刚背过的词再发一遍 → 用户投诉「又是背过的」。
+            import datetime as _dt3
+            base = today or _dt3.date.today().isoformat()
+            try:
+                cutoff = (_dt3.date.fromisoformat(base)
+                          - _dt3.timedelta(days=max(0, int(skip_reviewed_days) - 1))).isoformat()
+            except Exception:
+                cutoff = base
+            sql += " AND COALESCE(r.last_review, '') < ?"
+            # 同时排除「最近 N 天在任意会话里出现过」的词（含额外练习/答错未计入间隔的），
+            # 否则 extra_practice 词 last_review 不变，会在下一轮又冒出来
+            sql += (" AND w.id NOT IN (SELECT word_id FROM session_answers"
+                    " WHERE answered_at >= ?)")
+            params += [cutoff, cutoff]
         if within_days:
             import datetime as _dt
             base = today or _dt.date.today().isoformat()
@@ -1142,46 +1506,145 @@ class VocabDB:
         params.append(max(int(limit) * 3, int(limit)))
         rows = self._query(sql, tuple(params))
         out = []
+        import datetime as _dt2
+        try:
+            _today_d = _dt2.date.fromisoformat(today or _dt2.date.today().isoformat())
+        except Exception:
+            _today_d = _dt2.date.today()
         for r in rows:
+            if not eligibility.is_eligible(r[1], r[10]):
+                continue
             d = self._word_dict(r[:8])
             d["due_date"], d["interval_days"] = r[8], r[9]
             d["exam_freq"] = int(r[10] or 0)
             d["_lr"] = r[11] or ""
+            # 与到期队列同一套「遗忘风险 × 真题频率」口径，补足卡也按该口径排
+            _risk = self._retrievability(_today_d, r[11], r[12], r[9])
+            d["_risk"] = _risk
+            d["_freq"] = d["exam_freq"]
+            d["_days"] = self._days_since(_today_d, r[11], r[9])
+            d["_prio"] = _risk / self._freq_factor(d["exam_freq"])
             out.append(d)
-        # 池内再排一次：最久未复习 → 真题频率高 → 日期种子微扰（同天稳定、隔日变化）
+        # 池内再排一次：风险档 → 频率 → 逾期天数 → 日期种子微扰
         import random as _random
         rnd = _random.Random(today or "")
         for it in out:
             it["_jit"] = rnd.random() * 0.001
-        out.sort(key=lambda x: (x["_lr"], -x["exam_freq"], x["_jit"]))
+        out.sort(key=lambda x: (self._risk_band(x["_risk"]), -x["_freq"],
+                                -x["_days"], x["_jit"]))
         for it in out:
             it.pop("_lr", None)
             it.pop("_jit", None)
         return out[:limit]
 
+    def today_formal_review_count(self, deck_id: int, today: str) -> int:
+        """今天该词库已完成的**正式复习**卡数（event_type=formal_review）。"""
+        rows = self._query(
+            "SELECT COUNT(*) FROM session_answers a"
+            " JOIN study_sessions s ON s.id = a.session_id"
+            " WHERE s.deck_id = ? AND a.event_type = 'formal_review'"
+            " AND date(COALESCE(NULLIF(a.answered_at,''), s.started_at)) = ?",
+            (deck_id, today))
+        return int(rows[0][0]) if rows else 0
+
+    def today_extra_practice_count(self, deck_id: int, today: str) -> int:
+        """今天该词库的**强化练习**卡数（未到期被补进来的卡）。"""
+        rows = self._query(
+            "SELECT COUNT(*) FROM session_answers a"
+            " JOIN study_sessions s ON s.id = a.session_id"
+            " WHERE s.deck_id = ? AND a.event_type = 'extra_practice'"
+            " AND date(COALESCE(NULLIF(a.answered_at,''), s.started_at)) = ?",
+            (deck_id, today))
+        return int(rows[0][0]) if rows else 0
+
+    def new_learned_today(self, deck_id: int, today: str) -> int:
+        """今天该词库已经学了几个新词。
+
+        每日新词配额（中考 30 / 专升本 30）是**一天**的量，要跨轮累计扣减；
+        否则每开一轮都重新给 30 个新词，进度被重置（2026-11-25 用户投诉「吞新学词」）。
+        """
+        rows = self._query(
+            "SELECT COUNT(*) FROM session_answers a"
+            " JOIN study_sessions s ON s.id = a.session_id"
+            " WHERE s.deck_id = ? AND a.is_new = 1"
+            " AND date(COALESCE(NULLIF(a.answered_at,''), s.started_at)) = ?",
+            (deck_id, today))
+        return int(rows[0][0]) if rows else 0
+
+    # ---------- 教程进度上云 + 作文批改历史（2026-11-25） ----------
+    def tutorial_progress_all(self) -> dict:
+        rows = self._query(
+            "SELECT tutorial_id, done, speed, ex_best, ex_total, updated_at FROM tutorial_progress")
+        return {int(r[0]): {"done": bool(r[1]), "speed": bool(r[2]),
+                            "ex_best": r[3], "ex_total": r[4], "updated_at": r[5]} for r in rows}
+
+    def tutorial_progress_set(self, tid: int, done=None, speed=None,
+                              ex_best=None, ex_total=None) -> dict:
+        import datetime as _dt
+        ts = _dt.datetime.now().isoformat(timespec="seconds")
+        with self._lock:
+            self._conn.execute(
+                "INSERT OR IGNORE INTO tutorial_progress(tutorial_id, done, speed, updated_at)"
+                " VALUES(?,0,0,?)", (int(tid), ts))
+            sets, params = [], []
+            if done is not None:
+                sets.append("done=?"); params.append(1 if done else 0)
+            if speed is not None:
+                sets.append("speed=?"); params.append(1 if speed else 0)
+            if ex_best is not None:
+                sets.append("ex_best=?"); params.append(int(ex_best))
+            if ex_total is not None:
+                sets.append("ex_total=?"); params.append(int(ex_total))
+            if sets:
+                sets.append("updated_at=?"); params.append(ts)
+                self._conn.execute(
+                    "UPDATE tutorial_progress SET " + ",".join(sets) + " WHERE tutorial_id=?",
+                    tuple(params) + (int(tid),))
+            self._conn.commit()
+        return self.tutorial_progress_all().get(int(tid), {})
+
+    def essay_review_add(self, prompt: str, essay: str, review: str, source: str) -> int:
+        import datetime as _dt
+        ts = _dt.datetime.now().isoformat(timespec="seconds")
+        with self._lock:
+            cur = self._conn.execute(
+                "INSERT INTO essay_reviews(prompt, essay, review, source, created_at)"
+                " VALUES(?,?,?,?,?)",
+                ((prompt or "")[:200], (essay or "")[:2000], (review or "")[:8000], source or "", ts))
+            self._conn.commit()
+            return int(cur.lastrowid)
+
+    def essay_reviews_list(self, limit: int = 20) -> list:
+        rows = self._query(
+            "SELECT id, prompt, essay, review, source, created_at FROM essay_reviews"
+            " ORDER BY id DESC LIMIT ?", (max(1, min(100, int(limit))),))
+        return [{"id": r[0], "prompt": r[1], "essay": r[2], "review": r[3],
+                 "source": r[4], "created_at": r[5]} for r in rows]
+
     def due_count(self, deck_id: int, today: str) -> int:
         rows = self._query(
-            "SELECT COUNT(*) FROM words w JOIN review_state r ON r.word_id = w.id"
+            "SELECT w.word FROM words w JOIN review_state r ON r.word_id = w.id"
             " WHERE w.deck_id=? AND r.due_date <= ?"
             " AND (r.reps > 0 OR r.n > 0 OR r.interval_days > 0)"
-            + self._blocked_cond("w")
+            " AND COALESCE(r.mastered, 0) = 0"
+            + self._not_blocked_cond("w")
             + self._learn_cond(deck_id, "w")
             + self._cross_deck_review_cond(deck_id, "w"),
             (deck_id, today))
-        return rows[0][0]
+        return sum(1 for (w,) in rows if eligibility.is_eligible(w))
 
     def upcoming_due_count(self, deck_id: int, today: str, days: int = 7) -> int:
         """未来 N 天(不含今天)到期复习数 —— 首页「未来复习压力」。"""
         import datetime as _dt
         end = (_dt.date.fromisoformat(today) + _dt.timedelta(days=days)).isoformat()
         rows = self._query(
-            "SELECT COUNT(*) FROM words w JOIN review_state r ON r.word_id = w.id"
+            "SELECT w.word FROM words w JOIN review_state r ON r.word_id = w.id"
             " WHERE w.deck_id=? AND r.due_date > ? AND r.due_date <= ?"
             " AND (r.reps > 0 OR r.n > 0 OR r.interval_days > 0)"
-            + self._blocked_cond("w")
+            + self._not_blocked_cond("w")
             + self._learn_cond(deck_id, "w"),
             (deck_id, today, end))
-        return rows[0][0]
+        return sum(1 for (w,) in rows if eligibility.is_eligible(w))
 
     def new_words(self, deck_id: int, limit: int) -> list[dict]:
         """从未学过的词（无 review_state），随机抽取。"""
@@ -1195,18 +1658,296 @@ class VocabDB:
         )
         return [self._word_dict(r) for r in rows]
 
+    # ================= V3 能力模型 =================
+
+    def record_ability(self, word_id, dim: str, correct: bool, quality: int = 0,
+                       mode: str = "", source: str = "", meta: str = "",
+                       ts: str = "") -> None:
+        """记录一次能力事件（四维分账），并更新聚合表。"""
+        import datetime as _dt
+        ts = ts or _dt.datetime.now().isoformat(timespec="seconds")
+        self._execute(
+            "INSERT INTO ability_events(word_id, dim, mode, correct, quality, ts, source, meta)"
+            " VALUES(?,?,?,?,?,?,?,?)",
+            (word_id, dim, mode, 1 if correct else 0, int(quality or 0), ts, source, meta))
+        if word_id is None:
+            self._commit()
+            return
+        self._execute(
+            "INSERT INTO word_ability(word_id, dim, attempts, correct, last_ts)"
+            " VALUES(?,?,1,?,?) ON CONFLICT(word_id, dim) DO UPDATE SET"
+            " attempts=word_ability.attempts+1,"
+            " correct=word_ability.correct+excluded.correct,"
+            " last_ts=excluded.last_ts",
+            (word_id, dim, 1 if correct else 0, ts))
+        self._commit()
+
+    def ability_summary(self) -> dict:
+        """按维度汇总：以 ability_events 为准（含阅读等无单词事件），
+        words = 涉及的不同单词数（阅读题不计单词）。"""
+        dims = {}
+        for dim, att, ok in self._query(
+                "SELECT dim, COUNT(*), COALESCE(SUM(correct),0)"
+                " FROM ability_events GROUP BY dim"):
+            w = self._query(
+                "SELECT COUNT(DISTINCT word_id) FROM ability_events"
+                " WHERE dim=? AND word_id IS NOT NULL", (dim,))[0][0]
+            dims[dim] = {"attempts": int(att), "correct": int(ok),
+                         "accuracy": round(ok / att, 4) if att else None,
+                         "words": int(w or 0)}
+        return dims
+
+    def ability_weak(self, dim: str, limit: int = 20) -> list[dict]:
+        rows = self._query(
+            "SELECT w.id, w.word, w.phonetic, w.meaning, a.attempts, a.correct, a.last_ts"
+            " FROM word_ability a JOIN words w ON w.id=a.word_id"
+            " WHERE a.dim=? AND a.attempts>=2 AND (1.0*a.correct/a.attempts) < 0.6"
+            " ORDER BY (1.0*a.correct/a.attempts) ASC, a.attempts DESC, w.id ASC LIMIT ?",
+            (dim, int(limit)))
+        return [{"word_id": r[0], "word": r[1], "phonetic": r[2], "meaning": r[3],
+                 "attempts": r[4], "correct": r[5],
+                 "accuracy": round(r[5] / r[4], 4) if r[4] else None,
+                 "last_ts": r[6]} for r in rows]
+
+    def schedule_delayed(self, word_id: int, base_ts: str = "") -> None:
+        """首次学会时为 24H / 7D / 30D 各建一条延迟验证（幂等）。"""
+        import datetime as _dt
+        try:
+            base = _dt.datetime.fromisoformat(base_ts) if base_ts else _dt.datetime.now()
+        except ValueError:
+            base = _dt.datetime.now()
+        for hours in (24, 24 * 7, 24 * 30):
+            due = (base + _dt.timedelta(hours=hours)).isoformat(timespec="seconds")
+            self._execute(
+                "INSERT OR IGNORE INTO delayed_tests(word_id, window_hours, due_at)"
+                " VALUES(?,?,?)", (word_id, hours, due))
+        self._commit()
+
+    def delayed_pending(self, limit: int = 20, now: str = "") -> list[dict]:
+        import datetime as _dt
+        now = now or _dt.datetime.now().isoformat(timespec="seconds")
+        rows = self._query(
+            "SELECT d.id, d.word_id, d.window_hours, d.due_at, w.word, w.phonetic, w.meaning"
+            " FROM delayed_tests d JOIN words w ON w.id=d.word_id"
+            " WHERE d.status='pending' AND d.due_at <= ?"
+            " ORDER BY d.due_at ASC LIMIT ?", (now, int(limit)))
+        return [{"id": r[0], "word_id": r[1], "window_hours": r[2], "due_at": r[3],
+                 "word": r[4], "phonetic": r[5], "meaning": r[6]} for r in rows]
+
+    def delayed_answer(self, test_id: int, correct: bool, quality: int = 0) -> dict:
+        import datetime as _dt
+        rows = self._query(
+            "SELECT word_id, window_hours, status FROM delayed_tests WHERE id=?", (test_id,))
+        if not rows:
+            raise ValueError("延迟测试不存在")
+        if rows[0][2] != "pending":
+            raise ValueError("该测试已完成")
+        ts = _dt.datetime.now().isoformat(timespec="seconds")
+        self._execute(
+            "UPDATE delayed_tests SET tested_at=?, correct=?, quality=?, status='tested'"
+            " WHERE id=?", (ts, 1 if correct else 0, int(quality or 0), test_id))
+        self._commit()
+        return {"word_id": rows[0][0], "window_hours": rows[0][1], "correct": bool(correct)}
+
+    # ---------- 阅读解析（AI 草稿 + 证据核验）与错因 ----------
+
+    def reading_explanation_get(self, pid: int, question_no) -> dict | None:
+        rows = self._query(
+            "SELECT status, evidence, analysis, wrong_options, causes, model, created_at"
+            " FROM reading_explanations WHERE pid=? AND question_no=?",
+            (int(pid), str(question_no)))
+        if not rows:
+            return None
+        r = rows[0]
+        return {"status": r[0], "evidence": r[1], "analysis": r[2],
+                "wrong_options": r[3], "causes": r[4], "model": r[5], "created_at": r[6]}
+
+    def reading_explanation_save(self, pid: int, question_no, data: dict) -> None:
+        import datetime
+        self._conn.execute(
+            "INSERT INTO reading_explanations(pid, question_no, status, evidence, analysis,"
+            " wrong_options, causes, model, created_at) VALUES(?,?,?,?,?,?,?,?,?)"
+            " ON CONFLICT(pid, question_no) DO UPDATE SET status=excluded.status,"
+            " evidence=excluded.evidence, analysis=excluded.analysis,"
+            " wrong_options=excluded.wrong_options, causes=excluded.causes,"
+            " model=excluded.model, created_at=excluded.created_at",
+            (int(pid), str(question_no), data.get("status", "ai_draft"),
+             data.get("evidence", ""), data.get("analysis", ""),
+             data.get("wrong_options", ""), data.get("causes", ""),
+             data.get("model", ""), datetime.datetime.now().isoformat(timespec="seconds")))
+        self._conn.commit()
+
+    def reading_cause_add(self, pid: int, question_no, choice: str, causes: list[str]) -> None:
+        import datetime, json
+        self._conn.execute(
+            "INSERT INTO reading_causes(pid, question_no, choice, causes, ts) VALUES(?,?,?,?,?)",
+            (int(pid), str(question_no), str(choice or ""),
+             json.dumps(causes, ensure_ascii=False),
+             datetime.datetime.now().isoformat(timespec="seconds")))
+        self._conn.commit()
+
+    def reading_cause_summary(self, limit: int = 20) -> list[dict]:
+        rows = self._query(
+            "SELECT causes, COUNT(*) FROM reading_causes GROUP BY causes"
+            " ORDER BY COUNT(*) DESC LIMIT ?", (int(limit),))
+        return [{"causes": r[0], "count": r[1]} for r in rows]
+
+    def delayed_summary(self) -> dict:
+        out = {}
+        for hours, tested, ok, pending in self._query(
+                "SELECT window_hours,"
+                " SUM(CASE WHEN status='tested' THEN 1 ELSE 0 END),"
+                " SUM(CASE WHEN status='tested' AND correct=1 THEN 1 ELSE 0 END),"
+                " SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END)"
+                " FROM delayed_tests GROUP BY window_hours"):
+            out[str(hours)] = {"tested": int(tested or 0), "correct": int(ok or 0),
+                               "rate": round(ok / tested, 4) if tested else None,
+                               "pending": int(pending or 0),
+                               "insufficient": int(tested or 0) < 30}
+        return out
+
+    def audit_candidates(self, deck_id: int, sample: int = 5) -> dict:
+        """整库候选审计（V2.1）：按结论分桶计数 + 每桶样例，解释「为什么没选它」。
+
+        只读；用于排查「明明有词却选不到」和覆盖率问题。
+        """
+        rows = self._query(
+            "SELECT id, word, COALESCE(exam_freq,0), COALESCE(in_zsb_syllabus,0)"
+            " FROM words WHERE deck_id=?", (deck_id,))
+        learned_ids = {r[0] for r in self._query(
+            "SELECT word_id FROM review_state r JOIN words w ON w.id=r.word_id"
+            " WHERE w.deck_id=?", (deck_id,))}
+        cross_words = {r[0].lower() for r in self._query(
+            "SELECT DISTINCT w2.word FROM words w2 JOIN review_state r2 ON r2.word_id=w2.id"
+            " WHERE w2.deck_id<>?", (deck_id,))}
+        zk = {r[0].lower() for r in self._query(
+            "SELECT word FROM words WHERE deck_id=(SELECT id FROM decks WHERE key='zhongkao')")}
+        c4 = {r[0].lower() for r in self._query(
+            "SELECT word FROM words WHERE deck_id=(SELECT id FROM decks WHERE key='cet4')")}
+        is_zk = bool(self._query("SELECT 1 FROM decks WHERE id=? AND key='zhongkao'", (deck_id,)))
+        is_c4 = bool(self._query("SELECT 1 FROM decks WHERE id=? AND key='cet4'", (deck_id,)))
+
+        counts: dict[str, int] = {}
+        samples: dict[str, list[str]] = {}
+        for wid, w, freq, in_syl in rows:
+            lw = (w or "").lower()
+            ok, reason = eligibility.classify(w, freq)
+            if ok and lw in BLOCKED_WORDS:
+                key = "EXCLUDED_BLOCKED_WORD"
+            elif not ok:
+                key = "EXCLUDED_" + reason.upper()
+            elif not is_zk and is_c4 and not (in_syl and lw not in zk):
+                key = "EXCLUDED_DECK_RULE"
+            elif not is_zk and not is_c4 and not (lw in c4 and lw not in zk):
+                key = "EXCLUDED_DECK_RULE"
+            elif wid in learned_ids:
+                key = "LEARNED_HERE"
+            elif lw in cross_words:
+                key = "EXCLUDED_LEARNED_IN_OTHER_DECK"
+            else:
+                key = "NEW_CANDIDATE"
+            counts[key] = counts.get(key, 0) + 1
+            if key != "NEW_CANDIDATE":
+                samples.setdefault(key, [])
+                if len(samples[key]) < sample:
+                    samples[key].append(w)
+        return {"deck_id": deck_id, "total_words": len(rows),
+                "counts": counts, "samples": samples,
+                "new_candidates": counts.get("NEW_CANDIDATE", 0)}
+
+    def explain_candidate(self, deck_id: int, word: str, today: str = "") -> dict:
+        """解释某个词为什么在/不在学习队列（V2.1 可观测性，只读）。
+
+        返回逐层判定：是否存在 → 准入 → 分库规则 → 跨词库去重 → 已学/到期/掌握状态，
+        以及最终「本应作为新词 / 复习 / 不入选」的结论。
+        """
+        import datetime as _dt
+        today = today or _dt.date.today().isoformat()
+        rows = self._query(
+            "SELECT id, word, COALESCE(exam_freq,0), COALESCE(in_zsb_syllabus,0)"
+            " FROM words WHERE deck_id=? AND LOWER(word)=LOWER(?) LIMIT 1",
+            (deck_id, (word or "").strip()))
+        if not rows:
+            return {"found": False, "word": word, "conclusion": "NOT_IN_DECK"}
+        wid, w, freq, in_syl = rows[0]
+        ok, reason = eligibility.classify(w, freq)
+        status = eligibility.admission(w, freq)
+        blocked = w.lower() in BLOCKED_WORDS
+        rs = self.get_review_state(wid)
+
+        # 分库规则
+        if self._is_zhongkao(deck_id):
+            deck_ok, deck_reason = True, "中考全量"
+        elif self._is_cet4(deck_id):
+            deck_ok = bool(in_syl) and not self._query(
+                "SELECT 1 FROM words w2 JOIN decks d ON d.id=w2.deck_id"
+                " WHERE d.key='zhuanshengben' AND LOWER(w2.word)=LOWER(?) LIMIT 1", (w,))
+            deck_reason = "四级仅收专升本词库漏录的考纲词"
+        else:
+            deck_ok = self._query(
+                "SELECT 1 FROM words w2 WHERE w2.deck_id=(SELECT id FROM decks WHERE key='cet4')"
+                " AND LOWER(w2.word)=LOWER(?) LIMIT 1", (w,)) and not self._query(
+                "SELECT 1 FROM words w2 WHERE w2.deck_id=(SELECT id FROM decks WHERE key='zhongkao')"
+                " AND LOWER(w2.word)=LOWER(?) LIMIT 1", (w,))
+            deck_ok = bool(deck_ok)
+            deck_reason = "专升本只背 core 层（四级有、中考无）"
+
+        # 跨词库已学
+        cross = self._query(
+            "SELECT d.key FROM words w2 JOIN decks d ON d.id=w2.deck_id"
+            " JOIN review_state r2 ON r2.word_id=w2.id"
+            " WHERE d.id<>? AND LOWER(w2.word)=LOWER(?) LIMIT 1", (deck_id, w))
+        learned_other = cross[0][0] if cross else None
+
+        learned = rs is not None
+        mastered = bool(rs and rs.get("mastered"))
+        due = bool(rs and (rs.get("due_date") or "") and (rs.get("due_date") or "") <= today
+                   and not mastered)
+        collected = bool(rs and rs.get("collected"))
+
+        if not ok:
+            conclusion = "EXCLUDED_" + reason.upper()
+        elif blocked:
+            conclusion = "EXCLUDED_BLOCKED_WORD"
+        elif not deck_ok:
+            conclusion = "EXCLUDED_DECK_RULE"
+        elif learned and mastered:
+            conclusion = "MASTERED_ONLY_RECALL"
+        elif learned and due:
+            conclusion = "REVIEW_DUE"
+        elif learned:
+            conclusion = "NOT_DUE_YET"
+        elif learned_other:
+            conclusion = "EXCLUDED_LEARNED_IN_OTHER_DECK"
+        else:
+            conclusion = "NEW_WORD_CANDIDATE"
+
+        return {
+            "found": True, "word_id": wid, "word": w, "exam_freq": int(freq or 0),
+            "admission": status, "eligibility_ok": ok, "eligibility_reason": reason,
+            "blocked_word": blocked, "deck_rule_ok": deck_ok, "deck_rule": deck_reason,
+            "learned_here": learned, "learned_other_deck": learned_other,
+            "mastered": mastered, "due": due, "collected": collected,
+            "due_date": (rs or {}).get("due_date"), "last_review": (rs or {}).get("last_review"),
+            "mastery_state": (rs or {}).get("mastery_state"),
+            "conclusion": conclusion,
+        }
+
     def new_word_pool(self, deck_id: int) -> list[dict]:
-        """某词库全部未学词（标准学习按 基础→核心→提高 排序取词用）。"""
+        """某词库全部「尚未首学且通过准入规则」的词（学习取词唯一来源）。"""
         rows = self._query(
             "SELECT w.id, w.word, w.phonetic, w.meaning, w.example, w.example_cn,"
             " w.example_video, w.mnemonic, w.exam_freq FROM words w"
             " LEFT JOIN review_state r ON r.word_id = w.id"
-            " WHERE w.deck_id=? AND r.word_id IS NULL" + self._blocked_cond("w")
+            " WHERE w.deck_id=? AND r.word_id IS NULL" + self._not_blocked_cond("w")
             + self._learn_cond(deck_id, "w")
             + self._cross_deck_learned_cond(deck_id, "w"),
             (deck_id,))
         out = []
         for r in rows:
+            name = r[1]
+            if not eligibility.is_eligible(name, r[8] or 0):
+                continue
             d = dict(zip(("id", "word", "phonetic", "meaning", "example", "example_cn",
                           "example_video", "mnemonic"), r[:8]))
             d["exam_freq"] = r[8] or 0
@@ -1214,13 +1955,15 @@ class VocabDB:
         return out
 
     def new_word_count(self, deck_id: int) -> int:
+        """尚未首学的有效新词数（与 new_word_pool 完全同口径）。"""
         rows = self._query(
-            "SELECT COUNT(*) FROM words w LEFT JOIN review_state r ON r.word_id = w.id"
-            " WHERE w.deck_id=? AND r.word_id IS NULL" + self._blocked_cond("w")
+            "SELECT w.word, COALESCE(w.exam_freq,0) FROM words w"
+            " LEFT JOIN review_state r ON r.word_id = w.id"
+            " WHERE w.deck_id=? AND r.word_id IS NULL" + self._not_blocked_cond("w")
             + self._learn_cond(deck_id, "w")
             + self._cross_deck_learned_cond(deck_id, "w"),
             (deck_id,))
-        return rows[0][0]
+        return sum(1 for (w, f) in rows if eligibility.is_eligible(w, f))
 
     # ---------- 会话 ----------
 
@@ -1236,14 +1979,15 @@ class VocabDB:
     def get_session(self, session_id: int) -> Optional[dict]:
         rows = self._query(
             "SELECT id, deck_id, session_type, started_at, ended_at, new_count,"
-            " review_count, correct, wrong, streak_best FROM study_sessions WHERE id=?",
+            " review_count, correct, wrong, streak_best, COALESCE(settled_at,'')"
+            " FROM study_sessions WHERE id=?",
             (session_id,),
         )
         if not rows:
             return None
         row = rows[0]
         keys = ("id", "deck_id", "session_type", "started_at", "ended_at", "new_count",
-                "review_count", "correct", "wrong", "streak_best")
+                "review_count", "correct", "wrong", "streak_best", "settled_at")
         return dict(zip(keys, row))
 
     def update_session_answered(self, session_id: int, correct: int, wrong: int,
@@ -1255,18 +1999,97 @@ class VocabDB:
         if commit:
             self._commit()
 
+    def set_session_rule_version(self, session_id: int, version: str):
+        self._exec("UPDATE study_sessions SET rule_version=? WHERE id=?", (version, session_id))
+
     def end_session(self, session_id: int, ended_at: str):
         self._exec("UPDATE study_sessions SET ended_at=? WHERE id=?", (ended_at, session_id))
 
-    def add_session_cards(self, session_id: int, cards: list[tuple[int, int, int]]):
-        """cards: [(word_id, is_new, position), ...]"""
+    def mark_session_settled(self, session_id: int, at: str):
+        """标记该会话已写入每日统计（兼容字段；真正的幂等由 daily_settlements 保证）。"""
+        self._exec("UPDATE study_sessions SET settled_at=? WHERE id=?", (at, session_id))
+
+    def get_settlement(self, session_id: int, date_str: str) -> dict:
+        rows = self._query(
+            "SELECT new_count, review_count, correct, wrong FROM daily_settlements"
+            " WHERE session_id=? AND date=?", (session_id, date_str))
+        if not rows:
+            return {"new_count": 0, "review_count": 0, "correct": 0, "wrong": 0}
+        r = rows[0]
+        return {"new_count": int(r[0] or 0), "review_count": int(r[1] or 0),
+                "correct": int(r[2] or 0), "wrong": int(r[3] or 0)}
+
+    def put_settlement(self, session_id: int, date_str: str, new: int, review: int,
+                       correct: int, wrong: int):
+        self._execute(
+            "INSERT INTO daily_settlements(session_id, date, new_count, review_count,"
+            " correct, wrong) VALUES(?,?,?,?,?,?)"
+            " ON CONFLICT(session_id, date) DO UPDATE SET new_count=excluded.new_count,"
+            " review_count=excluded.review_count, correct=excluded.correct, wrong=excluded.wrong",
+            (session_id, date_str, new, review, correct, wrong))
+
+    def add_session_cards(self, session_id: int, cards: list[tuple]):
+        """cards: (word_id, is_new, position[, is_recall[, reason_json]])。"""
+        rows = []
+        for c in cards:
+            reason = c[4] if len(c) >= 5 else ""
+            rows.append((session_id, c[0], c[1], c[2],
+                         int(c[3]) if len(c) >= 4 else 0, reason or ""))
         with self._lock:
             self._conn.executemany(
-                "INSERT INTO session_cards(session_id, word_id, is_new, position)"
-                " VALUES(?,?,?,?)",
-                [(session_id, w, n, p) for w, n, p in cards],
+                "INSERT INTO session_cards(session_id, word_id, is_new, position,"
+                " is_recall, reason) VALUES(?,?,?,?,?,?)",
+                rows,
             )
             self._conn.commit()
+
+    def card_reason(self, session_id: int, word_id: int) -> str:
+        rows = self._query(
+            "SELECT COALESCE(reason,'') FROM session_cards WHERE session_id=? AND word_id=?",
+            (session_id, word_id))
+        return rows[0][0] if rows else ""
+
+    def card_is_recall(self, session_id: int, word_id: int) -> bool:
+        rows = self._query(
+            "SELECT is_recall FROM session_cards WHERE session_id=? AND word_id=? LIMIT 1",
+            (session_id, word_id))
+        return bool(rows and rows[0][0])
+
+    def stale_words(self, deck_id: int, cutoff: str, limit: int,
+                    exclude_ids: set[int] | None = None) -> list[dict]:
+        """最久没复习过的词（含已掌握），用于每轮的老词抽查回访。
+
+        cutoff: 只取 last_review <= cutoff 的词（例如 21 天前），保证不会把
+        最近刚复习过的词再拉进来。按 last_review 升序（越久没见越靠前）。
+        """
+        ex = set(exclude_ids or ())
+        rows = self._query(
+            "SELECT w.id, w.word, w.phonetic, w.meaning, w.example, w.example_cn,"
+            " w.example_video, w.mnemonic, r.due_date, r.interval_days,"
+            " COALESCE(r.stability,0), COALESCE(r.last_review,''), COALESCE(w.exam_freq,0),"
+            " COALESCE(r.mastered,0)"
+            " FROM words w JOIN review_state r ON r.word_id = w.id"
+            " WHERE w.deck_id=? AND r.last_review <> '' AND r.last_review <= ?"
+            " ORDER BY r.last_review ASC, r.due_date ASC LIMIT ?",
+            (deck_id, cutoff, limit + len(ex) + 10))
+        import datetime as _dt
+        today_d = _dt.date.today()
+        out = []
+        for r in rows:
+            if r[0] in ex:
+                continue
+            risk = self._retrievability(today_d, r[11], r[10], r[9])
+            out.append({"id": r[0], "word": r[1], "phonetic": r[2], "meaning": r[3],
+                        "example": r[4], "example_cn": r[5], "example_video": r[6],
+                        "mnemonic": r[7], "due_date": r[8], "interval_days": r[9],
+                        "stability": r[10], "last_review": r[11],
+                        "exam_freq": int(r[12] or 0), "mastered": r[13],
+                        "_risk": risk, "_freq": int(r[12] or 0),
+                        "_days": self._days_since(today_d, r[11], r[9])})
+        # V2.1：回访候选也按「风险档 → 频率 → 越久未见」排序，避免回访挤掉更该复习的
+        out.sort(key=lambda c: (self._risk_band(c["_risk"]), -c["_freq"],
+                                c["last_review"] or ""))
+        return out[:limit]
 
     def list_session_cards(self, session_id: int) -> list[dict]:
         rows = self._query(
@@ -1284,22 +2107,41 @@ class VocabDB:
         return {r[0] for r in rows}
 
     def add_answer(self, session_id: int, word_id: int, quality: int,
-                   response_time_ms: int, is_new: bool, commit: bool = True):
+                   response_time_ms: int, is_new: bool, commit: bool = True,
+                   answered_at: str = "", event_type: str = "",
+                   is_formal: bool = True, modality: str = "recall",
+                   first_try_correct: int = -1, attempts: int = 1,
+                   saw_answer: int = 0, hints_used: int = 0):
+        """记录一次答题事件。
+
+        event_type: first_learn / formal_review / extra_practice / spelling / dictate / legacy
+        is_formal:  是否属于正式 SRS 复习（会更新 FSRS 排程的才算）
+        """
+        if not event_type:
+            event_type = "first_learn" if is_new else ("formal_review" if is_formal else "extra_practice")
         self._execute(
-            "INSERT INTO session_answers(session_id, word_id, quality, response_time_ms, is_new)"
-            " VALUES(?,?,?,?,?)",
-            (session_id, word_id, quality, response_time_ms, 1 if is_new else 0),
+            "INSERT INTO session_answers(session_id, word_id, quality, response_time_ms,"
+            " is_new, answered_at, event_type, is_formal, modality,"
+            " first_try_correct, attempts, saw_answer, hints_used)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (session_id, word_id, quality, response_time_ms, 1 if is_new else 0,
+             answered_at, event_type, 1 if is_formal else 0, modality,
+             first_try_correct, attempts, saw_answer, hints_used),
         )
         if commit:
             self._commit()
 
     def update_answer(self, session_id: int, word_id: int, quality: int,
-                      response_time_ms: int, commit: bool = True):
+                      response_time_ms: int, commit: bool = True,
+                      answered_at: str = "", first_try_correct: int = -1,
+                      attempts: int = 1, saw_answer: int = 0, hints_used: int = 0):
         """重学卡重答：更新为最终结果（不新增记录，保证一个词只统计一次）。"""
         self._execute(
-            "UPDATE session_answers SET quality=?, response_time_ms=?"
+            "UPDATE session_answers SET quality=?, response_time_ms=?, answered_at=?,"
+            " first_try_correct=?, attempts=?, saw_answer=?, hints_used=?"
             " WHERE session_id=? AND word_id=?",
-            (quality, response_time_ms, session_id, word_id))
+            (quality, response_time_ms, answered_at, first_try_correct, attempts,
+             saw_answer, hints_used, session_id, word_id))
         if commit:
             self._commit()
 
@@ -1390,6 +2232,25 @@ class VocabDB:
         row = rows[0]
         keys = ("date", "new_count", "review_count", "correct", "wrong", "study_seconds")
         return dict(zip(keys, row))
+
+    def today_answer_stats(self, date_str: str) -> dict:
+        """当天逐卡答题的实时汇总（不依赖会话是否已结束）。
+
+        daily_stats 只在 finish_session 时落库，中途退出的进度不会写进去，
+        会导致「今日已背 0 张」与「今日背了 N 个词」自相矛盾。
+        """
+        rows = self._query(
+            "SELECT"
+            " SUM(CASE WHEN is_new=1 THEN 1 ELSE 0 END),"
+            " SUM(CASE WHEN is_new=0 THEN 1 ELSE 0 END),"
+            " SUM(CASE WHEN quality>=3 THEN 1 ELSE 0 END),"
+            " SUM(CASE WHEN quality<3 THEN 1 ELSE 0 END)"
+            " FROM session_answers"
+            " WHERE date(COALESCE(NULLIF(answered_at,''), '')) = ?",
+            (date_str,))
+        r = rows[0] if rows else (0, 0, 0, 0)
+        return {"new_count": int(r[0] or 0), "review_count": int(r[1] or 0),
+                "correct": int(r[2] or 0), "wrong": int(r[3] or 0)}
 
     # ---------- 练习会话持久化（服务重启不丢） ----------
     def upsert_practice_session(self, session_id: int, kind: str, state: str):
@@ -1528,17 +2389,19 @@ class VocabDB:
         return r[0][0] if r else 0
 
     def upsert_daily_stats(self, date_str: str, new: int = 0, review: int = 0,
-                           correct: int = 0, wrong: int = 0, seconds: int = 0):
+                           correct: int = 0, wrong: int = 0, seconds: int = 0,
+                           source: str | None = None):
         self._exec(
-            "INSERT INTO daily_stats(date, new_count, review_count, correct, wrong, study_seconds)"
-            " VALUES(?,?,?,?,?,?)"
+            "INSERT INTO daily_stats(date, new_count, review_count, correct, wrong,"
+            " study_seconds, source) VALUES(?,?,?,?,?,?,COALESCE(?, 'legacy'))"
             " ON CONFLICT(date) DO UPDATE SET"
             " new_count=daily_stats.new_count+excluded.new_count,"
             " review_count=daily_stats.review_count+excluded.review_count,"
             " correct=daily_stats.correct+excluded.correct,"
             " wrong=daily_stats.wrong+excluded.wrong,"
-            " study_seconds=daily_stats.study_seconds+excluded.study_seconds",
-            (date_str, new, review, correct, wrong, seconds),
+            " study_seconds=daily_stats.study_seconds+excluded.study_seconds,"
+            " source=COALESCE(?, daily_stats.source)",
+            (date_str, new, review, correct, wrong, seconds, source, source),
         )
 
     def recent_days(self, n: int) -> list[dict]:
@@ -1571,7 +2434,38 @@ class VocabDB:
         self._commit()
 
     # ---------- 句子翻译(2026-10) ----------
-    _TR_INTERVALS = (1, 3, 7, 15)   # 错句重练间隔(天); step>=4 视为掌握
+    _TR_INTERVALS = (1, 3, 7, 15)   # 错句重练间隔(天); step>4 视为掌握
+
+    # ---------- 翻译请求幂等（request_id） ----------
+    def translate_request_get(self, request_id: str):
+        """按 request_id 取已保存的判分结果；无记录返回 None。"""
+        if not request_id:
+            return None
+        r = self._query("SELECT sid, mode, answer, result, ts FROM translate_request WHERE request_id=?",
+                        (request_id,))
+        if not r:
+            return None
+        d = dict(zip(("sid", "mode", "answer", "result", "ts"), r[0]))
+        try:
+            d["result"] = json.loads(d.get("result") or "{}")
+        except Exception:
+            d["result"] = {}
+        return d
+
+    def translate_request_put(self, request_id: str, sid: int, mode: str, answer: str,
+                              result: dict, ts: str) -> bool:
+        """写入请求结果；返回 True 表示本次是首次写入（调用方据此决定是否排期/记历史）。
+
+        依赖 request_id 主键保证幂等：并发下同一 request_id 只有一条能插入成功。
+        """
+        if not request_id:
+            return True
+        cur = self._conn.execute(
+            "INSERT OR IGNORE INTO translate_request(request_id, sid, mode, answer, result, ts)"
+            " VALUES(?,?,?,?,?,?)",
+            (request_id, sid, mode, answer, json.dumps(result, ensure_ascii=False), ts))
+        self._conn.commit()
+        return cur.rowcount > 0
 
     def translate_done_ids(self) -> set:
         """已出过的句子 id 集合(不重复出题)。"""
@@ -1704,6 +2598,118 @@ class VocabDB:
             out[r[0]] = dict(zip(("due_date", "interval_days", "reps", "last_review", "correct", "wrong"), r[1:]))
         return out
 
+    # ---------- 短语 FSRS 事件 / 幂等（2026-11） ----------
+    def phrase_event_add(self, phrase: str, rating: int, formal: bool, day: str, ts: str,
+                         request_id: str = "", due_after: str = None,
+                         interval_days: int = None) -> bool:
+        """写入一次短语作答事件；返回 True = 本次是首次（含正式复习当日唯一约束）。
+
+        request_id 命中或「同一短语同一天已有正式事件」时返回 False，调用方据此跳过 FSRS 更新。
+        """
+        cur = self._conn.execute(
+            "INSERT OR IGNORE INTO phrase_event(phrase, rating, formal, day, ts, request_id, due_after, interval_days)"
+            " VALUES(?,?,?,?,?,?,?,?)",
+            (phrase, int(rating), 1 if formal else 0, day, ts, request_id or None, due_after, interval_days))
+        self._conn.commit()
+        return cur.rowcount > 0
+
+    def phrase_event_latest(self, phrase: str):
+        r = self._query("SELECT rating, formal, day, ts FROM phrase_event WHERE phrase=? ORDER BY id DESC LIMIT 1",
+                        (phrase,))
+        return dict(zip(("rating", "formal", "day", "ts"), r[0])) if r else None
+
+    def phrase_event_by_request(self, request_id: str):
+        if not request_id:
+            return None
+        r = self._query("SELECT phrase, rating, formal, day, ts, due_after, interval_days"
+                        " FROM phrase_event WHERE request_id=?", (request_id,))
+        if not r:
+            return None
+        return dict(zip(("phrase", "rating", "formal", "day", "ts", "due_after", "interval_days"), r[0]))
+
+    def phrase_due_rows(self, today: str) -> list:
+        """到期/逾期短语（按最逾期 → 稳定性低优先）。"""
+        rows = self._query(
+            "SELECT phrase, due_date, interval_days, reps, correct, wrong, stability, difficulty,"
+            " fsrs_state, fsrs_step, lapses FROM phrase_review"
+            " WHERE stability IS NOT NULL AND due_date IS NOT NULL AND due_date <= ?"
+            " ORDER BY due_date ASC, COALESCE(stability, 0) ASC", (today,))
+        keys = ("phrase", "due_date", "interval_days", "reps", "correct", "wrong",
+                "stability", "difficulty", "fsrs_state", "fsrs_step", "lapses")
+        return [dict(zip(keys, r)) for r in rows]
+
+    def phrase_mistake_rows(self, rating: int = 1) -> list:
+        """最近一次评分为指定档（1=Again / 2=Hard）的短语，附复习状态。"""
+        rows = self._query(
+            "SELECT r.phrase, r.due_date, r.interval_days, r.reps, r.correct, r.wrong,"
+            " r.stability, r.fsrs_state, e.ts, e.rating"
+            " FROM phrase_review r"
+            " JOIN (SELECT phrase, MAX(id) AS mid FROM phrase_event GROUP BY phrase) m ON m.phrase = r.phrase"
+            " JOIN phrase_event e ON e.id = m.mid"
+            " WHERE e.rating = ? ORDER BY e.ts DESC", (int(rating),))
+        keys = ("phrase", "due_date", "interval_days", "reps", "correct", "wrong",
+                "stability", "fsrs_state", "last_ts", "last_rating")
+        return [dict(zip(keys, r)) for r in rows]
+
+    def phrase_stats_rows(self) -> dict:
+        """句级统计：已学/长期保持/到期数。"""
+        def one(sql, *a):
+            r = self._query(sql, a)
+            return (r[0][0] if r and r[0] and r[0][0] is not None else 0)
+        return {
+            "learned": one("SELECT COUNT(*) FROM phrase_review"),
+            "long_term": one("SELECT COUNT(*) FROM phrase_review WHERE fsrs_state=2 AND interval_days>=30"),
+            "due": one("SELECT COUNT(*) FROM phrase_review WHERE stability IS NOT NULL"
+                       " AND due_date IS NOT NULL AND due_date<=?", __import__("datetime").date.today().isoformat()),
+            "again": one("SELECT COUNT(*) FROM phrase_review r JOIN (SELECT phrase, MAX(id) mid FROM phrase_event"
+                         " GROUP BY phrase) m ON m.phrase=r.phrase JOIN phrase_event e ON e.id=m.mid WHERE e.rating=1"),
+        }
+
+    def phrase_formal_today(self, today: str) -> set:
+        """今天已完成正式评分的短语集合（用于计划去重与断点续学）。"""
+        rows = self._query("SELECT phrase FROM phrase_event WHERE formal=1 AND day=?", (today,))
+        return {r[0] for r in rows}
+
+    def phrase_review_atomic(self, phrase: str, rating: int, formal: bool, day: str, ts: str,
+                             request_id: str, sched: dict, correct_n: int, wrong_n: int) -> bool:
+        """一个事务内写事件 + 更新 FSRS 状态；返回 True=首次写入。
+
+        事件写不进去（request_id 或「同短语同日正式」唯一约束命中）时回滚，不做任何状态更新。
+        """
+        try:
+            cur = self._conn.execute(
+                "INSERT OR IGNORE INTO phrase_event(phrase, rating, formal, day, ts, request_id,"
+                " due_after, interval_days) VALUES(?,?,?,?,?,?,?,?)",
+                (phrase, int(rating), 1 if formal else 0, day, ts, request_id or None,
+                 (sched or {}).get("due_date"), (sched or {}).get("interval_days")))
+            if cur.rowcount == 0:
+                self._conn.rollback()
+                return False
+            if sched:
+                self._conn.execute(
+                    "INSERT INTO phrase_review(phrase, due_date, interval_days, reps, last_review,"
+                    " correct, wrong, stability, difficulty, fsrs_state, fsrs_step, lapses)"
+                    " VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(phrase) DO UPDATE SET"
+                    " due_date=excluded.due_date, interval_days=excluded.interval_days,"
+                    " reps=excluded.reps, last_review=excluded.last_review,"
+                    " correct=excluded.correct, wrong=excluded.wrong,"
+                    " stability=excluded.stability, difficulty=excluded.difficulty,"
+                    " fsrs_state=excluded.fsrs_state, fsrs_step=excluded.fsrs_step,"
+                    " lapses=excluded.lapses",
+                    (phrase, sched["due_date"], sched["interval_days"], sched["reps"],
+                     sched["last_review"], correct_n, wrong_n, sched["stability"],
+                     sched["difficulty"], sched["fsrs_state"], sched["fsrs_step"], sched["lapses"]))
+            else:
+                # 额外练习：只累加 correct/wrong，不动任何 FSRS 字段
+                self._conn.execute(
+                    "UPDATE phrase_review SET correct=?, wrong=? WHERE phrase=?",
+                    (correct_n, wrong_n, phrase))
+            self._conn.commit()
+            return True
+        except Exception:
+            self._conn.rollback()
+            raise
+
     def phrase_done_today(self, date_str: str) -> bool:
         return bool(self._query("SELECT 1 FROM phrase_done WHERE date=?", (date_str,)))
 
@@ -1720,7 +2726,11 @@ class VocabDB:
         return rows[0][0]
 
     def today_words(self, date_str: str) -> list[dict]:
-        """某天背过的单词明细（去重，含是否新词/答对次数）。"""
+        """某天背过的单词明细（去重，含是否新词/答对次数）。
+
+        归属日 = 答题时刻(answered_at)，老数据无答题时刻退回会话开始日，
+        跨午夜/跨天续学的答题记到真正作答的那天。
+        """
         rows = self._query(
             "SELECT w.word, w.meaning, MAX(a.is_new) AS is_new,"
             " SUM(CASE WHEN a.quality >= 4 THEN 1 ELSE 0 END) AS ok,"
@@ -1728,16 +2738,20 @@ class VocabDB:
             " FROM session_answers a"
             " JOIN study_sessions s ON s.id = a.session_id"
             " JOIN words w ON w.id = a.word_id"
-            " WHERE date(s.started_at) = ?"
+            " WHERE date(COALESCE(NULLIF(a.answered_at,''), s.started_at)) = ?"
             " GROUP BY w.word ORDER BY first_id",
             (date_str,))
         return [{"word": r[0], "meaning": r[1], "is_new": bool(r[2]),
                  "correct": r[3] or 0, "total": r[4] or 0} for r in rows]
 
     def days_with_words(self) -> list[dict]:
-        """全历史逐日单词明细（路径线总览页数据源，升序）。"""
+        """全历史逐日单词明细（路径线总览页数据源，升序）。
+
+        归属日 = 答题时刻(answered_at)，老数据无答题时刻退回会话开始日。
+        """
         rows = self._query(
-            "SELECT date(s.started_at) AS d, w.word, w.meaning,"
+            "SELECT date(COALESCE(NULLIF(a.answered_at,''), s.started_at)) AS d,"
+            " w.word, w.meaning,"
             " MAX(a.is_new) AS is_new,"
             " SUM(CASE WHEN a.quality >= 4 THEN 1 ELSE 0 END) AS ok,"
             " COUNT(*) AS cnt"

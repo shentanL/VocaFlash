@@ -311,8 +311,8 @@ class TestPracticeService(unittest.TestCase):
         """状态接口：未做/待复习/总数正确。"""
         db, svc = self._db_svc()
         st = svc.grammar_status()
-        self.assertEqual(st["total"]["total"], 1071)   # 839 原题 + 232 真实真题(no.995 已补答, 缺答案清零)
-        self.assertEqual(st["total"]["unseen"], 1071)
+        self.assertEqual(st["total"]["total"], 1173)  # 2026-12-05 补齐：111 道教程配套题并入 + 9 道完全重复题删除
+        self.assertEqual(st["total"]["unseen"], 1173)
         # 答错一题 → 计入待复习
         sess = svc.start_grammar(count=3)
         q = sess["questions"][0]
@@ -320,7 +320,7 @@ class TestPracticeService(unittest.TestCase):
         wrong = next(k for k in q["options"] if k != bank[q["no"]]["answer"])
         svc.answer_grammar(sess["session_id"], q["no"], wrong)
         st2 = svc.grammar_status()
-        self.assertEqual(st2["total"]["unseen"], 1070)
+        self.assertEqual(st2["total"]["unseen"], 1172)
         self.assertGreaterEqual(st2["total"]["review"], 1)
 
     def test_grammar_new_review_flags(self):

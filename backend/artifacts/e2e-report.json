@@ -1,0 +1,111 @@
+{
+  "base": "http://127.0.0.1:8301",
+  "checked_at": "2026-12-05T23:13:41",
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "ms": 17,
+      "bytes": 984
+    },
+    {
+      "path": "/study",
+      "status": 200,
+      "ms": 6,
+      "bytes": 1040
+    },
+    {
+      "path": "/practice",
+      "status": 200,
+      "ms": 25,
+      "bytes": 972
+    },
+    {
+      "path": "/ability",
+      "status": 200,
+      "ms": 31,
+      "bytes": 924
+    },
+    {
+      "path": "/tutorials",
+      "status": 200,
+      "ms": 17,
+      "bytes": 1045
+    },
+    {
+      "path": "/essay",
+      "status": 200,
+      "ms": 31,
+      "bytes": 969
+    },
+    {
+      "path": "/wrongs",
+      "status": 200,
+      "ms": 16,
+      "bytes": 969
+    },
+    {
+      "path": "/history",
+      "status": 200,
+      "ms": 17,
+      "bytes": 930
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "ms": 30,
+      "bytes": 54
+    },
+    {
+      "path": "/api/today/plan",
+      "status": 200,
+      "ms": 68,
+      "bytes": 566
+    },
+    {
+      "path": "/api/ability/summary",
+      "status": 200,
+      "ms": 27,
+      "bytes": 546
+    },
+    {
+      "path": "/api/ability/delayed?limit=5",
+      "status": 200,
+      "ms": 31,
+      "bytes": 1177
+    },
+    {
+      "path": "/api/reading/passages?limit=5",
+      "status": 200,
+      "ms": 16,
+      "bytes": 696
+    },
+    {
+      "path": "/api/practice/grammar/status",
+      "status": 200,
+      "ms": 7,
+      "bytes": 2017
+    },
+    {
+      "path": "/api/practice/exams",
+      "status": 200,
+      "ms": 52,
+      "bytes": 39268
+    },
+    {
+      "path": "/api/stats/history",
+      "status": 200,
+      "ms": 21,
+      "bytes": 10128
+    },
+    {
+      "path": "/api/stats/selection_quality?days=30",
+      "status": 200,
+      "ms": 357,
+      "bytes": 1063
+    }
+  ],
+  "failed": [],
+  "passed": 17,
+  "total": 17
+}

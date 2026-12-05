@@ -92,6 +92,7 @@ def judge(key, wid, word, meaning, rel):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--deck", type=int, default=2)
     ap.add_argument("--workers", type=int, default=5)
     ap.add_argument("--dry", action="store_true", help="只统计不写库")
     args = ap.parse_args()
@@ -106,13 +107,13 @@ def main():
     # 目标：Pixabay 实拍 + 仅靠 audit3 强行放行（严格/复核都没过）
     rows = con.execute("""
         SELECT id, word, meaning, image_url FROM words
-        WHERE deck_id=2
+        WHERE deck_id=?
           AND image_url IS NOT NULL AND image_url<>''
           AND image_manual IS NULL
           AND COALESCE((image_audit=1 OR (image_audit=0 AND image_audit2=1)
                         OR image_audit3=1), 0) = 0
-    """).fetchall()
-    print("待终审: %d 张  (dry=%s)" % (len(rows), args.dry))
+    """, (args.deck,)).fetchall()
+    print("待终审: %d 张  (deck=%d, dry=%s)" % (len(rows), args.deck, args.dry))
     if not rows:
         return 0
 

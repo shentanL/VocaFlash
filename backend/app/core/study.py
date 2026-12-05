@@ -8,21 +8,29 @@
 - 即时反馈：每次答题返回 streak / 对错 / 下一张卡
 """
 import datetime
+import random
 import re
+from functools import lru_cache
 from urllib.parse import quote
 from typing import Callable, Optional
 
 from .srs import review as srs_review
 from .phonetics import word_phonemes
 from .word_affix import analyze as affix_analyze, related_words as affix_related
-from .memory_tools import homophone as mem_homophone, confusable as mem_confusable
+from .memory_tools import (
+    confusable as mem_confusable,
+    confusable_groups as mem_confusable_groups,
+    homophone as mem_homophone,
+)
+from .synonyms import all_groups as synonym_groups
 from .word_forms import lookup as forms_lookup
 from .word_examples import examples_for
 from .sentence_roles import roles_for, attach
 from .countability import countability
 from .plurals import plural
 from .multiclass import multiclass
-from .palace import stubborn_words, BEDTIME_MAX, MORNING_MAX, bedtime_words_for
+from .palace import (stubborn_words, BEDTIME_MAX, MORNING_MAX,
+                     bedtime_words_for, bedtime_fallback_words)
 from .scheduler import (
     COOLDOWN_NEW_WORDS,
     MISTAKES_FOR_COOLDOWN,
@@ -33,6 +41,29 @@ from .scheduler import (
 )
 
 MASTERED_INTERVAL_DAYS = 21  # 间隔 >= 21 天视为长期记忆
+
+
+@lru_cache(maxsize=1)
+def _cluster_index() -> dict[str, frozenset]:
+    """词 → 语义簇 id 集合（形近词组 + 同义词组）。
+
+    队列排序用：同簇词相邻会产生前摄干扰（Tinkham 1993/1997、Waring 1997、
+    Nation 2000/2001：语义聚类学词一致有害）。索引只建一次，进程内复用。
+    """
+    idx: dict[str, set] = {}
+    for prefix, groups in (("c", mem_confusable_groups()), ("s", synonym_groups())):
+        for gi, g in enumerate(groups or []):
+            words = [str(w).strip().lower() for w in (g.get("words") or []) if str(w).strip()]
+            if len(words) < 2:
+                continue
+            cid = f"{prefix}{gi}"
+            for w in words:
+                idx.setdefault(w, set()).add(cid)
+    return {w: frozenset(v) for w, v in idx.items()}
+
+
+def _clusters_of(word: str) -> frozenset:
+    return _cluster_index().get((word or "").strip().lower(), frozenset())
 
 
 # 闯关地图每关词数（与前端 CAMP_LEVELS.words 一致）
@@ -48,6 +79,78 @@ class StudyService:
 
     def _today(self) -> str:
         return self.today_fn().isoformat()
+
+    def _now_str(self) -> str:
+        """今天日期 + 当前时刻（统一用注入日期，保证测试可复现）。"""
+        return self.today_fn().isoformat() + " " + datetime.datetime.now().strftime("%H:%M:%S")
+
+    def _settle_answers(self, session: dict, seconds: int = 0) -> None:
+        """把会话答题统计按归属日写入每日统计（跨午夜/跨天会话记到正确的天）。
+
+        严谨化（2026-12-03）：以 `daily_settlements`（session_id, date）台账为准，
+        只把「当前累计 - 已入账」的**增量**写进 daily_stats：
+          - 重复结算 → 增量为 0，不会重复累加（曾导致 12-01 多算 13 张）；
+          - 会话续学后补答 → 增量补记，不漏；
+          - 跨天会话 → 每个日期各记一次。
+        """
+        start_day = (session.get("started_at") or "")[:10]
+        settled_any = False
+        for d, total, correct, wrong, new in self.db.session_answer_dates(session["id"]):
+            total = int(total or 0)
+            if total <= 0:
+                continue
+            new = int(new or 0)
+            review = total - new
+            prev = self.db.get_settlement(session["id"], d)
+            dn, dr = new - prev["new_count"], review - prev["review_count"]
+            dc, dw = int(correct or 0) - prev["correct"], int(wrong or 0) - prev["wrong"]
+            if dn or dr or dc or dw:
+                # 统计只增不减：若历史记录比当前还大（旧数据异常），不写负数
+                self.db.upsert_daily_stats(
+                    d, new=max(0, dn), review=max(0, dr),
+                    correct=max(0, dc), wrong=max(0, dw),
+                    seconds=seconds if d == start_day else 0,
+                    source="answers")
+                self.db.put_settlement(session["id"], d, new, review,
+                                       int(correct or 0), int(wrong or 0))
+                settled_any = True
+        if settled_any:
+            self.db.mark_session_settled(
+                session["id"], datetime.datetime.now().isoformat(timespec="seconds"))
+
+    def _settle_and_close(self, session_id: int) -> None:
+        """把未完成会话收尾：答题统计写进归属日 + 标记结束（幂等）。"""
+        session = self.db.get_session(session_id)
+        if session is None or session.get("ended_at"):
+            return
+        self.db.end_session(session_id, datetime.datetime.now().isoformat(timespec="seconds"))
+        self._settle_answers(session, seconds=0)
+
+    def _reset_open_sessions(self, deck_id: int) -> None:
+        """开新会话前收尾该词库全部未结束会话。
+
+        两类的根：隔天旧快照（词可能已在别的会话学过）与同日被新会话替换的
+        残留会话。统一收尾后 pending 只剩"今天、唯一、进行中"这一条。
+        """
+        for sid in self.db.open_sessions(deck_id):
+            self._settle_and_close(sid)
+
+    def _card_still_pending(self, r: dict, today: str) -> bool:
+        """续学逐卡重校验：会话快照可能已过期，只保留「现在仍该学」的卡。
+
+        - 重学队列的卡（答错排尾的）永远保留——它正等着重学；
+        - 词仍无复习记录 → 还是新词，保留；
+        - 快照标新词但已有复习记录 → 已在别处学过，丢弃（不再重复计新词）；
+        - 复习卡但今天已复习过 → 丢弃（同日不重复）。
+        """
+        if r.get("in_retry"):
+            return True
+        rs = self.db.get_review_state(r["word_id"])
+        if rs is None:
+            return True
+        if r.get("is_new"):
+            return False
+        return (rs.get("last_review") or "")[:10] != today
 
     def _flow_state(self) -> FlowState:
         # 基于最近一次会话结尾的连续对/错（跨词心流），COOLDOWN 优先
@@ -90,17 +193,17 @@ class StudyService:
         mastery = prog["mastered"] / max(1, prog["learned"])
         days = self.db.recent_days(7)
         acc = 0.5
+        alpha, beta = 2.0, 2.0      # Beta 先验：几道题的波动不会把难度档拉满/打穿
         if days:
             c = sum(d.get("correct", 0) for d in days)
             w = sum(d.get("wrong", 0) for d in days)
-            if c + w > 0:
-                acc = c / (c + w)
+            acc = (c + alpha) / (c + w + alpha + beta)
         score = 0.5 * progress + 0.3 * mastery + 0.2 * acc
         level = 0 if score < 0.25 else 1 if score < 0.5 else 2 if score < 0.75 else 3
+        # V2.1：COOLDOWN 只通过配额降量（quota.py 单点生效），不再同时降难度档，
+        # 避免「减量 + 降难度」双重惩罚；BOOST 仍保留 +1 档（鼓励挑战）。
         if flow == FlowState.BOOST:
             level = min(3, level + 1)
-        elif flow == FlowState.COOLDOWN:
-            level = max(0, level - 1)
         return level
 
     def _new_words_tiered(self, deck_id: int, limit: int,
@@ -114,8 +217,8 @@ class StudyService:
         from ..vocab_features import tier_of as _tier_of
         level = self._mastery_level(deck_id, flow)
         basic_target, core_target, adv_target = self._split_targets(limit, level)
-        pool = [w for w in self.db.new_word_pool(deck_id)
-                if len(w["word"]) >= 3 and w["word"].isalpha() and not w["word"].isupper()]
+        # 准入规则（长度/格式/缩写/连字符）已由 db.new_word_pool 统一过滤，这里不再重复
+        pool = self.db.new_word_pool(deck_id)
         by_tier: dict[str, list] = {"basic": [], "core": [], "advanced": []}
         for w in pool:
             t = _tier_of(w["word"])
@@ -126,10 +229,16 @@ class StudyService:
         picked = (by_tier["basic"][:basic_target]
                   + by_tier["core"][:core_target]
                   + by_tier["advanced"][:adv_target])
-        # 某层词不足时按 基础→核心→提高 补齐，保证刚好 limit 个
+        # 某层词不足 → 按当前档位的优先顺序跨层补齐（V2.1）
+        # 起步：基础→核心→提高；进阶：核心→基础→提高；
+        # 攻坚：核心→提高→基础；冲刺：提高→核心→基础
+        _FILL_ORDER = {0: ("basic", "core", "advanced"),
+                       1: ("core", "basic", "advanced"),
+                       2: ("core", "advanced", "basic"),
+                       3: ("advanced", "core", "basic")}
         if len(picked) < limit:
             seen = {w["id"] for w in picked}
-            for t in ("basic", "core", "advanced"):
+            for t in _FILL_ORDER[level]:
                 for w in by_tier[t]:
                     if w["id"] not in seen and len(picked) < limit:
                         picked.append(w)
@@ -242,6 +351,7 @@ class StudyService:
 
         plan = {"new_words": 0, "review_words": len(ordered),
                 "total_cards": len(ordered), "suggest_break": flow == FlowState.COOLDOWN}
+        self._reset_open_sessions(0)   # 生词本拼写开新轮前收尾旧会话（防重复卡）
         sid = self.db.create_session(0, session_type.value, 0, len(ordered),
                                      self.today_fn().isoformat() + " " +
                                      datetime.datetime.now().strftime("%H:%M:%S"))
@@ -292,17 +402,20 @@ class StudyService:
                 offset = sum(min(5 + i, 12) for i in range(wave))
             selected = sorted_words[offset:offset + count]
             learned_ids = {w["id"] for w in selected if self.db.get_review_state(w["id"]) is not None}
+            _recall_cards = []           # V3 回访卡（非闯关分支赋值）
+            _due_ids: set[int] = set()
             review_cards = []
             new_cards = selected
             new_ids = {w["id"] for w in selected} - learned_ids
             plan = {"new_words": len(new_ids), "review_words": len(learned_ids),
-                    "total_cards": len(selected), "suggest_break": False}
+                    "total_cards": len(selected), "suggest_break": False,
+                    "round": 1}
             flow = FlowState.NORMAL
         else:
             # COUNT 查询替代拉 1000 行再 len()
             due_avail = self.db.due_count(deck_id, today)
             new_avail = self.db.new_word_count(deck_id)
-            # 学习等级递进(2026-09): 专升本固定 15/15, 其它按累计学词量递进
+            # 学习等级递进(2026-09): 专升本固定 30/70(一轮 100), 其它按累计学词量递进
             from .level import deck_quota, learned_count, level_info
             _learned = learned_count(self.db)
             _nd, _rd = deck_quota(deck_key, _learned)
@@ -313,9 +426,25 @@ class StudyService:
             plan["new_daily"] = _nd
             plan["review_daily"] = _rd
             if session_type == SessionType.NORMAL:
-                # 复习量达标(review_daily): 到期不足从已学未到期词补足(2026-09 用户要求 70:30 达标)
-                plan["review_words"] = _rd
-                plan["total_cards"] = plan["new_words"] + _rd
+                # V2.1：统一配额决策（唯一入口 app/core/quota.py）
+                # 新词跨轮累计扣减；BOOST/COOLDOWN 只在 quota 内生效一次
+                from .quota import QUOTA_RULE_VERSION, calculate_session_quota
+                _new_done = self.db.new_learned_today(deck_id, today)
+                _rev_done = self.db.today_formal_review_count(deck_id, today)
+                _extra_done = self.db.today_extra_practice_count(deck_id, today)
+                q = calculate_session_quota(
+                    deck_key, session_type,
+                    today_new_count=_new_done,
+                    today_formal_review_count=_rev_done,
+                    today_extra_practice_count=_extra_done,
+                    new_pool_remaining=new_avail,
+                    due_pool_remaining=due_avail,
+                    flow=flow, learned=_learned)
+                plan["new_words"] = q.session_new_quota
+                plan["review_words"] = q.session_review_quota
+                plan["total_cards"] = plan["new_words"] + plan["review_words"]
+                plan["quota"] = q.to_dict()
+                plan["rule_version"] = QUOTA_RULE_VERSION
             # P2-2 冲刺模式: 用户指定新词量(量渐进, 复习量同步涨但永不超过到期量)
             if new_words is not None and new_avail > 0:
                 n = max(1, min(int(new_words), new_avail))
@@ -323,14 +452,84 @@ class StudyService:
                 plan["review_words"] = min(due_avail, max(plan["review_words"], n * 2 + 3))
                 plan["total_cards"] = plan["new_words"] + plan["review_words"]
                 plan["suggest_break"] = False
+            # 二轮复习（2026-11 用户设定）: core 池全部学过 → 新词归零、只刷复习，
+            # 复习卡强制拼写；用户给词库加词后 learned<pool 自动回到一轮，不会卡死。
+            _pool = self.db.pool_count(deck_id)
+            _pool_learned = self.db.pool_learned_count(deck_id)
+            round_complete = _pool > 0 and _pool_learned >= _pool
+            plan["round"] = 2 if round_complete else 1
+            plan["pool"] = _pool
+            plan["pool_learned"] = _pool_learned
+            if round_complete:
+                plan["new_words"] = 0
+                if session_type == SessionType.NORMAL:
+                    # 二轮无新词，新词配额并入复习；数量沿用各词库本轮目标
+                    # （唯一来源 plans.round_total），与首页 totalTarget 口径一致
+                    from .plans import round_total as _plans_round_total2
+                    plan["review_words"] = _plans_round_total2(deck_key, _learned)
+                    if "quota" in plan:
+                        plan["quota"]["session_new_quota"] = 0
+                        plan["quota"]["session_review_quota"] = plan["review_words"]
+                        plan["quota"]["round_total"] = plan["review_words"]
+                plan["total_cards"] = plan["review_words"]
+                plan["suggest_break"] = False
+            # ── 老词回访槽（2026-12-01 用户反馈「最开始的单词迟迟不出现」）──
+            # 已掌握 / 长间隔的老词被 due_words 直接排除（mastered=1 或 due_date 在远期），
+            # 最早学的词就永远不回来了。每轮预留约 15%（至少 5 张）给「最久没复习」的词：
+            # stale_words 按 last_review 升序取 ≥21 天没看过的（含已掌握），
+            # 放在复习队列最前面；答错会被状态机降级回正常队列。
+            _recall_cards: list[dict] = []
+            _recall_quota = 0
+            if session_type in (SessionType.NORMAL, SessionType.SPELLING):
+                _q = plan["review_words"]
+                # 15% 给老词回访；小轮次（<10 张）不挤占，至少 3 张
+                _recall_quota = max(3, int(round(_q * 0.15))) if _q >= 10 else 0
+                plan["recall_target"] = _recall_quota      # 目标配额（平衡前），用于解释实际数
+                if _recall_quota:
+                    _cutoff = (self.today_fn() - datetime.timedelta(days=21)).isoformat()
+                    # 多取 3 倍候选，用于「已掌握词占比 ≤50%」的平衡（V2.1）
+                    _cand = self.db.stale_words(deck_id, _cutoff, _recall_quota * 3)
+                    _mastered_cap = max(1, (_recall_quota + 1) // 2)
+                    _m_taken = 0
+                    for _c in _cand:
+                        if len(_recall_cards) >= _recall_quota:
+                            break
+                        if _c.get("mastered"):
+                            if _m_taken >= _mastered_cap:
+                                continue
+                            _m_taken += 1
+                        _recall_cards.append(_c)
+                    _recall_quota = len(_recall_cards)
+            plan["recall_words"] = _recall_quota
+            if "recall_target" not in plan:
+                plan["recall_target"] = 0
+
             # 取卡：复习优先（按到期日），新词按 基础→核心→提高 + 长度 由易到难
-            review_cards = self.db.due_words(deck_id, today, plan["review_words"])
+            # 多取 20 张做缓冲：下面会剔掉「昨天被拉来凑数」的词，剔完再截回配额
+            review_cards = self.db.due_words(
+                deck_id, today, max(0, plan["review_words"] - _recall_quota) + 20)
+            if _recall_cards:
+                _rids = {c["id"] for c in _recall_cards}
+                review_cards = [c for c in review_cards if c["id"] not in _rids]
+
+            # 昨日「强化练习」凑数的词今天不再进队列（2026-12-01 用户反馈「一直出现」）：
+            # 这批词昨天没到期、只是为了凑满 70 张被拉来，答得好也不改排程，
+            # 今天按原到期日又出现 = 连续两天。跳过它们，等真正到期再复习。
+            _y = (self.today_fn() - datetime.timedelta(days=1)).isoformat()
+            _extra_y = self.db.extra_practice_ids_on(_y)
+            if _extra_y:
+                review_cards = [c for c in review_cards if c["id"] not in _extra_y]
+            review_cards = review_cards[:max(0, plan["review_words"] - _recall_quota)]
+            _due_ids = {c["id"] for c in review_cards}      # 真正的到期词（区别于补足卡）
+            if _recall_cards:
+                review_cards = _recall_cards + review_cards
             if session_type == SessionType.SPELLING:
                 # 拼写训练只练"出现过的词"（学过的）——绝不引入新词（2026-09 用户要求）；
                 # 拼写是主动回忆，练远期词同样有价值 → 不限制到期窗口
                 new_cards = []
                 if len(review_cards) < plan["review_words"]:
                     _have = {c["id"] for c in review_cards}
+                    # 拼写训练是用户主动发起的练习，不受「最近 3 天」限制
                     review_cards += self.db.learned_words(
                         deck_id, plan["review_words"] - len(review_cards), _have,
                         today=today)
@@ -343,11 +542,31 @@ class StudyService:
                     _have = {c["id"] for c in review_cards}
                     review_cards += self.db.learned_words(
                         deck_id, plan["review_words"] - len(review_cards), _have,
-                        today=today, within_days=7)
+                        today=today, within_days=7, skip_reviewed_days=3)
+                    # 7 天窗口仍不足（如中考到期词多为已掌握）→ 放宽到全部已学未掌握词，
+                    # 但**排除今天已经复习过的**，避免同一批词当天反复出现
+                    if len(review_cards) < plan["review_words"]:
+                        _have = {c["id"] for c in review_cards}
+                        review_cards += self.db.learned_words(
+                            deck_id, plan["review_words"] - len(review_cards), _have,
+                            today=today, skip_reviewed_days=3)
                     plan["review_words"] = len(review_cards)
                     plan["total_cards"] = plan["new_words"] + plan["review_words"]
-                new_cards = self._new_words_tiered(deck_id, plan["new_words"], flow)
+                new_cards = (self._new_words_tiered(deck_id, plan["new_words"], flow)
+                             if plan["new_words"] > 0 else [])
+                # 新词池实际取不到（被短词/非纯字母过滤掉）时，差额用复习补足，
+                # 保证每轮卡数 = 配额总数（2026-11 用户拍板一轮 100）
+                if len(new_cards) < plan["new_words"]:
+                    _deficit = plan["new_words"] - len(new_cards)
+                    plan["new_words"] = len(new_cards)
+                    _have2 = {c["id"] for c in review_cards}
+                    review_cards += self.db.learned_words(
+                        deck_id, _deficit, _have2, today=today, within_days=7,
+                        skip_reviewed_days=3)
+                    plan["review_words"] = len(review_cards)
+                    plan["total_cards"] = plan["new_words"] + plan["review_words"]
 
+        self._reset_open_sessions(deck_id)   # 开新会话前收尾旧会话（隔天过期/同日被替换）
         sid = self.db.create_session(deck_id, session_type.value,
                                      plan["new_words"], plan["review_words"],
                                      self.today_fn().isoformat() + " " +
@@ -365,14 +584,131 @@ class StudyService:
                                  "core": _tc.get("core", 0),
                                  "advanced": _tc.get("advanced", 0)}
         cards = []
-        combined = self._image_first(review_cards + new_cards)
+        if campaign_level is not None or endless_wave is not None:
+            # 闯关/无尽：保持关卡取词顺序，只把有图的排前
+            combined = self._image_first(review_cards + new_cards)
+        else:
+            # 复习卡按研究排序（R 升序/有图优先/每日扰动/语义簇间隔/热身），
+            # 新词卡有图优先；**分块不混搭**（2026-11 用户拍板：先 70 复习，后 30 新词）
+            combined = (self._order_review_cards(review_cards, today)
+                        + self._new_block_order(new_cards))
+            # 回访卡均匀铺进复习块（2026-12-01）：不集中开头、不被排序挤掉，
+            # 保证「最早学的词」在本轮里反复出现。
+            if _recall_cards:
+                _rids = {c["id"] for c in _recall_cards}
+                _rec = [c for c in combined if c["id"] in _rids]
+                _rev = [c for c in combined if c["id"] not in _rids and c["id"] not in new_ids]
+                _new = [c for c in combined if c["id"] in new_ids]
+                if _rec and _rev:
+                    _step = max(1, len(_rev) // len(_rec))
+                    _head_n = min(2, len(_rev))       # 前 2 张必须是最高风险到期词
+                    _merged, _ri = list(_rev[:_head_n]), 0
+                    for _i, _c in enumerate(_rev[_head_n:]):
+                        if _ri < len(_rec) and _i % _step == 0:
+                            _merged.append(_rec[_ri]); _ri += 1
+                        _merged.append(_c)
+                    _merged.extend(_rec[_ri:])
+                    combined = _merged + _new
+                else:
+                    combined = _rec + _rev + _new
+        # 昨日未完成续接（2026-12-01 用户要求）：把上一次跨天会话里没答过的卡
+        # 排到最前，避免今天的 100 张新计划把「昨天还剩的几张」冲掉。
+        carry_ids: list[int] = []
+        if campaign_level is None and endless_wave is None and session_type in (SessionType.NORMAL, SessionType.MICRO):
+            _left = self.db.last_unfinished_cards(deck_id, today, 50)
+            if _left:
+                _have = {c["id"] for c in combined}
+                carry_ids = [w for w in _left if w in _have]
+                if carry_ids:
+                    _set = set(carry_ids)
+                    combined = ([c for c in combined if c["id"] in _set]
+                                + [c for c in combined if c["id"] not in _set])
+        _recall_ids = {c["id"] for c in _recall_cards}
+
+        # V3.1 薄弱词回灌（自适应闭环）：能力维度连续答错的已学词，以小配额插进本轮，
+        # 专练主动提取/词义。约束：仅标准/微学习；最多 2 张；不占复习配额（额外）；
+        # 不选到期词（避免被算成正式复习而改 FSRS）。
+        _weak_ids: set[int] = set()
+        if (campaign_level is None and endless_wave is None
+                and session_type in (SessionType.NORMAL, SessionType.MICRO)
+                and plan.get("review_words", 0) >= 10):
+            _have_all = {c["id"] for c in combined} | {c["id"] for c in _recall_cards}
+            _cands = self.db.ability_weak("recall", 8) + self.db.ability_weak("meaning", 8)
+            for _w in _cands:
+                if len(_weak_ids) >= 2:
+                    break
+                _wid = int(_w["word_id"])
+                if _wid in _have_all or _wid in _due_ids:
+                    continue
+                _row = self.db._query(
+                    "SELECT w.id, w.word, w.phonetic, w.meaning, w.example, w.example_cn,"
+                    " w.example_video, w.mnemonic, r.due_date, r.interval_days,"
+                    " COALESCE(r.stability,0), COALESCE(r.last_review,''),"
+                    " COALESCE(w.exam_freq,0)"
+                    " FROM words w JOIN review_state r ON r.word_id=w.id"
+                    " WHERE w.id=? AND w.deck_id=? AND COALESCE(r.mastered,0)=0",
+                    (_wid, deck_id))
+                if not _row:
+                    continue
+                _r = _row[0]
+                _d = self.db._word_dict(_r[:8])
+                _d["due_date"] = _r[8]
+                _d["interval_days"] = _r[9]
+                _d["_freq"] = int(_r[12] or 0)
+                _d["_days"] = 0
+                _d["_risk"] = 1.0
+                _weak_ids.add(_wid)
+                _have_all.add(_wid)
+                combined = combined + [_d]
+            plan["weak_boost"] = len(_weak_ids)
+
+        # V2.1 选择原因（可观测性）：每张卡为什么进入本轮，写入 session_cards.reason
+        _reason_map: dict[int, list[str]] = {}
+        for c in combined:
+            wid = c["id"]
+            if wid in new_ids:
+                rs = ["NEW_WORD"]
+            elif wid in _recall_ids:
+                rs = ["STALE_RECALL"]
+            elif wid in _due_ids:
+                rs = ["FORMAL_DUE"]
+            elif wid in _weak_ids:
+                rs = ["WEAK_BOOST"]
+            else:
+                rs = ["EXTRA_PRACTICE_FILL"]
+            try:
+                if self.db._risk_band(c.get("_risk", 1.0)) == 0:
+                    rs.append("HIGH_FORGETTING_RISK")
+            except Exception:
+                pass
+            if int(c.get("_freq") or c.get("exam_freq") or 0) >= 50:
+                rs.append("HIGH_EXAM_FREQUENCY")
+            if wid in carry_ids:
+                rs.append("UNFINISHED_RESUME")
+            _reason_map[wid] = rs
+        import json as _json
         for pos, c in enumerate(combined):
-            cards.append((c["id"], 1 if c["id"] in new_ids else 0, pos))
+            cards.append((c["id"], 1 if c["id"] in new_ids else 0, pos,
+                          1 if c["id"] in _recall_ids else 0,
+                          _json.dumps(_reason_map.get(c["id"], []), ensure_ascii=False)))
         self.db.add_session_cards(sid, cards)
+        self.db.set_session_rule_version(sid, plan.get("rule_version", "2.1"))
 
         # 直接复用已取数据组装卡列表，省掉一次 list_session_cards 全量查询
-        is_spell = session_type == SessionType.SPELLING
-        card_list = [self._card_item(c, is_spell, new_ids) for c in combined]
+        is_spell = session_type == SessionType.SPELLING.value
+        # 拼写门禁只锁「标准会话的复习卡」：新词首学不锁（合意难度原则），
+        # 睡前/晨读/闯关/拼写训练保持原逻辑。
+        gate = (not is_spell and campaign_level is None and endless_wave is None
+                and session_type in (SessionType.NORMAL, SessionType.MICRO))
+        card_list = [self._card_item(c, is_spell, new_ids, gate) for c in combined]
+        for it in card_list:
+            wid = it.get("word_id")
+            if wid in _recall_ids:
+                it["is_recall"] = True
+            if wid in _weak_ids:
+                it["is_weak"] = True
+            if wid in _reason_map:
+                it["selection_reason"] = _reason_map[wid]
 
         return {
             "session_id": sid,
@@ -382,6 +718,7 @@ class StudyService:
             "flow_state": flow.value,
             "cards": card_list,
             "card_count": len(card_list),
+            "carryover_count": len(carry_ids),
         }
 
 
@@ -395,7 +732,14 @@ class StudyService:
                                         deck_key=deck_key or "zhuanshengben",
                                         limit=BEDTIME_MAX)
         if not words:
+            # V2.1：接通回退链——顽固词 → 高风险到期词（标记来源，不混淆）
+            words = bedtime_fallback_words(self.db, today,
+                                           deck_key=deck_key or "zhuanshengben",
+                                           limit=BEDTIME_MAX)
+            kind = "due_fallback" if words else "none"
+        if not words:
             raise ValueError("今天该复习的都清完了 🎉 睡个好觉，明天见")
+        self._reset_open_sessions(deck_id)
         sid = self.db.create_session(deck_id, SessionType.BEDTIME.value,
                                      0, len(words),
                                      self.today_fn().isoformat() + " " +
@@ -415,6 +759,7 @@ class StudyService:
             "cards": card_list,
             "card_count": len(card_list),
             "bedtime": True,
+            "source_kind": kind,       # stubborn | due_fallback
         }
 
     def start_morning_session(self, deck_key: str) -> dict:
@@ -425,8 +770,15 @@ class StudyService:
         today = self._today()
         words = stubborn_words(self.db, today, deck_key=deck_key or "zhuanshengben",
                                limit=MORNING_MAX)
+        _kind = "stubborn"
+        if not words:
+            words = bedtime_fallback_words(self.db, today,
+                                           deck_key=deck_key or "zhuanshengben",
+                                           limit=MORNING_MAX)
+            _kind = "due_fallback" if words else "none"
         if not words:
             raise ValueError("今天没有需要复盘的词 🎉")
+        self._reset_open_sessions(deck_id)
         sid = self.db.create_session(deck_id, SessionType.MORNING.value,
                                      0, len(words),
                                      self.today_fn().isoformat() + " " +
@@ -446,7 +798,27 @@ class StudyService:
             "cards": card_list,
             "card_count": len(card_list),
             "morning": True,
+            "source_kind": _kind,
         }
+
+    def _new_block_order(self, cards: list) -> list:
+        """新词块排序（V2.1）：**先按难度层分段**，层内才有图优先。
+
+        入口的 cards 已按「基础→核心→提高」取好顺序，这里用稳定分组保持层序，
+        避免「高难度有图词」被整体图片优先顶到「低难度无图词」前面。
+        """
+        if not cards:
+            return cards
+        from ..vocab_features import tier_of as _tier_of
+        _ord = {"basic": 0, "core": 1, "advanced": 2}
+        groups: dict[str, list] = {}
+        for c in cards:
+            t = _tier_of(c.get("word", ""))
+            groups.setdefault(t, []).append(c)
+        out: list = []
+        for t in sorted(groups, key=lambda x: _ord.get(x, 1)):
+            out += self._image_first(groups[t])
+        return out
 
     def _image_first(self, cards: list) -> list:
         """把有配图的词排到前面。
@@ -456,6 +828,14 @@ class StudyService:
         """
         if not cards:
             return cards
+        has = self._image_ids(cards)
+        wid = lambda c: c.get("id") or c.get("word_id")
+        return sorted(cards, key=lambda c: 0 if wid(c) in has else 1)
+
+    def _image_ids(self, cards: list) -> set:
+        """有「审核通过配图」的词 id 集合（排序次级键用，不改主排序）。"""
+        if not cards:
+            return set()
         wid = lambda c: c.get("id") or c.get("word_id")
         ids = [wid(c) for c in cards]
         qm = ",".join("?" * len(ids))
@@ -463,16 +843,135 @@ class StudyService:
             rows = self.db._query(
                 "SELECT id FROM words WHERE id IN (%s) AND "
                 "(image_manual=1 OR (image_manual IS NULL AND (image_audit=1 OR ((image_audit IS NULL OR image_audit=0) AND image_audit2=1) OR image_audit3=1)))" % qm, tuple(ids))
-            has = {r[0] for r in rows}
+            return {r[0] for r in rows}
         except Exception:
-            return cards
-        return sorted(cards, key=lambda c: 0 if wid(c) in has else 1)
+            return set()
 
-    def _card_item(self, c: dict, is_spell: bool, new_ids: set) -> dict:
-        """单张卡组装（start_session / resume_session 共用）。"""
+    # ---------- 队列排序（2026-11，研究依据见各方法注释） ----------
+    REVIEW_WARMUP = 2   # 前 2 张热身：前 8 里最短/最熟且「低风险」的先上
+    CLUSTER_GAP = 5     # 形近/同义词至少隔 5 张（前摄干扰控制）
+    CLUSTER_MAX_DEFER = 3   # 因语义簇冲突最多后移 3 次，防止高危词被无限延迟
+
+    def _order_review_cards(self, cards: list, today: str) -> list:
+        """复习队列排序（研究依据 2026-11）:
+
+        1) 可提取性 R 升序 = 最可能忘的先（Anki 官方 relative overdueness /
+           Ascending retrievability；due_words/learned_words 已算好 _prio=R/freq）
+        2) 同档内有图的先（保留「打开卡片就能看到图」，不影响风险顺序）
+        3) 每日种子扰动：同一天稳定、隔天不同（Anki 官方警告：卡片总以同样
+           顺序出现可被上下文猜测，记忆更弱）
+        4) 形近/同义词至少隔 CLUSTER_GAP 张（Tinkham 1993/1997、Waring 1997、
+           Nation 2000：语义聚类相邻产生前摄干扰）
+        5) 前 REVIEW_WARMUP 张热身：前 8 张里最短、最熟的先上（Anki 官方
+           easy-first 合理偏好；FSRS 模拟先易后难 retention 更稳）
+        """
+        if not cards:
+            return cards
+        img = self._image_ids(cards)
+        wid = lambda c: c.get("id") or c.get("word_id")
+        rnd = random.Random(today or "")
+        for c in cards:
+            c["_jit"] = rnd.random()
+            c["_img"] = 0 if wid(c) in img else 1
+            if c.get("_risk") is None:
+                # 兼容旧数据：没有 _risk 时退回 _prio 估算风险档
+                c["_risk"] = float(c.get("_prio", 1.0))
+                c["_freq"] = int(c.get("exam_freq") or 0)
+                c["_days"] = int(c.get("interval_days") or 0)
+        # V2.1：风险档 → 频率 → 逾期天数 → 有图 → 日期扰动
+        cards.sort(key=lambda c: (self.db._risk_band(c["_risk"]), -int(c.get("_freq") or 0),
+                                  -int(c.get("_days") or 0), c["_img"], c["_jit"]))
+        warm = self._pick_warmup(cards)
+        # V2.1：热身不得挤后高危词——队首 len(warm) 张里只要含高危（band 0），
+        # 本次就不做热身，保持风险顺序。
+        if warm:
+            _n = len(warm)
+            for c in cards[:_n]:
+                try:
+                    if self.db._risk_band(c.get("_risk", 1.0)) == 0:
+                        warm = []
+                        break
+                except Exception:
+                    if float(c.get("_risk", 1.0)) < 0.5:
+                        warm = []
+                        break
+        warm_ids = {id(c) for c in warm}
+        rest = [c for c in cards if id(c) not in warm_ids]
+        # 热身卡固定为前缀，其余卡按语义簇间隔插入（不与热身卡同簇相邻）
+        ordered = self._spread_clusters(rest, prior=warm)
+        for c in ordered:
+            c.pop("_jit", None)
+            c.pop("_img", None)
+        return ordered
+
+    def _spread_clusters(self, cards: list, prior: list | None = None) -> list:
+        """同语义簇的卡至少隔 CLUSTER_GAP 张：冲突就往后放（贪心，有上限）。
+
+        V2.1：每张卡最多后移 CLUSTER_MAX_DEFER 次；超过就强制出队，
+        防止「高频/高危词因为同簇而几乎永远排不出去」。
+        """
+        out: list = list(prior or [])
+        pending = list(cards)
+        gap = max(1, int(self.CLUSTER_GAP))
+        defer: dict[int, int] = {}
+        while pending:
+            pick = 0
+            for i, c in enumerate(pending):
+                cl = _clusters_of(c.get("word", ""))
+                blocked = bool(cl) and any(cl & _clusters_of(x.get("word", ""))
+                                           for x in out[-gap:])
+                key = id(c)
+                if not blocked:
+                    pick = i
+                    break
+                defer[key] = defer.get(key, 0) + 1
+                if defer[key] > self.CLUSTER_MAX_DEFER:
+                    pick = i
+                    break
+            out.append(pending.pop(pick))
+        return out
+
+    def _pick_warmup(self, cards: list) -> list:
+        """热身：从排序后前 8 张里选最多 2 张最短、最熟且不同簇的卡。"""
+        n = int(self.REVIEW_WARMUP)
+        if n <= 0 or len(cards) <= n + 2:
+            return []
+        head = cards[:8]
+        # V2.1：热身只从「非高危档（band ≥ 1）」里选，避免把 R<0.5 的高危词挤后
+        def _safe(c) -> bool:
+            try:
+                return self.db._risk_band(c.get("_risk", 1.0)) >= 1
+            except Exception:
+                return float(c.get("_risk", 1.0)) >= 0.5
+        pool = [c for c in head if _safe(c)]
+        if len(pool) < n:
+            return []          # 没有足够安全卡就不做热身，保持风险顺序
+        order = sorted(range(len(pool)),
+                       key=lambda i: (len(pool[i].get("word", "")),
+                                      -float(pool[i].get("_risk", 0.0))))
+        warm: list = []
+        for i in order:
+            if len(warm) >= n:
+                break
+            cl = _clusters_of(pool[i].get("word", ""))
+            if cl and any(cl & _clusters_of(x.get("word", "")) for x in warm):
+                continue      # 热身卡自己也不同簇
+            warm.append(pool[i])
+        return warm
+
+    def _card_item(self, c: dict, is_spell: bool, new_ids: set,
+                   spell_gate: bool = False) -> dict:
+        """单张卡组装（start_session / resume_session 共用）。
+
+        spell_gate=True（标准会话的复习卡）时启用拼写门禁：
+        word 不下发（正面不能出现拼写答案），word_secret 仅供前端即时
+        判定与翻面展示；最终 quality 仍由 answer 服务端复判。
+        """
         wid = c.get("id") or c.get("word_id")
+        gate = bool(spell_gate) and not is_spell and wid not in new_ids
         item = {
-            "word_id": wid, "word": ("" if is_spell else c["word"]),
+            "word_id": wid, "word": ("" if (is_spell or gate) else c["word"]),
+            "spell_required": gate,
             "phonetic": c["phonetic"],
             "meaning": c["meaning"], "example": c["example"], "example_cn": c["example_cn"],
             "example_video": c.get("example_video"),
@@ -492,11 +991,16 @@ class StudyService:
         # 放在 is_spell 判断之外，拼写模式也要用图当回忆线索。
         try:
             _img = self.db._query(
-                "SELECT image_url, image_thumb FROM words WHERE id=? AND "
+                "SELECT image_url, image_thumb, image_source FROM words WHERE id=? AND "
                 "(image_manual=1 OR (image_manual IS NULL AND (image_audit=1 OR ((image_audit IS NULL OR image_audit=0) AND image_audit2=1) OR image_audit3=1)))", (wid,))
             if _img and _img[0][0]:
                 item["image_url"] = _img[0][0]
                 item["image_thumb"] = _img[0][1] or _img[0][0]
+                # 拼写门禁正面专用图：词卡/图标类（image_source=icon_or_card，
+                # 图上直接印单词）不许出现在正面；真实场景图可作语义线索。
+                # 翻面后统一用 image_url（完整图）。
+                if gate and (_img[0][2] or "") != "icon_or_card":
+                    item["front_image_url"] = _img[0][0]
         except Exception:
             pass
         if not is_spell and c["word"]:
@@ -507,13 +1011,25 @@ class StudyService:
             item["word_forms"] = forms_lookup(c["word"])
             from .word_collocations import get as coll_get  # 常考搭配(2026-09)
             item["collocations"] = coll_get(c["word"])[:6]
-        if is_spell and c["word"]:
+        if (is_spell or gate) and c["word"]:
             item["audio_url"] = "/api/speech/audio?word=" + quote(c["word"]) + "&voice=en-US-JennyNeural&rate=%2B0%25"
             item["word_secret"] = c["word"]
+        # 正式复习 vs 强化练习（到期不足时补的卡）：前端按此区分文案，
+        # 服务端 answer() 用同一口径决定是否更新 FSRS 排程。
+        try:
+            _rs = self.db.get_review_state(wid)
+            _due = str((_rs or {}).get("due_date") or "")
+            item["formal_review"] = bool(item["is_new"]) or (not _due) or _due <= self._today()
+        except Exception:
+            item["formal_review"] = True
         return item
 
     def resume_session(self, session_id: int) -> dict:
-        """中途退出续学：返回会话剩余卡，接上次继续。"""
+        """中途退出续学：返回会话剩余卡，接上次继续。
+
+        逐卡重校验（会话快照可能已过期）：已在新会话学过的「新词」、今天已
+        复习过的卡都会被丢弃，保证续学永远拿到当前真实该学的队列。
+        """
         session = self.db.get_session(session_id)
         if session is None:
             raise ValueError(f"会话不存在: {session_id}")
@@ -522,25 +1038,41 @@ class StudyService:
         deck_key = self.db._deck_key(session["deck_id"])
         if deck_key is None:
             raise ValueError("词库不存在")
-        remaining = self.db.session_remaining_cards(session_id)
+        today = self._today()
+        remaining = [dict(r) for r in self.db.session_remaining_cards(session_id)]
+        remaining = [r for r in remaining if self._card_still_pending(r, today)]
         if not remaining:
-            raise ValueError("没有剩余卡，开个新会话吧")
+            # 剩下的卡都已在别处学过 → 收尾结算，前端拿到提示后直接开新轮
+            self._settle_and_close(session_id)
+            raise ValueError("上次剩下的卡都已经学过了，已自动收尾，开始新的一轮吧")
         # 有配图的词排前面，保证卡片正面一打开就有图
-        remaining = self._image_first([dict(r) for r in remaining])
+        remaining = self._image_first(remaining)
         is_spell = session["session_type"] == SessionType.SPELLING.value
+        _gate = (not is_spell
+                 and session["session_type"] in (SessionType.NORMAL.value,
+                                                 SessionType.MICRO.value))
         new_ids = {r["word_id"] for r in remaining if r["is_new"]}
-        card_list = [self._card_item(r, is_spell, new_ids) for r in remaining]
-        # 全部原始卡（供背诵默写用）：续学后默写不能只剩没背完的词
+        card_list = [self._card_item(r, is_spell, new_ids, _gate) for r in remaining]
+        # 全部原始卡（供背诵默写用）：续学后默写不能只剩没背完的词。
+        # is_new 用实时复习状态重算，不再信创建时的旧快照。
         all_rows = self.db.list_session_cards(session_id)
-        all_new = {r["word_id"] for r in all_rows if r["is_new"]}
+        learned_ids = {w for w, in self.db._query(
+            "SELECT word_id FROM review_state WHERE word_id IN (%s)"
+            % ",".join("?" * len(all_rows)), tuple(r["word_id"] for r in all_rows))} \
+            if all_rows else set()
+        all_new = {r["word_id"] for r in all_rows if r["is_new"] and r["word_id"] not in learned_ids}
+        # 默写用全部原始卡：不套拼写门禁（默写需要单词本体，门禁只锁背词卡）
         all_cards = [self._card_item(r, is_spell, all_new) for r in all_rows]
+        _pool = self.db.pool_count(session["deck_id"])
+        _learned = self.db.pool_learned_count(session["deck_id"])
         return {
             "session_id": session_id,
             "deck_key": deck_key,
             "session_type": session["session_type"],
             "plan": {"new_words": 0, "review_words": 0,
                      "total_cards": len(card_list), "suggest_break": False,
-                     "due_remaining": 0},
+                     "due_remaining": 0,
+                     "round": 2 if (_pool > 0 and _learned >= _pool) else 1},
             "flow_state": "normal",
             "cards": card_list,
             "all_cards": all_cards,
@@ -557,21 +1089,42 @@ class StudyService:
     }
 
     def pending_session(self, deck_key: str) -> dict | None:
-        """读取该词库最近未完成会话（入口显示「继续上次」+ 会话类型标签）。"""
+        """读取该词库「今天、进行中」的未完成会话（入口显示「继续上次」）。
+
+        查询时顺手收尾隔天旧会话（统计补账 + 防旧快照残留）；
+        剩余卡与 resume 同一套重校验，卡都学完就收尾并返回 None。
+        """
         deck_id = self.db._deck_id(deck_key)
         if deck_id is None:
             return None
-        sid = self.db.unfinished_session(deck_id)
+        today = self._today()
+        for sid in self.db.open_sessions(deck_id):
+            sess = self.db.get_session(sid) or {}
+            if (sess.get("started_at") or "")[:10] != today:
+                self._settle_and_close(sid)   # 隔天旧会话：收尾结算
+        sid = self.db.unfinished_session(deck_id, today)
         if sid is None:
             return None
-        remaining = self.db.session_remaining_cards(sid)
+        remaining = [r for r in self.db.session_remaining_cards(sid)
+                     if self._card_still_pending(r, today)]
         if not remaining:
+            self._settle_and_close(sid)
             return None
         session = self.db.get_session(sid) or {}
         stype = session.get("session_type") or "normal"
         return {"session_id": sid, "remaining": len(remaining),
                 "session_type": stype,
                 "label": self._TYPE_LABEL.get(stype, "学习")}
+
+    def abandon_session(self, session_id: int) -> dict:
+        """用户主动放弃未完成会话：收尾结算（已答题计入历史），不再提供续学。"""
+        session = self.db.get_session(session_id)
+        if session is None:
+            raise ValueError(f"会话不存在: {session_id}")
+        if session.get("ended_at"):
+            raise ValueError("这个会话已经结束")
+        self._settle_and_close(session_id)
+        return {"session_id": session_id, "abandoned": True}
 
     def start_weak_session(self, word_ids: list[int]) -> dict:
         """?????????????????????????????????????"""
@@ -619,7 +1172,9 @@ class StudyService:
         }
 
     def answer(self, session_id: int, word_id: int, quality: int,
-               response_time_ms: int = 0, spelling: str = "") -> dict:
+               response_time_ms: int = 0, spelling: str = "",
+               first_try_correct: int = -1, attempts: int = 1,
+               saw_answer: int = 0, hints_used: int = 0) -> dict:
         """处理一次答题：SM-2 落库 + 即时反馈 + 下一张卡。
 
         热路径优化：写操作合并为单事务（3 次 commit → 1 次），
@@ -639,17 +1194,45 @@ class StudyService:
 
         rs = self.db.get_review_state(word_id)
 
-        # 拼写训练：以拼写是否正确覆盖 quality（拼对=5 认识，拼错=1 不认识）
+        # 拼写判定：
+        # - 拼写训练会话：拼对=5、拼错=1（原逻辑）
+        # - 标准会话的拼写门禁：前端拼错/看答案时会传 spelling；拼错强制按
+        #   「不认识」计，拼对保留用户自评（5/3）。服务端复判，防前端篡改。
+        spell_ok = None
         if session["session_type"] == SessionType.SPELLING.value:
             real = (self.db.get_word_by_id(word_id) or {}).get("word", "")
-            # 判定放宽：连字符/撇号不算错（e-mail=email、o'clock=oclock、hard-working=hardworking）
-            typed = re.sub(r"[^a-z]", "", (spelling or "").lower())
-            correct = bool(real) and typed == re.sub(r"[^a-z]", "", real.lower())
-            quality = 5 if correct else 1
+            # 严格判定（2026-11 用户拍板）：大小写、连字符、空格都必须一致，只去首尾空白
+            spell_ok = bool(real) and (spelling or "").strip() == real.strip()
+            quality = 5 if spell_ok else 1
+        elif (spelling or "").strip():
+            real = (self.db.get_word_by_id(word_id) or {}).get("word", "")
+            spell_ok = bool(real) and (spelling or "").strip() == real.strip()
+            if real and not spell_ok:
+                quality = 1
 
-        # FSRS 间隔重复：按 稳定性+难度+上次复习时间 计算下次到期日
-        result = srs_review(rs, quality, self.today_fn())
-        due_date = result["due_date"]
+        # FSRS 间隔重复：只有「正式复习」才走 FSRS 更新。
+        # 强化练习（到期不足时从已学未到期词补的卡）不改 FSRS 时间线，
+        # 否则等于把未来几天的到期日提前改写，污染真实排程（2026-11 审计 P0）。
+        _today_iso = self.today_fn().isoformat()
+        _is_formal = (rs is None or str(rs.get("due_date") or "") <= _today_iso
+                      or self.db.card_is_recall(session_id, word_id))
+        if _is_formal:
+            result = srs_review(rs, quality, self.today_fn())
+            due_date = result["due_date"]
+        else:
+            # 强化练习：保留原调度，只记录本次表现（不改 due_date/stability/难度）
+            result = {
+                "interval_days": int(rs.get("interval_days") or 0),
+                "due_date": str(rs.get("due_date") or _today_iso),
+                "stability": float(rs.get("stability") or 0),
+                "difficulty": float(rs.get("difficulty") or 0),
+                "fsrs_state": int(rs.get("fsrs_state") or 1),
+                "fsrs_step": int(rs.get("fsrs_step") or 0),
+                "reps": int(rs.get("reps") or 0),
+                "lapses": int(rs.get("lapses") or 0),
+                "last_review": str(rs.get("last_review") or ""),
+            }
+            due_date = result["due_date"]
 
         # 顽固词(早晚清顽固词)清完后从"需要复习"扣掉: 当天已练过, 答错也推到明天, 避免标准复习重复出现
         if session["session_type"] in (SessionType.BEDTIME.value, SessionType.MORNING.value):
@@ -665,13 +1248,44 @@ class StudyService:
         elif not correct:
             # 首次答错：排到本轮尾部再学一次
             self.db.requeue_card(session_id, word_id)
+        # 新词判定用实时状态：答题前无复习记录才是新词，不再信会话快照——
+        # 防止隔天续学的旧卡把已学过的词重复计成「今天的新词」。
+        # 重学卡沿用首次判定（首次答错已写入复习状态，rs 已存在）。
+        old_ans = next((a for a in answers if a[1] == word_id), None)
+        if in_retry and old_ans is not None:
+            is_new = bool(old_ans[3])
+        else:
+            is_new = bool(self.db.card_is_new(session_id, word_id)) and rs is None
         consec_correct = (rs["consecutive_correct"] if rs else 0) + (1 if correct else 0)
         consec_wrong = (rs["consecutive_wrong"] if rs else 0) + (0 if correct else 1)
         if not correct:
             consec_correct = 0
         else:
             consec_wrong = 0
-        mastered = 1 if result["interval_days"] >= MASTERED_INTERVAL_DAYS else 0
+
+        # V3 掌握状态机（2026-12-01，与 FSRS 调度分离）：
+        # learning → consolidating（间隔≥21 天的正式复习正确）→ long_term（再次延迟检验正确
+        # 且 reps≥4 且 lapses=0）；任何正式复习 Again → relearning；relearning 正确 → learning。
+        # long_term 不因非正式练习的错误降级（extra_practice 不参与状态机）。
+        _prev_m = str(rs.get("mastery_state") or "learning") if rs else "learning"
+        _prev_int = int(rs.get("interval_days") or 0) if rs else 0
+        _is_spell_sess = session["session_type"] == SessionType.SPELLING.value
+        if not correct and (_is_formal or _is_spell_sess):
+            mastery_state = "relearning"
+        elif _prev_m == "relearning" and correct:
+            mastery_state = "learning"
+        elif (correct and _is_formal and _prev_int >= MASTERED_INTERVAL_DAYS
+              and result["interval_days"] >= MASTERED_INTERVAL_DAYS):
+            # 连续两次间隔≥21 天的正式复习都正确 = 独立延迟检验通过
+            if result["reps"] >= 4 and result["lapses"] == 0:
+                mastery_state = "long_term"
+            else:
+                mastery_state = "consolidating"
+        elif result["interval_days"] >= MASTERED_INTERVAL_DAYS and _prev_m not in ("long_term",):
+            mastery_state = "consolidating"
+        else:
+            mastery_state = _prev_m or "learning"
+        mastered = 1 if mastery_state == "long_term" else 0
 
         try:
             self.db.upsert_review_state(
@@ -680,16 +1294,52 @@ class StudyService:
                 stability=result["stability"], difficulty=result["difficulty"],
                 fsrs_state=result["fsrs_state"], fsrs_step=result["fsrs_step"],
                 last_review=result["last_review"], reps=result["reps"], lapses=result["lapses"],
+                mastery_state=mastery_state, mastery_src="fsrs",
             )
 
-            is_new = self.db.card_is_new(session_id, word_id)
+            _ans_at = self._now_str()
             if in_retry:
                 # 重学卡：更新为最终结果，不再新增记录（同一词只算一次）
                 self.db.update_answer(session_id, word_id, quality, response_time_ms,
-                                      commit=False)
+                                      commit=False, answered_at=_ans_at,
+                                      first_try_correct=first_try_correct,
+                                      attempts=attempts, saw_answer=saw_answer,
+                                      hints_used=hints_used)
             else:
+                _event_type = ("spelling" if session["session_type"] == SessionType.SPELLING.value
+                               else ("first_learn" if is_new
+                                     else ("formal_review" if _is_formal else "extra_practice")))
                 self.db.add_answer(session_id, word_id, quality, response_time_ms, is_new,
-                                   commit=False)
+                                   commit=False, answered_at=_ans_at,
+                                   event_type=_event_type, is_formal=_is_formal,
+                                   first_try_correct=first_try_correct,
+                                   attempts=attempts, saw_answer=saw_answer,
+                                   hints_used=hints_used)
+
+            # V3 四维能力分账（2026-12-05）：只记录可解释的测试信号，不改 FSRS。
+            #   meaning：非新词的复习/练习，quality>=3 视为识别正确
+            #   recall ：门禁卡首答（first_try_correct）或拼写训练
+            #   spelling：拼写训练/门禁的拼写判定
+            # 新词首学不算「测试」，只排延迟验证（24H/7D/30D）。
+            try:
+                if is_new and rs is None:
+                    self.db.schedule_delayed(word_id, _ans_at)
+                elif not is_new:
+                    self.db.record_ability(word_id, "meaning", correct, quality,
+                                           mode=session["session_type"], source="study",
+                                           ts=_ans_at)
+                if _is_spell_sess:
+                    self.db.record_ability(word_id, "spelling", bool(spell_ok), quality,
+                                           mode="spelling", source="study", ts=_ans_at)
+                    self.db.record_ability(word_id, "recall", correct, quality,
+                                           mode="spelling", source="study", ts=_ans_at)
+                elif int(first_try_correct) in (0, 1) and not is_new:
+                    self.db.record_ability(word_id, "recall",
+                                           int(first_try_correct) == 1, quality,
+                                           mode="gate", source="study", ts=_ans_at)
+            except Exception:
+                # 能力分账失败不能阻断答题（主流程数据优先）
+                pass
 
             # 统计在内存计算（原 session_answer_stats + current_session_streak 两次查询）
             # 一个词只算一条：重学卡用最终结果替换旧记录，避免重复计数
@@ -723,18 +1373,41 @@ class StudyService:
         if next_card is not None:
             # 把下一张卡（含重学卡）补全成前端可直接渲染的完整卡片，服务端作为顺序权威
             is_spell = session["session_type"] == SessionType.SPELLING.value
+            _gate = (not is_spell
+                     and session["session_type"] in (SessionType.NORMAL.value,
+                                                     SessionType.MICRO.value))
             _nids = {next_card["word_id"]} if next_card.get("is_new") else set()
-            next_card = self._card_item(next_card, is_spell, _nids)
+            next_card = self._card_item(next_card, is_spell, _nids, _gate)
 
-        # 打错/不认识/模糊（quality<5，即 1 或 3）→ 自动加入生词库
+        # 打错/不认识/模糊（quality<5，即 1 或 3）→ 自动加入生词库（V2.1 带原因）
         collected = False
-        if quality < 5:
+        # V2.1：只有「忘记/很费力/拼错」（quality ≤ 3）才自动进生词本；
+        # 旧规则 quality<5 把「正常想起(4)」也收进来，导致生词本膨胀（生产实测 70%）。
+        if quality <= 3:
             try:
-                _src = "拼写训练自动收录" if session["session_type"] == SessionType.SPELLING.value else "背单词自动收录"
-                _r = self.db.collect_word_by_id(word_id, source=_src)
+                _mode = "拼写训练" if session["session_type"] == SessionType.SPELLING.value else "背单词"
+                # 收录原因：区分「完全不认识 / 首错 / 重学仍错 / 提示后答对 / 模糊」
+                if quality <= 1:
+                    _why = "完全不认识"
+                elif in_retry:
+                    _why = "重学仍答错"
+                elif saw_answer:
+                    _why = "提示后答对"
+                elif int(attempts or 1) > 1:
+                    _why = "首次答错"
+                else:
+                    _why = "模糊"
+                _r = self.db.collect_word_by_id(word_id, source=f"{_mode}自动收录·{_why}")
                 collected = bool(_r.get("collected"))
             except Exception:
                 collected = False
+        # V2.1 生词本退出：正式答对且已达长期掌握 → 自动移出顽固词队列
+        if correct and quality >= 4 and mastery_state == "long_term":
+            try:
+                self.db.release_word(word_id)
+                collected = False
+            except Exception:
+                pass
 
         res = {
             "correct": correct,
@@ -746,6 +1419,7 @@ class StudyService:
             "next_card": next_card,
             "answered": total,
             "total_cards": total_cards,
+            "spell_ok": spell_ok,   # None=非拼写卡；True/False=门禁或拼写训练判定
         }
         # 拼写训练：返回正确单词供前端展示
         if session["session_type"] == SessionType.SPELLING.value:
@@ -789,14 +1463,8 @@ class StudyService:
                 seconds = max(0, int((ended_at - start).total_seconds()))
             except ValueError:
                 seconds = 0
-            self.db.upsert_daily_stats(
-                self.today_fn().isoformat(),
-                new=stats["new_answered"],
-                review=stats["total"] - stats["new_answered"],
-                correct=stats["correct"],
-                wrong=stats["wrong"],
-                seconds=seconds,
-            )
+            # 答题统计按归属日写每日统计（跨午夜会话记到正确的天）
+            self._settle_answers(session, seconds=seconds)
         accuracy = round(stats["correct"] / stats["total"], 2) if stats["total"] else 0.0
         streak = self.calc_streak()
         _today = self.db.get_daily_stats(self.today_fn().isoformat()) or {}
@@ -826,10 +1494,13 @@ class StudyService:
         """连续打卡天数：从今天往回数连续有学习记录的天数。
 
         优化：一次查询取全部日期集合，内存数连续天数（原实现最坏 366 次单行查询）。
+        今天若会话尚未结束（daily_stats 未落库）但已有逐卡答题，也算今天打过卡。
         """
         today = self.today_fn()
         since = (today - datetime.timedelta(days=365)).isoformat()
-        dates = self.db.recent_dates(since)
+        dates = set(self.db.recent_dates(since))
+        if sum(self.db.today_answer_stats(today.isoformat()).values()) > 0:
+            dates.add(today.isoformat())
         streak = 0
         for i in range(366):
             if (today - datetime.timedelta(days=i)).isoformat() in dates:
@@ -842,15 +1513,25 @@ class StudyService:
         total = sum(d["total_words"] for d in self.db.list_decks())
         learned = self.db.learned_count()
         mastered = self.db.mastered_count()
-        day = self.db.get_daily_stats(self._today())
+        today = self._today()
+        day = self.db.get_daily_stats(today) or {
+            "date": today, "new_count": 0, "review_count": 0,
+            "correct": 0, "wrong": 0, "study_seconds": 0}
+        # 今日口径（2026-12-03 严谨化）：有逐卡记录就以**逐卡记录**为准，
+        # 不再用 max(统计, 实时) —— max 会把历史虚高的统计值保留下来，掩盖问题。
+        live = self.db.today_answer_stats(today)
+        if sum(live.values()) > 0:
+            day["new_count"] = live["new_count"]
+            day["review_count"] = live["review_count"]
+            day["correct"] = live["correct"]
+            day["wrong"] = live["wrong"]
         return {
             "total_words": total,
             "learned_words": learned,
             "mastered_words": mastered,
             "learning_words": max(0, learned - mastered),
             "streak_days": self.calc_streak(),
-            "today": day or {"new_count": 0, "review_count": 0, "correct": 0,
-                             "wrong": 0, "study_seconds": 0},
+            "today": day,
             "mastery_levels": {
                 "未学习": total - learned,
                 "学习中": max(0, learned - mastered),

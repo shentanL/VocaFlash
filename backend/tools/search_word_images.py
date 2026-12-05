@@ -126,14 +126,26 @@ def hits_query(tags, phrase):
 
 
 def hits_word(tags, word):
-    """tags 是否直接包含这个词（含复数等词形变化）。"""
+    """词的命中是否真的代表画面主题。
+
+    只看「命中」不够。实测 pants 命中过一张坠落照，它的 tags 里
+    falling 出现 6 次、pants 只出现 1 次，画面主体其实是坠落。
+    要求命中落在前 3 个标签，或这个词在 tags 里重复出现才算数。
+    """
     w = norm(word)
     if not w:
         return False
-    for it in tag_items(tags):
-        if w == it or it.startswith(w) or w.startswith(it):
-            return True
-    return False
+    items = [norm(x) for x in (tags or "").split(",") if norm(x)]
+    hits = 0
+    first_pos = None
+    for i, it in enumerate(items):
+        if it == w or it.startswith(w) or w.startswith(it):
+            hits += 1
+            if first_pos is None:
+                first_pos = i
+    if hits == 0:
+        return False
+    return hits >= 2 or (first_pos is not None and first_pos < 3)
 
 
 def search_one(px_key, word, queries):
@@ -201,6 +213,8 @@ def main():
     ap.add_argument("--deck", type=int, default=2)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--word-only", action="store_true",
+                    help="只按原词直搜，不生成场景短语（快 4 倍）")
     args = ap.parse_args()
 
     env = load_env("DEEPSEEK_API_KEY", "PIXABAY_API_KEY")
@@ -233,21 +247,22 @@ def main():
     if not rows:
         return 0
 
-    # ① 生成搜索短语
+    # ① 生成搜索短语（--word-only 时跳过）
     queries = {}
-    B = 30
-    for i in range(0, len(rows), B):
-        chunk = [(r["id"], r["word"], r["meaning"]) for r in rows[i:i + B]]
-        d = make_queries(ds, chunk)
-        for _, w, _ in chunk:
-            qs = d.get(w) or d.get(w.lower()) or []
-            if isinstance(qs, str):
-                qs = [qs]
-            queries[w] = [q for q in qs if isinstance(q, str)][:3]
-        print("  短语 %d/%d" % (min(i + B, len(rows)), len(rows)))
+    if not args.word_only:
+        B = 30
+        for i in range(0, len(rows), B):
+            chunk = [(r["id"], r["word"], r["meaning"]) for r in rows[i:i + B]]
+            d = make_queries(ds, chunk)
+            for _, w, _ in chunk:
+                qs = d.get(w) or d.get(w.lower()) or []
+                if isinstance(qs, str):
+                    qs = [qs]
+                queries[w] = [q for q in qs if isinstance(q, str)][:3]
+            print("  短语 %d/%d" % (min(i + B, len(rows)), len(rows)))
 
     # ② 搜索 + 下载
-    jobs = [(r["id"], r["word"], queries.get(r["word"]) or [r["word"]]) for r in rows]
+    jobs = [(r["id"], r["word"], queries.get(r["word"]) or []) for r in rows]
     t0 = time.time()
 
     def task(job):

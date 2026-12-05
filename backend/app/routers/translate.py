@@ -12,6 +12,7 @@ class CheckBody(BaseModel):
     sid: int
     mode: str = "en2zh"
     answer: str = ""
+    request_id: str = ""      # 前端每次「有意提交」生成；重试必须复用（幂等）
 
 
 class AnalysisBody(BaseModel):
@@ -26,8 +27,11 @@ def translate_session(request: Request, mode: str = "en2zh"):
 
 @router.post("/check")
 def translate_check(body: CheckBody, request: Request):
-    """AI 判定一句翻译(要点核对 + 意思优先 + 参考译文)。"""
-    return translate.check_translation(request.app.state.db, body.sid, body.mode, body.answer)
+    """AI 判定一句翻译(要点核对 + 意思优先 + 参考译文)。request_id 保证重复/并发提交幂等。"""
+    if len(body.answer or "") > 2000:
+        return {"error": "译文过长（上限 2000 字符）"}
+    return translate.check_translation(request.app.state.db, body.sid, body.mode, body.answer,
+                                       request_id=(body.request_id or "").strip()[:64])
 
 
 @router.get("/stats")
