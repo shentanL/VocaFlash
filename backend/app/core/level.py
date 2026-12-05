@@ -64,10 +64,9 @@ def learned_count(db) -> int:
 def deck_quota(deck_key: str, learned: int, today=None):
     """按词库的每日配额 (new_daily, review_daily)。
 
-    专升本固定「复习 50 + 新学 25」(2026-09 用户拍板 50:25, 不随等级递进);
-    中考/四级按等级递进(L10 = 新30/复70)。
+    V3（2026-12-01）唯一事实来源：app/core/plans.py。
+    专升本：每日新词上限 30 / 复习上限 70，每轮目标 50（见 plans.round_total）；
+    中考/四级：按等级递进(L10 = 新30/复70)。
     """
-    if deck_key == "zhuanshengben":
-        return 25, 50
-    li = level_info(learned)
-    return li.new_daily, li.review_daily
+    from .plans import daily_quotas
+    return daily_quotas(deck_key, learned)

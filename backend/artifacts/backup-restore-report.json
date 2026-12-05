@@ -1,0 +1,38 @@
+{
+  "checked_at": "2026-12-05T23:13:48",
+  "source": "vocabflash.db",
+  "backup": "artifacts\\backups\\vocabflash-20261205-231347.db",
+  "backup_bytes": 12095488,
+  "integrity_check": "ok",
+  "counts_source": {
+    "words": 11809,
+    "review_state": 3677,
+    "session_answers": 10966,
+    "study_sessions": 489,
+    "ability_events": 13,
+    "delayed_tests": 777,
+    "daily_stats": 101,
+    "wrong_questions": 1
+  },
+  "counts_backup": {
+    "words": 11809,
+    "review_state": 3677,
+    "session_answers": 10966,
+    "study_sessions": 489,
+    "ability_events": 13,
+    "delayed_tests": 777,
+    "daily_stats": 101,
+    "wrong_questions": 1
+  },
+  "counts_restored": {
+    "words": 11809,
+    "review_state": 3677,
+    "session_answers": 10966,
+    "study_sessions": 489,
+    "ability_events": 13,
+    "delayed_tests": 777,
+    "daily_stats": 101,
+    "wrong_questions": 1
+  },
+  "identical": true
+}

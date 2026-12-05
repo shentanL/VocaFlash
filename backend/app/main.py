@@ -18,7 +18,10 @@ from .core.ai_tutor import AITutorService
 from .core.ocr import OCRService
 from .core.practice import PracticeService
 from .core.wrongbank import WrongBankService
-from .routers import ai, decks, exams, image_review, path as path_router, phonetics, practice, speech, stats, study, tutorials, vocab_features, words, wrongs, wt, palace, synonyms, phrases, translate
+from .routers import (ability, ai, decks, exams, image_review, path as path_router,
+                     phonetics, practice, speech, stats, study, tutorials,
+                     vocab_features, words, wrongs, wt, palace, synonyms, phrases,
+                     translate, today)
 
 DEFAULT_DB = str(Path(__file__).resolve().parent.parent / "vocabflash.db")
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
@@ -104,6 +107,8 @@ def create_app(db_path: str = DEFAULT_DB) -> FastAPI:
     app.include_router(synonyms.router)
     app.include_router(phrases.router)
     app.include_router(translate.router)
+    app.include_router(ability.router)
+    app.include_router(today.router)
 
     # 前端测试台（发音/会话/词库联调）
     if FRONTEND_DIR.exists():
@@ -117,7 +122,7 @@ def create_app(db_path: str = DEFAULT_DB) -> FastAPI:
         def index_page():
             return FileResponse(str(FRONTEND_DIR / "index.html"))
 
-        for _p in ("study", "practice", "tutorials", "vocab", "wrongs", "pronounce", "essay", "history"):
+        for _p in ("study", "practice", "tutorials", "vocab", "wrongs", "pronounce", "essay", "history", "ability"):
             def _page(_p=_p):
                 return FileResponse(str(FRONTEND_DIR / (_p + ".html")))
             _page.__name__ = "page_" + _p

@@ -338,6 +338,569 @@
     "虚拟语气(与过去相反)",
     "省略if倒装(Had I done)"
    ]
+  },
+  {
+   "id": 13,
+   "level": "真题长难句",
+   "sentence": "\"I spent a bit of time with my dad on the trains when I was younger, so it brings back memories for me.\" Ashley, who will soon take up a new job on the railway, said his son had loved trains since he was two.",
+   "cn": "我小时候常和爸爸一起坐火车，所以这让我回忆起往事。阿什利很快就要在铁路部门开始一份新工作，他说他儿子从两岁起就喜欢火车。",
+   "stem": "I spent a bit of time with my dad on the trains, so it brings back memories for me. Ashley said his son had loved trains.",
+   "parts": [
+    {
+     "role": "主句",
+     "en": "I spent a bit of time with my dad on the trains",
+     "cn": "我小时候和爸爸一起在火车上度过了一些时光",
+     "point": "spend time with sb 表示“和某人共度时光”，on the trains 是地点状语。"
+    },
+    {
+     "role": "状语从句",
+     "en": "when I was younger",
+     "cn": "在我更年轻的时候",
+     "point": "when 引导时间状语从句，说明主句动作发生的时间。"
+    },
+    {
+     "role": "并列句",
+     "en": "so it brings back memories for me",
+     "cn": "所以这让我回忆起往事",
+     "point": "so 连接并列分句表结果；bring back memories 意为“唤起回忆”。"
+    },
+    {
+     "role": "主句",
+     "en": "Ashley said his son had loved trains",
+     "cn": "阿什利说他儿子一直喜欢火车",
+     "point": "said 后接宾语从句，从句用过去完成时 had loved 表示比 said 更早的动作。"
+    },
+    {
+     "role": "定语从句",
+     "en": "who will soon take up a new job on the railway",
+     "cn": "他很快就要在铁路部门开始一份新工作",
+     "point": "who 引导非限制性定语从句，修饰 Ashley；take up a job 表示“开始从事一份工作”。"
+    }
+   ],
+   "points": [
+    "spend time with sb 表示“和某人共度时光”，on the trains 是地点状语。",
+    "when 引导时间状语从句，说明主句动作发生的时间。",
+    "so 连接并列分句表结果；bring back memories 意为“唤起回忆”。",
+    "said 后接宾语从句，从句用过去完成时 had loved 表示比 said 更早的动作。",
+    "who 引导非限制性定语从句，修饰 Ashley；take up a job 表示“开始从事一份工作”。"
+   ]
+  },
+  {
+   "id": 14,
+   "level": "真题长难句",
+   "sentence": "\"We've made friends along the way,\" Ashley said, \"It's given us an excuse to meet up with family and it's great to see Austin's confidence grow.\" Over the years, the pair faced delays from weather and strikes, with Ashley sometimes wondering if the challenge was possible.",
+   "cn": "“我们一路上结交了朋友，”阿什利说，“这给了我们一个与家人相聚的借口，看到奥斯汀的信心增长真是太好了。”多年来，这对搭档面临天气和罢工造成的延误，阿什利有时怀疑这项挑战是否可能完成。",
+   "stem": "We've made friends along the way, Ashley said, It's given us an excuse to meet up with family and it's great to see Austin's confidence grow. the pair faced delays from weather and strikes, with Ashley sometimes wondering if the challenge was possible.",
+   "parts": [
+    {
+     "role": "主句",
+     "en": "We've made friends along the way",
+     "cn": "我们一路上结交了朋友",
+     "point": "现在完成时表示从过去到现在的经历，along the way 作地点状语。"
+    },
+    {
+     "role": "插入语",
+     "en": "Ashley said",
+     "cn": "阿什利说",
+     "point": "直接引语的引导成分，主谓结构插在引语中间。"
+    },
+    {
+     "role": "并列句",
+     "en": "It's given us an excuse to meet up with family and it's great to see Austin's confidence grow",
+     "cn": "这给了我们一个与家人相聚的借口，看到奥斯汀的信心增长真是太好了",
+     "point": "and 连接两个并列分句，前句用现在完成时，后句用 it 作形式主语。"
+    },
+    {
+     "role": "非谓语",
+     "en": "to meet up with family",
+     "cn": "与家人相聚",
+     "point": "不定式作后置定语修饰 excuse，说明借口的内容。"
+    },
+    {
+     "role": "非谓语",
+     "en": "with Ashley sometimes wondering if the challenge was possible",
+     "cn": "阿什利有时怀疑这项挑战是否可能完成",
+     "point": "with 复合结构作伴随状语，wondering 后接 if 引导的宾语从句。"
+    }
+   ],
+   "points": [
+    "现在完成时表示从过去到现在的经历，along the way 作地点状语。",
+    "直接引语的引导成分，主谓结构插在引语中间。",
+    "and 连接两个并列分句，前句用现在完成时，后句用 it 作形式主语。",
+    "不定式作后置定语修饰 excuse，说明借口的内容。",
+    "with 复合结构作伴随状语，wondering 后接 if 引导的宾语从句。"
+   ]
+  },
+  {
+   "id": 15,
+   "level": "真题长难句",
+   "sentence": "\"People are working on how to keep the dogs running,\" she says, \"I think it's about adjusting to the changes.\" As climate change makes Greenland's ice less predictable, the dogs — and their drivers, or mushers — will have to learn to adapt.",
+   "cn": "“人们正在研究如何让狗持续奔跑，”她说，“我认为关键在于适应变化。”随着气候变化使格陵兰的冰层越来越难以预测，这些狗——以及它们的驾驶者，也就是雪橇手——将不得不学会适应。",
+   "stem": "People are working on how to keep the dogs running, she says, I think it's about adjusting to the changes. the dogs will have to learn to adapt.",
+   "parts": [
+    {
+     "role": "主句",
+     "en": "People are working on how to keep the dogs running",
+     "cn": "人们正在研究如何让狗持续奔跑",
+     "point": "work on 后接“疑问词+不定式”作宾语，how to keep 是名词性短语。"
+    },
+    {
+     "role": "插入语",
+     "en": "she says",
+     "cn": "她说",
+     "point": "she says 作插入语，标明信息来源，不充当句子成分。"
+    },
+    {
+     "role": "主句",
+     "en": "I think it's about adjusting to the changes",
+     "cn": "我认为关键在于适应变化",
+     "point": "I think 后接宾语从句，about 后接动名词 adjusting 作介词宾语。"
+    },
+    {
+     "role": "状语从句",
+     "en": "As climate change makes Greenland's ice less predictable",
+     "cn": "随着气候变化使格陵兰的冰层越来越难以预测",
+     "point": "as 引导时间/原因状语从句，make + 宾语 + 形容词作宾补。"
+    },
+    {
+     "role": "主句",
+     "en": "the dogs — and their drivers, or mushers — will have to learn to adapt",
+     "cn": "这些狗——以及它们的驾驶者，也就是雪橇手——将不得不学会适应",
+     "point": "破折号中间是同位语补充说明，learn to do 中不定式作宾语。"
+    }
+   ],
+   "points": [
+    "work on 后接“疑问词+不定式”作宾语，how to keep 是名词性短语。",
+    "she says 作插入语，标明信息来源，不充当句子成分。",
+    "I think 后接宾语从句，about 后接动名词 adjusting 作介词宾语。",
+    "as 引导时间/原因状语从句，make + 宾语 + 形容词作宾补。",
+    "破折号中间是同位语补充说明，learn to do 中不定式作宾语。"
+   ]
+  },
+  {
+   "id": 16,
+   "level": "真题长难句",
+   "sentence": "He also emphasized that \"our strong interest in harvesting large, elderly fish, or the tallest, oldest trees is seriously misguided.\" The authors recommend that commercial management of species should protect older individuals.",
+   "cn": "他还强调：“我们热衷于捕捞大型老龄鱼或砍伐最高最老的树木，这种强烈兴趣是严重错误的。”作者建议，对物种的商业化管理应保护较老的个体。",
+   "stem": "He also emphasized that ... The authors recommend that commercial management of species should protect older individuals.",
+   "parts": [
+    {
+     "role": "主句",
+     "en": "He also emphasized",
+     "cn": "他还强调",
+     "point": "主句主谓结构，emphasized 后接 that 引导的宾语从句。"
+    },
+    {
+     "role": "名词性从句",
+     "en": "that \"our strong interest in harvesting large, elderly fish, or the tallest, oldest trees is seriously misguided.\"",
+     "cn": "即“我们热衷于捕捞大型老龄鱼或砍伐最高最老的树木，这种强烈兴趣是严重错误的”",
+     "point": "that 引导宾语从句，从句主语是 our strong interest，谓语是 is misguided。"
+    },
+    {
+     "role": "非谓语",
+     "en": "in harvesting large, elderly fish, or the tallest, oldest trees",
+     "cn": "在捕捞大型老龄鱼或砍伐最高最老的树木方面",
+     "point": "介词 in 后接动名词 harvesting，两个并列宾语由 or 连接。"
+    },
+    {
+     "role": "主句",
+     "en": "The authors recommend",
+     "cn": "作者建议",
+     "point": "第二句主句，recommend 后接 that 引导的虚拟语气宾语从句。"
+    },
+    {
+     "role": "名词性从句",
+     "en": "that commercial management of species should protect older individuals",
+     "cn": "对物种的商业化管理应保护较老的个体",
+     "point": "recommend that 从句中用 should + 动词原形的虚拟语气，should 可省略。"
+    }
+   ],
+   "points": [
+    "主句主谓结构，emphasized 后接 that 引导的宾语从句。",
+    "that 引导宾语从句，从句主语是 our strong interest，谓语是 is misguided。",
+    "介词 in 后接动名词 harvesting，两个并列宾语由 or 连接。",
+    "第二句主句，recommend 后接 that 引导的虚拟语气宾语从句。",
+    "recommend that 从句中用 should + 动词原形的虚拟语气，should 可省略。"
+   ]
+  },
+  {
+   "id": 17,
+   "level": "真题长难句",
+   "sentence": "They also recommend that the IUCN (the International Union for the Conservation of Nature and Natural Resources) Red List include \"age class\" in its assessments of species' status, currently not the practice.",
+   "cn": "他们还建议，世界自然保护联盟（IUCN）红色名录在评估物种状况时纳入“年龄级”，而目前并未采用这种做法。",
+   "stem": "They also recommend that the IUCN Red List include \"age class\" in its assessments",
+   "parts": [
+    {
+     "role": "主句",
+     "en": "They also recommend",
+     "cn": "他们还建议",
+     "point": "主句主谓结构，recommend 后接 that 宾语从句。"
+    },
+    {
+     "role": "名词性从句",
+     "en": "that the IUCN (the International Union for the Conservation of Nature and Natural Resources) Red List include \"age class\" in its assessments of species' status",
+     "cn": "世界自然保护联盟红色名录在评估物种状况时纳入“年龄级”",
+     "point": "that 引导宾语从句，谓语用虚拟语气原形 include。"
+    },
+    {
+     "role": "同位语",
+     "en": "(the International Union for the Conservation of Nature and Natural Resources)",
+     "cn": "（国际自然与自然资源保护联盟）",
+     "point": "括号内容解释 IUCN 全称，作同位语。"
+    },
+    {
+     "role": "非谓语",
+     "en": "currently not the practice",
+     "cn": "而目前并未采用这种做法",
+     "point": "过去分词短语作补充说明，逻辑主语为前述做法。"
+    }
+   ],
+   "points": [
+    "主句主谓结构，recommend 后接 that 宾语从句。",
+    "that 引导宾语从句，谓语用虚拟语气原形 include。",
+    "括号内容解释 IUCN 全称，作同位语。",
+    "过去分词短语作补充说明，逻辑主语为前述做法。"
+   ]
+  },
+  {
+   "id": 18,
+   "level": "真题长难句",
+   "sentence": "But it doesn't mean that the population or that species is necessarily in good shape.\" Coulson said that while a \"nice thought experiment,\" including the status of older individuals into IUCN assessments is an \"unrealistic expectation,\" considering the information needed to firmly capture the impact of such individuals in varying population.",
+   "cn": "但这并不意味着该种群或该物种的状况必然良好。Coulson说，虽然把老年个体的状况纳入IUCN评估是一个“不错的设想实验”，但考虑到要可靠地捕捉这类个体在不同种群中的影响所需的信息，这仍是一个“不切实际的期望”。",
+   "stem": "But it doesn't mean that the population or that species is necessarily in good shape. Coulson said that including the status of older individuals into IUCN assessments is an unrealistic expectation.",
+   "parts": [
+    {
+     "role": "主句",
+     "en": "But it doesn't mean",
+     "cn": "但这并不意味着",
+     "point": "it为形式主语，真正主语是后面的that从句。"
+    },
+    {
+     "role": "名词性从句",
+     "en": "that the population or that species is necessarily in good shape",
+     "cn": "该种群或该物种的状况必然良好",
+     "point": "that引导宾语从句，作mean的宾语；or连接两个并列主语。"
+    },
+    {
+     "role": "主句",
+     "en": "Coulson said",
+     "cn": "Coulson说",
+     "point": "主句主语加谓语，后接that宾语从句。"
+    },
+    {
+     "role": "名词性从句",
+     "en": "that while a \"nice thought experiment,\" including the status of older individuals into IUCN assessments is an \"unrealistic expectation,\"",
+     "cn": "虽然把老年个体的状况纳入IUCN评估是一个“不错的设想实验”，但这仍是一个“不切实际的期望”",
+     "point": "that引导宾语从句，从句内含while引导的让步状语，动名词短语作主语。"
+    },
+    {
+     "role": "非谓语",
+     "en": "considering the information needed to firmly capture the impact of such individuals in varying population",
+     "cn": "考虑到要可靠地捕捉这类个体在不同种群中的影响所需的信息",
+     "point": "considering为现在分词作状语，needed to...为过去分词短语作后置定语修饰information。"
+    }
+   ],
+   "points": [
+    "it为形式主语，真正主语是后面的that从句。",
+    "that引导宾语从句，作mean的宾语；or连接两个并列主语。",
+    "主句主语加谓语，后接that宾语从句。",
+    "that引导宾语从句，从句内含while引导的让步状语，动名词短语作主语。",
+    "considering为现在分词作状语，needed to...为过去分词短语作后置定语修饰information。"
+   ]
+  },
+  {
+   "id": 19,
+   "level": "真题长难句",
+   "sentence": "It will become a second nature, giving yourself cues to remind you to smile when you see someone laughing or you are making a cup of tea or put a note on your phone as a reminder.",
+   "cn": "它会成为一种第二天性：给自己一些提示，提醒你在看到别人笑或自己在泡茶时要微笑，或者在手机上贴个便条作为提醒。",
+   "stem": "It will become a second nature, giving yourself cues to remind you to smile",
+   "parts": [
+    {
+     "role": "主句",
+     "en": "It will become a second nature",
+     "cn": "它会成为一种第二天性",
+     "point": "主句为主系表结构，It 指代前文提到的做法。"
+    },
+    {
+     "role": "非谓语",
+     "en": "giving yourself cues to remind you to smile",
+     "cn": "给自己提示来提醒你微笑",
+     "point": "现在分词短语作伴随状语，说明“成为第二天性”的具体表现。"
+    },
+    {
+     "role": "状语从句",
+     "en": "when you see someone laughing or you are making a cup of tea",
+     "cn": "当你看到别人笑或你在泡茶时",
+     "point": "when 引导时间状语从句，or 连接两个并列的从句谓语部分。"
+    },
+    {
+     "role": "非谓语",
+     "en": "or put a note on your phone as a reminder",
+     "cn": "或者在手机上贴个便条作为提醒",
+     "point": "or 连接与前文 giving 并列的动词短语，省略了 giving 的并列结构。"
+    }
+   ],
+   "points": [
+    "主句为主系表结构，It 指代前文提到的做法。",
+    "现在分词短语作伴随状语，说明“成为第二天性”的具体表现。",
+    "when 引导时间状语从句，or 连接两个并列的从句谓语部分。",
+    "or 连接与前文 giving 并列的动词短语，省略了 giving 的并列结构。"
+   ]
+  },
+  {
+   "id": 20,
+   "level": "真题长难句",
+   "sentence": "Blue whales (鲸鱼) have made themselves at home in a part of the Indian Ocean, where they hadn't been seen for many years, according to a study published late last year.",
+   "cn": "根据去年年底发表的一项研究，蓝鲸在印度洋的一个区域安了家，而那里已经很多年没有出现过蓝鲸了。",
+   "stem": "Blue whales have made themselves at home in a part of the Indian Ocean",
+   "parts": [
+    {
+     "role": "主句",
+     "en": "Blue whales have made themselves at home in a part of the Indian Ocean",
+     "cn": "蓝鲸在印度洋的一个区域安了家",
+     "point": "主句为现在完成时，make oneself at home 是固定搭配，意为“安顿下来、感到自在”。"
+    },
+    {
+     "role": "定语从句",
+     "en": "where they hadn't been seen for many years",
+     "cn": "那里已经很多年没有出现过它们了",
+     "point": "where 引导非限制性定语从句，修饰 a part of the Indian Ocean，从句用过去完成时表示在主句动作之前的状态。"
+    },
+    {
+     "role": "非谓语",
+     "en": "according to a study published late last year",
+     "cn": "根据去年年底发表的一项研究",
+     "point": "according to 是介词短语作状语，published late last year 是过去分词短语作后置定语修饰 study。"
+    }
+   ],
+   "points": [
+    "主句为现在完成时，make oneself at home 是固定搭配，意为“安顿下来、感到自在”。",
+    "where 引导非限制性定语从句，修饰 a part of the Indian Ocean，从句用过去完成时表示在主句动作之前的状态。",
+    "according to 是介词短语作状语，published late last year 是过去分词短语作后置定语修饰 study。"
+   ]
+  },
+  {
+   "id": 21,
+   "level": "真题长难句",
+   "sentence": "You won't be surprised to hear that sweet treats such as cakes and biscuits contain sugar, but did you know that sugar occurs naturally in most foods apart from meat and fish?",
+   "cn": "听到蛋糕、饼干这类甜食含糖你不会惊讶，但你知道除了肉和鱼之外，糖天然存在于大多数食物中吗？",
+   "stem": "You won't be surprised, but did you know",
+   "parts": [
+    {
+     "role": "主句",
+     "en": "You won't be surprised to hear",
+     "cn": "你听到……不会感到惊讶",
+     "point": "won't be surprised 是主句谓语，to hear 作原因/方面状语的不定式。"
+    },
+    {
+     "role": "名词性从句",
+     "en": "that sweet treats such as cakes and biscuits contain sugar",
+     "cn": "蛋糕、饼干这类甜食含糖",
+     "point": "that 引导宾语从句，作 hear 的宾语；such as 举例。"
+    },
+    {
+     "role": "并列句",
+     "en": "but did you know",
+     "cn": "但你知道吗",
+     "point": "but 连接两个并列分句，第二分句用疑问语序。"
+    },
+    {
+     "role": "名词性从句",
+     "en": "that sugar occurs naturally in most foods",
+     "cn": "糖天然存在于大多数食物中",
+     "point": "that 引导宾语从句，作 know 的宾语；occur 为不及物动词。"
+    },
+    {
+     "role": "非谓语",
+     "en": "apart from meat and fish",
+     "cn": "除了肉和鱼之外",
+     "point": "apart from 为复合介词短语，作排除性状语。"
+    }
+   ],
+   "points": [
+    "won't be surprised 是主句谓语，to hear 作原因/方面状语的不定式。",
+    "that 引导宾语从句，作 hear 的宾语；such as 举例。",
+    "but 连接两个并列分句，第二分句用疑问语序。",
+    "that 引导宾语从句，作 know 的宾语；occur 为不及物动词。",
+    "apart from 为复合介词短语，作排除性状语。"
+   ]
+  },
+  {
+   "id": 22,
+   "level": "真题长难句",
+   "sentence": "The results showed that musical people had better memory and executive function (the ability to stay focused on tasks, plans and have self-control) than those with less or no musicality.",
+   "cn": "研究结果显示，有音乐素养的人比音乐素养较少或没有音乐素养的人拥有更好的记忆力和执行功能（即专注于任务、计划以及自我控制的能力）。",
+   "stem": "The results showed that musical people had better memory and executive function than those with less or no musicality.",
+   "parts": [
+    {
+     "role": "主句",
+     "en": "The results showed",
+     "cn": "研究结果显示",
+     "point": "主句主谓结构，showed 后接 that 引导的宾语从句。"
+    },
+    {
+     "role": "名词性从句",
+     "en": "that musical people had better memory and executive function",
+     "cn": "有音乐素养的人拥有更好的记忆力和执行功能",
+     "point": "that 引导宾语从句，作 showed 的宾语；had 是从句谓语。"
+    },
+    {
+     "role": "插入语",
+     "en": "(the ability to stay focused on tasks, plans and have self-control)",
+     "cn": "（即专注于任务、计划以及自我控制的能力）",
+     "point": "括号内容是对 executive function 的解释说明，可视为插入性的同位解释。"
+    },
+    {
+     "role": "非谓语",
+     "en": "to stay focused on tasks, plans and have self-control",
+     "cn": "专注于任务、计划以及自我控制",
+     "point": "不定式短语作后置定语，修饰 the ability；stay focused 与 have self-control 并列。"
+    },
+    {
+     "role": "状语从句",
+     "en": "than those with less or no musicality",
+     "cn": "比音乐素养较少或没有音乐素养的人",
+     "point": "than 引导比较状语，those 替代前文 people，with 短语作后置定语。"
+    }
+   ],
+   "points": [
+    "主句主谓结构，showed 后接 that 引导的宾语从句。",
+    "that 引导宾语从句，作 showed 的宾语；had 是从句谓语。",
+    "括号内容是对 executive function 的解释说明，可视为插入性的同位解释。",
+    "不定式短语作后置定语，修饰 the ability；stay focused 与 have self-control 并列。",
+    "than 引导比较状语，those 替代前文 people，with 短语作后置定语。"
+   ]
+  },
+  {
+   "id": 23,
+   "level": "真题长难句",
+   "sentence": "This finding was similar, regardless of which instrument people played or the level of musical proficiency people acquired—although most people in the study played an instrument for only a few years of their lives.",
+   "cn": "这一发现是相似的，无论人们演奏哪种乐器，或获得了何种水平的音乐熟练度——尽管研究中的大多数人一生中只演奏了几年乐器。",
+   "stem": "This finding was similar, regardless of which instrument people played or the level of musical proficiency people acquired",
+   "parts": [
+    {
+     "role": "主句",
+     "en": "This finding was similar",
+     "cn": "这一发现是相似的",
+     "point": "主系表结构，similar作表语，概括核心结论。"
+    },
+    {
+     "role": "状语从句",
+     "en": "regardless of which instrument people played or the level of musical proficiency people acquired",
+     "cn": "无论人们演奏哪种乐器，或获得了何种水平的音乐熟练度",
+     "point": "regardless of 引导让步状语，后接两个并列宾语：which从句和the level短语。"
+    },
+    {
+     "role": "名词性从句",
+     "en": "which instrument people played",
+     "cn": "人们演奏哪种乐器",
+     "point": "which引导宾语从句，作regardless of的宾语，用陈述语序。"
+    },
+    {
+     "role": "定语从句",
+     "en": "people acquired",
+     "cn": "人们获得的（熟练度）",
+     "point": "省略关系代词that的定语从句，修饰the level of musical proficiency。"
+    },
+    {
+     "role": "状语从句",
+     "en": "although most people in the study played an instrument for only a few years of their lives",
+     "cn": "尽管研究中的大多数人一生中只演奏了几年乐器",
+     "point": "although引导让步状语从句，与前面的regardless of形成双重让步。"
+    }
+   ],
+   "points": [
+    "主系表结构，similar作表语，概括核心结论。",
+    "regardless of 引导让步状语，后接两个并列宾语：which从句和the level短语。",
+    "which引导宾语从句，作regardless of的宾语，用陈述语序。",
+    "省略关系代词that的定语从句，修饰the level of musical proficiency。",
+    "although引导让步状语从句，与前面的regardless of形成双重让步。"
+   ]
+  },
+  {
+   "id": 24,
+   "level": "真题长难句",
+   "sentence": "This makes sense as continued engagement in cognitively stimulating activities, such as playing an instrument should result in continued brain health benefits, whereas having played the piano for three years at primary school might not have such a big impact on our cognitive performance later in life.",
+   "cn": "这是合理的，因为持续参与认知刺激活动（比如演奏乐器）应当会带来持续的大脑健康益处，而小学时弹过三年钢琴，可能对我们日后生活中的认知表现没有那么大的影响。",
+   "stem": "This makes sense as continued engagement in cognitively stimulating activities should result in continued brain health benefits, whereas having played the piano for three years at primary school might not have such a big impact on our cognitive performance lat",
+   "parts": [
+    {
+     "role": "主句",
+     "en": "This makes sense",
+     "cn": "这是合理的",
+     "point": "This作主语，make sense为固定搭配，表示“有道理、说得通”。"
+    },
+    {
+     "role": "状语从句",
+     "en": "as continued engagement in cognitively stimulating activities, such as playing an instrument should result in continued brain health benefits",
+     "cn": "因为持续参与认知刺激活动（比如演奏乐器）应当会带来持续的大脑健康益处",
+     "point": "as引导原因状语从句，说明主句“合理”的理由。"
+    },
+    {
+     "role": "非谓语",
+     "en": "such as playing an instrument",
+     "cn": "比如演奏乐器",
+     "point": "such as后接动名词短语，作activities的举例说明。"
+    },
+    {
+     "role": "并列句",
+     "en": "whereas having played the piano for three years at primary school might not have such a big impact on our cognitive performance later in life",
+     "cn": "而小学时弹过三年钢琴，可能对我们日后生活中的认知表现没有那么大的影响",
+     "point": "whereas连接并列分句，表对比；动名词完成式having played作主语，强调动作已完成。"
+    }
+   ],
+   "points": [
+    "This作主语，make sense为固定搭配，表示“有道理、说得通”。",
+    "as引导原因状语从句，说明主句“合理”的理由。",
+    "such as后接动名词短语，作activities的举例说明。",
+    "whereas连接并列分句，表对比；动名词完成式having played作主语，强调动作已完成。"
+   ]
+  },
+  {
+   "id": 25,
+   "level": "真题长难句",
+   "sentence": "In Poland, however, women were not allowed to enrol in universities, so the young Maria took lessons with the Flying University, a secret college that gave lessons in changing locations such as private houses around the country.",
+   "cn": "然而在波兰，女性不被允许进入大学，因此年轻的玛丽亚参加了“飞行大学”的课程，这是一所秘密学院，在各地不断更换地点授课，比如全国各地的私人住宅。",
+   "stem": "women were not allowed to enrol in universities, so the young Maria took lessons with the Flying University",
+   "parts": [
+    {
+     "role": "插入语",
+     "en": "In Poland, however",
+     "cn": "然而在波兰",
+     "point": "however 作插入语，用逗号隔开，表示转折，不充当句子成分。"
+    },
+    {
+     "role": "主句",
+     "en": "women were not allowed to enrol in universities",
+     "cn": "女性不被允许进入大学",
+     "point": "主句用被动语态 be allowed to do，表示“被允许做某事”。"
+    },
+    {
+     "role": "并列句",
+     "en": "so the young Maria took lessons with the Flying University",
+     "cn": "因此年轻的玛丽亚参加了“飞行大学”的课程",
+     "point": "so 连接并列分句，表因果关系；take lessons with 表示“跟……上课/参加……课程”。"
+    },
+    {
+     "role": "同位语",
+     "en": "a secret college",
+     "cn": "一所秘密学院",
+     "point": "名词短语作 the Flying University 的同位语，补充说明其性质。"
+    },
+    {
+     "role": "定语从句",
+     "en": "that gave lessons in changing locations such as private houses around the country",
+     "cn": "在各地不断更换地点授课，比如全国各地的私人住宅",
+     "point": "that 引导定语从句修饰 a secret college，such as 后举例说明 changing locations。"
+    }
+   ],
+   "points": [
+    "however 作插入语，用逗号隔开，表示转折，不充当句子成分。",
+    "主句用被动语态 be allowed to do，表示“被允许做某事”。",
+    "so 连接并列分句，表因果关系；take lessons with 表示“跟……上课/参加……课程”。",
+    "名词短语作 the Flying University 的同位语，补充说明其性质。",
+    "that 引导定语从句修饰 a secret college，such as 后举例说明 changing locations。"
+   ]
   }
  ]
 }

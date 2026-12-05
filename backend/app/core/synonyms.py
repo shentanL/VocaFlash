@@ -20,6 +20,11 @@ def _groups() -> list[dict]:
     return _GROUPS
 
 
+def all_groups() -> list[dict]:
+    """全部同义词组（复习队列干扰控制用：同义/近义词不相邻）。"""
+    return list(_groups())
+
+
 def today_groups(done_count: int) -> list[dict]:
     """一天一次; 基础每次 5 组, 每 21 天自动累加 1 组。
 

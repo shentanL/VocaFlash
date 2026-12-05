@@ -1,0 +1,100 @@
+{
+ "layout": [
+  {
+   "viewport": "1440x900",
+   "scrollW": 1440,
+   "clientW": 1440,
+   "overflowX": false,
+   "hudH": 45,
+   "atkH": 46,
+   "atkVisible": true,
+   "meanVisible": true,
+   "cells": 3,
+   "errors": []
+  },
+  {
+   "viewport": "1366x768",
+   "scrollW": 1366,
+   "clientW": 1366,
+   "overflowX": false,
+   "hudH": 45,
+   "atkH": 46,
+   "atkVisible": true,
+   "meanVisible": true,
+   "cells": 3,
+   "errors": []
+  },
+  {
+   "viewport": "768x1024",
+   "scrollW": 768,
+   "clientW": 768,
+   "overflowX": false,
+   "hudH": 45,
+   "atkH": 46,
+   "atkVisible": true,
+   "meanVisible": true,
+   "cells": 3,
+   "errors": []
+  },
+  {
+   "viewport": "390x844",
+   "scrollW": 390,
+   "clientW": 390,
+   "overflowX": false,
+   "hudH": 79,
+   "atkH": 48,
+   "atkVisible": true,
+   "meanVisible": true,
+   "cells": 3,
+   "errors": []
+  },
+  {
+   "viewport": "360x800",
+   "scrollW": 360,
+   "clientW": 360,
+   "overflowX": false,
+   "hudH": 79,
+   "atkH": 48,
+   "atkVisible": true,
+   "meanVisible": true,
+   "cells": 3,
+   "errors": []
+  }
+ ],
+ "console": [],
+ "missing_404": [],
+ "themes": {
+  "dark": {
+   "pageBg": "rgb(0, 0, 0)",
+   "mean": "rgb(237, 237, 239)",
+   "cellsBg": "rgb(16, 16, 18)",
+   "atkBgImg": "linear-gradient(color(srgb 0.913412 0.672471 0.250824), colo",
+   "atkColor": "rgb(27, 18, 4)",
+   "hudBg": "rgba(0, 0, 0, 0)"
+  },
+  "sakura": {
+   "pageBg": "rgb(253, 248, 249)",
+   "mean": "rgb(44, 28, 35)",
+   "cellsBg": "rgb(255, 255, 255)",
+   "atkBgImg": "linear-gradient(color(srgb 0.762824 0.341176 0.480471), colo",
+   "atkColor": "rgb(27, 18, 4)",
+   "hudBg": "rgba(0, 0, 0, 0)"
+  },
+  "tech": {
+   "pageBg": "rgb(245, 248, 252)",
+   "mean": "rgb(13, 26, 38)",
+   "cellsBg": "rgb(255, 255, 255)",
+   "atkBgImg": "linear-gradient(color(srgb 0.100235 0.540706 0.619765), colo",
+   "atkColor": "rgb(27, 18, 4)",
+   "hudBg": "rgba(0, 0, 0, 0)"
+  },
+  "gold": {
+   "pageBg": "rgb(26, 16, 18)",
+   "mean": "rgb(245, 228, 230)",
+   "cellsBg": "rgb(46, 30, 34)",
+   "atkBgImg": "linear-gradient(color(srgb 0.913412 0.642353 0.664941), colo",
+   "atkColor": "rgb(27, 18, 4)",
+   "hudBg": "rgba(0, 0, 0, 0)"
+  }
+ }
+}

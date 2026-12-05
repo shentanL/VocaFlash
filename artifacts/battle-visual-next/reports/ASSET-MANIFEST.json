@@ -1,0 +1,142 @@
+{
+  "version": "1.0",
+  "generated_at": "2026-11-28",
+  "image_generation_available": false,
+  "image_generation_probe": {
+    "ports_checked": [8188, 7860, 8080, 3000],
+    "result": "所有端口拒绝连接；无 ComfyUI / Stable Diffusion 安装目录",
+    "conclusion": "无栅格插画生成通道，本轮交付矢量样板 + 生成提示词包"
+  },
+  "asset_root": "backend/frontend/assets/battle-art/",
+  "assets": [
+    {
+      "id": "hero",
+      "display_name": "挑战者 · 披风剑士",
+      "type": "image/svg+xml",
+      "file": "hero-knight.svg",
+      "path": "backend/frontend/assets/battle-art/hero-knight.svg",
+      "intrinsic_size": "200x260",
+      "target_slot": "82x150 (desktop) / 84x116 (mobile)",
+      "transparent": true,
+      "usage": "战斗页 · 勇者立绘",
+      "status": "integrated",
+      "fallback": "icon(swords) 图标（同一容器内，img 加载失败时显示）",
+      "license": "原创，本项目所有",
+      "planned_raster": "hero-knight.webp (3:4, 1024x1365)"
+    },
+    {
+      "id": "slime",
+      "display_name": "史莱姆",
+      "type": "image/svg+xml",
+      "file": "slime-v2.svg",
+      "path": "backend/frontend/assets/battle-art/slime-v2.svg",
+      "intrinsic_size": "200x200",
+      "transparent": true,
+      "usage": "战斗页 · 普通怪物（bm-slime 时叠加）",
+      "status": "integrated",
+      "fallback": "MON_SVG.slime 内联 SVG",
+      "license": "原创，本项目所有",
+      "planned_raster": "slime.webp (1:1, 1024x1024)"
+    },
+    {
+      "id": "arena",
+      "display_name": "灰烬边境竞技场",
+      "type": "image/svg+xml",
+      "file": "arena-ember.svg",
+      "path": "backend/frontend/assets/battle-art/arena-ember.svg",
+      "intrinsic_size": "1600x900",
+      "transparent": false,
+      "usage": "战斗页舞台背景（第 1–3 关 / 无尽第 1 波）",
+      "status": "integrated",
+      "opacity": 0.38,
+      "object_position": "center 72%",
+      "fallback": "无背景图时的渐变环境（CSS）",
+      "license": "原创，本项目所有",
+      "planned_raster": "arena-ember.webp (16:9, 1600x900)"
+    },
+    {
+      "id": "bat",
+      "display_name": "蝙蝠怪",
+      "type": "inline-svg",
+      "file": "study.js#MON_SVG.bat",
+      "transparent": true,
+      "usage": "战斗页 · 普通怪物",
+      "status": "fallback",
+      "license": "原创内联 SVG",
+      "planned_raster": "bat.webp (1:1)"
+    },
+    {
+      "id": "wolf",
+      "display_name": "野狼",
+      "type": "inline-svg",
+      "file": "study.js#MON_SVG.wolf",
+      "status": "fallback",
+      "planned_raster": "wolf.webp (1:1)"
+    },
+    {
+      "id": "skeleton",
+      "display_name": "骷髅兵",
+      "type": "inline-svg",
+      "file": "study.js#MON_SVG.skeleton",
+      "status": "fallback",
+      "planned_raster": "skeleton.webp (1:1)"
+    },
+    {
+      "id": "goblin",
+      "display_name": "哥布林",
+      "type": "inline-svg",
+      "file": "study.js#MON_SVG.goblin",
+      "status": "fallback",
+      "planned_raster": "goblin.webp (1:1)"
+    },
+    {
+      "id": "ghost",
+      "display_name": "幽灵",
+      "type": "inline-svg",
+      "file": "study.js#MON_SVG.ghost",
+      "status": "fallback"
+    },
+    {
+      "id": "troll",
+      "display_name": "巨魔",
+      "type": "inline-svg",
+      "file": "study.js#MON_SVG.troll",
+      "status": "fallback"
+    },
+    {
+      "id": "orc",
+      "display_name": "兽人",
+      "type": "inline-svg",
+      "file": "study.js#MON_SVG.orc",
+      "status": "fallback"
+    },
+    {
+      "id": "scorpion",
+      "display_name": "毒蝎",
+      "type": "inline-svg",
+      "file": "study.js#MON_SVG.scorpion",
+      "status": "fallback"
+    },
+    {
+      "id": "dragon",
+      "display_name": "BOSS · 巨龙",
+      "type": "inline-svg",
+      "file": "study.js#MON_SVG.dragon",
+      "status": "fallback",
+      "planned_raster": "dragon-boss.webp (4:5, 1024x1280)"
+    }
+  ],
+  "loading_strategy": {
+    "map": "study.js → BT_ART = { hero, slime, arena }",
+    "render": "先渲染既有 SVG/图标，再叠加 <img>；img 的 onerror 直接 remove 自身",
+    "css": ":has(.bt-hero-art) 时隐藏底层图标；图片缺失时选择器不匹配，底层自动可见",
+    "sizing": "所有 <img> 由 CSS 固定高度（勇者 150/116px、怪物 106%、背景 cover），无布局抖动",
+    "alt": "alt=\"\" + aria-hidden=\"true\"（纯装饰，名称由相邻文本节点提供）",
+    "network": "全部本地 /static 资源，无第三方 URL"
+  },
+  "responsive_rules": {
+    "desktop": "勇者 150px 高，怪物 104px（BOSS 132px）",
+    "mobile": "勇者 116px 高，怪物 84px（BOSS 104px）",
+    "background": "所有视口 cover + center 72%，浅色主题透明度 24%"
+  }
+}

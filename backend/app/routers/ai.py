@@ -41,6 +41,13 @@ class EssayReview(BaseModel):
     prompt: str = ""
 
 
+class JudgeAnswer(BaseModel):
+    stem: str
+    options: dict | None = None
+    answer: str
+    qtype: str = ""
+
+
 class SentenceJudge(BaseModel):
     cn: str = ""
     en: str
@@ -93,3 +100,16 @@ def sentence_judge(body: SentenceJudge, request: Request):
         raise HTTPException(400, "缺少造句提示")
     return _svc(request).judge_sentence(body.cn.strip(), body.en.strip(),
                                         body.reference.strip(), body.topic.strip())
+
+
+@router.post("/judge")
+def judge_answer(body: JudgeAnswer, request: Request):
+    """无官方答案的题：AI 判分（2026-11-26）。
+
+    不产生「官方答案」语义：AI 只给 verdict + 理由 + 建议，
+    不可用时返回 source=local + verdict=unknown，前端如实提示。
+    """
+    if not body.stem.strip() or not body.answer.strip():
+        raise HTTPException(400, "缺少题干或作答内容")
+    return _svc(request).judge_answer(body.stem.strip(), body.options,
+                                      body.answer.strip(), body.qtype)

@@ -1,0 +1,96 @@
+{
+ "bank": "浙江专升本英语题库",
+ "generated_at": "2026-11-26",
+ "source_files": [
+  {
+   "file": "exam_bank.json",
+   "papers": 44
+  },
+  {
+   "file": "exam_full_zj.json",
+   "papers": 9
+  },
+  {
+   "file": "exam_2024_zj_full.json",
+   "papers": 1
+  },
+  {
+   "file": "exam_2025_zj_full.json",
+   "papers": 1
+  }
+ ],
+ "papers": 44,
+ "sections": 206,
+ "passages": 206,
+ "past_exam_questions": 1739,
+ "grammar_questions": 1071,
+ "total_questions": 2810,
+ "years": [
+  2011,
+  2012,
+  2013,
+  2014,
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "by_type": {
+  "reading": {
+   "name": "阅读理解",
+   "secs": 88,
+   "q": 527
+  },
+  "cloze": {
+   "name": "完形填空",
+   "secs": 24,
+   "q": 428
+  },
+  "vocabulary": {
+   "name": "词汇语法",
+   "secs": 12,
+   "q": 263
+  },
+  "banked": {
+   "name": "选词填空(15选10)",
+   "secs": 19,
+   "q": 190
+  },
+  "translation": {
+   "name": "翻译",
+   "secs": 16,
+   "q": 160
+  },
+  "seven_five": {
+   "name": "七选五",
+   "secs": 19,
+   "q": 95
+  },
+  "saq": {
+   "name": "篇章问答",
+   "secs": 12,
+   "q": 60
+  },
+  "writing": {
+   "name": "写作",
+   "secs": 16,
+   "q": 16
+  }
+ },
+ "answer_coverage": {
+  "past_exam_with_answer": 1733,
+  "past_exam_without_answer": 6,
+  "grammar_with_answer": 1071
+ },
+ "duplicates": {
+  "grammar_exact": 61,
+  "exam_exact": 485
+ }
+}

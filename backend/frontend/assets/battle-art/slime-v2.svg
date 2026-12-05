@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="史莱姆">
+  <defs>
+    <radialGradient id="slBody" cx="0.42" cy="0.3" r="0.78">
+      <stop offset="0" stop-color="#b9e88a"/>
+      <stop offset="0.42" stop-color="#7cc04f"/>
+      <stop offset="0.78" stop-color="#4f8a33"/>
+      <stop offset="1" stop-color="#2c5520"/>
+    </radialGradient>
+    <radialGradient id="slCore" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#e6ffb8" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#e6ffb8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="slShine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="100" cy="176" rx="66" ry="10" fill="#000" opacity="0.5"/>
+
+  <!-- 主体 -->
+  <path d="M38 150 C24 126 30 96 52 80 C68 68 88 62 104 64 C132 66 154 82 162 108 C170 132 162 156 142 166 C124 174 96 178 72 172 C54 168 44 160 38 150 Z"
+        fill="url(#slBody)" stroke="#20401a" stroke-width="1.6"/>
+  <!-- 内部核心发光 -->
+  <ellipse cx="100" cy="128" rx="42" ry="30" fill="url(#slCore)"/>
+  <!-- 高光 -->
+  <ellipse cx="74" cy="94" rx="22" ry="13" fill="url(#slShine)" transform="rotate(-18 74 94)" opacity="0.85"/>
+  <ellipse cx="132" cy="112" rx="9" ry="5" fill="#ffffff" opacity="0.28" transform="rotate(24 132 112)"/>
+  <!-- 底部积液 -->
+  <path d="M46 158 C60 166 92 172 118 170 C136 168 150 162 158 154 C156 168 138 178 112 180 C86 182 58 174 46 158 Z"
+        fill="#356b25" opacity="0.85"/>
+  <!-- 滴落 -->
+  <path d="M62 166 C62 172 58 176 54 176 C50 176 48 172 50 168 C52 164 58 162 62 166 Z" fill="#6bb044" opacity="0.9"/>
+  <path d="M146 160 C150 164 150 170 146 172 C142 174 138 170 139 166 C140 162 143 159 146 160 Z" fill="#6bb044" opacity="0.75"/>
+
+  <!-- 眼睛 -->
+  <ellipse cx="82" cy="118" rx="8.5" ry="10" fill="#12210c"/>
+  <ellipse cx="120" cy="118" rx="8.5" ry="10" fill="#12210c"/>
+  <circle cx="84.5" cy="114" r="2.6" fill="#ffffff" opacity="0.9"/>
+  <circle cx="122.5" cy="114" r="2.6" fill="#ffffff" opacity="0.9"/>
+  <!-- 嘴与腮红 -->
+  <path d="M96 132 C100 137 106 137 110 132" fill="none" stroke="#12210c" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+  <ellipse cx="68" cy="130" rx="7" ry="4" fill="#e07070" opacity="0.22"/>
+  <ellipse cx="134" cy="130" rx="7" ry="4" fill="#e07070" opacity="0.22"/>
+</svg>

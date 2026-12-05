@@ -1,0 +1,1107 @@
+{
+ "pages": {
+  "home": {
+   "elements": 375,
+   "fontSizeVariants": 12,
+   "fontSizeTop": [
+    [
+     "14px",
+     239
+    ],
+    [
+     "13px",
+     72
+    ],
+    [
+     "12px",
+     20
+    ],
+    [
+     "15px",
+     15
+    ],
+    [
+     "11.5px",
+     7
+    ],
+    [
+     "11px",
+     7
+    ],
+    [
+     "10.5px",
+     6
+    ],
+    [
+     "17px",
+     4
+    ],
+    [
+     "13.5px",
+     2
+    ],
+    [
+     "21px",
+     1
+    ],
+    [
+     "44px",
+     1
+    ],
+    [
+     "30px",
+     1
+    ]
+   ],
+   "radiusVariants": 7,
+   "radiusTop": [
+    [
+     "2px",
+     119
+    ],
+    [
+     "4px",
+     14
+    ],
+    [
+     "999px",
+     11
+    ],
+    [
+     "12px",
+     8
+    ],
+    [
+     "6px",
+     7
+    ],
+    [
+     "8px",
+     4
+    ],
+    [
+     "24px",
+     1
+    ]
+   ],
+   "gapVariants": 11,
+   "gapTop": [
+    [
+     "6px",
+     13
+    ],
+    [
+     "8px",
+     11
+    ],
+    [
+     "3px",
+     8
+    ],
+    [
+     "10px",
+     7
+    ],
+    [
+     "12px",
+     4
+    ],
+    [
+     "5px",
+     3
+    ],
+    [
+     "2px",
+     1
+    ],
+    [
+     "9px",
+     1
+    ],
+    [
+     "20px",
+     1
+    ],
+    [
+     "16px",
+     1
+    ]
+   ],
+   "inlineStyleCount": 13,
+   "buttons": 26,
+   "smallTouchTargets": 6,
+   "transitionAll": 338,
+   "overflowX": false
+  },
+  "study": {
+   "elements": 331,
+   "fontSizeVariants": 15,
+   "fontSizeTop": [
+    [
+     "14px",
+     161
+    ],
+    [
+     "13px",
+     43
+    ],
+    [
+     "12px",
+     26
+    ],
+    [
+     "21px",
+     25
+    ],
+    [
+     "15px",
+     20
+    ],
+    [
+     "11px",
+     17
+    ],
+    [
+     "11.5px",
+     11
+    ],
+    [
+     "17px",
+     8
+    ],
+    [
+     "14.5px",
+     7
+    ],
+    [
+     "12.5px",
+     4
+    ],
+    [
+     "10.5px",
+     4
+    ],
+    [
+     "10px",
+     2
+    ]
+   ],
+   "radiusVariants": 6,
+   "radiusTop": [
+    [
+     "999px",
+     23
+    ],
+    [
+     "12px",
+     14
+    ],
+    [
+     "2px",
+     8
+    ],
+    [
+     "13px",
+     7
+    ],
+    [
+     "8px",
+     6
+    ],
+    [
+     "6px",
+     4
+    ]
+   ],
+   "gapVariants": 10,
+   "gapTop": [
+    [
+     "8px",
+     11
+    ],
+    [
+     "6px",
+     10
+    ],
+    [
+     "10px",
+     9
+    ],
+    [
+     "4px",
+     8
+    ],
+    [
+     "5px",
+     6
+    ],
+    [
+     "12px",
+     2
+    ],
+    [
+     "2px",
+     1
+    ],
+    [
+     "9px",
+     1
+    ],
+    [
+     "1px",
+     1
+    ],
+    [
+     "7px",
+     1
+    ]
+   ],
+   "inlineStyleCount": 39,
+   "buttons": 32,
+   "smallTouchTargets": 11,
+   "transitionAll": 286,
+   "overflowX": false
+  },
+  "practice": {
+   "elements": 212,
+   "fontSizeVariants": 8,
+   "fontSizeTop": [
+    [
+     "14px",
+     93
+    ],
+    [
+     "13px",
+     81
+    ],
+    [
+     "13.5px",
+     13
+    ],
+    [
+     "12px",
+     13
+    ],
+    [
+     "15px",
+     6
+    ],
+    [
+     "11.5px",
+     4
+    ],
+    [
+     "24px",
+     1
+    ],
+    [
+     "12.5px",
+     1
+    ]
+   ],
+   "radiusVariants": 6,
+   "radiusTop": [
+    [
+     "999px",
+     29
+    ],
+    [
+     "10px",
+     5
+    ],
+    [
+     "12px",
+     4
+    ],
+    [
+     "6px",
+     3
+    ],
+    [
+     "14px",
+     1
+    ],
+    [
+     "8px",
+     1
+    ]
+   ],
+   "gapVariants": 8,
+   "gapTop": [
+    [
+     "6px",
+     11
+    ],
+    [
+     "8px",
+     4
+    ],
+    [
+     "2px",
+     2
+    ],
+    [
+     "3px",
+     2
+    ],
+    [
+     "9px",
+     1
+    ],
+    [
+     "5px",
+     1
+    ],
+    [
+     "14px",
+     1
+    ],
+    [
+     "12px",
+     1
+    ]
+   ],
+   "inlineStyleCount": 3,
+   "buttons": 43,
+   "smallTouchTargets": 25,
+   "transitionAll": 174,
+   "overflowX": false
+  },
+  "tutorials": {
+   "elements": 647,
+   "fontSizeVariants": 8,
+   "fontSizeTop": [
+    [
+     "14px",
+     480
+    ],
+    [
+     "13px",
+     76
+    ],
+    [
+     "11.5px",
+     32
+    ],
+    [
+     "14.5px",
+     28
+    ],
+    [
+     "10px",
+     28
+    ],
+    [
+     "24px",
+     1
+    ],
+    [
+     "12.5px",
+     1
+    ],
+    [
+     "12px",
+     1
+    ]
+   ],
+   "radiusVariants": 7,
+   "radiusTop": [
+    [
+     "999px",
+     42
+    ],
+    [
+     "12px",
+     30
+    ],
+    [
+     "8px",
+     28
+    ],
+    [
+     "7px",
+     26
+    ],
+    [
+     "6px",
+     3
+    ],
+    [
+     "2px",
+     2
+    ],
+    [
+     "10px",
+     1
+    ]
+   ],
+   "gapVariants": 11,
+   "gapTop": [
+    [
+     "14px",
+     28
+    ],
+    [
+     "4px",
+     28
+    ],
+    [
+     "7px",
+     26
+    ],
+    [
+     "12px",
+     26
+    ],
+    [
+     "6px",
+     8
+    ],
+    [
+     "8px",
+     3
+    ],
+    [
+     "2px",
+     1
+    ],
+    [
+     "9px",
+     1
+    ],
+    [
+     "5px",
+     1
+    ],
+    [
+     "3px",
+     1
+    ]
+   ],
+   "inlineStyleCount": 56,
+   "buttons": 51,
+   "smallTouchTargets": 10,
+   "transitionAll": 601,
+   "overflowX": false
+  },
+  "writing": {
+   "elements": 234,
+   "fontSizeVariants": 9,
+   "fontSizeTop": [
+    [
+     "14px",
+     142
+    ],
+    [
+     "13px",
+     41
+    ],
+    [
+     "13.5px",
+     16
+    ],
+    [
+     "11.5px",
+     13
+    ],
+    [
+     "12px",
+     10
+    ],
+    [
+     "14.5px",
+     9
+    ],
+    [
+     "24px",
+     1
+    ],
+    [
+     "12.5px",
+     1
+    ],
+    [
+     "15px",
+     1
+    ]
+   ],
+   "radiusVariants": 7,
+   "radiusTop": [
+    [
+     "12px",
+     10
+    ],
+    [
+     "13px",
+     9
+    ],
+    [
+     "999px",
+     7
+    ],
+    [
+     "10px",
+     4
+    ],
+    [
+     "6px",
+     3
+    ],
+    [
+     "14px",
+     1
+    ],
+    [
+     "8px",
+     1
+    ]
+   ],
+   "gapVariants": 8,
+   "gapTop": [
+    [
+     "10px",
+     27
+    ],
+    [
+     "6px",
+     11
+    ],
+    [
+     "12px",
+     4
+    ],
+    [
+     "8px",
+     3
+    ],
+    [
+     "2px",
+     2
+    ],
+    [
+     "9px",
+     1
+    ],
+    [
+     "5px",
+     1
+    ],
+    [
+     "14px",
+     1
+    ]
+   ],
+   "inlineStyleCount": 6,
+   "buttons": 30,
+   "smallTouchTargets": 3,
+   "transitionAll": 211,
+   "overflowX": false
+  },
+  "vocab": {
+   "elements": 428,
+   "fontSizeVariants": 9,
+   "fontSizeTop": [
+    [
+     "18px",
+     169
+    ],
+    [
+     "14px",
+     98
+    ],
+    [
+     "12.5px",
+     45
+    ],
+    [
+     "13px",
+     41
+    ],
+    [
+     "11.5px",
+     28
+    ],
+    [
+     "9.5px",
+     24
+    ],
+    [
+     "11px",
+     17
+    ],
+    [
+     "12px",
+     5
+    ],
+    [
+     "24px",
+     1
+    ]
+   ],
+   "radiusVariants": 8,
+   "radiusTop": [
+    [
+     "8px",
+     26
+    ],
+    [
+     "12px",
+     24
+    ],
+    [
+     "4px",
+     24
+    ],
+    [
+     "10px",
+     17
+    ],
+    [
+     "999px",
+     11
+    ],
+    [
+     "6px",
+     8
+    ],
+    [
+     "14px",
+     1
+    ],
+    [
+     "50%",
+     1
+    ]
+   ],
+   "gapVariants": 8,
+   "gapTop": [
+    [
+     "7px",
+     24
+    ],
+    [
+     "6px",
+     13
+    ],
+    [
+     "8px",
+     3
+    ],
+    [
+     "2px",
+     2
+    ],
+    [
+     "10px",
+     2
+    ],
+    [
+     "9px",
+     1
+    ],
+    [
+     "5px",
+     1
+    ],
+    [
+     "12px",
+     1
+    ]
+   ],
+   "inlineStyleCount": 28,
+   "buttons": 73,
+   "smallTouchTargets": 35,
+   "transitionAll": 361,
+   "overflowX": false
+  },
+  "wrongs": {
+   "elements": 424,
+   "fontSizeVariants": 11,
+   "fontSizeTop": [
+    [
+     "13.5px",
+     167
+    ],
+    [
+     "13px",
+     105
+    ],
+    [
+     "14px",
+     88
+    ],
+    [
+     "14.5px",
+     31
+    ],
+    [
+     "12.5px",
+     9
+    ],
+    [
+     "15px",
+     7
+    ],
+    [
+     "12px",
+     6
+    ],
+    [
+     "11.5px",
+     4
+    ],
+    [
+     "11px",
+     3
+    ],
+    [
+     "16.5px",
+     3
+    ],
+    [
+     "24px",
+     1
+    ]
+   ],
+   "radiusVariants": 9,
+   "radiusTop": [
+    [
+     "3px",
+     177
+    ],
+    [
+     "10px",
+     28
+    ],
+    [
+     "999px",
+     16
+    ],
+    [
+     "8px",
+     9
+    ],
+    [
+     "2px",
+     4
+    ],
+    [
+     "6px",
+     3
+    ],
+    [
+     "14px",
+     2
+    ],
+    [
+     "12px",
+     2
+    ]
+   ],
+   "gapVariants": 10,
+   "gapTop": [
+    [
+     "6px",
+     20
+    ],
+    [
+     "8px",
+     7
+    ],
+    [
+     "10px",
+     5
+    ],
+    [
+     "2px",
+     2
+    ],
+    [
+     "9px",
+     2
+    ],
+    [
+     "5px",
+     2
+    ],
+    [
+     "4px",
+     2
+    ],
+    [
+     "12px",
+     1
+    ],
+    [
+     "1px",
+     1
+    ],
+    [
+     "20px",
+     1
+    ]
+   ],
+   "inlineStyleCount": 6,
+   "buttons": 58,
+   "smallTouchTargets": 10,
+   "transitionAll": 189,
+   "overflowX": false
+  },
+  "pronounce": {
+   "elements": 342,
+   "fontSizeVariants": 11,
+   "fontSizeTop": [
+    [
+     "14px",
+     124
+    ],
+    [
+     "13px",
+     59
+    ],
+    [
+     "11.5px",
+     48
+    ],
+    [
+     "22px",
+     44
+    ],
+    [
+     "10.5px",
+     44
+    ],
+    [
+     "15px",
+     10
+    ],
+    [
+     "12.5px",
+     6
+    ],
+    [
+     "12px",
+     4
+    ],
+    [
+     "24px",
+     1
+    ],
+    [
+     "11px",
+     1
+    ],
+    [
+     "44px",
+     1
+    ]
+   ],
+   "radiusVariants": 7,
+   "radiusTop": [
+    [
+     "13px",
+     44
+    ],
+    [
+     "999px",
+     8
+    ],
+    [
+     "8px",
+     4
+    ],
+    [
+     "12px",
+     4
+    ],
+    [
+     "6px",
+     3
+    ],
+    [
+     "50%",
+     1
+    ],
+    [
+     "11px",
+     1
+    ]
+   ],
+   "gapVariants": 9,
+   "gapTop": [
+    [
+     "6px",
+     10
+    ],
+    [
+     "8px",
+     6
+    ],
+    [
+     "10px",
+     4
+    ],
+    [
+     "6.25px",
+     4
+    ],
+    [
+     "2px",
+     1
+    ],
+    [
+     "9px",
+     1
+    ],
+    [
+     "5px",
+     1
+    ],
+    [
+     "12px",
+     1
+    ],
+    [
+     "4px",
+     1
+    ]
+   ],
+   "inlineStyleCount": 8,
+   "buttons": 64,
+   "smallTouchTargets": 3,
+   "transitionAll": 281,
+   "overflowX": false
+  },
+  "history": {
+   "elements": 1665,
+   "fontSizeVariants": 7,
+   "fontSizeTop": [
+    [
+     "14px",
+     615
+    ],
+    [
+     "13px",
+     492
+    ],
+    [
+     "11px",
+     460
+    ],
+    [
+     "15px",
+     92
+    ],
+    [
+     "11.5px",
+     4
+    ],
+    [
+     "24px",
+     1
+    ],
+    [
+     "12px",
+     1
+    ]
+   ],
+   "radiusVariants": 4,
+   "radiusTop": [
+    [
+     "12px",
+     93
+    ],
+    [
+     "50%",
+     92
+    ],
+    [
+     "999px",
+     7
+    ],
+    [
+     "6px",
+     3
+    ]
+   ],
+   "gapVariants": 5,
+   "gapTop": [
+    [
+     "8px",
+     95
+    ],
+    [
+     "6px",
+     6
+    ],
+    [
+     "2px",
+     1
+    ],
+    [
+     "9px",
+     1
+    ],
+    [
+     "5px",
+     1
+    ]
+   ],
+   "inlineStyleCount": 93,
+   "buttons": 107,
+   "smallTouchTargets": 95,
+   "transitionAll": 1472,
+   "overflowX": false
+  }
+ },
+ "css": {},
+ "mobile": {
+  "home": {
+   "smallTargets": 8,
+   "total": 26,
+   "overflowX": false
+  },
+  "study": {
+   "smallTargets": 3,
+   "total": 32,
+   "overflowX": false
+  },
+  "practice": {
+   "smallTargets": 1,
+   "total": 43,
+   "overflowX": false
+  },
+  "tutorials": {
+   "smallTargets": 1,
+   "total": 51,
+   "overflowX": false
+  }
+ },
+ "themes": {
+  "dark": {
+   "bg": "rgb(0, 0, 0)",
+   "text": "rgb(237, 237, 239)",
+   "accent": "#e8a838",
+   "faint": "#55575c"
+  },
+  "sakura": {
+   "bg": "rgb(253, 248, 249)",
+   "text": "rgb(44, 28, 35)",
+   "accent": "#c05075",
+   "faint": "#6b525e"
+  },
+  "tech": {
+   "bg": "rgb(245, 248, 252)",
+   "text": "rgb(13, 26, 38)",
+   "accent": "#10859a",
+   "faint": "#587285"
+  },
+  "gold": {
+   "bg": "rgb(26, 16, 18)",
+   "text": "rgb(245, 228, 230)",
+   "accent": "#e8a0a6",
+   "faint": "#b08a90"
+  }
+ },
+ "errors": []
+}

@@ -83,8 +83,8 @@
       let lead = '<div class="card card-pad daily-tip mb14" id="reviewCard" role="button" tabindex="0">'
         + '<div class="flex-between" style="align-items:center;gap:14px"><div class="grow">'
         + '<div class="fs12 mono gold mb4">作文批改 · 写完就改</div>'
-        + '<div class="fs15" style="font-weight:700">粘贴你的作文，AI 按专升本评分标准打 100 分制</div>'
-        + '<div class="fs13 dim mt4">内容/语言/结构/高级表达 四维评分 + 具体改法 + 改写示范（未配 AI 也有本地自查）</div></div>'
+        + '<div class="fs15" style="font-weight:700">粘贴你的作文，AI 逐条点评（不给分数）</div>'
+        + '<div class="fs13 dim mt4">内容 / 语言 / 结构 / 高级表达 四维逐项指出问题 + 具体改法 + 改写示范（未配 AI 时走本地自查）</div></div>'
         + '<button class="btn btn-primary" id="reviewOpen">' + icon("pencil", 15) + "去批改</button>" + "</div></div>";
       let groups = {};
       d.templates.forEach((t) => { (groups[t.category] = groups[t.category] || []).push(t); });
@@ -306,15 +306,46 @@
   function openEssayReview() {
     const mask = document.createElement("div");
     mask.className = "modal-mask";
-    mask.innerHTML = '<div class="modal" style="max-width:680px"><div class="flex-between mb14"><b>' + icon("sparkles", 16) + " AI 作文批改 · 浙江专升本评分标准</b>"
+    mask.innerHTML = '<div class="modal" style="max-width:680px"><div class="flex-between mb14"><b>' + icon("sparkles", 16) + " AI 作文批改 · 浙江专升本</b>"
       + '<button class="icon-btn" id="mClose">' + icon("x", 16) + "</button></div>"
       + '<label class="f-label">题目/提纲（可选）</label><input class="input" id="mPrompt" placeholder="如：Why Is Online Shopping So Popular?">'
       + '<label class="f-label">你的作文 *</label><textarea class="input" id="mEssay" rows="10" placeholder="把作文粘贴进来…"></textarea>'
+      + '<div class="fs12 faint mt4" id="mCount">0 字 · 上限 1500 字（超出部分不参与批改）</div>'
       + '<button class="btn btn-primary btn-block mt14" id="mGo">' + icon("sparkles", 15) + "开始批改</button>"
-      + '<div id="mRes" class="mt14"></div></div>';
+      + '<button class="btn btn-ghost btn-block mt8" id="mHist">' + icon("clipboard", 14) + " 批改历史</button>"
+      + '<div id="mRes" class="mt14"></div>'
+      + '<div class="fs12 faint mt10">' + icon("alert", 12) + " 批改结果自动存入「批改历史」（最近 20 条），可随时回看</div></div>";
     document.body.appendChild(mask);
     mask.onclick = (e) => { if (e.target === mask) mask.remove(); };
     mask.querySelector("#mClose").onclick = () => mask.remove();
+    // 字数状态：实时显示，超过 1500 字变红并说明截断
+    const taEl = mask.querySelector("#mEssay"), cntEl = mask.querySelector("#mCount");
+    const updCount = () => {
+      const n = (taEl.value || "").length;
+      cntEl.textContent = n > 1500
+        ? n + " 字 · 已超出 1500，只批改前 1500 字"
+        : n + " 字 · 上限 1500 字";
+      cntEl.style.color = n > 1500 ? "var(--danger)" : "";
+    };
+    taEl.addEventListener("input", updCount);
+    // 批改历史（2026-11-25：后端落库后回看）
+    mask.querySelector("#mHist").onclick = async () => {
+      const z = mask.querySelector("#mRes");
+      z.innerHTML = '<div class="fb-panel dim">读取中…</div>';
+      try {
+        const h = await apiGet("/api/wt/essay-reviews?limit=20");
+        const items = (h && h.items) || [];
+        if (!items.length) { z.innerHTML = '<div class="fb-panel dim">还没有批改记录，先写一篇试试</div>'; return; }
+        z.innerHTML = items.map((it) => '<div class="card card-pad mt8">'
+          + '<div class="flex-between"><b class="fs13">' + esc(it.prompt || "（未填题目）") + "</b>"
+          + '<span class="fs12 faint">' + esc(String(it.created_at || "").replace("T", " ").slice(0, 16)) + "</span></div>"
+          + (it.source === "local" ? '<span class="pill gold">本地自查</span>' : '<span class="pill blue">AI 阅卷</span>')
+          + '<div class="fs12 dim mt8" style="white-space:pre-wrap;max-height:140px;overflow:auto">'
+          + esc((it.review || "").slice(0, 500)) + "</div></div>").join("");
+      } catch (e) {
+        z.innerHTML = '<div class="fb-panel bad">' + esc(e.message) + "</div>";
+      }
+    };
     mask.querySelector("#mGo").onclick = async () => {
       const essay = mask.querySelector("#mEssay").value.trim();
       const prompt = mask.querySelector("#mPrompt").value.trim();
@@ -327,6 +358,11 @@
         z.innerHTML = '<div class="fb-panel" style="border-color:var(--primary-deep)"><div class="flex" style="font-weight:700;color:var(--primary)">'
           + icon("sparkles", 15) + " 批改结果" + (r.source === "local" ? ' <span class="pill gold" style="margin-left:6px">本地自查</span>' : ' <span class="pill blue" style="margin-left:6px">AI 阅卷</span>') + "</div>"
           + '<div class="mt8" style="white-space:pre-wrap">' + esc(text) + "</div></div>";
+        // 2026-11-25：结果落库，可在「批改历史」回看
+        if (text) {
+          apiPost("/api/wt/essay-reviews",
+            { prompt: prompt, essay: essay, review: text, source: r.source || "" }).catch(() => {});
+        }
         z.scrollIntoView({ behavior: "smooth", block: "nearest" });
       } catch (e) { z.innerHTML = '<div class="fb-panel bad">' + esc(e.message) + "</div>"; }
     };

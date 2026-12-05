@@ -1,0 +1,163 @@
+# FINAL_API_SPEC
+
+> 由 `backend/scripts/generate_docs.py` 从 FastAPI OpenAPI 生成；与运行代码一致，勿手工改。
+
+共 148 个路径。
+
+- `GET /` — Index Page
+- `GET /ability` — Page Ability；参数: _p
+- `POST /api/ability/answer` — Ability Answer body
+- `GET /api/ability/delayed` — Delayed Pending；参数: limit
+- `POST /api/ability/delayed/answer` — Delayed Answer body
+- `GET /api/ability/summary` — Ability Summary
+- `POST /api/ability/train` — Ability Train body
+- `GET /api/ability/weak` — Ability Weak；参数: dim, limit
+- `POST /api/ai/essay/review` — Essay Review body
+- `POST /api/ai/explain/grammar` — Explain Grammar body
+- `POST /api/ai/explain/word` — Explain Word body
+- `POST /api/ai/explain/wrong` — Explain Wrong body
+- `POST /api/ai/judge` — Judge Answer body
+- `POST /api/ai/sentence/judge` — Sentence Judge body
+- `GET /api/ai/status` — Status
+- `GET /api/decks` — List Decks
+- `GET /api/decks/{deck_key}/candidates` — Candidates Audit；参数: deck_key, sample
+- `GET /api/decks/{deck_key}/why` — Why Not Selected；参数: deck_key, word
+- `GET /api/exam-countdown` — List Exams
+- `POST /api/exam-countdown` — Add Exam body
+- `DELETE /api/exam-countdown/{exam_id}` — Delete Exam；参数: exam_id
+- `GET /api/grammar/long-sentences` — Long Sentences
+- `GET /api/grammar/reference` — Grammar Reference
+- `GET /api/grammar/reference/daily` — Grammar Reference Daily
+- `GET /api/grammar/tutorials` — List Tutorials
+- `GET /api/grammar/tutorials/progress/all` — Progress All
+- `POST /api/grammar/tutorials/progress/set` — Progress Set body
+- `GET /api/grammar/tutorials/{tutorial_id}` — Get Tutorial；参数: tutorial_id
+- `GET /api/grammar/tutorials/{tutorial_id}/exercises` — Get Exercises；参数: tutorial_id
+- `POST /api/grammar/tutorials/{tutorial_id}/exercises/records` — Save Exercise Records；参数: tutorial_id body
+- `GET /api/grammar/tutorials/{tutorial_id}/exercises/records` — Get Exercise Records；参数: tutorial_id
+- `POST /api/grammar/tutorials/{tutorial_id}/follow-records` — Save Follow Records；参数: tutorial_id body
+- `GET /api/grammar/tutorials/{tutorial_id}/follow-records` — Get Follow Records；参数: tutorial_id
+- `GET /api/grammar/tutorials/{tutorial_id}/lesson` — Get Lesson；参数: tutorial_id
+- `GET /api/health` — Health
+- `GET /api/images/review/next` — Review Next；参数: scope, deck
+- `GET /api/images/review/stats` — Review Stats；参数: scope, deck
+- `POST /api/images/review/undo` — Review Undo；参数: word_id
+- `POST /api/images/review/verdict` — Review Verdict body
+- `GET /api/path/diagnostic` — Get Diagnostic
+- `POST /api/path/diagnostic/result` — Diag Result body
+- `GET /api/path/stages` — Get Stages
+- `GET /api/path/status` — Path Status
+- `GET /api/phonetics` — Phonemes
+- `GET /api/phonetics/audio` — Phoneme Audio；参数: ipa, voice
+- `GET /api/phrase/all` — Phrase All；参数: cat, limit
+- `GET /api/phrase/categories` — Phrase Categories
+- `POST /api/phrase/done` — Phrase Done
+- `GET /api/phrase/mistakes` — Phrase Mistakes
+- `POST /api/phrase/review` — Phrase Review body
+- `GET /api/phrase/stats` — Phrase Stats
+- `GET /api/phrase/today` — Phrase Today
+- `GET /api/phrases/lookup` — Phrase Lookup；参数: phrase
+- `GET /api/practice/custom` — Custom List；参数: limit, offset
+- `POST /api/practice/custom/apply-answers` — Custom Apply Answers body
+- `POST /api/practice/custom/batch-delete` — Custom Batch Delete body
+- `POST /api/practice/custom/compose` — Custom Compose body
+- `POST /api/practice/custom/items` — Custom Add body
+- `POST /api/practice/custom/parse-doc` — Custom Parse Doc body
+- `POST /api/practice/custom/session` — Custom Start body
+- `POST /api/practice/custom/session/{session_id}/answer` — Custom Answer；参数: session_id body
+- `DELETE /api/practice/custom/{qid}` — Custom Delete；参数: qid
+- `PATCH /api/practice/custom/{qid}` — Custom Update；参数: qid body
+- `GET /api/practice/exams` — Exam List
+- `POST /api/practice/exams/session` — Exam Start body
+- `POST /api/practice/exams/session/{session_id}/answer` — Exam Answer；参数: session_id body
+- `GET /api/practice/grammar/categories` — Grammar Categories
+- `POST /api/practice/grammar/session` — Grammar Start body
+- `POST /api/practice/grammar/session/{session_id}/answer` — Grammar Answer；参数: session_id body
+- `GET /api/practice/grammar/status` — Grammar Status
+- `GET /api/practice/session/{session_id}/resume` — Practice Resume；参数: session_id
+- `POST /api/reading/answer` — Reading Answer body
+- `GET /api/reading/causes` — Reading Causes
+- `POST /api/reading/causes` — Reading Causes Save body
+- `POST /api/reading/explain` — Reading Explain body
+- `GET /api/reading/passage/{pid}` — Reading Passage；参数: pid
+- `GET /api/reading/passages` — Reading List；参数: limit, offset
+- `POST /api/rhythm/bedtime/done` — Rhythm Bedtime Done body
+- `POST /api/rhythm/morning/done` — Rhythm Morning Done
+- `GET /api/rhythm/today` — Rhythm Today；参数: deck
+- `GET /api/sessions/pending` — Pending Session；参数: deck_key
+- `POST /api/sessions/start` — Start Session body
+- `POST /api/sessions/weak` — Start Weak body
+- `POST /api/sessions/{session_id}/abandon` — Abandon Session；参数: session_id
+- `POST /api/sessions/{session_id}/answer` — Answer；参数: session_id body
+- `POST /api/sessions/{session_id}/finish` — Finish；参数: session_id
+- `POST /api/sessions/{session_id}/resume` — Resume Session；参数: session_id
+- `GET /api/speech/audio` — Tts Audio；参数: word, voice, rate
+- `POST /api/speech/score` — Score Audio body
+- `POST /api/speech/tts` — Tts body
+- `GET /api/speech/voices` — Voices
+- `POST /api/speech/warm` — Warm body
+- `GET /api/stats/daily` — Daily；参数: days
+- `GET /api/stats/due` — Due Overview
+- `GET /api/stats/history` — History
+- `GET /api/stats/history_words` — History Words
+- `GET /api/stats/level` — Level
+- `GET /api/stats/overview` — Overview
+- `GET /api/stats/selection_quality` — Selection Quality；参数: days
+- `GET /api/stats/streak` — Streak
+- `GET /api/stats/today_words` — Today Words；参数: date
+- `POST /api/synonym/done` — Synonym Done
+- `GET /api/synonym/today` — Synonym Today
+- `GET /api/today/plan` — Today Plan；参数: deck
+- `POST /api/translate/analysis` — Translate Analysis body
+- `POST /api/translate/check` — Translate Check body
+- `GET /api/translate/history` — Translate History；参数: limit
+- `GET /api/translate/mistakes` — Translate Mistakes
+- `GET /api/translate/session` — Translate Session；参数: mode
+- `GET /api/translate/stats` — Translate Stats
+- `GET /api/vocab/detail` — Word Detail；参数: word
+- `POST /api/words/collect` — Word Collect body
+- `GET /api/words/collected` — Words Collected；参数: limit, offset, q
+- `DELETE /api/words/collected/{word}` — Words Collected Delete；参数: word
+- `GET /api/words/exam-freq` — Exam Freq；参数: deck_key, limit
+- `POST /api/words/extract` — Word Extract body
+- `GET /api/words/lookup` — Word Lookup；参数: word
+- `GET /api/words/notes` — Word Notes；参数: limit
+- `GET /api/words/{deck_key}` — Get Words；参数: deck_key, limit, offset, tier, sort
+- `GET /api/words/{deck_key}/search` — Search Words；参数: deck_key, q
+- `GET /api/wrongs` — List Wrongs；参数: mastered, source_type, category, reason, source_desc, limit, offset
+- `POST /api/wrongs` — Add Manual body
+- `POST /api/wrongs/batch` — Add Photo Batch body
+- `POST /api/wrongs/batch-delete` — Batch Delete Wrongs body
+- `POST /api/wrongs/classify` — Classify Questions body
+- `POST /api/wrongs/handboost` — Handboost body
+- `POST /api/wrongs/ocr` — Ocr Photo body
+- `POST /api/wrongs/parse` — Parse Wrong body
+- `POST /api/wrongs/parse-multi` — Parse Multi body
+- `POST /api/wrongs/photo` — Add Photo body
+- `GET /api/wrongs/stats` — Wrongs Stats
+- `GET /api/wrongs/{wrong_id}` — Get Wrong；参数: wrong_id
+- `PATCH /api/wrongs/{wrong_id}` — Wrong Reason；参数: wrong_id body
+- `DELETE /api/wrongs/{wrong_id}` — Delete Wrong；参数: wrong_id
+- `POST /api/wrongs/{wrong_id}/answer` — Answer Wrong；参数: wrong_id body
+- `POST /api/wt/essay-reviews` — Essay Review Save body
+- `GET /api/wt/essay-reviews` — Essay Review List；参数: limit
+- `GET /api/wt/sentences` — Universal Sentences
+- `GET /api/wt/skills` — List Skills
+- `GET /api/wt/skills/{skill_id}` — Get Skill；参数: skill_id
+- `GET /api/wt/templates` — List Templates
+- `GET /api/wt/templates/{template_id}` — Get Template；参数: template_id
+- `GET /api/wt/upgrades` — Word Upgrades；参数: q
+- `GET /api/zsb/irregular` — Get Irregular；参数: q
+- `GET /api/zsb/phrases` — Get Phrases；参数: limit, offset, q, cat
+- `GET /api/zsb/polysemy` — Get Polysemy；参数: limit, offset, q
+- `GET /essay` — Page Essay；参数: _p
+- `GET /history` — Page History；参数: _p
+- `GET /image-review` — Image Review Page
+- `GET /practice` — Page Practice；参数: _p
+- `GET /pronounce` — Page Pronounce；参数: _p
+- `GET /study` — Page Study；参数: _p
+- `GET /test` — Test Page
+- `GET /tutorials` — Page Tutorials；参数: _p
+- `GET /vocab` — Page Vocab；参数: _p
+- `GET /wrongs` — Page Wrongs；参数: _p
+- `GET /{full_path}` — Clean Markdown Path；参数: full_path

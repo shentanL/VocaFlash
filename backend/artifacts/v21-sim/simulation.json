@@ -1,0 +1,165 @@
+{
+  "generated_at": "2026-12-05",
+  "source": "vocabflash.db",
+  "note": "只比较排序/配额规则差异，不评估真实学习效果",
+  "scenarios": [
+    {
+      "scenario": "1_partial_learned(真实快照)",
+      "pool": 1449,
+      "new_pool": 0,
+      "due": 46,
+      "old": {
+        "n": 46,
+        "high_risk_rate": 0.0435,
+        "freq_sum": 42,
+        "avg_risk": 0.855
+      },
+      "new": {
+        "n": 46,
+        "high_risk_rate": 0.0435,
+        "freq_sum": 42,
+        "avg_risk": 0.855
+      },
+      "jaccard": 1.0
+    },
+    {
+      "scenario": "2_fresh_user(无历史)",
+      "pool": 1449,
+      "new_pool": 1449,
+      "due": 0,
+      "old": {
+        "n": 0,
+        "high_risk_rate": null,
+        "freq_sum": null,
+        "avg_risk": null
+      },
+      "new": {
+        "n": 0,
+        "high_risk_rate": null,
+        "freq_sum": null,
+        "avg_risk": null
+      },
+      "jaccard": null
+    },
+    {
+      "scenario": "3_new_pool_exhausted",
+      "pool": 1449,
+      "new_pool": 0,
+      "due": 46,
+      "old": {
+        "n": 46,
+        "high_risk_rate": 0.0435,
+        "freq_sum": 42,
+        "avg_risk": 0.855
+      },
+      "new": {
+        "n": 46,
+        "high_risk_rate": 0.0435,
+        "freq_sum": 42,
+        "avg_risk": 0.855
+      },
+      "jaccard": 1.0,
+      "note": "专升本 core 池全部学过 → round=2"
+    },
+    {
+      "scenario": "4_many_due(300)",
+      "pool": 1449,
+      "new_pool": 0,
+      "due": 154,
+      "old": {
+        "n": 50,
+        "high_risk_rate": 1.0,
+        "freq_sum": 189,
+        "avg_risk": 0.0964
+      },
+      "new": {
+        "n": 50,
+        "high_risk_rate": 1.0,
+        "freq_sum": 232,
+        "avg_risk": 0.112
+      },
+      "jaccard": 0.7544
+    },
+    {
+      "scenario": "5_many_mastered_old",
+      "pool": 1449,
+      "new_pool": 0,
+      "due": 43,
+      "old": {
+        "n": 43,
+        "high_risk_rate": 0.0465,
+        "freq_sum": 42,
+        "avg_risk": 0.8528
+      },
+      "new": {
+        "n": 43,
+        "high_risk_rate": 0.0465,
+        "freq_sum": 42,
+        "avg_risk": 0.8528
+      },
+      "jaccard": 1.0
+    },
+    {
+      "scenario": "6_boost",
+      "deck": "zhongkao",
+      "new_rule": [
+        30,
+        70
+      ],
+      "old_rule": [
+        30,
+        70
+      ],
+      "flow_adjustment": 0
+    },
+    {
+      "scenario": "7_cooldown",
+      "deck": "zhongkao",
+      "new_rule": [
+        2,
+        98
+      ],
+      "old_rule": [
+        2,
+        98
+      ],
+      "flow_adjustment": -28
+    },
+    {
+      "scenario": "8_multi_session_same_day",
+      "deck": "zhongkao",
+      "new_rule": [
+        10,
+        90
+      ],
+      "old_rule": [
+        10,
+        90
+      ]
+    },
+    {
+      "scenario": "9_cross_deck_duplicates",
+      "duplicate_words": 3795,
+      "note": "新词池按词形去重；复习只归 deck_id 最小的库"
+    },
+    {
+      "scenario": "10_many_unfinished",
+      "unfinished": 40,
+      "note": "续接只取上一场未答卡，且需仍在今日卡组"
+    },
+    {
+      "scenario": "11_empty_collected_bedtime",
+      "kind": "due_fallback",
+      "cards": 10
+    },
+    {
+      "scenario": "12_tier_shortage",
+      "tier_sizes": {
+        "basic": 2240,
+        "core": 1496,
+        "advanced": 455
+      },
+      "note": "某层不足时按档位顺序补齐"
+    }
+  ]
+}

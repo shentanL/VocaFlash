@@ -46,3 +46,8 @@ def confusable(word: str) -> list[dict] | None:
             out.append({"words": g.get("words", []), "zh": g.get("zh", ""),
                         "diff": g.get("diff", ""), "tip": g.get("tip", "")})
     return out or None
+
+
+def confusable_groups() -> list[dict]:
+    """全部形近词辨析组（复习队列干扰控制用：同组词不相邻）。"""
+    return list(_load().get("confusable", []))

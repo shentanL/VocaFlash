@@ -1,0 +1,29 @@
+{
+ "items": [
+  {
+   "item": "2011–2025 年官方原始试卷 PDF",
+   "status": "not_found",
+   "reason": "本轮未取得可合法下载的官方原件；现有数据来自仓库既有存档，原始出处待核验"
+  },
+  {
+   "item": "2026 年浙江专升本英语真题",
+   "status": "not_found",
+   "reason": "未检索到可验证的 2026 年正式公开试卷"
+  },
+  {
+   "item": "官方答案与解析",
+   "status": "not_found",
+   "reason": "仓库数据未标注答案来源，全部标 answer_source=unknown / medium"
+  },
+  {
+   "item": "2027 考试大纲",
+   "status": "not_found",
+   "reason": "未检索到 2027 正式大纲发布；2026 大纲仅见机构转载页（src-2026-syllabus-lead）"
+  },
+  {
+   "item": "2026 年浙江专升本英语考试大纲（官方原件）",
+   "status": "source_found_unparsed",
+   "reason": "检索到机构转载页含官方 .doc 附件链接，未下载核验；需从浙江省教育考试院取得原件"
+  }
+ ]
+}

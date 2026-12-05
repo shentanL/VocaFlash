@@ -60,10 +60,10 @@ class TestLevel(unittest.TestCase):
         self.assertEqual(plan["new_words"], 12)   # BOOST +2
 
     def test_deck_quota_level_progression(self):
-        """专升本固定 50:25(复习50新学25); 中考/四级按等级递进。"""
+        """专升本固定 30:70(新学30+复习70=一轮100); 中考/四级按等级递进。"""
         from app.core.level import deck_quota
-        self.assertEqual(deck_quota("zhuanshengben", 0), (25, 50))    # 专升本固定 复习50+新学25
-        self.assertEqual(deck_quota("zhuanshengben", 800), (25, 50))  # 专升本不随等级变
+        self.assertEqual(deck_quota("zhuanshengben", 0), (30, 70))    # 专升本固定 新学30+复习70
+        self.assertEqual(deck_quota("zhuanshengben", 800), (30, 70))  # 专升本不随等级变
         self.assertEqual(deck_quota("zhongkao", 180), (12, 25))       # L5
         self.assertEqual(deck_quota("zhongkao", 800), (30, 70))       # L10 巅峰
         self.assertEqual(deck_quota("cet4", 800), (30, 70))

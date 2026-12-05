@@ -77,6 +77,26 @@ def level(request: Request):
     }
 
 
+_SQ_CACHE: dict[int, tuple[float, dict]] = {}
+
+
+@router.get("/selection_quality")
+def selection_quality(days: int = 90, request: Request = None):
+    """抽词质量指标（V2.1）：真实答题记录计算，含样本量与不足标记。
+
+    10k 行窗口查询在并发下约 3.5s，加 30 秒 TTL 缓存（数据变化在 30s 内可见）。
+    """
+    import time as _t
+    from ..core.selection_metrics import selection_quality as _sq
+    now = _t.time()
+    hit = _SQ_CACHE.get(days)
+    if hit and now - hit[0] < 30:
+        return {**hit[1], "cached": True}
+    data = _sq(request.app.state.db, days=days)
+    _SQ_CACHE[days] = (now, data)
+    return {**data, "cached": False}
+
+
 @router.get("/history")
 def history(request: Request):
     """全历史每日汇总（学习记录卡）：从第一天到今天每天总卡数 + 累计。"""
