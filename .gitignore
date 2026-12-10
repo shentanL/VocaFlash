@@ -87,3 +87,6 @@ pipeline/dev.db
 pipeline/dev.db-*
 pipeline/candidates/
 04-audit/
+
+# UI 重构基线产物（Phase 0 截图/网络/控制台，不入库）
+ui-baseline/
