@@ -257,7 +257,7 @@
     return '<section class="card today-card">'
       + '<div class="tc-top">'
       + '<div>'
-      + '<div class="tc-kicker">Today\'s session</div>'
+      + '<div class="tc-kicker">今天这一轮</div>'
       + '<div class="tc-num"><b>' + (hasWords ? total : 0) + '</b><span>'
       + (hasWords ? '张卡本轮 · 约 ' + wordMin + ' 分钟' : '今日已清完') + '</span></div>'
       + '</div>'

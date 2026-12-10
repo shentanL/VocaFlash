@@ -7,3 +7,12 @@
 @import url("20-layout.css");
 @import url("30-components.css");
 @import url("40-pages.css");
+@import url("40-pages/home.css");
+@import url("40-pages/study.css");
+@import url("40-pages/practice.css");
+@import url("40-pages/tutorials.css");
+@import url("40-pages/essay.css");
+@import url("40-pages/wrongs.css");
+@import url("40-pages/vocab.css");
+@import url("40-pages/history.css");
+@import url("40-pages/pronounce.css");

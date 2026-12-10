@@ -104,3 +104,5 @@
 #app.study-entry #day21Card { order: 6; }
 #app.study-entry > .card.mt14 { order: 7; }
 #app.study-entry > a.quick-card { order: 8; }
+.card.no-data { border-style: dashed; border-color: var(--color-border-strong); background: transparent; }
+.card.no-data .stat-num { color: var(--color-text-3); }

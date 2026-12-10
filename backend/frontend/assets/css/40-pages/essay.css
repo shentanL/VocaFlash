@@ -1,0 +1,45 @@
+/* Writing & translation — Lamp */
+.wt-review {
+  display: flex; align-items: center; gap: var(--space-4);
+  width: 100%; text-align: start; font: inherit; cursor: pointer;
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.wt-review .grow { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.wt-review__kick { font-size: var(--fs-sm); color: var(--color-accent-text); letter-spacing: .04em; }
+.wt-review__title { font-size: var(--fs-lg); font-weight: 600; color: var(--color-text); }
+.wt-review__sub { font-size: var(--fs-sm); color: var(--color-text-3); line-height: 1.6; }
+.wt-review__go { flex: none; }
+
+.wt-group {
+  margin: var(--space-5) 0 var(--space-3);
+  font-size: var(--fs-md); font-weight: 600; color: var(--color-text-2);
+}
+.wt-cards { display: grid; gap: var(--space-3); grid-template-columns: 1fr; }
+@media (min-width: 900px) { .wt-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.wt-card {
+  display: flex; flex-direction: column; gap: var(--space-3);
+  width: 100%; text-align: start; font: inherit; cursor: pointer;
+  padding: var(--space-4);
+}
+.wt-card:hover { border-color: var(--color-border-strong); background: var(--color-surface-2); }
+.wt-card__top { display: flex; align-items: flex-start; gap: var(--space-3); }
+.wt-card__top .grow { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.wt-card .q-t { display: block; font-weight: 600; font-size: var(--fs-md); color: var(--color-text); }
+.wt-card .q-s { display: block; font-size: var(--fs-sm); color: var(--color-text-3); line-height: 1.6; }
+.wt-card__meta { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.q-ic {
+  width: 34px; height: 34px; flex: none; display: grid; place-items: center;
+  border-radius: var(--radius-sm); background: var(--color-surface-2); color: var(--color-accent-text);
+}
+
+.wt-intro { color: var(--color-text-2); line-height: 1.7; font-size: var(--fs-md); }
+.wt-search { width: 100%; max-width: 28rem; }
+.wt-upgrades { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.up-common { color: var(--color-text-3); font-size: var(--fs-md); }
+.up-adv { font-size: var(--fs-xl); font-weight: 600; color: var(--color-text); margin-top: 4px; font-family: var(--font-display); }
+.up-ex { color: var(--color-text-2); font-size: var(--fs-sm); line-height: 1.6; }
+.sen-en { font-size: var(--fs-md); line-height: 1.7; color: var(--color-text); }
+.sen-use { font-size: var(--fs-sm); color: var(--color-text-3); }
+.wt-detail { max-width: 71ch; }

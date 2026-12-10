@@ -21,62 +21,136 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   const battleAuto = qs.get("mode") === "battle" && qs.get("setup") !== "1";
 
   /* ---------- 入口页 ---------- */
+  /* ---------- 入口页 ---------- */
+
+  /* 分段控件（词库 / 拼写难度）：真按钮 + role=radio + 方向键移动焦点。
+     点击语义与旧版完全一致；键盘靠原生按钮激活，不再需要手写 keydown 代理。 */
+  function segBind(sel, onPick) {
+    const box = document.querySelector(sel);
+    if (!box) return;
+    const items = () => Array.prototype.slice.call(box.querySelectorAll("button"));
+    items().forEach((b) => {
+      b.onclick = () => {
+        items().forEach((x) => {
+          const on = x === b;
+          x.classList.toggle("active", on);
+          x.setAttribute("aria-checked", on ? "true" : "false");
+          x.tabIndex = on ? 0 : -1;
+        });
+        onPick(b);
+      };
+    });
+    box.addEventListener("keydown", (e) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!step && e.key !== "Home" && e.key !== "End") return;
+      const list = items();
+      const cur = document.activeElement;
+      const at = list.indexOf(cur);
+      if (!list.length || at < 0) return;
+      e.preventDefault();
+      const next = e.key === "Home" ? list[0]
+        : e.key === "End" ? list[list.length - 1]
+        : list[(at + step + list.length) % list.length];
+      list.forEach((x) => { x.tabIndex = x === next ? 0 : -1; });
+      next.focus();
+    });
+  }
+
+  /* 模式卡：真按钮（原 div[role=button]）。子元素只允许 span。 */
+  function modeCard(id, ic, mod, title, sub) {
+    return '<button type="button" class="card card-pad mode-card' + (mod ? " " + mod : "") + '" id="' + id + '">'
+      + '<span class="mode-ic" aria-hidden="true">' + icon(ic, 20) + "</span>"
+      + '<span class="mode-body"><span class="mode-t">' + title + "</span>"
+      + '<span class="mode-s">' + sub + "</span></span>"
+      + '<span class="mode-go" aria-hidden="true">' + icon("chevR", 16) + "</span>"
+      + "</button>";
+  }
+
+  /* 状态条：累计 / 今日 / 正确率 / 完整总览 + 词库分段 + 各词库进度（折叠） */
+  function studyStripHtml() {
+    return '<section class="card card-pad study-strip" aria-labelledby="studyStripTitle">'
+      + '<div class="study-strip__head">'
+      + '<h2 class="study-strip__title" id="studyStripTitle">' + icon("book", 16) + " 背单词总览</h2>"
+      + '<a class="study-strip__link" href="/history">完整总览 →</a>'
+      + "</div>"
+      + '<div class="study-strip__stats" id="studyStripStats">'
+      + '<span class="sk study-sk"></span><span class="sk study-sk"></span><span class="sk study-sk"></span>'
+      + "</div>"
+      + '<div class="study-strip__words" id="studyTodayWords"></div>'
+      + '<div class="study-strip__decks">'
+      + '<span class="study-strip__label">' + icon("library", 14) + " 选择词库</span>"
+      + '<div class="chips seg" id="deckChips" role="radiogroup" aria-label="选择词库">' + skeletonChips() + "</div>"
+      + "</div>"
+      + '<details class="study-strip__more">'
+      + "<summary>各词库进度</summary>"
+      + '<div id="deckLine" class="study-deck-line"></div>'
+      + "</details>"
+      + "</section>";
+  }
+
   function renderEntry() {
     session = null; battleListenRef = null; spellListenRef = null;
     allCards = null; cards = []; idx = 0;
     focusMode(false);
-    app.className = "study-entry";
-    app.innerHTML = '<div class="page-head"><h1>背单词</h1></div>'
-      + '<div id="studyOverview"></div>'
+    app.className = "wrap study-entry";
+    app.innerHTML =
+      '<header class="page-head c-page__head"><h1>背单词</h1></header>'
+      + '<div id="studyOverview">' + studyStripHtml() + "</div>"
       + '<div id="pendingZone"></div>'
-      + '<div id="rhythmCard"></div>'
-      + '<div class="card card-pad" id="day21Card">' + day21Skeleton() + "</div>"
-      + '<div class="card card-pad mt14"><div class="card-title">' + icon("library", 17) + '选择词库 <span class="pill gold" id="deckHint" style="display:none"></span></div>'
-      + '<div id="deckLine"></div>'
-      + '<div class="chips" id="deckChips">' + skeletonChips() + "</div></div>"
-      + '<div class="grid grid-2 mt14" id="modeGrid">'
-      + '<div class="card card-pad quick-card" id="modeNormal" role="button" tabindex="0">'
-      + '<span class="q-ic tone-blue">' + icon("layers", 19) + '</span>'
-      + '<span class="q-t">标准学习 · 约 5-15 分钟</span><span class="q-s">新词/复习量随等级递进（L1 起步 5 新词），连胜 3 题进入心流加量</span></div>'
-      + '<div class="card card-pad quick-card" id="modeBattle" role="button" tabindex="0">'
-      + '<span class="q-ic tone-red">' + icon("swords", 19) + '</span>'
-      + '<span class="q-t">热血打字 · 闯关 / 无尽</span><span class="q-s">闯关地图拿星 · 无尽波浪冲分 · 过关选增益 · 决战 BOSS（借鉴「热血单词」）</span></div>'
-      + '<div class="card card-pad quick-card" id="modeSpell" role="button" tabindex="0">'
-      + '<span class="q-ic tone-green">' + icon("pencil", 19) + '</span>'
-      + '<span class="q-t">拼写训练 · 约 3 分钟</span><span class="q-s">只练学过的词（听音写词）· 慢速反复听 · 错词逐字母标红</span></div>'
-      + '<div class="card card-pad quick-card" id="modeBedtime" role="button" tabindex="0">'
-      + '<span class="q-ic tone-night">' + icon("moon", 19) + '</span>'
-      + '<span class="q-t">睡前 10 分钟 · 顽固词</span><span class="q-s">只复习今天反复卡住的词，睡一觉大脑自动巩固</span></div>'
-      + '<div class="card card-pad quick-card" id="modeTranslate" role="button" tabindex="0">'
-      + '<span class="q-ic tone-blue">' + icon("type", 19) + '</span>'
-      + '<span class="q-t">句子翻译 · 英汉互译</span><span class="q-s">英译汉 / 汉译英可选，句子用词全在专升本词库内，AI 逐点精判</span></div>'
-      + '<div class="card card-pad quick-card" id="modePhrase" role="button" tabindex="0">'
-      + '<span class="q-ic tone-gold">' + icon("link", 19) + '</span>'
-      + '<span class="q-t">固定搭配 · 每日一组</span><span class="q-s">专升本高频固定搭配，卡片背面详解（释义 / 双语例句 / 用法 / 辨析），5 组起步每周 +1 至 8 组封顶</span></div>'
+      + '<div class="mode-grid" id="modeGrid">'
+      + modeCard("modeNormal", "layers", "mode-card--primary", "标准学习 · 约 5-15 分钟", "新词/复习量随等级递进（L1 起步 5 新词），连胜 3 题进入心流加量")
+      + modeCard("modeBattle", "swords", "", "热血打字 · 闯关 / 无尽", "闯关地图拿星 · 无尽波浪冲分 · 过关选增益 · 决战 BOSS（借鉴「热血单词」）")
+      + modeCard("modeSpell", "pencil", "", "拼写训练 · 约 3 分钟", "只练学过的词（听音写词）· 慢速反复听 · 错词逐字母标红")
+      + modeCard("modeBedtime", "moon", "", "睡前 10 分钟 · 顽固词", "只复习今天反复卡住的词，睡一觉大脑自动巩固")
+      + modeCard("modeTranslate", "type", "", "句子翻译 · 英汉互译", "英译汉 / 汉译英可选，句子用词全在专升本词库内，AI 逐点精判")
+      + modeCard("modePhrase", "link", "", "固定搭配 · 每日一组", "专升本高频固定搭配，卡片背面详解（释义 / 双语例句 / 用法 / 辨析），5 组起步每周 +1 至 8 组封顶")
       + "</div>"
-      + '<div class="card card-pad mt14" id="spellDiffCard"><div class="flex-between flex-wrap" style="gap:8px">'
-      + '<span style="font-weight:800">' + icon("eye", 15) + " 拼写训练难度</span>"
-      + '<div class="chips" id="spellModeChips">'
-      + '<button class="chip' + (spellModeChoice === "hint" ? " active" : "") + '" data-m="hint">半盲 · 提示字母</button>'
-      + '<button class="chip' + (spellModeChoice === "blind" ? " active" : "") + '" data-m="blind">全盲 · 全靠听</button>'
+      + '<div class="card card-pad study-block mt14" id="spellDiffCard">'
+      + '<div class="study-row"><span class="study-block__title">' + icon("eye", 15) + " 拼写训练难度</span>"
+      + '<div class="chips seg" id="spellModeChips" role="radiogroup" aria-label="拼写训练难度">'
+      + '<button type="button" class="chip" data-m="hint" role="radio" aria-checked="' + (spellModeChoice === "hint" ? "true" : "false") + '" tabindex="' + (spellModeChoice === "hint" ? "0" : "-1") + '">半盲 · 提示字母</button>'
+      + '<button type="button" class="chip" data-m="blind" role="radio" aria-checked="' + (spellModeChoice === "blind" ? "true" : "false") + '" tabindex="' + (spellModeChoice === "blind" ? "0" : "-1") + '">全盲 · 全靠听</button>'
       + "</div></div>"
-      + '<div class="fs12 dim mt8">半盲：显示第 1、4、7…个字母，你只需补上没显示的空位；全盲：一个字母都不显示。选好再开始，中途不能切换。</div></div>'
-      + '<a class="card card-pad quick-card mt14" href="/vocab" style="text-decoration:none;color:inherit">'
-      + '<span class="q-ic tone-blue">' + icon("library", 19) + "</span>"
-      + '<span class="q-t">词库浏览 · 查词翻牌</span><span class="q-s">音标 / 熟词僻义 / 固定搭配 / 变形 / 词根词缀</span></a>'
-;
+      + '<div class="fs13 dim mt8">半盲：显示第 1、4、7…个字母，你只需补上没显示的空位；全盲：一个字母都不显示。选好再开始，中途不能切换。</div></div>'
+      + '<div id="rhythmCard"></div>'
+      + '<div class="card card-pad study-block" id="day21Card">' + day21Skeleton() + "</div>"
+      + '<a class="card card-pad quick-card study-vocab mt14" href="/vocab">'
+      + '<span class="q-ic" aria-hidden="true">' + icon("library", 19) + "</span>"
+      + '<span class="q-t">词库浏览 · 查词翻牌</span><span class="q-s">音标 / 熟词僻义 / 固定搭配 / 变形 / 词根词缀</span></a>';
+
+    /* 模式入口：点击处理保持不变，键盘由原生按钮承担 */
+    $("modeNormal").onclick = () => guardStart("normal");
+    $("modeBattle").onclick = async () => { if (await guardCheck()) battleSetup(); };
+    $("modeSpell").onclick = () => guardStart("spelling");
+    const _mB = $("modeBedtime"); if (_mB) _mB.onclick = () => guardStart("bedtime");
+    const _mT = $("modeTranslate"); if (_mT) _mT.onclick = () => renderTranslate();
+    $("modePhrase").onclick = () => renderPhrase();
+
+    segBind("#spellModeChips", (b) => {
+      spellModeChoice = b.dataset.m; store.set("spell_mode", spellModeChoice);
+      sfx.play("tap");
+    });
+
+    loadRhythm();
+    loadDay21();
+    loadStudyOverview();
+    loadDueStrip();
+  }
+
+  /* 词库配额 → 本轮张数（与后端同公式：专升本一轮 50，其它 新词配额 + 复习配额） */
+  function planOf(x) {
+    const nNew = Math.min(x.new, x.new_daily || 5);
+    const tt = (x.key === "zhuanshengben") ? 50 : ((x.new_daily || 5) + (x.review_daily || 12));
+    return { n: nNew, r: Math.max(0, tt - nNew) };
+  }
+
+  /* 词库分段 + 各词库进度（数据源 /api/stats/due，与旧版一致） */
+  function loadDueStrip() {
     Promise.all([
       apiGet("/api/stats/due"),
       apiGet("/api/stats/level").catch(() => null),
-    ]).then(([_due, lv]) => {
+    ]).then(([_due]) => {
       const d = _due;
-      // 本次量按各词库配额（专升本一轮 50，其它等级递进；stats/due 已带）
-      const planOf = (x) => {
-        const nNew = Math.min(x.new, x.new_daily || 5);
-        // 每轮固定目标：专升本 50 张，其它 新词配额 + 复习配额；新词不足由复习补足
-        const tt = (x.key === "zhuanshengben") ? 50 : ((x.new_daily || 5) + (x.review_daily || 12));
-        return { n: nNew, r: Math.max(0, tt - nNew) };
-      };
       const decks = d.decks.filter((x) => x.key !== "cartoon");   // 美漫生词不进背单词/拼写训练
       if (!decks.some((x) => x.key === deck)) deck = decks[0].key;
       // P2-1 词书闯关线: 按 中考→专升本→四级 顺序给进度, 推荐打当前最薄的一本(不硬锁)
@@ -86,45 +160,49 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       // 进度按背单词池(核心)计: 池内已学 / 池大小(2026-09 用户拍板)
       const pct = (x) => Math.round(((x.learned_pool || 0) / Math.max(1, x.pool || x.total || 1)) * 100);
       const curWeak = line.find((x) => pct(x) < 60);
-      if (line.length > 1) {
-        let segs = line.map((x) => {
+      const dl = $("deckLine");
+      if (dl && line.length > 1) {
+        const segs = line.map((x) => {
           const p = pct(x);
-          return '<div class="deck-step' + (x.key === deck ? " on" : "") + (p >= 60 ? " done" : "") + '" style="flex:1;min-width:0">'
-            + '<div class="fs12" style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.name) + (p >= 60 ? " " + icon("check", 12) : "") + "</div>"
+          return '<div class="deck-step' + (x.key === deck ? " on" : "") + (p >= 60 ? " done" : "") + '">'
+            + '<div class="deck-step__name">' + esc(x.name) + (p >= 60 ? " " + icon("check", 12) : "") + "</div>"
             + '<div class="deck-pbar"><i style="width:' + Math.min(100, p) + '%"></i></div>'
-            + '<div class="fs11 dim mono" title="背单词池内已学 / 池大小">' + (x.learned_pool || 0) + "/" + (x.pool || 0) + " · " + p + "%</div></div>";
+            + '<div class="deck-step__meta" title="背单词池内已学 / 池大小">' + (x.learned_pool || 0) + "/" + (x.pool || 0) + " · " + p + "%</div></div>";
         }).join("");
         let hint = "";
         if (curWeak && curWeak.key !== deck) {
-          hint = '<div class="fs12 mt8" style="color:var(--accent)">' + icon("compass", 12)
+          hint = '<div class="study-hint">' + icon("compass", 13)
             + " 翻身路线推荐：先把 <b>" + esc(curWeak.name) + "</b> 学到 60%（现在 " + pct(curWeak) + "%），再开下一本，别跳级</div>";
         }
         const _cur = line.find((x) => x.key === deck) || {};
-        const poolNote = '<div class="fs12 dim mt8">进度按 <b style="color:var(--primary)">背单词池（核心 '
-          + (_cur.pool || 0) + ' 词）</b>计：已学 ' + (_cur.learned_pool || 0) + ' / ' + (_cur.pool || 0)
-          + '；词库全量 ' + (_cur.total || 0) + ' 词可在词库页浏览/搜索</div>';
-        $("deckLine").innerHTML = '<div class="deck-line mb8">' + segs + "</div>" + hint + poolNote;
+        const poolNote = '<div class="study-note">进度按 <b>背单词池（核心 '
+          + (_cur.pool || 0) + " 词）</b>计：已学 " + (_cur.learned_pool || 0) + " / " + (_cur.pool || 0)
+          + "；词库全量 " + (_cur.total || 0) + " 词可在词库页浏览/搜索</div>";
+        dl.innerHTML = '<div class="deck-line">' + segs + "</div>" + hint + poolNote;
       }
       let chips = "";
       decks.forEach((x) => {
         const p = planOf(x);
-        chips += '<button class="chip' + (x.key === deck ? " active" : "") + '" data-k="' + x.key + '"'
-          + ' title="本次：复习 ' + p.r + ' 张 + 新词 ' + p.n + ' 张 = 共 ' + (p.r + p.n) + ' 张">'
+        const on = x.key === deck;
+        chips += '<button type="button" class="chip' + (on ? " active" : "") + '" data-k="' + x.key + '"'
+          + ' role="radio" aria-checked="' + (on ? "true" : "false") + '" tabindex="' + (on ? "0" : "-1") + '"'
+          + ' title="本次：复习 ' + p.r + " 张 + 新词 " + p.n + " 张 = 共 " + (p.r + p.n) + ' 张">'
           + esc(x.name) + " · 本次 " + (p.r + p.n) + " 张</button>";
       });
       $("deckChips").innerHTML = chips;
-      document.querySelectorAll("#deckChips .chip").forEach((c) => {
-        c.onclick = () => {
-          deck = c.dataset.k; store.set("deck", deck);
-          document.querySelectorAll("#deckChips .chip").forEach((y) => y.classList.toggle("active", y === c));
-          sfx.play("tap"); checkPending();
-        };
+      segBind("#deckChips", (b) => {
+        deck = b.dataset.k; store.set("deck", deck);
+        sfx.play("tap"); checkPending();
       });
       checkPending();
-    }).catch(() => { $("deckChips").innerHTML = '<span class="dim fs13">后端未连接</span>'; });
-    $("modeNormal").onclick = () => guardStart("normal");
-    $("modeBattle").onclick = async () => { if (await guardCheck()) battleSetup(); };
-    $("modePhrase").onclick = () => renderPhrase();
+    }).catch(() => {
+      const z = $("deckChips");
+      if (z) z.innerHTML = '<span class="dim fs13">后端未连接</span>';
+      const st = $("studyStripStats");
+      if (st) st.innerHTML = '<span class="fs13 dim">' + icon("alert", 14) + " 后端未连接</span>";
+      const dl = $("deckLine"); if (dl) dl.innerHTML = "";
+    });
+  }
 
   /* 开新会话前检查未完成会话：有就二选一（继续上次 / 放弃并开始新的）。
      只有后端这一套 pending 机制，localStorage 进度存档不再渲染恢复条。 */
@@ -148,18 +226,37 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     if (await guardCheck()) startSession(m, newWords);
   }
 
-  /* 二选一确认弹窗（复用查词卡的 modal 样式），返回按钮 key 或 null */
+  /* 二选一确认弹窗：优先用原生 <dialog>（Esc 关闭 / 焦点回归由 kit 负责），
+     没有 kit 时退回既有 .modal-mask，返回按钮 key 或 null */
   function confirmDlg(title, text, btns) {
     return new Promise((resolve) => {
+      if (window.VF && VF.dialog && VF.dialog.open) {
+        const opener = document.activeElement;
+        const d = VF.dialog.open({
+          title: title,
+          body: text,
+          actions: btns.map((b) => ({
+            label: b[1],
+            variant: b[0] === "resume" ? "primary" : "secondary",
+            value: b[0],
+            onClick: () => resolve(b[0]),
+          })),
+        });
+        d.addEventListener("close", () => {
+          resolve(d.returnValue || null);
+          if (opener && opener.focus) opener.focus();
+        }, { once: true });
+        return;
+      }
       document.querySelectorAll(".modal-mask").forEach((x) => x.remove());
       const mask = document.createElement("div");
       mask.className = "modal-mask";
-      mask.innerHTML = '<div class="modal" style="max-width:430px">'
-        + '<div class="flex-between mb8"><b>' + esc(title) + "</b>"
-        + '<button class="icon-btn" id="cdX">' + icon("x", 14) + "</button></div>"
-        + '<div class="fs13 dim" style="line-height:1.6">' + text + "</div>"
-        + '<div class="btn-row mt14" style="justify-content:flex-end;gap:8px">'
-        + btns.map((b) => '<button class="btn ' + (b[0] === "resume" ? "btn-primary" : "btn-ghost")
+      mask.innerHTML = '<div class="modal study-modal">'
+        + '<div class="study-modal__head"><b>' + esc(title) + "</b>"
+        + '<button type="button" class="icon-btn" id="cdX" aria-label="关闭">' + icon("x", 14) + "</button></div>"
+        + '<div class="fs13 dim study-modal__body">' + text + "</div>"
+        + '<div class="btn-row study-modal__actions">'
+        + btns.map((b) => '<button type="button" class="btn ' + (b[0] === "resume" ? "btn-primary" : "btn-ghost")
           + '" data-a="' + b[0] + '">' + esc(b[1]) + "</button>").join("")
         + "</div></div>";
       document.body.appendChild(mask);
@@ -195,10 +292,10 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     try {
       const d = await apiGet("/api/sessions/pending?deck_key=" + encodeURIComponent(deck));
       if (!d.session_id) { zone.innerHTML = ""; return; }
-      zone.innerHTML = '<div class="resume-bar card mb14"><span class="q-ic tone-gold">' + icon("rotate", 17) + "</span>"
+      zone.innerHTML = '<div class="resume-bar card">' + icon("rotate", 17)
         + '<span class="grow rb-t">上次还没学完 · ' + esc(d.label || "学习") + " · 剩 " + d.remaining + " 张卡，接着来（进度不丢）</span>"
-        + '<button class="btn btn-blue" id="pendResume">' + icon("play", 14) + "继续上次</button>"
-        + '<button class="icon-btn" id="pendAbandon" title="放弃上次进度">' + icon("x", 14) + "</button>"
+        + '<button type="button" class="btn btn-primary" id="pendResume">' + icon("play", 14) + "继续上次</button>"
+        + '<button type="button" class="icon-btn" id="pendAbandon" title="放弃上次进度" aria-label="放弃上次进度">' + icon("x", 14) + "</button>"
         + "</div>";
       const pb = $("pendResume");
       if (pb) pb.onclick = () => { toast("正在恢复上次进度…", ""); resumeStudy(); };
@@ -210,20 +307,6 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       };
     } catch (e) { zone.innerHTML = ""; }
   }
-    $("modeSpell").onclick = () => guardStart("spelling");
-    const _mB = $("modeBedtime"); if (_mB) _mB.onclick = () => guardStart("bedtime");
-    const _mT = $("modeTranslate"); if (_mT) _mT.onclick = () => renderTranslate();
-    loadRhythm();
-    document.querySelectorAll("#spellModeChips .chip").forEach((c) => {
-      c.onclick = () => {
-        spellModeChoice = c.dataset.m; store.set("spell_mode", spellModeChoice);
-        document.querySelectorAll("#spellModeChips .chip").forEach((y) => y.classList.toggle("active", y === c));
-        sfx.play("tap");
-      };
-    });
-    loadDay21();
-    loadStudyOverview();
-  }
   /* 背单词总览卡: 累计(全历史) + 今日(每日记录) + 今日背了哪些单词 */
   function loadStudyOverview() {
     Promise.all([
@@ -231,38 +314,40 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       apiGet("/api/stats/overview").catch(() => null),
       apiGet("/api/stats/today_words").catch(() => null),
     ]).then(function (rs) {
-      const h = rs[0], ov = rs[1], tw = rs[2], z = $("studyOverview");
+      const h = rs[0], ov = rs[1], tw = rs[2], z = $("studyStripStats");
       if (!z) return;
+      if (!h && !ov && !tw) {
+        // 三个接口全挂 → 错误状态 + 重试（重跑整页 loader）
+        z.innerHTML = '<span class="study-strip__err">' + icon("alert", 14) + " 后端未连接</span>"
+          + '<button type="button" class="btn btn-ghost btn-sm" id="studyRetry">' + icon("refresh", 14) + " 重试</button>";
+        const rb = $("studyRetry");
+        if (rb) rb.onclick = () => renderEntry();
+        return;
+      }
       const t = (ov && ov.today) || {};
       const todayCards = (t.new_count || 0) + (t.review_count || 0);
-      const acc = ((t.correct || 0) + (t.wrong || 0)) > 0
-        ? Math.round((t.correct || 0) / ((t.correct || 0) + (t.wrong || 0)) * 100) : 0;
+      const answered = (t.correct || 0) + (t.wrong || 0);
+      const acc = answered > 0 ? Math.round((t.correct || 0) / answered * 100) : 0;
+      z.innerHTML =
+        (h ? '<span class="study-kv">累计 <b class="num">' + h.total_days + '</b> 天 · <b class="num">' + h.total_cards + '</b> 张卡（新词 ' + h.total_new + ' + 复习 ' + h.total_review + '）</span>' : "")
+        + '<span class="study-kv">今日已背 <b class="num">' + todayCards + '</b> 张（新词 ' + (t.new_count || 0) + ' + 复习 ' + (t.review_count || 0) + '）</span>'
+        + '<span class="study-kv">' + icon("target", 13) + " 正确率 <b class=\"num\">" + (answered > 0 ? acc + "%" : "—") + "</b></span>";
       const words = (tw && tw.words) || [];
-      let wordChips = "";
-      if (words.length) {
+      const wz = $("studyTodayWords");
+      if (wz) {
+        if (!words.length) { wz.innerHTML = ""; return; }
         const show = words.slice(0, 8);
         const rest = words.length - show.length;
-        wordChips = '<div class="mt10" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
-          + '<span class="fs12" style="color:var(--faint)">今日背了 <b style="color:var(--dim)">' + words.length + '</b> 个词</span>'
-          + '<span style="display:inline-flex;gap:4px;flex-wrap:wrap">'
+        wz.innerHTML = '<span class="study-kv study-kv--muted">今日背了 <b class="num">' + words.length + '</b> 个词</span>'
+          + '<span class="study-wordchips">'
           + show.map(function (w) {
-              return '<span class="chip mini' + (w.is_new ? ' gold' : '') + '" style="padding:2px 7px;font-size:11px"'
+              return '<span class="chip mini study-wchip' + (w.is_new ? " gold" : "") + '"'
                 + ' title="' + esc(w.meaning || "") + (w.is_new ? "（新词）" : "（复习）") + ' · 答对 ' + w.correct + '/' + w.total + '">'
                 + esc(w.word) + "</span>";
             }).join("")
-          + '</span>'
-          + (rest > 0 ? '<a class="fs12" href="/history" style="color:var(--faint);text-decoration:none">全部 ' + words.length + ' →</a>' : '')
-          + '</div>';
+          + "</span>"
+          + (rest > 0 ? '<a class="study-more" href="/history">全部 ' + words.length + " →</a>" : "");
       }
-      z.innerHTML = '<div class="card card-pad mt14"><div class="flex-between"><div class="card-title" style="margin:0">' + icon("book", 15) + " 背单词总览</div>"
-        + '<a class="fs12" href="/history" style="color:var(--accent);font-weight:600">完整总览 →</a></div>'
-        + '<div class="flex-between flex-wrap mt8" style="gap:8px">'
-        + (h ? '<span class="fs12 dim">累计 <b>' + h.total_days + '</b> 天 · <b>' + h.total_cards + '</b> 张卡（新词 ' + h.total_new + ' + 复习 ' + h.total_review + '）</span>' : '')
-        + '<span class="fs12 dim">今日已背 <b>' + todayCards + '</b> 张（新词 ' + (t.new_count || 0) + ' + 复习 ' + (t.review_count || 0) + '）'
-        + (todayCards ? ' · 正确率 ' + acc + '%' : '') + '</span>'
-        + '</div>'
-        + wordChips
-        + '</div>';
     });
   }
   function day21Skeleton() {
@@ -347,6 +432,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     apiGet("/api/translate/stats").then((st) => {
       const done = (st && st.total) || 0;
       const mis = (st && st.mistakes) || 0;
+      app.className = "wrap";
       const _sv = trLoadBatch();
       const _resume = _sv
         ? '<div class="card card-pad mt14"><div class="flex-between wrap" style="gap:10px">'
@@ -359,21 +445,21 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         + '<div class="sub">句子用词全在专升本词库内 · AI 按要点逐点精判 · 每次 5 句</div></div>'
         + _resume
         + '<div class="tr-modes">'
-        + '<div class="card card-pad quick-card" id="trEn2zh" role="button" tabindex="0">'
-        + '<span class="q-ic tone-blue">' + icon("type", 19) + '</span>'
-        + '<span class="q-t">英译汉</span><span class="q-s">给英文句子 → 译成中文，练读懂与语感</span></div>'
-        + '<div class="card card-pad quick-card" id="trZh2en" role="button" tabindex="0">'
-        + '<span class="q-ic tone-gold">' + icon("edit", 19) + '</span>'
-        + '<span class="q-t">汉译英</span><span class="q-s">给中文句子（含英文提示）→ 译成英文，练产出</span></div>'
+        + '<button type="button" class="card card-pad quick-card" id="trEn2zh">'
+        + '<span class="q-ic" aria-hidden="true">' + icon("type", 19) + '</span>'
+        + '<span class="q-t">英译汉</span><span class="q-s">给英文句子 → 译成中文，练读懂与语感</span></button>'
+        + '<button type="button" class="card card-pad quick-card" id="trZh2en">'
+        + '<span class="q-ic" aria-hidden="true">' + icon("edit", 19) + '</span>'
+        + '<span class="q-t">汉译英</span><span class="q-s">给中文句子（含英文提示）→ 译成英文，练产出</span></button>'
         + '</div>'
-        + '<div class="card card-pad mt14"><div class="flex-between wrap" style="gap:8px">'
+        + '<div class="card card-pad mt14"><div class="flex-between wrap study-row">'
         + '<span class="fs13 dim">出题不重复 · 从易到难（入门 → 进阶 → 冲刺）</span>'
-        + '<span class="fs13 dim">已练 <b style="color:var(--primary)">' + done + '</b> 句'
-        + (mis ? ' · 错题本里 <b style="color:var(--warn)">' + mis + '</b> 句' : '') + '</span>'
+        + '<span class="fs13 dim">已练 <b class="study-em">' + done + '</b> 句'
+        + (mis ? ' · 错题本里 <b class="study-warn">' + mis + '</b> 句' : '') + '</span>'
         + '</div>'
-        + (mis ? '<button class="btn btn-ghost mt12" id="trMistakes" style="width:100%">'
+        + (mis ? '<button type="button" class="btn btn-ghost btn-block mt12" id="trMistakes">'
             + icon("alert", 15) + " 查看错句错题本（" + mis + " 句）</button>" : "")
-        + '<button class="btn btn-ghost mt8" id="trHistory" style="width:100%">'
+        + '<button type="button" class="btn btn-ghost btn-block mt8" id="trHistory">'
         + icon("type", 15) + " 答题记录</button>"
         + '</div>';
       $("trEn2zh").onclick = () => pickTranslate("en2zh");
@@ -403,8 +489,9 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
 
   function renderTrHistory() {
     mode = "translate"; focusMode(true);
+    app.className = "wrap";
     app.innerHTML = '<div class="page-head"><div class="flex-between"><h1>' + icon("clipboard", 20)
-      + ' 翻译答题记录</h1><button class="btn btn-ghost" id="thBack">' + icon("chevL", 14)
+      + ' 翻译答题记录</h1><button type="button" class="btn btn-ghost" id="thBack">' + icon("chevL", 14)
       + ' 返回</button></div><div class="sub">读取中…</div></div>';
     $("thBack").onclick = function () { renderTranslate(); };
     apiGet("/api/translate/history?limit=500").then(function (d) {
@@ -497,8 +584,9 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
           ? "去练一组翻译，每次作答都会逐条留档" : "换个筛选看看")
         + "</div></div>";
 
+    app.className = "wrap";
     app.innerHTML = '<div class="page-head"><div class="flex-between"><h1>' + icon("clipboard", 20)
-      + ' 翻译答题记录</h1><button class="btn btn-ghost" id="thBack">' + icon("chevL", 14)
+      + ' 翻译答题记录</h1><button type="button" class="btn btn-ghost" id="thBack">' + icon("chevL", 14)
       + ' 返回</button></div><div class="sub">逐条留档 · 含你译 / 判定 / 参考译文 / 错因'
       + (total ? " · 共 " + total + " 条" : "") + "</div></div>"
       + '<div class="trh-stats" style="margin-bottom:14px">' + cards + "</div>"
@@ -566,9 +654,10 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
           + '<div class="tr-prompt mt10">' + esc(src) + "</div>"
           + '<div class="tr-ref mt10"><b>' + refLabel + "</b><span>" + esc(ref) + "</span></div></div>";
       }).join("");
+      app.className = "wrap";
       app.innerHTML = '<div class="page-head"><div class="flex-between"><h1>'
         + icon("alert", 20) + " 翻译错题本</h1>"
-        + '<button class="btn btn-ghost" id="mkBack">' + icon("chevL", 14) + " 返回</button></div>"
+        + '<button type="button" class="btn btn-ghost" id="mkBack">' + icon("chevL", 14) + " 返回</button></div>"
         + '<div class="sub">待重练 ' + items.length + " 句 · 翻对自动升级，4 次巩固后移出</div></div>" + rows;
       $("mkBack").onclick = () => renderTranslate();
     }).catch((e) => toast(e.message, "err"));
@@ -629,8 +718,9 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     trClearBatch();          // 主动重新开始 → 丢掉上次未完成的存档
     trMode = m; trIdx = 0; trResults = []; trReqId = ""; trLastAns = "";
     mode = "translate"; focusMode(true);
+    app.className = "wrap";
     app.innerHTML = '<div class="page-head"><h1>' + icon("type", 20) + " 句子翻译</h1></div>"
-      + '<div id="trBody"><div class="sk" style="height:220px"></div></div>';
+      + '<div id="trBody"><div class="sk study-sk study-sk--tall"></div></div>';
     apiGet("/api/translate/session?mode=" + m).then((d) => {
       if (!d || !(d.sentences || []).length) { toast("句库还没生成好，稍后再试", "err"); renderEntry(); return; }
       trCards = d.sentences;
@@ -643,13 +733,14 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     const c = trCards[trIdx];
     const isEn = trMode === "en2zh";
     const lvMap = { easy: "入门", mid: "进阶", hard: "冲刺" };
-    const words = (c.words || []).map((w) => '<span class="chip mini tr-wd" role="button" tabindex="0" data-w="'
-      + esc(w) + '" title="点击看释义">' + esc(w) + "</span>").join("");
+    const words = (c.words || []).map((w) => '<button type="button" class="chip mini tr-wd" data-w="'
+      + esc(w) + '" title="点击看释义">' + esc(w) + "</button>").join("");
+    app.className = "wrap";
     app.innerHTML = '<div class="page-head"><h1>' + icon("type", 20) + " " + (isEn ? "英译汉" : "汉译英")
         + " · " + (trIdx + 1) + " / " + trCards.length + "</h1>"
       + '<div class="sub">' + (lvMap[c.level] || "") + " 难度 · " + (isEn ? "把英文译成中文" : "把中文译成英文")
       + (c.grammar ? " · 语法点 " + esc(c.grammar) + (c.point ? "（" + esc(c.point) + "）" : "") : "")
-      + (c.review ? ' · <b style="color:var(--warn)">错句重练</b>' : "") + "</div></div>"
+      + (c.review ? ' · <b class="study-warn">错句重练</b>' : "") + "</div></div>"
       + '<div class="card card-pad">'
       + '<div class="tr-prompt">' + esc(c.prompt) + "</div>"
       + (!isEn && (c.hint || c.grammar)
@@ -662,12 +753,12 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
           + " 卡住了？看首字母提示</button>"
           + '<div class="tr-hint hidden mt8" id="skelBox">' + esc(c.skeleton) + "</div>"
         : "")
-      + (c.phrase ? '<div class="tr-words">本句固定搭配：<span class="chip mini tr-ph" role="button" tabindex="0" data-ph="'
-          + esc(c.phrase) + '" data-cn="' + esc(c.phrase_cn || "") + '">' + esc(c.phrase) + "</span></div>" : "")
+      + (c.phrase ? '<div class="tr-words">本句固定搭配：<button type="button" class="chip mini tr-ph" data-ph="'
+          + esc(c.phrase) + '" data-cn="' + esc(c.phrase_cn || "") + '">' + esc(c.phrase) + "</button></div>" : "")
       + (words ? '<div class="tr-words">本句词库词：' + words + "</div>" : "")
       + '<textarea class="tr-input" id="trInput" rows="3" placeholder="' + (isEn ? "写出你的中文翻译…" : "写出你的英文翻译…") + '"></textarea>'
-      + '<div class="btn-row mt12"><button class="btn btn-primary btn-lg" id="trSubmit">' + icon("check", 16) + " 提交判定</button>"
-      + '<button class="btn btn-ghost" id="trQuit">退出</button></div></div>';
+      + '<div class="btn-row sess-actions"><button type="button" class="btn btn-primary btn-lg" id="trSubmit">' + icon("check", 16) + " 提交判定</button>"
+      + '<button type="button" class="btn btn-ghost" id="trQuit">退出</button></div></div>';
     $("trQuit").onclick = () => {
       trSaveBatch();
       toast("进度已保留，下次点「继续上次」接着做", "ok");
@@ -682,18 +773,35 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       skBtn.innerHTML = icon("eye", 13) + (hidden ? " 卡住了？看首字母提示" : " 收起首字母提示");
     };
     const phEl = document.querySelector(".tr-ph");
-    if (phEl) phEl.onclick = () => showPhrase(phEl);
+    if (phEl) phEl.onclick = (e) => { e.stopPropagation(); showPhrase(phEl); };
     // 单词 chip 可点：弹出释义（2026-11-25 用户要求「不会的时候可以看看」）
     document.querySelectorAll(".tr-wd").forEach((el) => {
       el.onclick = (e) => { e.stopPropagation(); showWord(el); };
-      el.onkeydown = (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showWord(el); }
-      };
     });
     trSaveBatch();           // 进入某句即存档（中途关页面也能续上）
     const ta = $("trInput"); if (ta) ta.focus();
   }
 
+  /* 弹出层收口：点外部关闭；Esc 关闭并把焦点还给触发元素（§9.6） */
+  function popupClose(box, el) {
+    const cleanup = () => {
+      document.removeEventListener("click", off);
+      document.removeEventListener("keydown", onKey);
+    };
+    const close = () => {
+      cleanup();
+      if (box && box.isConnected) box.remove();
+    };
+    const off = (ev) => { if (!box || !box.contains(ev.target)) close(); };
+    const onKey = (ev) => {
+      if (ev.key !== "Escape") return;
+      ev.stopPropagation();
+      close();
+      if (el && el.focus) { try { el.focus({ preventScroll: true }); } catch (e) {} }
+    };
+    setTimeout(() => document.addEventListener("click", off), 0);
+    document.addEventListener("keydown", onKey);
+  }
   /* 点短语 → 弹出中文意思（2026-10 用户要求；2026-11-25 改为查库补全释义） */
   function showPhrase(el) {
     let box = $("trPhBox");
@@ -727,10 +835,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         }
       });
     }
-    const off = (ev) => {
-      if (box && !box.contains(ev.target)) { box.remove(); document.removeEventListener("click", off); }
-    };
-    setTimeout(() => document.addEventListener("click", off), 0);
+    popupClose(box, el);
   }
 
   /* 弹窗定位（短语/单词弹窗共用，2026-11-25）
@@ -777,10 +882,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         box.innerHTML = "<b>" + esc(w) + "</b><span class='dim'>查询失败，稍后再试</span>";
       }
     });
-    const off = (ev) => {
-      if (box && !box.contains(ev.target)) { box.remove(); document.removeEventListener("click", off); }
-    };
-    setTimeout(() => document.addEventListener("click", off), 0);
+    popupClose(box, el);
   }
 
   function submitTranslate(c) {
@@ -818,6 +920,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     const pts = (r.points || []).map((p) =>
       '<div class="tr-point ' + (p.ok ? "ok" : "no") + '">' + icon(p.ok ? "check" : "x", 13) + " "
       + esc(p.point) + (p.why ? '<span class="tr-why">' + esc(p.why) + "</span>" : "") + "</div>").join("");
+    app.className = "wrap";
     app.innerHTML = '<div class="page-head"><h1>' + icon("type", 20) + " " + (trIdx + 1) + " / " + trCards.length + " · 判定</h1></div>"
       + '<div class="card card-pad">'
       + '<div class="tr-verdict ' + M.cls + '">' + icon(M.ic, 22) + " " + M.t + "</div>"
@@ -843,6 +946,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
 
   function finishTranslate() {
     trClearBatch();          // 一批做完 → 清掉存档
+    app.className = "wrap";
     const total = trResults.length;
     const ok = trResults.filter((r) => r.verdict === "correct").length;
     const part = trResults.filter((r) => r.verdict === "partial").length;
@@ -850,8 +954,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     const tip = pct === 100 ? "全对！这组翻译拿下了"
       : pct >= 60 ? "不错，把错的句子回看一遍，记下错点"
       : "别急，翻译靠积累，错的句子进错题本多翻几遍";
-    app.innerHTML = '<div class="card card-pad celebrate"><div class="cel-badge">' + icon("check", 34) + "</div>"
-      + "<h2>本次翻译完成</h2>"
+    app.innerHTML = '<div class="card card-pad celebrate c-state c-state--complete"><div class="cel-badge">' + icon("check", 34) + "</div>"
+      + '<h1 class="cele-title">本次翻译完成</h1>'
       + '<div class="fs15 mt8">正确 <b style="color:var(--ok-hi)">' + ok + "</b> · 基本正确 <b style=\"color:var(--warn)\">" + part + "</b> · 共 " + total + " 句</div>"
       + '<div class="fs13 dim mt8">' + tip + "</div>"
       + '<div class="btn-row mt20" style="justify-content:center">'
@@ -881,47 +985,104 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     } catch (e) { toast(e.message, "err"); }
   }
 
-  /* ---------- 会话页 ---------- */
+  /* 会话顶栏：可见退出 + 进度条（文本 N / total）+ 连胜火焰 */
+  function sessionBar() {
+    return '<div class="sess-bar">'
+      + '<button type="button" class="btn btn-ghost sess-exit" id="quitBtn">' + icon("chevL", 15) + "退出</button>"
+      + '<div class="sess-prog" role="progressbar" aria-valuemin="0" aria-valuemax="' + (cards.length || 0) + '" aria-valuenow="' + (idx || 0) + '" aria-label="进度">'
+      + '<i id="pFill" style="width:0%"></i></div>'
+      + '<span class="sess-count num" id="pText"></span>'
+      + '<span class="streak-flame" id="streakFlame">' + icon("flame", 17) + '<span class="num" id="streakNum">0</span></span>'
+      + "</div>";
+  }
+  /* 进度统一写入：宽度 + aria 数值 + 文本 */
+  function progressPaint(v, max, text) {
+    const f = $("pFill");
+    if (f) {
+      f.style.width = (max ? Math.round((v / max) * 100) : 0) + "%";
+      const box = f.parentNode;
+      if (box && box.setAttribute) {
+        box.setAttribute("aria-valuenow", String(v));
+        box.setAttribute("aria-valuemax", String(max || 0));
+      }
+    }
+    const t = $("pText");
+    if (t && text != null) t.textContent = text;
+  }
+  /* 评分按钮：真按钮 + 图标 + 标签（保留 .rate-btn r-* 与 data-q 钩子） */
+  function rateBtn(cls, q, ic, label, sub) {
+    return '<button type="button" class="rate-btn ' + cls + '" data-q="' + q + '">'
+      + '<span class="rate-ic" aria-hidden="true">' + icon(ic, 16) + "</span>"
+      + '<span class="rate-l">' + label + "</span>"
+      + "<small>" + sub + "</small></button>";
+  }
+  /* 卡片翻面：真按钮铺满卡面（stretched button），Enter / Space 原生触发 */
+  function flipBtnHtml(active) {
+    return '<button type="button" class="c-flashcard__flip" aria-label="翻面"' + (active ? "" : ' tabindex="-1"') + "></button>";
+  }
+  /* 节奏等待可跳过：任何按键 / 点击立即执行同一个回调（会话逻辑不变，只是提前） */
+  let pacing = null;
+  function pace(fn, ms) {
+    if (pacing) clearTimeout(pacing.id);
+    const id = setTimeout(() => { pacing = null; fn(); }, ms);
+    pacing = { id: id, fn: fn };
+  }
+  function paceSkip() {
+    if (!pacing) return;
+    const fn = pacing.fn;
+    clearTimeout(pacing.id);
+    pacing = null;
+    fn();
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.target && e.target.closest && e.target.closest("input, textarea")) return;
+    paceSkip();
+  }, true);
+  document.addEventListener("click", () => paceSkip(), true);
+  /* 反馈播报：统一走外壳的 polite live region */
+  function announce(text) {
+    if (!text) return;
+    try {
+      if (window.VF && VF.live && VF.live.say) VF.live.say(text);
+      else say(text);
+    } catch (e) {}
+  }
+
   function renderSession() {
     if (mode === "battle") { renderBattle(); return; }
     if (session.session_type === "spelling") { renderSpellSession(); return; }
     focusMode(true);
+    app.className = "wrap study-session";
     app.innerHTML =
-      '<div class="session-bar">'
-      + '<button class="btn btn-ghost" id="quitBtn">' + icon("chevL", 15) + "退出</button>"
-      + '<div class="pbar grow"><div id="pFill" style="width:0%"></div></div>'
-      + '<span class="fs12 dim mono" id="pText"></span>'
-      + '<span class="streak-flame" id="streakFlame">' + icon("flame", 17) + '<span class="num" id="streakNum">0</span></span>'
-      + "</div>"
+      sessionBar()
       + (session.carryover_count
-        ? '<div class="fb-panel mb10" style="max-width:620px;margin:0 auto 10px">' + icon("rotate", 14)
+        ? '<div class="fb-panel sess-note">' + icon("rotate", 14)
           + " 已接上上次没背完的 <b>" + session.carryover_count + "</b> 个词，先把它们清掉。</div>"
         : "")
       + (session.plan.suggest_break
-        ? '<div class="fb-panel mb14" style="max-width:620px;margin:0 auto 14px">' + icon("bulb", 15)
+        ? '<div class="fb-panel sess-note">' + icon("bulb", 15)
           + " 检测到刚连错几题 —— 本轮已自动减量。喝口水，慢慢来。</div>"
         : "")
-
       + ((session.plan && (session.plan.round === 2 || session.plan.due_remaining > 0))
-        ? '<div class="fs12 dim mb10 tac" style="max-width:620px;margin:0 auto">'
+        ? '<p class="sess-sub">'
           + (session.plan.round === 2 ? icon("layers", 13) + " 二轮巩固 · 先拼后翻" : "")
           + (session.plan.round === 2 && session.plan.due_remaining > 0 ? " · " : "")
           + (session.plan.due_remaining > 0 ? "还有 " + session.plan.due_remaining + " 个到期" : "")
-          + "</div>"
+          + "</p>"
         : "")
-      + '<div class="fc-stage"><div class="fc" id="fcard" role="button" tabindex="0" aria-label="单词卡，点击翻面">'
+      + '<div class="fc-stage"><div class="fc c-flashcard" id="fcard">'
       + '<div class="fc-face fc-front" id="fcFront"></div>'
       + '<div class="fc-face fc-back" id="fcBack"></div>'
       + "</div></div>"
       + '<div class="rate-row hidden-row" id="rateRow">'
-      + '<button class="rate-btn r-no" data-q="1">忘记了<small>没回忆出来</small></button>'
-      + '<button class="rate-btn r-hard" data-q="2">很费力<small>想起来了但吃力</small></button>'
-      + '<button class="rate-btn r-yes" data-q="4">正常想起<small>正常速度回忆</small></button>'
-      + '<button class="rate-btn r-easy" data-q="5">轻松<small>几乎不费力</small></button>'
+      + rateBtn("r-no", "1", "x", "忘记了", "没回忆出来")
+      + rateBtn("r-hard", "2", "alert", "很费力", "想起来了但吃力")
+      + rateBtn("r-yes", "4", "check", "正常想起", "正常速度回忆")
+      + rateBtn("r-easy", "5", "zap", "轻松", "几乎不费力")
       + "</div>"
-      + '<div class="kbd-hint">点卡片翻面 · 忘记 / 很费力 / 正常 / 轻松 四选一</div>';
+      + '<p class="kbd-hint">点卡片翻面 · 忘记 / 很费力 / 正常 / 轻松 四选一</p>';
     $("quitBtn").onclick = () => { toast("进度已保留，下次可继续", "ok"); renderEntry(); };  // 中途退出不重置：保留续学进度
-    $("fcard").onclick = (e) => { if (e.target.closest(".listen-btn, #gateBox, #gateCheck, #gateShow, .lb, .lb-input")) return; flip(); };
+    $("fcard").onclick = (e) => { if (e.target.closest(".listen-btn, #gateBox, #gateCheck, #gateShow, .lb, .lb-input, .wf-chip")) return; flip(); };
     document.querySelectorAll("#rateRow .rate-btn").forEach((b) => {
       b.onclick = () => answer(parseInt(b.dataset.q, 10));
     });
@@ -932,18 +1093,14 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   /* ---------- 拼写训练 v2（冷静蓝绿「书房风」，与热血打字红黑战斗风区分） ---------- */
   function renderSpellSession() {
     focusMode(true);
+    app.className = "wrap study-session spell-session";
     app.innerHTML =
-      '<div class="session-bar">'
-      + '<button class="btn btn-ghost" id="quitBtn">' + icon("chevL", 15) + "退出</button>"
-      + '<div class="pbar grow"><div id="pFill" style="width:0%"></div></div>'
-      + '<span class="fs12 dim mono" id="pText"></span>'
-      + '<span class="streak-flame" id="streakFlame">' + icon("flame", 17) + '<span class="num" id="streakNum">0</span></span>'
-      + "</div>"
-      + '<div class="fc-stage spell-stage spell-v2"><div class="card spell-card" id="spellCard">'
-      + '<div class="spell-mascot">' + icon("headphones", 22) + "</div>"
+      sessionBar()
+      + '<div class="fc-stage spell-stage"><div class="card spell-card" id="spellCard">'
+      + '<div class="spell-mascot" aria-hidden="true">' + icon("headphones", 22) + "</div>"
       + '<div class="tac"><span class="pill blue">拼写训练 · 听音写词</span></div>'
       + '<div id="spellBody"></div>'
-      + '<div class="btn-row mt16" style="justify-content:center;flex-wrap:wrap">'
+      + '<div class="btn-row sess-actions">'
       + '<button class="btn btn-ghost" id="spellListen">' + icon("volume", 15) + "再听一遍</button>"
       + '<button class="btn btn-ghost" id="spellSlow">' + icon("clock", 15) + "慢速</button>"
       + '<button class="btn btn-ghost" id="spellEx">' + icon("volume", 15) + "听例句</button>"
@@ -995,7 +1152,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     }
     // full=true：允许整词输入（maxlength=字母数），只补空位也照常工作
     return "<div class=\"letter-box" + (mc ? " mc-w-" + (mc === "adj_v" ? "adjv" : mc) : "") + "\" data-len=\"" + n + "\" style=\"--lbfs:" + fs + "px\">" + slots
-      + "<input class=\"lb-input\" id=\"" + id + "\" maxlength=\"" + (full ? n : blanks) + "\" autocomplete=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"拼写单词\"></div>";
+      + "<input class=\"lb-input\" id=\"" + id + "\" maxlength=\"" + (full ? n : blanks) + "\" autocomplete=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"拼写单词，共 " + n + " 个字母\"></div>";
   }
   function bindLetterBox(id, onEnter, full) {
     const input = $(id); if (!input) return;
@@ -1073,14 +1230,13 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     $("rateRow").classList.add("hidden-row");
     // 提示交给 answer() 统一发一条，避免两条 toast 叠在一起
     const typed = (($("gateInput") && $("gateInput").value) || "").trim();
-    setTimeout(() => { if (!answering) answer(1, typed || "zzz"); }, 2400);
+    pace(() => { if (!answering) answer(1, typed || "zzz"); }, 2400);
   }
 
   function showSpellCard() {
     answering = false;
     const c = cur();
-    $("pFill").style.width = (idx / cards.length * 100) + "%";
-    $("pText").textContent = (idx + 1) + " / " + cards.length;
+    progressPaint(idx, cards.length, (idx + 1) + " / " + cards.length);
     $("spellBody").innerHTML =
       '<div class="tac mb8"><span class="pill blue">复习 · 学过的词</span></div>'
       + '<div class="spell-phon">/' + esc(mainPhonetic(c.phonetic) || "…") + '/</div>'
@@ -1156,15 +1312,15 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       $("spellInput").disabled = true;
       if (r.quality < 5 && c.word && !weakWords.includes(c.word_id)) weakWords.push(c.word_id);
       if (r.session_done || idx >= cards.length) {
-        $("pFill").style.width = "100%";
-        setTimeout(finishSpell, 550);
+        progressPaint(cards.length, cards.length, null);
+        pace(finishSpell, 550);
       } else {
         // 服务端是下一张卡的权威：重学同一个词不推进主卡，换主卡才 idx++
         const sameWord = r.next_card && r.next_card.word_id === c.word_id;
         if (!sameWord) idx++;
         if (r.next_card) cards[idx] = r.next_card;
         progressSave("study", { deck: deck, mode: "spelling", idx: idx, total: cards.length });
-        setTimeout(showSpellCard, 950);
+        pace(showSpellCard, 950);
       }
     } catch (e) { toast(e.message, "err"); answering = false; }
   }
@@ -1176,9 +1332,9 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     sfx.play("complete");
     const acc = cards.length ? Math.round((cards.length - spellWrong.length) / cards.length * 100) : 0;
     app.innerHTML =
-      '<div class="card celebrate">'
+      '<div class="card celebrate c-state c-state--complete">'
       + '<div class="cel-badge" id="celBadge">' + icon("check", 40) + "</div>"
-      + '<h2 style="font-size:22px">拼写训练完成</h2>'
+      + '<h1 class="cele-title">拼写训练完成</h1>'
       + '<div class="dim fs13 mt8">' + (acc >= 85 ? "耳朵和手都记住了，太稳了。" : "错的就是要补的——点「重默错词」再来一轮。") + "</div>"
       + '<div class="mt20">' + ringSVG(acc, 130, "拼写正确率") + "</div>"
       + '<div class="grid grid-3 mt20">'
@@ -1253,10 +1409,10 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
               + ' referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\'"></div>'
             : "")
           + '<div class="fc-ex" id="fcEx" style="display:none"></div>');
-    $("fcFront").innerHTML = _front
+    $("fcFront").innerHTML = flipBtnHtml(true) + _front
       + (gate ? "" :
-        '<div class="btn-row" style="justify-content:center;margin-top:20px">'
-        + '<button class="btn btn-ghost listen-btn" onclick="event.stopPropagation()">' + icon("volume", 15) + (c.is_new ? "听发音" : "听发音猜词") + "</button>"
+        '<div class="btn-row sess-actions">'
+        + '<button type="button" class="btn btn-ghost listen-btn" onclick="event.stopPropagation()">' + icon("volume", 15) + (c.is_new ? "听发音" : "听发音猜词") + "</button>"
         + "</div>"
         + '<div class="fc-hint">' + icon("eye", 14) + (c.is_new ? "点击卡片查看释义" : "翻面核对，别偷看") + "</div>");
     if (gate) {
@@ -1301,9 +1457,9 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
             + '<div class="cf-diff">' + esc(g.diff) + "</div>"
             + '<div class="cf-tip">' + esc(g.tip) + "</div></div>").join("")
           + "</div>" });
-    if (c.phonemes && c.phonemes.length) extras.push({ t: "音素拆解", h: '<div class="ph-chips" style="margin-top:12px">' + c.phonemes.map((x) => '<span class="ph-chip">/' + esc(x.ipa) + "/</span>").join("") + "</div>" });
-    $("fcBack").innerHTML =
-      '<div class="fc-word fc-back-word ' + mcWordClass(c.multiclass) + '">' + esc(c.word || c.word_secret || "") + "</div>"
+    if (c.phonemes && c.phonemes.length) extras.push({ t: "音素拆解", h: '<div class="ph-chips">' + c.phonemes.map((x) => '<span class="ph-chip">/' + esc(x.ipa) + "/</span>").join("") + "</div>" });
+    $("fcBack").innerHTML = flipBtnHtml(false)
+      + '<div class="fc-word fc-back-word ' + mcWordClass(c.multiclass) + '">' + esc(c.word || c.word_secret || "") + "</div>"
       + '<div class="fc-meaning">' + esc(c.meaning || "（暂无释义）") + countBadge(c.countability) + pluralBadge(c.plural) + multiclassBadge(c.multiclass) + "</div>"
       + (c.image_url
         ? '<div class="fc-img"><img src="' + esc(c.image_thumb || c.image_url) + '" alt="' + esc(c.word)
@@ -1312,8 +1468,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + (c.example ? '<div class="fc-block"><div>' + coloredWords(c.example, c.example_roles) + "</div>"
         + (c.example_cn ? '<div class="b-cn">' + esc(c.example_cn) + "</div>" : "") + "</div>" : "")
       + ((c.collocations && c.collocations.length) ? '<div class="fc-block fc-coll"><div class="b-t">' + icon("layers", 13) + "常考搭配"
-        + (c.collocations.some((x) => x.src === "真题") ? ' <span class="pill red" style="padding:0 6px;font-size:9px">真题高频</span>' : "")
-        + (c.collocations.length > 3 ? '<span style="margin-left:auto;font-size:10px;color:var(--faint);font-weight:400">共 ' + c.collocations.length + ' 条</span>' : "") + "</div>"
+        + (c.collocations.some((x) => x.src === "真题") ? ' <span class="pill red mini">真题高频</span>' : "")
+        + (c.collocations.length > 3 ? '<span class="coll-count">共 ' + c.collocations.length + ' 条</span>' : "") + "</div>"
         + c.collocations.slice(0, 3).map((x) => '<div class="coll-row' + (x.src === "真题" ? " wz" : "") + '"><span class="coll-p">' + esc(x.p) + "</span>"
           + '<span class="coll-m">' + esc(x.m) + "</span></div>").join("") + "</div>" : "")
       + (c.homophone ? '<div class="fc-block fc-homophone"><div class="b-t">' + icon("zap", 13) + "谐音记 · " + esc(c.homophone.phon || "") + "</div>"
@@ -1339,6 +1495,11 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     cardShownAt = performance.now();
     const stage = document.querySelector(".fc-stage");
     stage.classList.remove("card-enter"); void stage.offsetWidth; stage.classList.add("card-enter");
+    // 键盘：焦点落在翻面按钮上（门禁卡焦点在输入格，保持原样）
+    if (!gate) {
+      const _fb = $("fcFront").querySelector(".c-flashcard__flip");
+      if (_fb) { try { _fb.focus({ preventScroll: true }); } catch (e) {} }
+    }
     if (c.is_new) autoSpeakNewCard(c);   // 新卡进卡即自动读单词+例句
   }
   /* 自动播放：单词原声 →（播完）→ 当前例句原声（调用时机已保证安全：新卡进卡即读，复习翻面核对后读） */
@@ -1369,18 +1530,18 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     const e = exs[exIdx];
     const multi = exs.length > 1;
     let h = '<div class="fc-ex-src">' + icon("book", 12) + " 例句 " + (multi ? (exIdx + 1) + "/" + exs.length + " · 猜猜它在这句里的意思" : "· 猜猜它在这句里的意思")
-      + (e.src === "真题" ? ' <span class="pill red" style="padding:0 6px;font-size:10px">真题</span>' : ' <span class="pill green" style="padding:0 6px;font-size:10px">词典</span>')
+      + (e.src === "真题" ? ' <span class="pill red mini">真题</span>' : ' <span class="pill green mini">词典</span>')
       + "</div>"
       + '<div class="fc-ex-text">' + coloredWords(e.en, e.roles, cur().word) + "</div>"
       + (e.cn ? '<div class="fc-ex-cn">' + esc(e.cn) + "</div>" : "");
     if (multi) {
-      h += '<div class="btn-row" style="justify-content:center;margin-top:10px">'
+      h += '<div class="btn-row sess-actions">'
         + '<button class="btn btn-ghost ex-prev"' + (exIdx === 0 ? " disabled" : "") + ">" + icon("chevL", 13) + "上一句</button>"
         + '<button class="btn btn-ghost" id="fcExListen">' + icon("volume", 14) + "听这句</button>"
         + '<button class="btn btn-ghost ex-next"' + (exIdx >= exs.length - 1 ? " disabled" : "") + ">下一句 " + icon("chevR", 13) + "</button>"
         + "</div>";
     } else {
-      h += '<div class="btn-row" style="justify-content:center;margin-top:10px">'
+      h += '<div class="btn-row sess-actions">'
         + '<button class="btn btn-ghost" id="fcExListen">' + icon("volume", 14) + "听例句</button>"
         + "</div>";
     }
@@ -1411,7 +1572,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     const cs = getComputedStyle(face);
     const padTop = parseFloat(cs.paddingTop) || 0;
     const padBottom = parseFloat(cs.paddingBottom) || 0;
-    const kids = [...face.children];
+    const kids = [...face.children].filter((k) => !(k.classList && k.classList.contains("c-flashcard__flip")));
     if (!kids.length) return padTop + padBottom;
     const first = kids[0].getBoundingClientRect();
     const last = kids[kids.length - 1].getBoundingClientRect();
@@ -1442,6 +1603,17 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     }
     $("fcard").classList.toggle("flipped", flipped);
     $("rateRow").classList.toggle("hidden-row", !flipped);
+    // 翻面按钮：只让当前可见的那一面可聚焦，焦点留在卡面上继续 Space 翻回
+    const _fbtn = $("fcFront").querySelector(".c-flashcard__flip");
+    const _bbtn = $("fcBack").querySelector(".c-flashcard__flip");
+    if (_fbtn) _fbtn.tabIndex = flipped ? -1 : 0;
+    if (_bbtn) _bbtn.tabIndex = flipped ? 0 : -1;
+    const _active = flipped ? _bbtn : _fbtn;
+    const _ae = document.activeElement;
+    if (_active && (!_ae || _ae === document.body || _ae === _fbtn || _ae === _bbtn
+      || (_ae.classList && _ae.classList.contains("rate-btn")))) {
+      try { _active.focus({ preventScroll: true }); } catch (e) {}
+    }
     sizeCard();
     // 背面配图加载后同样要重算高度，否则图会被裁掉
     const _bi = $("fcBack").querySelector(".fc-img img");
@@ -1458,8 +1630,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
 
 
   function updateProgress() {
-    $("pFill").style.width = (idx / cards.length * 100) + "%";
-    $("pText").textContent = (idx + 1) + " / " + cards.length;
+    progressPaint(idx, cards.length, (idx + 1) + " / " + cards.length);
   }
 
   /* ---------- 作答 ---------- */
@@ -1489,25 +1660,31 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       flame.classList.remove("bump"); void flame.offsetWidth; flame.classList.add("bump");
       sfx.play(r.correct ? "correct" : "wrong");
       if (!r.correct) {
-        toast("记不住没关系，这轮还会再见它一次" + (r.collected ? "（已自动加入生词本）" : "") + "，看着答案再记一遍", "gold", 2600);
+        const msg = "记不住没关系，这轮还会再见它一次" + (r.collected ? "（已自动加入生词本）" : "") + "，看着答案再记一遍";
+        toast(msg, "gold", 2600);
+        announce(msg);
       } else if (r.collected) {
         toast("模糊也收进生词本了，复习时再见它", "gold", 1800);
+        announce("模糊也收进生词本了，复习时再见它");
+      } else {
+        announce("正确 · " + (cur() && cur().word ? cur().word : ""));
       }
       if (r.correct && r.streak > 0 && r.streak % 3 === 0) {
         toast(COACH.streak(r.streak), "gold");
+        announce(COACH.streak(r.streak));
         burstOn(flame);
       }
       if (r.quality < 5 && c.word && !weakWords.includes(c.word_id)) weakWords.push(c.word_id);
       if (r.session_done || idx >= cards.length) {
-        $("pFill").style.width = "100%";
-        setTimeout(finish, 450);
+        progressPaint(cards.length, cards.length, null);
+        pace(finish, 450);
       } else {
         // 服务端是下一张卡的权威：重学同一个词不推进主卡，换主卡才 idx++
         const sameWord = r.next_card && r.next_card.word_id === c.word_id;
         if (!sameWord) idx++;
         if (r.next_card) cards[idx] = r.next_card;
         if (mode === "normal" || mode === "micro") progressSave("study", { deck: deck, mode: mode, idx: idx, total: cards.length });
-        setTimeout(showCard, 380);
+        pace(showCard, 380);
       }
     } catch (e) { toast(e.message, "err"); answering = false; }
   }
@@ -1539,9 +1716,9 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     const f = ctx.f, dictCards = ctx.dictCards, sess = ctx.sess;
     const dueLeft = (sess && sess.plan && sess.plan.due_remaining) || 0;
     app.innerHTML =
-      '<div class="card celebrate">'
+      '<div class="card celebrate c-state c-state--complete">'
       + '<div class="cel-badge" id="celBadge">' + icon("check", 40) + "</div>"
-      + '<h2 style="font-size:22px">' + COACH.done() + "</h2>"
+      + '<h1 class="cele-title">' + COACH.done() + "</h1>"
       + '<div class="dim fs13 mt8">' + (f.streak_days > 0 ? "连续打卡 " + f.streak_days + " 天 · " : "") + "明天同一时间，复习会自动等你</div>"
       + (sess && sess.bedtime ? '<div class="fs13 mt8" style="color:var(--gold)">' + icon("moon", 13) + " 睡前清单清完啦，躺下让大脑自己巩固，明天见！</div>" : "")
       + (sess && sess.morning ? '<div class="fs13 mt8" style="color:var(--primary)">' + icon("sun", 13) + " 晨复盘完成，睡眠整合过的词更牢了！</div>" : "")
@@ -1633,8 +1810,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
           + (d.remaining_due ? " · 另有 " + d.remaining_due + " 条到期未排入" : "") + meta + "</div></div>"
           + '<div class="card card-pad phrase-card mt14" id="phrCard">'
           + '<div class="flex-between" style="gap:6px;flex-wrap:wrap">' + evTag + stTag + catBadge + "</div>"
-          + '<div id="phrFront"><div class="phr-word">' + esc(c.phrase) + '</div>'
-          + '<div class="dim mt8">' + icon("eye", 14) + " 回想意思，点击翻面</div></div>"
+          + '<button type="button" class="phr-front" id="phrFront"><span class="phr-word">' + esc(c.phrase) + '</span>'
+          + '<span class="phr-front__hint">' + icon("eye", 14) + " 回想意思，点击翻面</span></button>"
           + '<div id="phrBack" style="display:none"><div class="phr-meaning">' + esc(c.meaning || "暂无释义") + "</div>"
           + (exs ? '<div class="phr-sec"><div class="phr-sec-t">' + icon("type", 13) + " 双语例句</div>" + exs + "</div>" : "")
           + enEx + usage + diff + syns
@@ -1674,13 +1851,14 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
           progressClear("phrase");
         }).catch(() => {});
         const rev = (d.due_in_plan || 0), nw = (d.new_in_plan || 0);
+        app.className = "wrap";
         app.innerHTML = '<div class="page-head"><h1>' + icon("link", 20) + " 固定搭配</h1></div>"
-          + '<div class="card card-pad mt14"><div class="ta-c">'
-          + '<div class="q-ic tone-gold" style="margin:0 auto">' + icon("check", 24) + "</div>"
-          + '<div class="q-t mt8">本批固定搭配完成</div>'
-          + '<div class="q-s dim">共 ' + total + " 组 · 到期复习 " + rev + " · 新学 " + nw
+          + '<div class="card card-pad mt14 c-state c-state--complete">'
+          + '<div class="c-state__icon" aria-hidden="true">' + icon("check", 24) + "</div>"
+          + '<div class="c-state__title">本批固定搭配完成</div>'
+          + '<div class="c-state__reason">共 ' + total + " 组 · 到期复习 " + rev + " · 新学 " + nw
           + (d.remaining_due ? " · 还有 " + d.remaining_due + " 条到期，明天继续" : "")
-          + '</div><div class="flex gap8 mt14" style="justify-content:center;flex-wrap:wrap">'
+          + '</div><div class="btn-row sess-actions">'
           + '<button class="btn btn-primary" id="phrAll">' + icon("layers", 15) + " 全部短语回顾</button>"
           + '<button class="btn btn-ghost" id="phrMore">' + icon("link", 15) + " 再学一批</button>"
           + '<button class="btn btn-ghost" id="phrBack">' + icon("arrowR", 15) + " 返回背单词</button>"
@@ -1694,12 +1872,13 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   }
 
   function renderPhraseEmpty(d) {
+    app.className = "wrap";
     app.innerHTML = '<div class="page-head"><h1>' + icon("link", 20) + " 固定搭配</h1></div>"
-      + '<div class="card card-pad mt14"><div class="ta-c">'
-      + '<div class="q-ic tone-blue" style="margin:0 auto">' + icon("clock", 24) + "</div>"
-      + '<div class="q-t mt8">今天暂无到期复习</div>'
-      + '<div class="q-s dim">已学 ' + (d.done_days || 0) + " 天 · 剩余新搭配 " + (d.new_remaining || 0) + " 条</div>"
-      + '<div class="flex gap8 mt14" style="justify-content:center;flex-wrap:wrap">'
+      + '<div class="card card-pad mt14 c-state c-state--empty">'
+      + '<div class="c-state__icon" aria-hidden="true">' + icon("clock", 24) + "</div>"
+      + '<div class="c-state__title">今天暂无到期复习</div>'
+      + '<div class="c-state__reason">已学 ' + (d.done_days || 0) + " 天 · 剩余新搭配 " + (d.new_remaining || 0) + " 条</div>"
+      + '<div class="btn-row sess-actions">'
       + '<button class="btn btn-primary" id="phrAll2">' + icon("layers", 15) + " 全部短语回顾</button>"
       + '<button class="btn btn-ghost" id="phrMore2">' + icon("link", 15) + " 继续学新搭配</button>"
       + '<button class="btn btn-ghost" id="phrBack2">' + icon("arrowR", 15) + " 返回背单词</button>"
@@ -1896,7 +2075,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       const di = $("dInput");
       if (di) di.disabled = true;
       i++;
-      setTimeout(render, 900);
+      pace(render, 900);
     }
     function finishDictate() {
       focusMode(false);
@@ -1908,9 +2087,9 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         ? (wrongWords.length ? "太稳了！补考也都过了，明天复习还会见到它们。" : "太稳了！明天复习还会见到它们。")
         : "没记住的已当场补考过——点「重默错词」再来一轮。";
       app.innerHTML =
-        '<div class="card celebrate">'
+        '<div class="card celebrate c-state c-state--complete">'
         + '<div class="cel-badge" id="celBadge">' + icon("award", 38) + "</div>"
-        + '<h2 style="font-size:22px">默写完成</h2>'
+        + '<h1 class="cele-title">默写完成</h1>'
         + '<div class="mt20">' + ringSVG(acc, 130, "默写掌握率") + "</div>"
         + '<div class="grid grid-3 mt20">'
         + miniStat(mastered, "默写掌握") + miniStat(wrongWords.length, "还没记住") + miniStat(best, "最佳连胜")

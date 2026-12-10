@@ -1,4 +1,4 @@
-﻿/* 练习中心 — 语法短题组 + 真题演练（一题一屏 · 即时反馈 · 提示/口诀 · 薄弱考点小结） */
+/* 练习中心 — 语法短题组 + 真题演练（一题一屏 · 即时反馈 · 提示/口诀 · 薄弱考点小结） */
 (function () {
   const app = $("app");
   const qs = new URLSearchParams(location.search);
@@ -7,31 +7,88 @@
   let kind = null, sid = null, questions = [], qMap = {}, qi = 0, answered = 0, total = 0, locked = false;
   let examFmt = "choice", examPassage = "", examOptions = [], prevNos = [];
   let answeredNos = {};  // 超星式答题卡：已答题号记录
+  let flaggedNos = {};   // 本组内「标记」的题号（只在本页内存里，不发请求、不影响判题）
+
+  /* ---------- Lamp 小工具 ---------- */
+  const wide = () => window.matchMedia("(min-width: 1024px)").matches;
+  function say(text) { if (window.VF && VF.live) VF.live.say(text); }
+  /* 统一用共享 kit 的对话框：原生 <dialog> 自带焦点圈定 / Esc 关闭 / 焦点归位 */
+  function formDialog(title, bodyHtml) {
+    const d = VF.dialog.open({ title: title, body: bodyHtml, actions: [] });
+    d.classList.add("pr-dialog");
+    d.setAttribute("aria-labelledby", "vfDialogTitle");
+    const form = d.querySelector("form");
+    if (form) form.addEventListener("submit", (e) => e.preventDefault());
+    return d;
+  }
+  /* 加载失败：c-state--error + 重试（重试跑同一个 loader） */
+  function loadError(e, retry) {
+    const z = $("tabBody");
+    if (!z) return;
+    z.innerHTML = VF.ui.state("error", {
+      title: "加载失败",
+      reason: (e && e.message) || "",
+      action: '<button type="button" class="btn btn-primary" id="retryBtn">' + icon("refresh", 15) + "重试</button>",
+    });
+    const b = $("retryBtn");
+    if (b) b.onclick = retry;
+  }
 
   /* ================= 入口 ================= */
+  function tabBtn(key, ic, label) {
+    const on = tab === key;
+    return '<button type="button" class="tab' + (on ? " active" : "") + '" role="tab" id="tab-' + key + '" data-t="' + key + '"'
+      + ' aria-selected="' + (on ? "true" : "false") + '" aria-controls="tabBody" tabindex="' + (on ? "0" : "-1") + '">'
+      + icon(ic, 15) + label + "</button>";
+  }
+  function bindTabs() {
+    const tabsEl = $("tabs");
+    if (!tabsEl) return;
+    const btns = Array.from(tabsEl.querySelectorAll(".tab"));
+    const panel = $("tabBody");
+    const select = (btn, focus) => {
+      tab = btn.dataset.t;
+      btns.forEach((x) => {
+        const on = x === btn;
+        x.classList.toggle("active", on);
+        x.setAttribute("aria-selected", on ? "true" : "false");
+        x.tabIndex = on ? 0 : -1;
+      });
+      if (panel) panel.setAttribute("aria-labelledby", btn.id);
+      if (focus) btn.focus();
+      sfx.play("tap");
+      tab === "grammar" ? renderGrammarHome() : tab === "exam" ? renderExamHome() : renderCustomHome();
+    };
+    btns.forEach((b) => { b.onclick = () => select(b); });
+    tabsEl.addEventListener("keydown", (e) => {
+      const i = btns.indexOf(document.activeElement);
+      if (i < 0) return;
+      let j = -1;
+      if (e.key === "ArrowRight") j = (i + 1) % btns.length;
+      else if (e.key === "ArrowLeft") j = (i - 1 + btns.length) % btns.length;
+      else if (e.key === "Home") j = 0;
+      else if (e.key === "End") j = btns.length - 1;
+      if (j < 0) return;
+      e.preventDefault();
+      select(btns[j], true);
+    });
+  }
   function renderHome() {
     kind = null;
     focusMode(false);
     const saved = progressLoad("practice");
-    app.innerHTML = '<div class="page-head"><h1>练习</h1>'
-      + '<div class="sub">按顺序练：先语法热身 → 再做真题 → 错了进错题本，明天再战</div></div>'
-      + (saved ? '<div class="resume-bar card"><span class="q-ic tone-blue">' + icon("rotate", 17) + "</span>"
+    app.innerHTML = '<header class="page-head c-page__head pr-head"><h1 tabindex="-1">练习</h1>'
+      + '<p class="sub">按顺序练：先语法热身 → 再做真题 → 错了进错题本，明天再战</p></header>'
+      + (saved ? '<div class="resume-bar card pr-resume"><span class="q-ic tone-blue">' + icon("rotate", 17) + "</span>"
         + '<span class="grow rb-t">上次' + (saved.kind === "exam" ? "真题" : saved.kind === "custom" ? "自建题" : "语法") + "练到第 " + Math.min(saved.idx + 1, saved.total) + " / " + saved.total + " 题 · 已答的已记录</span>"
-        + '<button class="btn btn-blue" id="resumeBtn">' + icon("play", 14) + "继续</button>"
-        + '<button class="icon-btn" id="resumeX" title="放弃上次进度">' + icon("x", 14) + "</button></div>" : "")
-      + '<div class="tabs" id="tabs">'
-      + '<button class="tab' + (tab === "grammar" ? " active" : "") + '" data-t="grammar">' + icon("target", 15) + "语法练习</button>"
-      + '<button class="tab' + (tab === "exam" ? " active" : "") + '" data-t="exam">' + icon("grad", 15) + "真题演练</button>"
-      + '<button class="tab' + (tab === "custom" ? " active" : "") + '" data-t="custom">' + icon("camera", 15) + "自建题库</button>"
-      + '</div><div id="tabBody" class="mt14">' + skeletonCards(3, 90) + "</div>";
-    document.querySelectorAll("#tabs .tab").forEach((t) => {
-      t.onclick = () => {
-        tab = t.dataset.t;
-        document.querySelectorAll("#tabs .tab").forEach((x) => x.classList.toggle("active", x === t));
-        sfx.play("tap");
-        tab === "grammar" ? renderGrammarHome() : tab === "exam" ? renderExamHome() : renderCustomHome();
-      };
-    });
+        + '<button type="button" class="btn btn-blue" id="resumeBtn">' + icon("play", 14) + "继续</button>"
+        + '<button type="button" class="icon-btn" id="resumeX" title="放弃上次进度" aria-label="放弃上次进度">' + icon("x", 14) + "</button></div>" : "")
+      + '<div class="tabs" id="tabs" role="tablist" aria-label="练习">'
+      + tabBtn("grammar", "target", "语法练习")
+      + tabBtn("exam", "grad", "真题演练")
+      + tabBtn("custom", "camera", "自建题库")
+      + '</div><div id="tabBody" class="mt14 pr-tabpanel" role="tabpanel" aria-labelledby="tab-' + tab + '">' + skeletonCards(3, 90) + "</div>";
+    bindTabs();
     if (saved) {
       $("resumeBtn").onclick = () => { toast("正在恢复上次进度…", ""); resumePractice(saved); };
       $("resumeX").onclick = () => { progressClear("practice"); renderHome(); };
@@ -62,12 +119,12 @@
       const catSet = new Set(d.categories);
       const weak = ((wst && wst.by_category) || []).filter((x) => catSet.has(x.category) && x.unmastered > 0).slice(0, 4);
       if (weak.length) {
-        weakHtml = '<div class="card card-pad mb14" style="border-color:rgba(232,168,56,.35)">'
-          + '<div class="card-title">' + icon("alert", 15) + '薄弱考点 · 先练错得多的 <span class="fs12 faint" style="font-weight:600">（来自你的错题本）</span></div>'
+        weakHtml = '<section class="card card-pad mb14 pr-weak">'
+          + '<h2 class="card-title">' + icon("alert", 15) + '薄弱考点 · 先练错得多的 <span class="pr-note">（来自你的错题本）</span></h2>'
           + '<div class="chips">'
-          + weak.map((x) => '<button class="chip' + (gCategory === x.category ? " active" : "") + '" data-wk="' + esc(x.category) + '">'
-            + esc(x.category) + ' <b class="num" style="color:var(--accent)">' + x.unmastered + "</b> 题待清</button>").join("")
-          + "</div></div>";
+          + weak.map((x) => '<button type="button" class="chip' + (gCategory === x.category ? " active" : "") + '" data-wk="' + esc(x.category) + '">'
+            + esc(x.category) + ' <b class="num pr-chip-n">' + x.unmastered + "</b> 题待清</button>").join("")
+          + "</div></section>";
       }
       // 考点 chips：按大类分组（词法/动词/从句/句式/词汇/浙江真题），避免 22 个平铺
       const grpOf = (c) => {
@@ -77,9 +134,9 @@
       };
       const groups = {};
       d.categories.forEach((c) => { (groups[grpOf(c)] = groups[grpOf(c)] || []).push(c); });
-      const chipHtml = (c, info) => '<button class="chip' + (gCategory === c ? " active" : "") + '" data-c="' + esc(c) + '">' + esc(c)
+      const chipHtml = (c, info) => '<button type="button" class="chip' + (gCategory === c ? " active" : "") + '" data-c="' + esc(c) + '">' + esc(c)
         + (info ? ' <b class="num">' + info.unseen + "</b>" : "") + "</button>";
-      let chips = '<button class="chip chip-all' + (gCategory ? "" : " active") + '" data-c="">全部考点'
+      let chips = '<button type="button" class="chip chip-all' + (gCategory ? "" : " active") + '" data-c="">全部考点'
         + (totalU ? " <b class=\"num\">" + totalU.unseen + "</b>" : "") + "</button>";
       Object.keys(groups).forEach((g) => {
         chips += '<div class="chip-group"><span class="chip-gt">' + esc(g) + "</span>"
@@ -92,13 +149,15 @@
       $("tabBody").innerHTML = summary +
         '<div id="gTip" class="mb14"></div>'
         + weakHtml
-        + '<div class="card card-pad"><div class="card-title">' + icon("target", 17) + "选择考点</div>"
-        + '<div class="chips" id="catChips">' + chips + "</div></div>"
-        + '<div class="grid grid-2 mt14">'
-        + '<div class="card card-pad quick-card" id="gMicro" role="button" tabindex="0"><span class="q-ic tone-gold">' + icon("zap", 19) + "</span>"
-        + '<span class="q-t">闪电 5 题 · 约 2 分钟</span><span class="q-s">卡壳时的最低启动门槛</span></div>'
-        + '<div class="card card-pad quick-card" id="gNormal" role="button" tabindex="0"><span class="q-ic tone-blue">' + icon("layers", 19) + "</span>"
-        + '<span class="q-t">标准 10 题 · 约 4 分钟</span><span class="q-s">先易后难，建立信心再上难度</span></div>'
+        + '<section class="card card-pad"><h2 class="card-title">' + icon("target", 17) + "选择考点</h2>"
+        + '<div class="chips" id="catChips">' + chips + "</div></section>"
+        + '<div class="grid grid-2 mt14 pr-quick-grid">'
+        + '<button type="button" class="quick-card" id="gMicro">'
+        + '<span class="q-ic tone-gold">' + icon("zap", 19) + "</span>"
+        + '<span class="pr-quick__body"><span class="q-t">闪电 5 题 · 约 2 分钟</span><span class="q-s">卡壳时的最低启动门槛</span></span></button>'
+        + '<button type="button" class="quick-card" id="gNormal">'
+        + '<span class="q-ic tone-blue">' + icon("layers", 19) + "</span>"
+        + '<span class="pr-quick__body"><span class="q-t">标准 10 题 · 约 4 分钟</span><span class="q-s">先易后难，建立信心再上难度</span></span></button>'
         + "</div>";
       document.querySelectorAll("#catChips .chip").forEach((c) => {
         c.onclick = () => {
@@ -120,15 +179,15 @@
       apiGet("/api/grammar/reference/daily").then((dd) => {
         if (dd && dd.item && $("gTip")) {
           const it = dd.item;
-          $("gTip").innerHTML = '<div class="card card-pad daily-tip flex-between" style="align-items:center;gap:14px">'
+          $("gTip").innerHTML = '<div class="card card-pad daily-tip pr-tip">'
             + '<div class="grow"><div class="fs12 mono gold mb4">学一点 · 练一点</div>'
-            + '<div class="fs15" style="font-weight:700">' + esc(it.title) + "</div>"
-            + '<div class="fs13 dim mt4" style="line-height:1.7">' + esc(it.rule) + "</div>"
+            + '<div class="pr-tip__t">' + esc(it.title) + "</div>"
+            + '<div class="fs13 dim mt4 pr-tip__rule">' + esc(it.rule) + "</div>"
             + '<div class="fs12 mt6">' + esc(it.examples[0].en) + " — " + esc(it.examples[0].cn) + "</div></div>"
             + '<a class="btn btn-primary" href="/tutorials?tab=ref">' + icon("search", 15) + "速查</a></div>";
         }
       }).catch(() => {});
-    }).catch((e) => { $("tabBody").innerHTML = emptyState("alert", "加载失败", e.message); });
+    }).catch((e) => { loadError(e, renderGrammarHome); });
   }
   async function startGrammar(mode, count) {
     gMode = mode;
@@ -198,11 +257,11 @@
         const qn = list.reduce((a, x) => a + (x.question_count || 0), 0);
         const years = list.map((x) => x.year).filter(Boolean);
         const span = years.length ? (Math.min.apply(null, years) + "–" + Math.max.apply(null, years)) : "";
-        html += '<div class="card card-pad quick-card" data-type="' + esc(t) + '" role="button" tabindex="0">'
-          + '<div class="flex"><span class="q-t">' + esc(EXAM_TYPE_NAMES[t] || t) + "</span>"
-          + '<span class="pill gold">' + list.length + " 段</span></div>"
+        html += '<button type="button" class="quick-card pr-type" data-type="' + esc(t) + '">'
+          + '<span class="flex pr-type__head"><span class="q-t">' + esc(EXAM_TYPE_NAMES[t] || t) + "</span>"
+          + '<span class="pill gold">' + list.length + " 段</span></span>"
           + '<span class="q-s">' + qn + " 题" + (span ? " · " + span : "")
-          + " · " + esc(EXAM_TYPE_DESC[t] || "") + "</span></div>";
+          + " · " + esc(EXAM_TYPE_DESC[t] || "") + "</span></button>";
       });
       $("tabBody").innerHTML = html + '</div><div id="secZone"></div>';
       document.querySelectorAll("#typeList .quick-card").forEach((el) => {
@@ -219,26 +278,26 @@
           if (sec) startExam(target.source, sec.section_id);
         }
       }
-    }).catch((e) => { $("tabBody").innerHTML = emptyState("alert", "加载失败", e.message); });
+    }).catch((e) => { loadError(e, renderExamHome); });
   }
 
   /* 某题型下的段落列表（跨年份倒序，可搜索） */
   function showTypeSections(type, list) {
     list = list.slice().sort((a, b) => (b.year || 0) - (a.year || 0));
-    let html = '<div class="mt14"><div class="flex-between wrap" style="gap:10px">'
+    let html = '<div class="mt14 pr-secs"><div class="flex-between wrap pr-secs__head">'
       + '<div class="card-title">' + icon("grad", 15) + " " + esc(EXAM_TYPE_NAMES[type] || type)
       + ' <span class="pill gold">' + list.length + " 段</span></div>"
-      + '<button class="btn btn-ghost" id="typeBack">' + icon("chevL", 13) + " 返回题型</button></div>"
-      + '<input class="input mt10" id="secSearch" placeholder="搜索：年份 / Part / Passage / Section（共 ' + list.length + ' 段）">'
-      + '<div id="secList">';
+      + '<button type="button" class="btn btn-ghost" id="typeBack">' + icon("chevL", 13) + " 返回题型</button></div>"
+      + '<input class="input mt10" id="secSearch" aria-label="搜索" placeholder="搜索：年份 / Part / Passage / Section（共 ' + list.length + ' 段）">'
+      + '<div id="secList" class="pr-sec-list">';
     list.forEach((s) => {
       const key = ((s.year || "") + " " + (s.title || "") + " " + (s.province || "")).toLowerCase();
-      html += '<div class="card card-pad quick-card mt8 sec-row" data-sid="' + esc(s.section_id)
-        + '" data-src="' + esc(s.source) + '" data-k="' + esc(key) + '" role="button" tabindex="0">'
-        + '<div class="flex"><span class="fs13">' + esc(s.year) + " 年 · " + esc(s.title) + "</span>"
-        + (s.noAnswer ? '<span class="pill faint">部分无答案</span>' : "") + "</div>"
+      html += '<button type="button" class="quick-card pr-sec sec-row" data-sid="' + esc(s.section_id)
+        + '" data-src="' + esc(s.source) + '" data-k="' + esc(key) + '">'
+        + '<span class="flex"><span class="fs13">' + esc(s.year) + " 年 · " + esc(s.title) + "</span>"
+        + (s.noAnswer ? '<span class="pill faint">部分无答案</span>' : "") + "</span>"
         + '<span class="q-s">' + (s.question_count || 0) + " 题"
-        + (s.province ? " · " + esc(s.province) : "") + "</span></div>";
+        + (s.province ? " · " + esc(s.province) : "") + "</span></button>";
     });
     $("secZone").innerHTML = html + "</div></div>";
     $("typeBack").onclick = () => renderExamHome();
@@ -253,7 +312,7 @@
         let shown = 0;
         document.querySelectorAll("#secList .sec-row").forEach((el) => {
           const hit = !q || (el.dataset.k || "").indexOf(q) >= 0;
-          el.style.display = hit ? "" : "none";
+          el.classList.toggle("pr-hidden", !hit);
           if (hit) shown++;
         });
         si.placeholder = q ? "匹配 " + shown + " 段" : "搜索：年份 / Part / Passage / Section（共 " + list.length + " 段）";
@@ -266,17 +325,18 @@
     let wrongLink = "";
     const wn = exam.wrong && exam.wrong.unmastered;
     if (wn > 0) {
-      wrongLink = '<a class="btn btn-ghost" style="margin-top:10px" href="/wrongs?src=' + encodeURIComponent(exam.title) + '">'
+      wrongLink = '<a class="btn btn-ghost mt10" href="/wrongs?src=' + encodeURIComponent(exam.title) + '">'
         + icon("alert", 14) + " 本卷错题 " + wn + " 题待清 → 去重练</a>";
     }
-    let html = '<div class="card card-pad mt14"><div class="card-title">' + icon("layers", 16)
-      + esc(exam.title) + '</div>' + wrongLink + '<div class="grid grid-2 mt14">';
+    let html = '<section class="card card-pad mt14"><h2 class="card-title">' + icon("layers", 16)
+      + esc(exam.title) + '</h2>' + wrongLink + '<div class="grid grid-2 mt14">';
     exam.sections.forEach((s) => {
-      html += '<div class="card card-pad quick-card' + (s.has_answer === false ? " disabled-card" : "") + '" data-sid="' + esc(s.section_id) + '" role="button" tabindex="0">'
+      html += '<button type="button" class="quick-card' + (s.has_answer === false ? " disabled-card" : "") + '" data-sid="' + esc(s.section_id) + '"'
+        + (s.has_answer === false ? ' aria-disabled="true"' : "") + '>'
         + '<span class="q-t">' + esc(s.title) + (s.has_answer === false ? ' <span class="pill faint">未收录答案</span>' : "") + '</span><span class="q-s">' + s.question_count + " 题 · 约 "
-        + Math.max(1, Math.round(s.question_count * 0.6)) + " 分钟</span></div>";
+        + Math.max(1, Math.round(s.question_count * 0.6)) + " 分钟</span></button>";
     });
-    $("secZone").innerHTML = html + "</div></div>";
+    $("secZone").innerHTML = html + "</div></section>";
     $("secZone").scrollIntoView({ behavior: "smooth", block: "nearest" });
     document.querySelectorAll("#secZone .quick-card").forEach((el) => {
       el.onclick = () => {
@@ -363,8 +423,8 @@
   }
   function diffDotsHtml(diff) {
     const n = Math.max(1, Math.min(3, diff || 2));
-    let h = '<span class="fs12 dim" title="难度 ' + n + "/3" + '" style="letter-spacing:1px">';
-    for (let i = 1; i <= 3; i++) h += '<i style="width:7px;height:7px;border-radius:50%;display:inline-block;margin-left:2px;background:' + (i <= n ? "var(--accent)" : "var(--panel-3)") + '"></i>';
+    let h = '<span class="fs12 dim pr-diff" title="难度 ' + n + "/3" + '">';
+    for (let i = 1; i <= 3; i++) h += '<i class="pr-dot' + (i <= n ? " on" : "") + '" aria-hidden="true"></i>';
     return h + "</span>";
   }
   function qtypeOptionsHtml(sel) {
@@ -373,37 +433,34 @@
 
   /* 组卷弹窗：选题型 + 难度 + 数量→ 组新卷并立即开练 */
   function composeCustom() {
-    const mask = document.createElement("div");
-    mask.className = "modal-mask";
-    mask.innerHTML = '<div class="modal" style="max-width:640px"><div class="flex-between mb14"><b>' + icon("layers", 16) + " 智能组卷（按题型 + 难度抽题）</b>"
-      + '<button class="icon-btn" id="cpClose">' + icon("x", 16) + "</button></div>"
-      + '<div class="fs13 dim mb10">像超星学习通那样：选好题型和难度，系统从自建题库抽题组成一份新卷。</div>'
-      + '<div class="card card-pad mb12"><div class="card-title">选题型</div><div class="qtype-grid" id="cpTypes">'
+    const body = '<p class="fs13 dim pr-dlg__lead">像超星学习通那样：选好题型和难度，系统从自建题库抽题组成一份新卷。</p>'
+      + '<fieldset class="pr-fieldset"><legend class="pr-legend">选题型</legend><div class="qtype-grid" id="cpTypes">'
       + QTYPE_LIST.map((t) => "<label class='qt-chip'><input type='checkbox' value='" + t + "' checked> " + t + "</label>").join("")
-      + "</div></div>"
-      + '<div class="card card-pad mb12"><div class="card-title">难度</div><div class="qtype-grid" id="cpDiff">'
+      + "</div></fieldset>"
+      + '<fieldset class="pr-fieldset"><legend class="pr-legend">难度</legend><div class="qtype-grid" id="cpDiff">'
       + ["简单", "中等", "难"].map((t, i) => "<label class='qt-chip'><input type='checkbox' value='" + (i + 1) + "' checked> " + t + "</label>").join("")
-      + "</div></div>"
-      + '<div class="card card-pad mb12"><div class="card-title">题数</div><div class="btn-row" style="margin:0;gap:8px" id="cpCount">'
-      + [5, 10, 20].map((n, i) => '<button class="btn ' + (i === 1 ? "btn-blue" : "btn-ghost") + ' mini cp-cnt" data-n="' + n + '">' + n + " 题</button>").join("")
-      + "</div></div>"
-      + '<button class="btn btn-primary w-full" id="cpGo">' + icon("play", 16) + " 组卷并开始练习</button></div>";
-    document.body.appendChild(mask);
-    mask.onclick = (e) => { if (e.target === mask) mask.remove(); };
-    mask.querySelector("#cpClose").onclick = () => mask.remove();
+      + "</div></fieldset>"
+      + '<fieldset class="pr-fieldset"><legend class="pr-legend">题数</legend><div class="btn-row pr-counts" id="cpCount">'
+      + [5, 10, 20].map((n, i) => '<button type="button" class="btn ' + (i === 1 ? "btn-blue" : "btn-ghost") + ' cp-cnt" data-n="' + n + '" aria-pressed="' + (i === 1) + '">' + n + " 题</button>").join("")
+      + "</div></fieldset>"
+      + '<div class="btn-row pr-dlg__foot">'
+      + '<button type="button" class="btn btn-ghost" id="cpClose">取消</button>'
+      + '<button type="button" class="btn btn-primary" id="cpGo">' + icon("play", 16) + " 组卷并开始练习</button></div>";
+    const dlg = formDialog("智能组卷（按题型 + 难度抽题）", body);
     let cnt = 10;
-    mask.querySelectorAll(".cp-cnt").forEach((b) => {
+    dlg.querySelectorAll(".cp-cnt").forEach((b) => {
       b.onclick = () => {
         cnt = parseInt(b.dataset.n, 10);
-        mask.querySelectorAll(".cp-cnt").forEach((x) => { x.classList.remove("btn-blue"); x.classList.add("btn-ghost"); });
-        b.classList.remove("btn-ghost"); b.classList.add("btn-blue");
+        dlg.querySelectorAll(".cp-cnt").forEach((x) => { x.classList.remove("btn-blue"); x.classList.add("btn-ghost"); x.setAttribute("aria-pressed", "false"); });
+        b.classList.remove("btn-ghost"); b.classList.add("btn-blue"); b.setAttribute("aria-pressed", "true");
       };
     });
-    mask.querySelector("#cpGo").onclick = async () => {
-      const qts = Array.from(mask.querySelectorAll("#cpTypes input:checked")).map((x) => x.value);
-      const diffs = Array.from(mask.querySelectorAll("#cpDiff input:checked")).map((x) => parseInt(x.value, 10));
+    dlg.querySelector("#cpClose").onclick = () => dlg.close();
+    dlg.querySelector("#cpGo").onclick = async () => {
+      const qts = Array.from(dlg.querySelectorAll("#cpTypes input:checked")).map((x) => x.value);
+      const diffs = Array.from(dlg.querySelectorAll("#cpDiff input:checked")).map((x) => parseInt(x.value, 10));
       if (!qts.length || !diffs.length) { toast("至少选一个题型和一个难度", "err"); return; }
-      const btn = mask.querySelector("#cpGo");
+      const btn = dlg.querySelector("#cpGo");
       btn.disabled = true; btn.innerHTML = icon("rotate", 15) + " 正在组卷…";
       try {
         const d = await apiPost("/api/practice/custom/compose", {
@@ -412,51 +469,52 @@
           difficulty_max: Math.max.apply(null, diffs),
           count: cnt,
         });
-        mask.remove();
+        dlg.close();
         kind = "custom"; sid = d.session_id; questions = d.questions; total = d.total; qi = 0; answered = 0;
         qMap = {}; questions.forEach((q) => { qMap[q.no] = q; });
         progressSave("practice", { kind: "custom", sid: d.session_id, idx: 0, total: total });
         renderQuestion({ title: "组卷练习·" + qts.join("/") + "·" + cnt + "题" });
       } catch (e) { toast(e.message, "err"); btn.disabled = false; btn.innerHTML = icon("play", 16) + " 组卷并开始练习"; }
     };
+    const first = dlg.querySelector("#cpTypes input");
+    if (first) first.focus();
   }
 
   /* 逐题校对：改题型/难度/考点 */
   function editCustomQuestion(it) {
-    const mask = document.createElement("div");
-    mask.className = "modal-mask";
-    mask.innerHTML = '<div class="modal" style="max-width:560px"><div class="flex-between mb14"><b>' + icon("edit", 16) + " 逐题校对</b>"
-      + '<button class="icon-btn" id="eqClose">' + icon("x", 16) + "</button></div>"
-      + '<div class="fs14 mb12" style="line-height:1.6">' + esc(it.question) + "</div>"
-      + '<div class="grid grid-2" style="gap:10px">'
-      + '<label class="f-label" style="font-size:12px">题型<select class="input" id="eqType">' + qtypeOptionsHtml(it.qtype || "") + "</select></label>"
-      + '<label class="f-label" style="font-size:12px">难度<select class="input" id="eqDiff">'
+    const body = '<p class="pr-qtext">' + esc(it.question) + "</p>"
+      + '<div class="pr-form-grid">'
+      + '<label class="f-label">题型<select class="input" id="eqType">' + qtypeOptionsHtml(it.qtype || "") + "</select></label>"
+      + '<label class="f-label">难度<select class="input" id="eqDiff">'
       + [1, 2, 3].map((n) => "<option value='" + n + "'" + (n === (it.difficulty || 2) ? " selected" : "") + ">" + (n === 1 ? "简单" : n === 2 ? "中等" : "难") + "</option>").join("")
       + "</select></label>"
-      + '<label class="f-label" style="font-size:12px">考点/+类别<input class="input" id="eqCat" value="' + esc(it.category || "") + '" style="font-size:13px"></label>'
-      + '<label class="f-label" style="font-size:12px">正确答案<input class="input" id="eqAns" value="' + esc(it.correct_answer || "") + '" style="font-size:13px"></label>'
+      + '<label class="f-label">考点/+类别<input class="input" id="eqCat" value="' + esc(it.category || "") + '"></label>'
+      + '<label class="f-label">正确答案<input class="input" id="eqAns" value="' + esc(it.correct_answer || "") + '"></label>'
       + "</div>"
-      + '<button class="btn btn-primary w-full mt16" id="eqSave">' + icon("check", 15) + " 保存校对</button></div>";
-    document.body.appendChild(mask);
-    mask.onclick = (e) => { if (e.target === mask) mask.remove(); };
-    mask.querySelector("#eqClose").onclick = () => mask.remove();
-    mask.querySelector("#eqSave").onclick = async () => {
-      const body = {
+      + '<div class="btn-row pr-dlg__foot">'
+      + '<button type="button" class="btn btn-ghost" id="eqClose">取消</button>'
+      + '<button type="button" class="btn btn-primary" id="eqSave">' + icon("check", 15) + " 保存校对</button></div>";
+    const dlg = formDialog("逐题校对", body);
+    dlg.querySelector("#eqClose").onclick = () => dlg.close();
+    dlg.querySelector("#eqSave").onclick = async () => {
+      const body2 = {
         question: it.question,
         options: it.options || {},
-        qtype: mask.querySelector("#eqType").value,
-        difficulty: parseInt(mask.querySelector("#eqDiff").value, 10),
-        category: mask.querySelector("#eqCat").value.trim(),
-        correct_answer: mask.querySelector("#eqAns").value.trim(),
+        qtype: dlg.querySelector("#eqType").value,
+        difficulty: parseInt(dlg.querySelector("#eqDiff").value, 10),
+        category: dlg.querySelector("#eqCat").value.trim(),
+        correct_answer: dlg.querySelector("#eqAns").value.trim(),
       };
       try {
-        await apiPatch("/api/practice/custom/" + it.id, body);
+        await apiPatch("/api/practice/custom/" + it.id, body2);
         toast("已保存", "ok");
         sfx.play("complete");
-        mask.remove();
+        dlg.close();
         renderCustomHome();
       } catch (e) { toast(e.message, "err"); }
     };
+    const first = dlg.querySelector("#eqType");
+    if (first) first.focus();
   }
 
   /* 自建题库: 勾选批量删除(事件委托, 渲染后也生效) */
@@ -488,8 +546,8 @@
       const empty = !items.length;
       let setsHtml = "";
       if (sets.length) {
-        setsHtml = '<div class="card card-pad mb14"><div class="card-title">' + icon("layers", 16) + "我的套卷（一个文档 = 一套）</div>"
-          + '<div class="grid grid-2">'
+        setsHtml = '<section class="card card-pad mb14"><h2 class="card-title">' + icon("layers", 16) + "我的套卷（一个文档 = 一套）</h2>"
+          + '<div class="pr-sets">'
           + sets.map((s) => {
             const name = s.source || "随手拍 · 手动";
             // 答案覆盖徽章: no_ans>0 = 有选项但未导入答案的选择题(无法判题)
@@ -500,30 +558,31 @@
                 ? '<span class="pill gold" title="本套选择题均未导入答案,先「答案导入」才能练">答案未导入</span>'
                 : '<span class="pill faint" title="有 ' + s.no_ans + ' 道选择题未导入答案,开始练习时会跳过">' + s.no_ans + " 题无答案</span>";
             }
-            return '<div class="card card-pad quick-card" data-src="' + esc(s.source || "") + '" role="button" tabindex="0">'
-              + '<div class="flex-between"><span class="q-t">' + esc(name) + '</span><span class="pill blue">' + s.count + " 题</span></div>"
-              + (ansBadge ? '<div class="btn-row" style="margin:4px 0 0;gap:6px">' + ansBadge + "</div>" : "")
-              + '<span class="q-s">' + (s.source ? "整套练习 · 含阅读材料/完形原文" : "照片/手动录入的散题") + "</span>"
-              + (s.source ? '<button class="btn btn-ghost mini" data-ans="' + esc(s.source) + '" title="上传答案文档，自动填入正确答案/解析">' + icon("check", 13) + "答案导入</button>" : "")
+            return '<div class="pr-set">'
+              + '<button type="button" class="pr-set__main" data-src="' + esc(s.source || "") + '">'
+              + '<span class="flex-between pr-set__top"><span class="q-t">' + esc(name) + '</span><span class="pill blue">' + s.count + " 题</span></span>"
+              + (ansBadge ? '<span class="pr-set__badges">' + ansBadge + "</span>" : "")
+              + '<span class="q-s">' + (s.source ? "整套练习 · 含阅读材料/完形原文" : "照片/手动录入的散题") + "</span></button>"
+              + (s.source ? '<button type="button" class="btn btn-ghost btn-sm pr-set__ans" data-ans="' + esc(s.source) + '" title="上传答案文档，自动填入正确答案/解析">' + icon("check", 13) + "答案导入</button>" : "")
               + "</div>";
           }).join("")
-          + '</div></div>';
+          + "</div></section>";
       }
       let listHtml = "";
       if (empty) {
         listHtml = emptyState("camera", "还没有自建题目", "上传文档（docx/pdf/txt）或拍照，识别后一键加入，就能反复练");
       } else {
         listHtml = '<div class="fs12 dim mb10">' + icon("layers", 13) + " 共 " + d.total + " 道自建题</div>"
-          + '<div class="wrong-list stagger">' + items.map((it, idx) =>
-          '<div class="card card-pad paper-card" style="position:relative">'
-          + '<label class="sel-box" title="选择这题"><input type="checkbox" class="bulk-sel" value="' + it.id + '"></label>'
+          + '<div class="pr-list">' + items.map((it, idx) =>
+          '<article class="card card-pad paper-card pr-item">'
+          + '<label class="sel-box" title="选择这题"><input type="checkbox" class="bulk-sel" value="' + it.id + '" aria-label="选择这题"></label>'
           + '<div class="wc-head">'
           + '<span class="pill blue">' + esc(it.category || "自建题") + "</span>"
           + '<span class="pill ' + qtypePillCls(it.qtype) + '">' + esc(it.qtype || "未归类") + "</span>"
           + diffDotsHtml(it.difficulty)
           + '<span class="grow"></span>'
-          + '<button class="icon-btn" data-edit="' + it.id + '" title="逐题校对：改题型/难度/考点">' + icon("edit", 14) + "</button>"
-          + '<button class="icon-btn" data-del="' + it.id + '" title="删除">' + icon("trash", 15) + "</button>"
+          + '<button type="button" class="icon-btn" data-edit="' + it.id + '" title="逐题校对：改题型/难度/考点" aria-label="逐题校对：改题型/难度/考点">' + icon("edit", 14) + "</button>"
+          + '<button type="button" class="icon-btn" data-del="' + it.id + '" title="删除" aria-label="删除">' + icon("trash", 15) + "</button>"
           + "</div>"
           + '<div class="exam-paper">'
           // 题号 + 衬线题干
@@ -549,28 +608,28 @@
           + "</div>"
           // 材料折叠
           + (it.context
-            ? '<div class="ep-material" style="margin-top:12px"><button class="ctx-toggle ep-mat-toggle" data-ctx="cq' + it.id + '">'
+            ? '<div class="ep-material"><button type="button" class="ctx-toggle ep-mat-toggle" data-ctx="cq' + it.id + '">'
               + icon("book", 13) + " 阅读材料 <span class='ctx-arrow'>▸</span></button>"
               + '<div class="ctx-body ep-mat-body hidden" id="cq' + it.id + '">'
               + esc(it.context).replace(/\n/g, "<br>") + "</div></div>"
             : "")
           + "</div>"
-          + "</div>").join("") + "</div>";
+          + "</article>").join("") + "</div>";
       }
       $("tabBody").innerHTML =
-        '<div class="card card-pad mb14"><div class="card-title">' + icon("camera", 17) + "添加试题（识别后勾选加入）</div>"
-        + '<div class="fs13 dim" style="line-height:1.7">上传作业/试卷文档（docx/pdf/txt）或拍照 → 自动拆题（阅读文章自动作为大题干、小题独立）→ 勾选加入。</div>'
-        + '<div class="btn-row mt14" style="margin:0">'
-        + '<button class="btn btn-primary" id="docImportBtn" title="支持 Word/PDF/TXT">' + icon("file", 15) + "文档导入</button>"
-        + '<button class="btn btn-ghost" id="photoAddBtn">' + icon("camera", 15) + "拍照识别</button>"
-        + (items.length ? '<button class="btn btn-blue" id="customAllBtn">' + icon("play", 15) + "全部练习（" + items.length + " 题）</button>" : "")
-        + (items.length ? '<button class="btn btn-ghost" id="composeBtn" title="按题型+难度从自建题库抽题组成新卷">' + icon("layers", 15) + "智能组卷</button>" : "")
-        + '<button class="btn btn-ghost" id="ansImportBtn">' + icon("check", 15) + "答案导入</button>"
-        + '<button class="btn btn-ghost hidden" id="cqBulkDel">' + icon("trash", 15) + ' 删除选中 <span id="cqBulkCnt">0</span></button>'
+        '<section class="card card-pad mb14"><h2 class="card-title">' + icon("camera", 17) + "添加试题（识别后勾选加入）</h2>"
+        + '<p class="fs13 dim pr-addhint">上传作业/试卷文档（docx/pdf/txt）或拍照 → 自动拆题（阅读文章自动作为大题干、小题独立）→ 勾选加入。</p>'
+        + '<div class="btn-row pr-actions">'
+        + '<button type="button" class="btn btn-primary" id="docImportBtn" title="支持 Word/PDF/TXT">' + icon("file", 15) + "文档导入</button>"
+        + '<button type="button" class="btn btn-ghost" id="photoAddBtn">' + icon("camera", 15) + "拍照识别</button>"
+        + (items.length ? '<button type="button" class="btn btn-blue" id="customAllBtn">' + icon("play", 15) + "全部练习（" + items.length + " 题）</button>" : "")
+        + (items.length ? '<button type="button" class="btn btn-ghost" id="composeBtn" title="按题型+难度从自建题库抽题组成新卷">' + icon("layers", 15) + "智能组卷</button>" : "")
+        + '<button type="button" class="btn btn-ghost" id="ansImportBtn">' + icon("check", 15) + "答案导入</button>"
+        + '<button type="button" class="btn btn-ghost hidden" id="cqBulkDel">' + icon("trash", 15) + ' 删除选中 <span id="cqBulkCnt">0</span></button>'
         + '<input type="file" id="photoInput" accept="image/*" multiple class="hidden">'
         + '<input type="file" id="ansInput" accept=".docx,.pdf,.txt,.md" class="hidden">'
         + '<input type="file" id="docInput" accept=".docx,.pdf,.txt,.md" class="hidden">'
-        + "</div></div>"
+        + "</div></section>"
         + setsHtml
         + listHtml;
       $("docImportBtn").onclick = () => $("docInput").click();
@@ -595,7 +654,7 @@
         b.onclick = (e) => { e.stopPropagation(); $("ansInput").dataset.src = b.dataset.ans; $("ansInput").click(); };
       });
       const aib = $("ansImportBtn");
-      if (aib) aib.onclick = () => { const sets = d.sets || []; const withSrc = sets.filter((s) => s.source); if (!withSrc.length) { toast("还没有套卷，先导入文档", "err"); return; } $("ansInput").dataset.src = withSrc[0].source; $("ansInput").click(); };
+      if (aib) aib.onclick = () => { const sets2 = d.sets || []; const withSrc = sets2.filter((s) => s.source); if (!withSrc.length) { toast("还没有套卷，先导入文档", "err"); return; } $("ansInput").dataset.src = withSrc[0].source; $("ansInput").click(); };
       $("ansInput").onchange = () => { const f = $("ansInput").files[0]; const src = $("ansInput").dataset.src || ""; $("ansInput").value = ""; if (f) importAnswers(src, f); };
       document.querySelectorAll("[data-del]").forEach((b) => {
         b.onclick = async () => {
@@ -613,7 +672,7 @@
           }
         };
       });
-    }).catch((e) => { $("tabBody").innerHTML = emptyState("alert", "加载失败", e.message); });
+    }).catch((e) => { loadError(e, renderCustomHome); });
   }
   async function startCustom(source) {
     try {
@@ -670,22 +729,18 @@
     finally { if (btn && list.length > 1) btn.innerHTML = icon("camera", 15) + " 拍照识别"; }
   }
   function showQuestionPicker(pr, title, subtitle, imagePath, source) {
-    const mask = document.createElement("div");
-    mask.className = "modal-mask";
-    mask.innerHTML = '<div class="modal" style="max-width:720px"><div class="flex-between mb14"><b>' + icon("scan", 16) + " " + esc(title) + "</b>"
-      + '<button class="icon-btn" id="pcClose">' + icon("x", 16) + "</button></div>"
-      + (subtitle ? '<div class="fs12 dim mb14">' + esc(subtitle) + "</div>" : "")
-      + '<div id="pcRows" class="mt8"></div>'
-      + '<div class="btn-row mt16" style="justify-content:space-between">'
-      + '<div class="btn-row" style="margin:0">'
-      + '<button class="btn btn-ghost" id="pcAll">' + icon("check", 14) + "全选</button>"
-      + '<button class="btn btn-ghost" id="pcNone">' + icon("x", 14) + "全不选</button></div>"
-      + '<button class="btn btn-primary" id="pcAdd">' + icon("plus", 15) + "加入练习（0）</button>"
-      + "</div></div>";
-    document.body.appendChild(mask);
-    mask.onclick = (e) => { if (e.target === mask) mask.remove(); };
-    mask.querySelector("#pcClose").onclick = () => mask.remove();
-    const zone = mask.querySelector("#pcRows");
+    const body = (subtitle ? '<p class="fs12 dim mb14">' + esc(subtitle) + "</p>" : "")
+      + '<div id="pcRows" class="mt8 pr-pick"></div>'
+      + '<div class="btn-row mt16 pr-pick__foot">'
+      + '<div class="btn-row pr-pick__tools">'
+      + '<button type="button" class="btn btn-ghost" id="pcAll">' + icon("check", 14) + "全选</button>"
+      + '<button type="button" class="btn btn-ghost" id="pcNone">' + icon("x", 14) + "全不选</button></div>"
+      + '<div class="btn-row pr-pick__actions">'
+      + '<button type="button" class="btn btn-ghost" id="pcClose">取消</button>'
+      + '<button type="button" class="btn btn-primary" id="pcAdd">' + icon("plus", 15) + "加入练习（0）</button></div>"
+      + "</div>";
+    const dlg = formDialog(title, body);
+    const zone = dlg.querySelector("#pcRows");
     const selSet = new Set();
     const selData = {};
     const renderRows = () => {
@@ -693,15 +748,15 @@
       zone.innerHTML = keys.length ? keys.map((k) => {
         const d = selData[k];
         const on = selSet.has(k);
-        return '<div class="card card-pad mb8" style="' + (on ? "border-color:var(--primary)" : "") + '">'
-          + '<div class="flex-between"><label class="flex" style="gap:8px;cursor:pointer;align-items:flex-start">'
-          + '<input type="checkbox" data-cb="' + k + '" ' + (on ? "checked" : "") + ' style="margin-top:3px">'
-          + '<span class="fs14" style="line-height:1.55;white-space:pre-wrap">' + esc(d.question) + "</span></label></div>"
+        return '<div class="card card-pad mb8 pr-pick__row' + (on ? " is-on" : "") + '">'
+          + '<div class="flex-between"><label class="flex pr-pick__label">'
+          + '<input type="checkbox" data-cb="' + k + '" ' + (on ? "checked" : "") + '>'
+          + '<span class="fs14 pr-pick__q">' + esc(d.question) + "</span></label></div>"
           + (Object.keys(d.options || {}).length ? '<div class="fs12 dim mt6">' + optKeys(d.options).map((o) => o + ". " + d.options[o]).join("　") + "</div>" : "")
-          + '<div class="grid grid-3 mt8" style="gap:8px">'
-          + '<label class="f-label" style="font-size:12px">正确答案<input class="input" id="ca' + k + '" value="' + esc(d.correct_answer || "") + '" style="font-size:13px"></label>'
-          + '<label class="f-label" style="font-size:12px">题型<select class="input" id="cq' + k + '" style="font-size:13px">' + qtypeOptionsHtml(d.qtype || "") + "</select></label>"
-          + '<label class="f-label" style="font-size:12px">难度<select class="input" id="cd' + k + '" style="font-size:13px">'
+          + '<div class="grid grid-3 mt8 pr-pick__fields">'
+          + '<label class="f-label">正确答案<input class="input" id="ca' + k + '" value="' + esc(d.correct_answer || "") + '"></label>'
+          + '<label class="f-label">题型<select class="input" id="cq' + k + '">' + qtypeOptionsHtml(d.qtype || "") + "</select></label>"
+          + '<label class="f-label">难度<select class="input" id="cd' + k + '">'
           + [1, 2, 3].map((n) => "<option value='" + n + "'" + (n === (d.difficulty || 2) ? " selected" : "") + ">" + (n === 1 ? "简单" : n === 2 ? "中等" : "难") + "</option>").join("")
           + "</select></label>"
           + "</div></div>";
@@ -710,12 +765,13 @@
         cb.onchange = () => { if (cb.checked) selSet.add(cb.dataset.cb); else selSet.delete(cb.dataset.cb); renderRows(); };
       });
       const n = selSet.size;
-      const btn = mask.querySelector("#pcAdd");
+      const btn = dlg.querySelector("#pcAdd");
       btn.innerHTML = icon("plus", 15) + "加入练习（" + n + "）";
       btn.disabled = n === 0;
     };
-    mask.querySelector("#pcAll").onclick = () => { Object.keys(selData).forEach((k) => selSet.add(k)); renderRows(); };
-    mask.querySelector("#pcNone").onclick = () => { selSet.clear(); renderRows(); };
+    dlg.querySelector("#pcClose").onclick = () => dlg.close();
+    dlg.querySelector("#pcAll").onclick = () => { Object.keys(selData).forEach((k) => selSet.add(k)); renderRows(); };
+    dlg.querySelector("#pcNone").onclick = () => { selSet.clear(); renderRows(); };
     // 填入题目 + 题库匹配结果
     (pr.questions || []).forEach((q, i) => {
       const k = String(i);
@@ -742,12 +798,12 @@
         toast("AI 判定完成：已补题型/答案，可手改", "ok", 2600);
       }).catch(() => {});
     }
-    mask.querySelector("#pcAdd").onclick = async () => {
+    dlg.querySelector("#pcAdd").onclick = async () => {
       const items2 = [];
       Object.keys(selData).forEach((k) => {
         if (!selSet.has(k)) return;
         const d = selData[k];
-        const ca = mask.querySelector("#ca" + k), cq = mask.querySelector("#cq" + k), cd = mask.querySelector("#cd" + k);
+        const ca = dlg.querySelector("#ca" + k), cq = dlg.querySelector("#cq" + k), cd = dlg.querySelector("#cd" + k);
         if (ca) d.correct_answer = ca.value.trim();
         if (cq) d.qtype = cq.value;
         if (cd) d.difficulty = parseInt(cd.value, 10);
@@ -758,13 +814,13 @@
         }
       });
       if (!items2.length) { toast("没有可加入的题目", "err"); return; }
-      const btn = mask.querySelector("#pcAdd");
+      const btn = dlg.querySelector("#pcAdd");
       btn.disabled = true; btn.innerHTML = icon("rotate", 15) + " 正在加入 " + items2.length + " 道…";
       try {
         const r = await apiPost("/api/practice/custom/items", { items: items2 });
         toast("搞定！" + r.count + " 道题已加入自建题库", "ok", 2600);
         sfx.play("complete");
-        mask.remove();
+        dlg.close();
         renderCustomHome();
       } catch (e) { toast(e.message, "err"); btn.disabled = false; btn.innerHTML = icon("plus", 15) + "加入练习"; }
     };
@@ -820,16 +876,28 @@
     });
     return linkWords(out, true);
   }
+  /* 题号导航的无障碍名字：第 n 题 + 状态（不靠颜色） */
+  function navLabel(i, done, cur, flag) {
+    return "第 " + (i + 1) + " 题" + (cur ? "，当前题" : "") + (done ? "，已作答" : "，未作答") + (flag ? "，已标记" : "");
+  }
   /* 超星式答题卡：题号条，已答变绿可看，未答点号直接跳转 */
   function qNavHtml() {
     if (!questions.length || kind === null) return "";
-    let h = '<div class="q-nav" id="qNav">';
+    let h = '<nav class="q-nav" id="qNav" aria-label="题号导航">';
     questions.forEach((q, i) => {
-      const done = answeredNos[q.no];
+      const done = !!answeredNos[q.no];
       const cur = i === qi;
-      h += '<button class="q-nav-dot' + (cur ? ' cur' : '') + (done ? ' done' : '') + '" data-qi="' + i + '" title="' + (done ? '\u5df2\u7b54' : '\u672a\u7b54') + ' \u00b7 \u7b2c ' + (i + 1) + ' \u9898">' + (i + 1) + '</button>';
+      const flag = !!flaggedNos[q.no];
+      h += '<button type="button" class="q-nav-dot' + (cur ? ' cur' : '') + (done ? ' done' : '') + (flag ? ' flag' : '') + '" data-qi="' + i + '"'
+        + (cur ? ' aria-current="step"' : '')
+        + ' aria-label="' + navLabel(i, done, cur, flag) + '"'
+        + ' title="' + (done ? '\u5df2\u7b54' : '\u672a\u7b54') + ' \u00b7 \u7b2c ' + (i + 1) + ' \u9898">'
+        + '<span class="qn-n">' + (i + 1) + '</span>'
+        + '<span class="qn-st" aria-hidden="true">' + icon("check", 10) + '</span>'
+        + '<span class="qn-fl" aria-hidden="true">' + icon("flag", 10) + '</span>'
+        + '</button>';
     });
-    return h + "</div>";
+    return h + "</nav>";
   }
   function bindQNav() {
     const nav = $("qNav");
@@ -844,6 +912,33 @@
       };
     });
   }
+  /* 标记本题：只改本题号条与按钮状态，不发请求、不改判题 */
+  function toggleFlag(no) {
+    const on = !flaggedNos[no];
+    if (on) flaggedNos[no] = true; else delete flaggedNos[no];
+    const b = $("flagBtn");
+    if (b) {
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.classList.toggle("is-on", on);
+      const t = b.querySelector("span");
+      if (t) t.textContent = on ? "已标记" : "标记";
+    }
+    const dot = document.querySelector('.q-nav-dot[data-qi="' + qi + '"]');
+    if (dot) {
+      dot.classList.toggle("flag", on);
+      dot.setAttribute("aria-label", navLabel(qi, !!answeredNos[questions[qi].no], true, on));
+    }
+    sfx.play("tap");
+    say(on ? "已标记第 " + (qi + 1) + " 题" : "已取消标记第 " + (qi + 1) + " 题");
+  }
+  /* 快捷键说明（与 onKey 的实际键位一一对应） */
+  function keysHtml() {
+    return '<details class="pr-keys"><summary>快捷键</summary><dl class="pr-keys__list">'
+      + '<div><dt>A / B / C / D</dt><dd>选择对应选项作答</dd></div>'
+      + '<div><dt>1 / 2 / 3 / 4</dt><dd>同 A / B / C / D</dd></div>'
+      + '<div><dt>Enter</dt><dd>答完后进入下一题</dd></div>'
+      + "</dl></details>";
+  }
   function renderQuestion(meta) {
     locked = false;
     focusMode(true);
@@ -851,14 +946,13 @@
     const diff = q.difficulty || 0;
     let dots = "";
     if (kind === "grammar" || kind === "custom") {
-      for (let i = 1; i <= 3; i++) dots += '<i style="width:7px;height:7px;border-radius:50%;display:inline-block;margin-left:4px;background:'
-        + (i <= diff ? "var(--accent)" : "var(--panel-3)") + '"></i>';
+      for (let i = 1; i <= 3; i++) dots += '<i class="pr-dot' + (i <= diff ? " on" : "") + '" aria-hidden="true"></i>';
     }
     const isBanked = kind === "exam" && examFmt === "banked";
     // 语法与真题阅读/完形都是四选一；仅真题自评（saq/翻译/写作）没有选项
     const isChoice = !isBanked && q.options && Object.keys(q.options).length > 0;
     // 上一题按钮
-    const prevBtn = prevNos.length ? '<button class="btn btn-ghost" id="prevBtn">' + icon("chevL", 15) + "上一题</button>" : "";
+    const prevBtn = prevNos.length ? '<button type="button" class="btn btn-ghost" id="prevBtn">' + icon("chevL", 15) + "上一题</button>" : "";
     let stem = q.question || "";
     if (isBanked) stem = "第 " + q.no + " 空";
     // 选项区
@@ -869,60 +963,75 @@
       optsHTML = '<div class="opt-pool mt16" id="optList">'
         + '<div class="fs13 dim mb8">' + icon("layers", 13) + " 选项池（点击字母作答）</div>"
         + '<div class="pool-grid">' + pool.map((o) =>
-          '<button class="pool-opt" data-k="' + esc(o.key) + '"><span class="o-key">' + esc(o.key) + "</span><span>"
+          '<button type="button" class="pool-opt" data-k="' + esc(o.key) + '"><span class="o-key">' + esc(o.key) + "</span><span>"
           + linkWords(o.text || "") + "</span></button>").join("") + "</div></div>";
     } else if (isChoice) {
       optsHTML = '<div class="opt-list mt16" id="optList">'
         + optKeys(q.options).map((k) =>
-          '<button class="opt" data-k="' + k + '"><span class="o-key">' + k + '</span><span>' + linkWords(q.options[k]) + "</span></button>").join("")
+          '<button type="button" class="opt" data-k="' + k + '"><span class="o-key">' + k + '</span><span>' + linkWords(q.options[k]) + "</span></button>").join("")
         + "</div>";
     }
     const isSelf = (kind === "exam" || kind === "custom") && !isBanked && !isChoice;
     // 自建题的大题干（阅读/完形原文）单独展示，不和小题混在一起
-    let customCtx = "";
+    let material = "";
     if (kind === "custom" && q.context) {
-      customCtx = '<div class="card mb14"><div class="card-title card-pad" style="padding-bottom:0;margin-bottom:6px">'
-        + icon("book", 15) + "大题干/材料（小题另列）</div><div class='q-passage'>" + linkWords(q.context) + "</div></div>";
+      material = '<section class="card pr-material"><h2 class="card-title pr-material__t">'
+        + icon("book", 15) + "大题干/材料（小题另列）</h2><div class='q-passage'>" + linkWords(q.context) + "</div></section>";
     }
-    app.innerHTML =
-      '<div class="session-bar">'
-      + '<button class="btn btn-ghost" id="quitBtn">' + icon("chevL", 15) + "退出</button>"
-      + '<div class="pbar grow gold"><div id="pFill" style="width:' + (answered / total * 100) + '%"></div></div>'
-      + '<span class="fs12 dim mono">' + (answered + 1) + " / " + total + "</span></div>"
-      + qNavHtml()
-      + '<div class="q-card">'
-      + (examPassage ? '<div class="card mb14"><div class="card-title card-pad" style="padding-bottom:0;margin-bottom:6px">'
-        + icon("book", 15) + (isBanked ? "短文（空格处作答）" : "阅读原文")
-        + '<span class="fs11 faint" style="font-weight:500;margin-left:8px">点词即查 · 不认识的顺手收进生词本</span>'
-        + "</div><div class='q-passage'>"
-        + renderPassageHTML(examPassage, q.no) + "</div></div>" : "")
-      + '<div class="card"><div class="flex-between card-pad" style="padding-bottom:0">'
+    // 阅读原文：宽屏是常驻侧栏，窄屏收进 <details>
+    let asideHtml = "";
+    if (examPassage) {
+      asideHtml = '<details class="pr-passage card"' + (wide() ? " open" : "") + '>'
+        + '<summary class="pr-passage__sum">' + icon("book", 15)
+        + (isBanked ? "短文（空格处作答）" : "阅读原文")
+        + '<span class="pr-passage__hint">点词即查 · 不认识的顺手收进生词本</span>'
+        + '</summary><div class="q-passage pr-passage__body">'
+        + renderPassageHTML(examPassage, q.no) + "</div></details>";
+    }
+    if (material) asideHtml += material;
+    const flagOn = !!flaggedNos[q.no];
+    const qCard = '<section class="card q-card pr-q">'
+      + '<div class="pr-q__head">'
       + '<span class="pill blue">' + esc(kind === "grammar" || kind === "custom" ? (q.category || "自建题") : (meta && meta.title || "真题")) + "</span>"
       + ((kind === "grammar" || kind === "custom") && q.is_new !== undefined ? '<span class="pill ' + (q.is_new ? "green" : "gold") + '">' + (q.is_new ? "新题" : "复习") + "</span>" : "")
-      + ((kind === "grammar" || kind === "custom") ? '<span class="fs12 faint">难度' + dots + "</span>" : "")
+      + ((kind === "grammar" || kind === "custom") ? '<span class="fs12 faint pr-diff">难度<span class="pr-dots">' + dots + "</span></span>" : "")
+      + '<span class="grow"></span>'
+      + '<button type="button" class="btn btn-ghost btn-sm pr-flag" id="flagBtn" aria-pressed="' + (flagOn ? "true" : "false") + '">'
+      + icon("flag", 14) + "<span>" + (flagOn ? "已标记" : "标记") + "</span></button>"
       + "</div>"
-      + customCtx
-      + '<div class="q-stem">' + linkWords(stem) + "</div></div>"
-      + (q.hint ? '<button class="btn btn-ghost mt14" id="hintBtn">' + icon("bulb", 15) + "卡住了？看提示</button>"
+      + '<div class="q-stem">' + linkWords(stem) + "</div></section>";
+    app.innerHTML =
+      '<h1 class="sr-only" id="prH1" tabindex="-1">练习</h1>'
+      + '<div class="session-bar pr-bar">'
+      + '<button type="button" class="btn btn-ghost" id="quitBtn">' + icon("chevL", 15) + "退出</button>"
+      + '<div class="pbar grow gold" role="progressbar" aria-valuenow="' + answered + '" aria-valuemin="0" aria-valuemax="' + total + '" aria-label="本节进度">'
+      + '<div id="pFill" style="width:' + (answered / total * 100) + '%"></div></div>'
+      + '<span class="fs12 dim mono pr-bar__n">' + (answered + 1) + " / " + total + "</span></div>"
+      + '<div class="pr-navrow">' + qNavHtml() + keysHtml() + "</div>"
+      + '<div class="pr-layout' + (asideHtml ? " pr-layout--aside" : "") + '">'
+      + (asideHtml ? '<aside class="pr-aside">' + asideHtml + "</aside>" : "")
+      + '<div class="pr-main">'
+      + qCard
+      + (q.hint ? '<button type="button" class="btn btn-ghost mt14" id="hintBtn">' + icon("bulb", 15) + "卡住了？看提示</button>"
         + '<div class="fb-panel hidden" id="hintPanel">' + icon("bulb", 15) + " " + esc(q.hint) + "</div>" : "")
       + optsHTML
-      + (optsHTML ? '<div class="fs12 dim mt8 tac" style="opacity:.7">\u70b9\u9009\u9879\u4f5c\u7b54 \u00b7 \u53cc\u51fb\u9009\u9879\u91cc\u7684\u5355\u8bcd\u53ef\u67e5\u8bcd</div>' : "")
-      + "</div>"
+      + (optsHTML ? '<div class="fs12 dim mt8 tac pr-opt-hint">\u70b9\u9009\u9879\u4f5c\u7b54 \u00b7 \u53cc\u51fb\u9009\u9879\u91cc\u7684\u5355\u8bcd\u53ef\u67e5\u8bcd</div>' : "")
+      + "</div></div>"
       + (isSelf ? renderSelfCheck(q) : "")
       + '<div id="fbZone"></div>'
-      + '<div class="nav-row mt10">' + prevBtn
-      + '<button class="btn btn-ghost" id="quitBtn2">' + icon("x", 15) + "结束本节</button></div>"
-      + "</div>";
+      + '<div class="nav-row mt10 pr-foot">' + prevBtn
+      + '<button type="button" class="btn btn-ghost" id="quitBtn2">' + icon("x", 15) + "结束本节</button></div>";
     $("quitBtn").onclick = () => { toast("\u8fdb\u5ea6\u5df2\u4fdd\u7559\uff0c\u70b9\u300c\u7ee7\u7eed\u300d\u53ef\u4ece\u4e0a\u6b21\u9898\u63a5\u7740\u505a", "ok"); renderHome(); };
     if ($("quitBtn2")) $("quitBtn2").onclick = () => { toast("\u8fdb\u5ea6\u5df2\u4fdd\u7559\uff0c\u70b9\u300c\u7ee7\u7eed\u300d\u53ef\u63a5\u7740\u505a", "ok"); renderHome(); };
     if ($("prevBtn")) $("prevBtn").onclick = prevQ;
     if ($("hintBtn")) $("hintBtn").onclick = () => { $("hintPanel").classList.remove("hidden"); $("hintBtn").classList.add("hidden"); sfx.play("tap"); };
+    if ($("flagBtn")) $("flagBtn").onclick = () => toggleFlag(q.no);
     // 回看已答过的题：只读，禁止重复作答（重复提交会报"已作答"并卡住）
     if (answeredNos[q.no]) {
       document.querySelectorAll("#optList .opt, #optList .pool-opt").forEach((b) => { b.disabled = true; });
       const z = $("fbZone");
-      if (z) z.innerHTML = '<div class="fb-panel mt14"><div class="flex" style="font-weight:700">' + icon("check", 15) + " 这道题你已经答过了</div>"
-        + '<div class="btn-row mt14"><button class="btn btn-primary btn-block" id="nextBtn">下一题 ' + icon("arrowR", 15) + "</button></div></div>";
+      if (z) z.innerHTML = '<div class="fb-panel mt14"><div class="flex pr-fb__t">' + icon("check", 15) + " 这道题你已经答过了</div>"
+        + '<div class="btn-row mt14"><button type="button" class="btn btn-primary btn-block" id="nextBtn">下一题 ' + icon("arrowR", 15) + "</button></div></div>";
       const nb = $("nextBtn");
       if (nb) nb.onclick = nextQ;
     }
@@ -931,6 +1040,8 @@
     if ($("rateYes")) $("rateYes").onclick = () => { const ta = $("selfInput"); if (ta) q.myAnswer = ta.value.trim(); answerQ(null, 1); };
     if ($("rateNo")) $("rateNo").onclick = () => { const ta = $("selfInput"); if (ta) q.myAnswer = ta.value.trim(); answerQ(null, 0); };
     bindQNav();
+    const h1 = $("prH1");
+    if (h1) h1.focus();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function prevQ() {
@@ -941,32 +1052,35 @@
   }
   function renderSelfCheck(q) {
     let extra = "";
-    if (q.type === "c2e" && q.chinese) extra += '<div class="fb-panel mt8" style="border-color:var(--gold,#e8a838)">' + icon("pencil", 14) + " 要翻译的中文：<b>" + esc(q.chinese) + "</b></div>";
-    if (q.type === "writing" && q.outline) extra += '<div class="card mt8"><div class="card-title card-pad" style="padding-bottom:0">' + icon("list", 14) + '写作提纲</div><div class="q-passage">' + esc(q.outline) + "</div></div>";
+    if (q.type === "c2e" && q.chinese) extra += '<div class="fb-panel mt8 pr-chinese">' + icon("pencil", 14) + " 要翻译的中文：<b>" + esc(q.chinese) + "</b></div>";
+    if (q.type === "writing" && q.outline) extra += '<section class="card mt8 pr-outline"><h2 class="card-title pr-outline__t">' + icon("list", 14) + "写作提纲</h2><div class=\"q-passage\">" + esc(q.outline) + "</div></section>";
     // 超星式主观题：翻译/作文/简答先给答题框，先动笔再对照
     const isWrite = q.type === "writing" || q.qtype === "写作题";
     const isTrans = q.type === "c2e" || q.type === "e2c" || q.qtype === "翻译题";
     const needsInput = isWrite || isTrans || q.qtype === "简答题";
     const inputBox = needsInput
-      ? '<div class="mt14"><label class="f-label" style="font-size:12px">' + icon("pencil", 13) + " 先在框里写下你的" + (isWrite ? "作文" : "译文") + "，写完再对照参考答案</label>"
+      ? '<div class="mt14"><label class="f-label pr-field" for="selfInput">' + icon("pencil", 13) + " 先在框里写下你的" + (isWrite ? "作文" : "译文") + "，写完再对照参考答案</label>"
         + '<textarea class="input" id="selfInput" rows="' + (isWrite ? 8 : 4) + '" placeholder="' + (isWrite ? "在这里写你的作文…" : "在这里写你的译文…") + '">' + esc(q.myAnswer || "") + "</textarea></div>"
       : "";
-    return '<div id="selfZone">'
+    return '<div id="selfZone" class="pr-self">'
       + extra
       + inputBox
-      + '<button class="btn btn-blue btn-block mt14" id="revealBtn">' + icon("eye", 15) + "查看参考答案</button>"
+      + '<button type="button" class="btn btn-blue btn-block mt14" id="revealBtn">' + icon("eye", 15) + "查看参考答案</button>"
       + '<div class="hidden mt14" id="revealZone">'
-      + '<div class="fb-panel good"><div class="flex" style="font-weight:700">' + icon("check", 15) + "参考答案</div>"
-      + '<div class="mt8" style="white-space:pre-wrap;line-height:1.7">' + esc(q.answer || "（暂无参考）") + "</div></div>"
+      + '<div class="fb-panel good"><div class="flex pr-fb__t">' + icon("check", 15) + "参考答案</div>"
+      + '<div class="mt8 pr-pre">' + esc(q.answer || "（暂无参考）") + "</div></div>"
       + '<div class="fs13 dim mt12 tac">对照参考译文/范文，给自己一个诚实的评价：</div>'
-      + '<div class="btn-row mt10" style="justify-content:center">'
-      + '<button class="btn btn-primary" id="rateYes">' + icon("check", 15) + "记住了 / 译对 / 写得不错</button>"
-      + '<button class="btn btn-danger" id="rateNo">' + icon("x", 15) + "没记住 / 差得远</button>"
+      + '<div class="btn-row mt10 pr-rates">'
+      + '<button type="button" class="btn btn-primary" id="rateYes">' + icon("check", 15) + "记住了 / 译对 / 写得不错</button>"
+      + '<button type="button" class="btn btn-danger" id="rateNo">' + icon("x", 15) + "没记住 / 差得远</button>"
       + '</div></div></div>';
   }
 
   function onKey(e) {
     if (kind === null) return;
+    // 正在输入框里打字时不要抢 a/b/c/d/Enter
+    const t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
     const map = { a: "A", b: "B", c: "C", d: "D", "1": "A", "2": "B", "3": "C", "4": "D" };
     const k = map[e.key.toLowerCase()];
     if (k && !locked) {
@@ -988,7 +1102,11 @@
       const r = await apiPost(url, { question_no: q.no, choice: choice || undefined, rating: rating == null ? undefined : rating });
       answeredNos[q.no] = true;
       const curDot = document.querySelector(".q-nav-dot.cur");
-      if (curDot) curDot.classList.add("done");
+      if (curDot) {
+        curDot.classList.add("done");
+        curDot.setAttribute("aria-label", navLabel(qi, true, true, !!flaggedNos[q.no]));
+        curDot.title = "已答 · 第 " + (qi + 1) + " 题";
+      }
       answered++;
       const pv = progressLoad("practice") || {};
       pv.idx = answered; pv.total = total;
@@ -996,24 +1114,31 @@
       // 选项着色
       document.querySelectorAll("#optList .opt, #optList .pool-opt").forEach((b) => {
         b.disabled = true;
-        if (b.dataset.k === r.correct_answer) b.classList.add("correct");
-        else if (b.dataset.k === choice && !r.correct) b.classList.add("wrong");
+        if (b.dataset.k === r.correct_answer) {
+          b.classList.add("correct");
+          b.insertAdjacentHTML("beforeend", '<span class="pr-opt-mark" aria-hidden="true">' + icon("check", 16) + "</span>");
+        } else if (b.dataset.k === choice && !r.correct) {
+          b.classList.add("wrong");
+          b.insertAdjacentHTML("beforeend", '<span class="pr-opt-mark" aria-hidden="true">' + icon("x", 16) + "</span>");
+        }
       });
       $("pFill").style.width = (answered / total * 100) + "%";
+      const pbEl = document.querySelector(".pr-bar [role='progressbar']");
+      if (pbEl) pbEl.setAttribute("aria-valuenow", answered);
       sfx.play(r.correct ? "correct" : "wrong");
       if (r.correct && r.encouragement) toast(r.encouragement, "gold", 1800);
 
       // 反馈面板
+      const fbTitle = (q.type === "c2e" || q.type === "e2c" || q.type === "writing")
+        ? (r.correct ? "自评：记住了 / 译对" : "自评：没记住")
+        : (r.correct ? "答对了" : (r.correct_answer ? "正确答案：" + r.correct_answer : "这道题还没录入正确答案，可在自建题库点「答案导入」补上"));
       let fb = '<div class="fb-panel ' + (r.correct ? "good" : "bad") + '">'
-        + '<div class="flex" style="font-weight:700">' + icon(r.correct ? "check" : "x", 16)
-        + (q.type === "c2e" || q.type === "e2c" || q.type === "writing"
-          ? (r.correct ? "自评：记住了 / 译对" : "自评：没记住")
-          : (r.correct ? "答对了" : (r.correct_answer ? "正确答案：" + r.correct_answer : "这道题还没录入正确答案，可在自建题库点「答案导入」补上"))) + "</div>";
+        + '<div class="flex pr-fb__t">' + icon(r.correct ? "check" : "x", 16) + fbTitle + "</div>";
       if ((q.type === "c2e" || q.type === "e2c" || q.type === "writing") && r.correct_answer)
         fb += '<div class="fb-row dim">参考：' + linkWords(r.correct_answer) + "</div>";
       if (q.myAnswer) {
         const isWrite = q.type === "writing" || q.qtype === "写作题";
-        fb += '<div class="fb-row dim">你的' + (isWrite ? "作文" : "译文") + '：<span style="white-space:pre-wrap">' + esc(q.myAnswer) + "</span></div>";
+        fb += '<div class="fb-row dim">你的' + (isWrite ? "作文" : "译文") + '：<span class="pr-pre-inline">' + esc(q.myAnswer) + "</span></div>";
       }
       if (r.translation) fb += '<div class="fb-row dim">' + linkWords(r.translation) + "</div>";
       if (r.explanation) fb += '<div class="fb-row">' + linkWords(r.explanation) + "</div>";
@@ -1024,15 +1149,16 @@
       // 自评题（翻译/写作）：可让 AI 点评一次（2026-11-25）
       const isSelfQ = q.type === "c2e" || q.type === "e2c" || q.type === "writing";
       // 无官方答案的题（自评题 / has_answer=false）→ AI 判分（2026-11-26）
-      if (isSelfQ || !r.correct_answer) fb += '<button class="btn btn-ghost mt8" id="aiJudgeBtn">' + icon("sparkles", 14)
+      if (isSelfQ || !r.correct_answer) fb += '<button type="button" class="btn btn-ghost mt8" id="aiJudgeBtn">' + icon("sparkles", 14)
         + ' AI 判分 / 点评</button><div id="aiJudgeRes" class="mt8"></div>';
       fb += "</div>";
       const isLast = answered >= total;
       fb += '<div class="btn-row mt14">' + (r.done
-        ? '<button class="btn btn-primary btn-lg btn-block" id="summaryBtn">' + icon("award", 16) + "查看小结</button>"
-        : '<button class="btn btn-primary btn-block" id="nextBtn">' + (isLast ? "查看小结" : "下一题") + icon("arrowR", 15) + "</button>")
+        ? '<button type="button" class="btn btn-primary btn-lg btn-block" id="summaryBtn">' + icon("award", 16) + "查看小结</button>"
+        : '<button type="button" class="btn btn-primary btn-block" id="nextBtn">' + (isLast ? "查看小结" : "下一题") + icon("arrowR", 15) + "</button>")
         + "</div>";
       $("fbZone").innerHTML = fb;
+      say(fbTitle);
       const ajb = $("aiJudgeBtn");
       if (ajb) {
         ajb.onclick = () => {
@@ -1067,7 +1193,7 @@
       // 超星式兜底：答题接口出错也保证能继续（跳过这题）
       const z = $("fbZone");
       if (z) z.innerHTML = '<div class="fb-panel bad mt14">' + icon("alert", 15) + " " + esc(e.message)
-        + '</div><div class="btn-row mt14"><button class="btn btn-primary btn-block" id="nextBtn">下一题 ' + icon("arrowR", 15) + "</button></div>";
+        + '</div><div class="btn-row mt14"><button type="button" class="btn btn-primary btn-block" id="nextBtn">下一题 ' + icon("arrowR", 15) + "</button></div>";
       const nb = $("nextBtn");
       if (nb) nb.onclick = nextQ;
     }
@@ -1091,27 +1217,29 @@
     sfx.play("complete");
     let weak = "";
     (s.weak_categories || []).forEach((w) => {
-      weak += '<a class="chip" href="/tutorials" style="text-decoration:none">' + esc(w.category) + " · 错 " + w.wrong + "</a>";
+      weak += '<a class="chip" href="/tutorials">' + esc(w.category) + " · 错 " + w.wrong + "</a>";
     });
-    app.innerHTML = '<div class="card celebrate">'
-      + '<div class="cel-badge" id="celBadge">' + icon("award", 38) + "</div>"
-      + "<h2 style='font-size:22px'>" + esc(s.message || "本组完成") + "</h2>"
+    app.innerHTML = '<section class="card c-state c-state--complete pr-summary">'
+      + '<div class="cel-badge pr-summary__badge" id="celBadge">' + icon("award", 38) + "</div>"
+      + '<h1 class="pr-summary__title" tabindex="-1">' + esc(s.message || "本组完成") + "</h1>"
       + '<div class="mt20">' + ringSVG(s.accuracy, 130, "正确率") + "</div>"
-      + '<div class="grid grid-3 mt20 stagger">'
-      + '<div class="card stat" style="flex-direction:column;gap:2px"><div class="s-num num" style="color:var(--ok)">' + s.correct + '</div><div class="s-label">答对</div></div>'
-      + '<div class="card stat" style="flex-direction:column;gap:2px"><div class="s-num num" style="color:var(--danger)">' + s.wrong + '</div><div class="s-label">答错</div></div>'
-      + '<div class="card stat" style="flex-direction:column;gap:2px"><div class="s-num num" style="color:var(--accent)">' + s.best_streak + '</div><div class="s-label">最佳连胜</div></div>'
+      + '<div class="grid grid-3 mt20 pr-stats">'
+      + '<div class="card stat pr-stat"><div class="s-num num is-ok">' + s.correct + '</div><div class="s-label">答对</div></div>'
+      + '<div class="card stat pr-stat"><div class="s-num num is-danger">' + s.wrong + '</div><div class="s-label">答错</div></div>'
+      + '<div class="card stat pr-stat"><div class="s-num num is-accent">' + s.best_streak + '</div><div class="s-label">最佳连胜</div></div>'
       + "</div>"
-      + (weak ? '<div class="mt20"><div class="fs13 dim mb14">薄弱考点（去教程补一补）</div><div class="chips" style="justify-content:center">' + weak + "</div></div>" : "")
+      + (weak ? '<div class="mt20 pr-weakcats"><div class="fs13 dim mb14">薄弱考点（去教程补一补）</div><div class="chips pr-center">' + weak + "</div></div>" : "")
       + '<div id="unknownZone"></div>'
-      + '<div class="btn-row mt26" style="justify-content:center">'
-      + '<button class="btn btn-primary btn-lg" id="againBtn">' + icon("refresh", 16) + "再来一组</button>"
+      + '<div class="btn-row mt26 pr-summary__actions">'
+      + '<button type="button" class="btn btn-primary btn-lg" id="againBtn">' + icon("refresh", 16) + "再来一组</button>"
       + '<a class="btn btn-ghost" href="/wrongs">' + icon("rotate", 15) + "看错题本</a>"
-      + '<button class="btn btn-ghost" id="backBtn">返回练习</button>'
-      + "</div></div>";
+      + '<button type="button" class="btn btn-ghost" id="backBtn">返回练习</button>'
+      + "</div></section>";
     setTimeout(() => burstOn($("celBadge")), 250);
     $("againBtn").onclick = () => { kind === "grammar" ? startGrammar(gMode) : kind === "custom" ? startCustom() : renderHome(); };
     $("backBtn").onclick = renderHome;
+    const h1 = app.querySelector("h1");
+    if (h1) h1.focus();
     showUnknownWords();
   }
 
@@ -1135,15 +1263,15 @@
     try { r = await apiPost("/api/words/extract", { texts: texts.slice(0, 30) }); } catch (e) { return; }
     const words = (r.words || []).slice(0, 15);
     if (!words.length) return;
-    zone.innerHTML = '<div class="card mt20" style="text-align:left">'
-      + '<div class="flex-between card-pad" style="padding-bottom:0"><div class="card-title" style="margin:0">' + icon("book", 15) + " 本题生词（点词即查 · 一键全收）</div>"
-      + '<button class="btn btn-blue mini" id="collectAllWords">' + icon("plus", 14) + "全部加入生词本</button></div>"
-      + '<div class="card-pad" style="padding-top:8px;line-height:2">'
-      + words.map((w) => '<span class="wl" data-w="' + esc(w.word) + '" style="margin-right:10px">' + esc(w.word)
+    zone.innerHTML = '<section class="card mt20 pr-unknown">'
+      + '<div class="flex-between pr-unknown__head"><h2 class="card-title pr-unknown__t">' + icon("book", 15) + " 本题生词（点词即查 · 一键全收）</h2>"
+      + '<button type="button" class="btn btn-blue btn-sm" id="collectAllWords">' + icon("plus", 14) + "全部加入生词本</button></div>"
+      + '<div class="pr-unknown__body">'
+      + words.map((w) => '<span class="wl" data-w="' + esc(w.word) + '">' + esc(w.word)
         + (w.count > 1 ? ' <span class="fs11 faint">×' + w.count + "</span>" : "")
         + (w.in_library ? "" : ' <span class="pill gold mini">超纲</span>')
         + "</span>").join("")
-      + "</div></div>";
+      + "</div></section>";
     const cb = $("collectAllWords");
     if (!cb) return;
     cb.onclick = async () => {

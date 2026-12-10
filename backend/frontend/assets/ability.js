@@ -71,10 +71,12 @@
     const colors = { meaning: "blue", recall: "gold", spelling: "green", context: "night" };
     $("dimGrid").innerHTML = DIM_ORDER.map((d) => {
       const a = ab[d] || { attempts: 0, correct: 0, accuracy: null, words: 0 };
-      return '<div class="card card-pad"><div class="flex-between"><span class="pill ' + colors[d] + '">'
+      const tested = a.attempts > 0;
+      return '<div class="card card-pad' + (tested ? "" : " no-data") + '"><div class="flex-between"><span class="pill ' + colors[d] + '">'
         + esc(r.dims[d]) + '</span><span class="fs12 dim">' + a.words + ' 词</span></div>'
-        + '<div style="font-size:26px;font-weight:700;margin:10px 0 4px">' + pct(a.accuracy) + '</div>'
-        + '<div class="fs12 faint">' + a.correct + " / " + a.attempts + ' 次正确</div></div>';
+        + '<div class="stat-num" style="font-size:26px;font-weight:600;margin:10px 0 4px">'
+        + (tested ? pct(a.accuracy) : "—") + '</div>'
+        + '<div class="fs12 faint">' + (tested ? a.correct + " / " + a.attempts + ' 次正确' : "未测试") + '</div></div>';
     }).join("");
     const dl = r.delayed || {};
     $("delayedGrid").innerHTML = ["24", "168", "720"].map((h) => {

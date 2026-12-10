@@ -34,6 +34,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   let refMode = false;  // true=语法速查（Grammar Reference）
   if (new URLSearchParams(location.search).get("tab") === "ref") refMode = true;
   let band = "";                 // 目录筛选档位
+  let catFilter = "";            // 考点大类筛选（纯前端过滤，请求不变）
   let currentTutId = 0;
   let ex = null;                 // 随堂练习会话
   /* V1 考点身份: 26 考点 → [icon, 色族]。色族按大类(词法蓝/动词金/从句粉/句式夜), 图标区分细类 */
@@ -69,78 +70,99 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   function cefrPill(c) {
     const b = bandOf(c);
     const cls = b === "A1-A2" ? "green" : b === "B1" ? "blue" : "gold";
-    return '<span class="pill ' + cls + '" style="padding:2px 9px;margin-right:6px">' + esc(b) + "</span>";
+    return '<span class="pill ' + cls + ' tut-pill">' + esc(b) + "</span>";
+  }
+
+  /* ---------- 分段控件（role=radiogroup + 方向键 roving tabindex） ---------- */
+  function segOpt(on, attr, value, label, count) {
+    return '<button type="button" class="c-seg__opt' + (on ? " is-on" : "") + '"'
+      + ' role="radio" aria-checked="' + (on ? "true" : "false") + '" tabindex="' + (on ? "0" : "-1") + '"'
+      + " " + attr + '="' + esc(value) + '">'
+      + (on ? icon("check", 13) : "") + "<span>" + label + "</span>"
+      + (count == null ? "" : '<span class="c-seg__n">' + count + "</span>")
+      + "</button>";
+  }
+  function bindSeg(root, onPick) {
+    if (!root) return;
+    const btns = Array.prototype.slice.call(root.querySelectorAll('[role="radio"]'));
+    const mark = (b, focus) => {
+      btns.forEach((x) => {
+        const on = x === b;
+        x.setAttribute("aria-checked", on ? "true" : "false");
+        x.tabIndex = on ? 0 : -1;
+        x.classList.toggle("is-on", on);
+        if (on && !x.querySelector("svg")) x.insertAdjacentHTML("afterbegin", icon("check", 13));
+        if (!on) { const sv = x.querySelector("svg"); if (sv) sv.remove(); }
+      });
+      if (focus) b.focus();
+    };
+    btns.forEach((b) => {
+      b.onclick = () => { mark(b, false); onPick(b); };
+      b.onkeydown = (e) => {
+        const i = btns.indexOf(b);
+        let n = -1;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") n = (i + 1) % btns.length;
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") n = (i - 1 + btns.length) % btns.length;
+        else if (e.key === "Home") n = 0;
+        else if (e.key === "End") n = btns.length - 1;
+        if (n < 0) return;
+        e.preventDefault();
+        mark(btns[n], true);
+        onPick(btns[n]);
+      };
+    });
+  }
+  /* 考点大类（词法 / 动词 / 从句 / 特殊句式）——目录分组不变，pill 只做筛选 */
+  function bucketOf(cat) {
+    const c = String(cat || "");
+    if (c.indexOf("特殊句式") === 0 || c.indexOf("句式") === 0) return "特殊句式";
+    if (c.indexOf("词法") === 0) return "词法";
+    if (c.indexOf("动词") === 0) return "动词";
+    if (c.indexOf("从句") === 0) return "从句";
+    return "其他";
   }
 
   /* ---------- 目录（CEFR 筛选 + 分组） ---------- */
+  const VIEWS = [
+    { m: "g", label: "语法教程", ic: "book" },
+    { m: "l", label: "长难句拆解", ic: "grad" },
+    { m: "r", label: "语法速查", ic: "search" },
+  ];
+  let focusNext = "";   // keyboard: return focus to the newly selected option after a re-render
+  function flushFocus() {
+    if (!focusNext) return;
+    const t = document.querySelector(focusNext);
+    if (t) { focusNext = ""; t.focus(); }
+  }
   function renderList() {
+    const curView = refMode ? "r" : lsMode ? "l" : "g";
     app.innerHTML = '<div class="page-head"><h1>语法教程</h1>'
       + '<div class="sub">浙江专升本考纲全覆盖 · 先读后练 · 少量多频，一天一篇</div></div>'
-      + '<div class="chips mb14" id="lsTabs">'
-      + '<button class="chip' + (!lsMode && !refMode ? " active" : "") + '" data-m="g">' + icon("book", 13) + "语法教程</button>"
-      + '<button class="chip' + (lsMode ? " active" : "") + '" data-m="l">' + icon("grad", 13) + "长难句拆解</button>"
-      + '<button class="chip' + (refMode ? " active" : "") + '" data-m="r">' + icon("search", 13) + "语法速查</button>"
+      + '<div class="c-seg c-seg--views" id="lsTabs" role="radiogroup" aria-label="教程视图">'
+      + VIEWS.map((v) => segOpt(curView === v.m, "data-m", v.m, v.label)).join("")
       + "</div>"
 
       + (!lsMode && !refMode
-        ? '<a class="card card-pad quick-card pr-entry mb14" href="/pronounce" style="text-decoration:none;color:inherit">'
+        ? '<a class="card card-pad quick-card tut-promo" href="/pronounce">'
           + '<span class="q-ic tone-red">' + icon("mic", 19) + "</span>"
-          + '<span class="q-t">发音训练 · 单词跟读 + 44 音素表</span><span class="q-s">口语教程：麦克风 5 级评分，读到 3 级算过</span></a>'
+          + '<span class="grow"><span class="q-t">发音训练 · 单词跟读 + 44 音素表</span><span class="q-s">口语教程：麦克风 5 级评分，读到 3 级算过</span></span>'
+          + icon("chevR", 16) + "</a>"
         : "")
-      + '<div id="bandZone" class="mb14"></div>'
+      + '<div id="bandZone" class="tut-bandzone"></div>'
       + '<div id="listZone">' + skeletonCards(4, 76) + "</div>";
-    document.querySelectorAll("#lsTabs .chip").forEach((c) => {
-      c.onclick = () => { lsMode = c.dataset.m === "l"; refMode = c.dataset.m === "r"; sfx.play("tap"); renderList(); };
+    bindSeg($("lsTabs"), (b) => {
+      lsMode = b.dataset.m === "l"; refMode = b.dataset.m === "r";
+      focusNext = '#lsTabs [aria-checked="true"]';
+      sfx.play("tap"); renderList();
     });
+    flushFocus();
     if (lsMode) { renderLongList(); return; }
     if (refMode) { renderRef(); return; }
     apiGet("/api/grammar/tutorials").then((d) => {
       const counts = {};
       d.tutorials.forEach((t) => { const b = bandOf(t.cefr) || "B1"; counts[b] = (counts[b] || 0) + 1; });
-      let chips = "";
-      CEFR_BANDS.forEach((b) => {
-        const n = b.key ? (counts[b.key] || 0) : d.tutorials.length;
-        chips += '<button class="chip' + (band === b.key ? " active" : "") + '" data-b="' + b.key + '">' + b.label + " · " + n + "</button>";
-      });
-      $("bandZone").innerHTML = '<div class="chips">' + chips + "</div>";
-      document.querySelectorAll("#bandZone .chip").forEach((c) => {
-        c.onclick = () => { band = c.dataset.b; sfx.play("tap"); renderList(); };
-      });
-      const list = d.tutorials.filter((t) => !band || bandOf(t.cefr) === band);
-      const groups = {};
-      list.forEach((t) => { const c = t.category || "其他"; (groups[c] = groups[c] || []).push(t); });
-      const cats = Object.keys(groups).sort((a, b) => {
-        const ia = CAT_ORDER.indexOf(a), ib = CAT_ORDER.indexOf(b);
-        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
-      });
-      const doneN = d.tutorials.filter((t) => isDone(t.id)).length;
-      let html = '<div class="card card-pad mb14"><div class="flex-between">'
-        + '<div class="fs13 dim">学习进度</div><div class="fs13 mono gold">' + doneN + " / " + d.tutorials.length + " 篇</div></div>"
-        + '<div class="pbar gold mt8"><div style="width:' + (d.tutorials.length ? doneN / d.tutorials.length * 100 : 0) + '%"></div></div></div>';
-      cats.forEach((c) => {
-        const cm = catMeta(c);
-        html += '<div class="cat-head" style="margin:18px 0 9px">'
-          + '<span class="cat-dot tone-' + cm[1] + '">' + icon(cm[0], 11) + "</span>"
-          + '<span class="fs13 mono dim">' + esc(c) + " · " + groups[c].length + " 篇</span></div>"
-          + '<div class="grid stagger">';
-        groups[c].forEach((t) => {
-          const best = exBest(t.id);
-          const done = isDone(t.id);
-          html += '<div class="card tut-item' + (done ? " done-card" : "") + '" data-id="' + t.id + '" role="button" tabindex="0">'
-            + catBadge(t.category, done)
-            + '<div class="grow"><div class="t-title">' + esc(t.title) + "</div>"
-            + '<div class="t-meta">' + cefrPill(t.cefr)
-            + "约 " + t.est_minutes + " 分钟" + (done ? " · 已读完" : "") + (reviewCount(t.id) ? ' <span class="pill red" style="padding:1px 7px">待复习 ' + reviewCount(t.id) + "</span>" : "")
-            + (["0", "-1"].indexOf(store.get("tut_mastery_" + t.id, "x")) >= 0 ? ' <span class="pill red" style="padding:1px 7px">待复习</span>' : "")
-            + "</div></div>"
-            + icon("chevR", 16) + "</div>";
-        });
-        html += "</div>";
-      });
-      $("listZone").innerHTML = html;
-      document.querySelectorAll(".tut-item").forEach((el) => {
-        el.onclick = () => openLesson(parseInt(el.dataset.id, 10));
-      });
+      renderBands(counts, d.tutorials.length);
+      renderTutorialList(d);
       // URL ?open=id 直达（练习页"看对应教程"）
       const want = new URLSearchParams(location.search).get("open");
       if (want) {
@@ -151,18 +173,103 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     }).catch((e) => { $("listZone").innerHTML = emptyState("alert", "加载失败", e.message); });
   }
 
+  /* CEFR 分段控件（带各档数量） */
+  function renderBands(counts, total) {
+    const zone = $("bandZone");
+    if (!zone) return;
+    zone.innerHTML = '<div class="c-seg" id="bandSeg" role="radiogroup" aria-label="按 CEFR 等级筛选">'
+      + CEFR_BANDS.map((b) => {
+        const n = b.key ? (counts[b.key] || 0) : total;
+        return segOpt(band === b.key, "data-b", b.key, b.label + " · ", n);
+      }).join("")
+      + "</div>";
+    bindSeg($("bandSeg"), (b) => {
+      band = b.dataset.b;
+      focusNext = '#bandSeg [aria-checked="true"]';
+      sfx.play("tap"); renderList();
+    });
+    flushFocus();
+  }
+
+  /* 目录列表：大类 pill 筛选 + 原有分组卡片 */
+  function renderTutorialList(d) {
+    const all = d.tutorials || [];
+    const list = all.filter((t) => {
+      if (band && bandOf(t.cefr) !== band) return false;
+      if (catFilter && bucketOf(t.category) !== catFilter) return false;
+      return true;
+    });
+    const groups = {};
+    list.forEach((t) => { const c = t.category || "其他"; (groups[c] = groups[c] || []).push(t); });
+    const cats = Object.keys(groups).sort((a, b) => {
+      const ia = CAT_ORDER.indexOf(a), ib = CAT_ORDER.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
+    const doneN = all.filter((t) => isDone(t.id)).length;
+    const buckets = CAT_ORDER.filter((b) => all.some((t) => bucketOf(t.category) === b));
+    if (all.some((t) => bucketOf(t.category) === "其他")) buckets.push("其他");
+
+    let html = "";
+    if (buckets.length > 1) {
+      html += '<div class="chips tut-cats" id="catPills" role="group" aria-label="按考点大类筛选">'
+        + '<button type="button" class="chip" data-c="" aria-pressed="' + (catFilter ? "false" : "true") + '">全部</button>'
+        + buckets.map((b) => '<button type="button" class="chip" data-c="' + esc(b) + '" aria-pressed="' + (catFilter === b ? "true" : "false") + '">' + esc(b) + "</button>").join("")
+        + "</div>";
+    }
+    html += '<div class="card card-pad tut-progress">'
+      + '<div class="tut-progress__row"><span class="tut-progress__lab">学习进度</span>'
+      + '<span class="tut-progress__num">' + doneN + " / " + all.length + " 篇</span></div>"
+      + '<div class="goal-bar" role="progressbar" aria-valuenow="' + doneN + '" aria-valuemin="0" aria-valuemax="' + all.length + '" aria-label="学习进度">'
+      + '<div class="goal-fill" style="width:' + (all.length ? doneN / all.length * 100 : 0) + '%"></div></div></div>';
+
+    if (!list.length) html += emptyState("search", "没有匹配", "");
+
+    cats.forEach((c) => {
+      const cm = catMeta(c);
+      html += '<div class="cat-head">'
+        + '<span class="cat-dot tone-' + cm[1] + '">' + icon(cm[0], 12) + "</span>"
+        + '<span class="cat-head__txt">' + esc(c) + " · " + groups[c].length + " 篇</span></div>"
+        + '<div class="grid stagger">';
+      groups[c].forEach((t) => {
+        const best = exBest(t.id);
+        const done = isDone(t.id);
+        html += '<button type="button" class="card tut-item' + (done ? " done-card" : "") + '" data-id="' + t.id + '">'
+          + catBadge(t.category, done)
+          + '<span class="grow"><span class="t-title">' + esc(t.title) + "</span>"
+          + '<span class="t-meta">' + cefrPill(t.cefr)
+          + "约 " + t.est_minutes + " 分钟" + (done ? " · 已读完" : "") + (reviewCount(t.id) ? ' <span class="pill red">待复习 ' + reviewCount(t.id) + "</span>" : "")
+          + (["0", "-1"].indexOf(store.get("tut_mastery_" + t.id, "x")) >= 0 ? ' <span class="pill red">待复习</span>' : "")
+          + "</span></span>"
+          + '<span class="tut-item__chev">' + icon("chevR", 16) + "</span></button>";
+      });
+      html += "</div>";
+    });
+    $("listZone").innerHTML = html;
+    document.querySelectorAll("#catPills .chip").forEach((c) => {
+      c.onclick = () => {
+        catFilter = c.dataset.c || "";
+        focusNext = '#catPills [aria-pressed="true"]';
+        sfx.play("tap"); renderList();
+      };
+    });
+    document.querySelectorAll(".tut-item").forEach((el) => {
+      el.onclick = () => openLesson(parseInt(el.dataset.id, 10));
+    });
+    flushFocus();
+  }
+
   /* ---------- 长难句拆解（刘晓燕式：主干→从句→考点） ---------- */
   function renderLongList() {
     apiGet("/api/grammar/long-sentences").then((d) => {
       $("bandZone").innerHTML = "";
-      let html = '<div class="card card-pad mb14"><div class="fs13 dim" style="line-height:1.9">刘晓燕式长难句：'
+      let html = '<div class="card card-pad mb14"><div class="ls-intro">刘晓燕式长难句：'
         + '不背术语，先把「主干」抓出来，再一层层加从句。句子越长，越要先找主谓。</div></div>';
       d.sentences.forEach((s) => {
-        html += '<div class="card card-pad mb10 ls-card" data-id="' + s.id + '" role="button" tabindex="0">'
-          + '<div class="flex-between"><span class="pill ' + (s.level === "高级" ? "red" : s.level === "中级" ? "blue" : "green") + '">' + esc(s.level) + "</span>"
-          + '<span class="fs12 faint">' + s.parts.length + " 层拆解 · " + s.points.length + " 个考点</span></div>"
-          + '<div class="ls-sent mt8">' + esc(s.sentence) + "</div>"
-          + '<div class="ls-cn dim mt4">' + esc(s.cn) + "</div></div>";
+        html += '<button type="button" class="card card-pad mb10 ls-card" data-id="' + s.id + '">'
+          + '<span class="ls-card__top"><span class="pill ' + (s.level === "高级" ? "red" : s.level === "中级" ? "blue" : "green") + '">' + esc(s.level) + "</span>"
+          + '<span class="fs12 faint">' + s.parts.length + " 层拆解 · " + s.points.length + " 个考点</span></span>"
+          + '<span class="ls-sent mt8">' + esc(s.sentence) + "</span>"
+          + '<span class="ls-cn dim mt4">' + esc(s.cn) + "</span></button>";
       });
       $("listZone").innerHTML = html;
       document.querySelectorAll(".ls-card").forEach((el) => {
@@ -177,7 +284,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     let parts = "";
     s.parts.forEach((p, i) => {
       parts += '<div class="ls-part"><span class="ls-part-n">' + (i + 1) + "</span>"
-        + '<div class="grow"><div class="fs12 ' + (i === 0 ? "ok-t" : "dim") + '" style="font-weight:800">' + esc(p.role) + "</div>"
+        + '<div class="grow"><div class="ls-part-role ' + (i === 0 ? "ok-t" : "dim") + '">' + esc(p.role) + "</div>"
         + '<div class="ls-p-en mt4">' + esc(p.en) + "</div>"
         + '<div class="ls-p-cn dim">' + esc(p.cn) + "</div>"
         + '<div class="ls-p-point">' + icon("bulb", 12) + " " + esc(p.point) + "</div></div></div>";
@@ -185,10 +292,10 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     app.innerHTML =
       '<div class="flex-between flex-wrap mb14"><button class="btn btn-ghost" id="lsBack">' + icon("chevL", 15) + "长难句列表</button>"
       + '<span class="pill ' + (s.level === "高级" ? "red" : s.level === "中级" ? "blue" : "green") + '">' + esc(s.level) + "</span></div>"
-      + '<div class="card card-pad mb14"><div class="fs12 dim" style="font-weight:800">原句（点听）</div>'
-      + '<div class="ls-sent mt6" style="font-size:15.5px">' + esc(s.sentence) + "</div>"
+      + '<div class="card card-pad mb14"><div class="ls-lab">原句（点听）</div>'
+      + '<div class="ls-sent mt6 ls-sent--lead">' + esc(s.sentence) + "</div>"
       + '<div class="ls-cn mt4">' + esc(s.cn) + "</div>"
-      + '<div class="btn-row mt10" style="margin:0"><button class="btn btn-ghost" id="lsListen">' + icon("volume", 14) + "听整句</button>"
+      + '<div class="btn-row mt10"><button class="btn btn-ghost" id="lsListen">' + icon("volume", 14) + "听整句</button>"
       + '<button class="btn btn-ghost" id="lsSlow">' + icon("headphones", 14) + "慢速</button></div></div>"
       + '<div class="card card-pad mb14"><div class="card-title">' + icon("grad", 15) + "主干（先抓这个）</div>"
       + '<div class="ls-stem mt6">' + esc(s.stem) + "</div></div>"
@@ -249,6 +356,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
 
 function openLesson(id) {
     currentTutId = id;
+    focusNext = "";
     app.innerHTML = skeletonCards(4, 90);
     apiGet("/api/grammar/tutorials/" + id + "/lesson").then(async (d) => {
       let followRec = {}, followLocked = false;   // 跟做记录：焊死回显用
@@ -296,7 +404,7 @@ function openLesson(id) {
           body += '<div class="tut-example"><div class="grow"><div class="te-en">' + words.join(" ") + "</div>"
             + (c.cn ? '<div class="te-cn">' + esc(c.cn) + "</div>" : "")
             + (c.note ? '<div class="te-note">' + icon("bulb", 12) + " " + esc(c.note) + "</div>" : "") + "</div>"
-            + '<button class="icon-btn listen-ex" data-t="' + esc(c.en) + '" title="听整句 · 词块跟着亮" style="border-color:var(--border)">'
+            + '<button class="icon-btn listen-ex" data-t="' + esc(c.en) + '" title="听整句 · 词块跟着亮">'
             + icon("volume", 15) + "</button></div>";
         } else if (c.type === "pitfall") {
           body += '<div class="tut-pitfall">' + icon("alert", 15) + "坑 · " + esc(c.content) + "</div>";
@@ -362,7 +470,7 @@ function openLesson(id) {
               + '<div class="tc-cn">' + esc(c.cn || "") + "</div>"
               + '<div class="sb-wbank">' + c.tokens.map((t, i) => '<button type="button" class="chip mini sb-w" data-i="' + i + '">' + esc(t) + "</button>").join("") + "</div>"
               + '<div class="sb-ans"></div>'
-              + '<div class="btn-row" style="gap:8px;justify-content:flex-start">'
+              + '<div class="btn-row tut-btnrow">'
               + '<button class="btn btn-primary mini sb-check">' + icon("check", 13) + "检查</button>"
               + '<button class="btn btn-ghost mini sb-clear">' + icon("refresh", 13) + "重来</button>"
               + '<button class="btn btn-ghost mini sb-reveal hidden">看答案</button></div>'
@@ -379,7 +487,7 @@ function openLesson(id) {
               + '<div class="tc-cn">' + esc(c.cn || "") + "</div>"
               + (c.topic ? '<div class="fs12 faint mt4">用上考点：' + esc(c.topic) + "</div>" : "")
               + '<textarea class="input sb-write-inp" rows="2" placeholder="用英语把这句话写出来…" autocomplete="off" spellcheck="false"></textarea>'
-              + '<div class="btn-row" style="justify-content:flex-start;gap:8px">'
+              + '<div class="btn-row tut-btnrow">'
               + '<button class="btn btn-primary mini sb-judge">' + icon("sparkles", 13) + "AI 批改</button>"
               + '<button class="btn btn-ghost mini sb-ref hidden">' + icon("eye", 13) + "参考句</button></div>"
               + '<div class="sb-fb"></div></div>';
@@ -389,7 +497,7 @@ function openLesson(id) {
             + '<div class="tc-head"><span class="pill gold">' + icon('flag', 12) + ' 收网 · 一张图带走</span></div>'
             + '<div class="tc-summary">' + esc(c.summary) + '</div>'
             + (c.review ? '<div class="tc-review">' + icon('refresh', 12) + ' ' + esc(c.review) + '</div>' : '')
-            + '<div class="tc-mastery"><span class="fs12 dim" style="font-weight:700">这节你感觉？</span>'
+            + '<div class="tc-mastery"><span class="tut-mastery__lab">这节你感觉？</span>'
             + '<button class="btn btn-ghost" data-m="1">' + icon('check', 13) + '会了</button>'
             + '<button class="btn btn-ghost" data-m="0">' + icon('eye', 13) + '模糊</button>'
             + '<button class="btn btn-ghost" data-m="-1">' + icon('x', 13) + '不会</button></div></div>';
@@ -398,27 +506,29 @@ function openLesson(id) {
         }
       });
       app.innerHTML =
-        '<div class="flex-between flex-wrap mb14">'
+        '<div class="l-reading tut-reader">'
+        + '<div class="tut-tools">'
         + '<button class="btn btn-ghost" id="backBtn">' + icon("chevL", 15) + "目录</button>"
-        + '<div class="btn-row" style="margin:0">'
+        + '<div class="tut-tools__right">'
         + '<button class="btn btn-ghost" id="speedBtn">' + icon("eye", 15) + (speedMode ? "看全文" : "速览模式") + "</button>"
         + '<button class="btn btn-ghost" id="aiBtn">' + icon("sparkles", 15) + "AI 讲解</button>"
         + "</div></div>"
-        + '<div class="card card-pad">'
-        + '<div class="mb14"><span class="pill gold">' + esc(d.category) + '</span>' + cefrPill(d.cefr)
+        + '<article class="card card-pad tut-lesson">'
+        + '<div class="tut-lesson__meta"><span class="pill gold">' + esc(d.category) + "</span>" + cefrPill(d.cefr)
         + '<span class="pill">' + d.stats.cards + " 张知识卡</span>"
-        + ' <span class="pill">约 ' + d.est_minutes + " 分钟</span></div>"
-        + '<h1 style="font-size:21px;margin-bottom:6px">' + esc(d.title) + "</h1>"
+        + '<span class="pill">约 ' + d.est_minutes + " 分钟</span></div>"
+        + '<h1 class="tut-lesson__title">' + esc(d.title) + "</h1>"
         + '<div id="pracZone"></div>'
         + '<div id="aiZone"></div>'
-        + "<div id='lessonBody'>" + body + "</div>"
+        + "<div id='lessonBody' class='tut-body'>" + body + "</div>"
         + '<div id="exZone" class="mt26"></div>'
-        + '<div class="tac mt26" style="display:flex;flex-direction:column;gap:10px;align-items:center">'
-        + '<a class="btn btn-primary btn-lg btn-block" id="goPractice" style="display:none;width:min(420px,100%)">'
+        + '<div class="tut-finish">'
+        + '<a class="btn btn-primary btn-lg btn-block tut-finish__go" id="goPractice" style="display:none">'
         + icon("target", 16) + " 出门练：这个考点先打 5 题</a>"
-        + '<button class="btn btn-ghost btn-lg" id="doneBtn" style="width:min(360px,100%)">' + icon("check", 17)
+        + '<button class="btn btn-lg tut-finish__done" id="doneBtn">' + icon("check", 17)
         + (isDone(d.id) ? "再读一遍，温故知新" : "读完了，打卡") + "</button></div>"
-        + '<div class="card card-pad mt14" id="askCard"><div class="fs13 dim mb8">' + icon("sparkles", 13)
+        + "</article>"
+        + '<div class="card card-pad mt14" id="askCard"><div class="tut-ask__lead">' + icon("sparkles", 13)
         + " 还是没懂？让 AI 换个讲法：</div>"
         + '<div class="chips">'
         + '<button class="chip" data-s="plain">' + icon("bulb", 12) + " 大白话再讲一遍</button>"
@@ -493,10 +603,10 @@ function openLesson(id) {
           const match = pp.cat === d.category || preA === preB || (preA && preB && (pp.cat.startsWith(preB) || d.category.startsWith(preA)));
           if (match) {
             const ok = (pp.accuracy || 0) >= 80;
-            pz.innerHTML = '<div class="fb-panel mb14 prac-fb" style="border-color:' + (ok ? "rgba(88,204,2,.45)" : "rgba(232,168,56,.45)") + '">'
-              + '<div class="flex" style="align-items:center;gap:10px;flex-wrap:wrap">'
-              + '<span class="q-ic ' + (ok ? "tone-green" : "tone-gold") + '" style="flex:none">' + icon(ok ? "check" : "target", 16) + "</span>"
-              + '<span class="grow fs13">刚出门练过本考点：答对 <b class="num" style="color:var(--ok)">' + pp.correct + "</b> / " + pp.total + " · 正确率 " + pp.accuracy + "%"
+            pz.innerHTML = '<div class="fb-panel mb14 prac-fb ' + (ok ? "is-ok" : "is-warn") + '">'
+              + '<div class="tut-pracfb__row">'
+              + '<span class="q-ic ' + (ok ? "tone-green" : "tone-gold") + ' tut-pracfb__ic">' + icon(ok ? "check" : "target", 16) + "</span>"
+              + '<span class="grow fs13">刚出门练过本考点：答对 <b class="num ok-t">' + pp.correct + "</b> / " + pp.total + " · 正确率 " + pp.accuracy + "%"
               + (pp.wrong > 0 ? ' · <span class="bad-t">错 ' + pp.wrong + ' 题</span>' : "") + "</span>"
               + (pp.wrong > 0 ? '<a class="btn btn-ghost" href="/wrongs?category=' + encodeURIComponent(d.category) + '">' + icon("rotate", 13) + " 清错题</a>" : "")
               + '<a class="btn btn-primary" href="/practice?tab=grammar&cat=' + encodeURIComponent(d.category) + '&mode=micro&auto=1&count=5">' + icon("play", 13) + " 再练 5 题</a>"
@@ -512,7 +622,7 @@ function openLesson(id) {
           const pre = (d.category || "").slice(0, 4);
           const hit = cats.some((c) => c === d.category || c.startsWith(pre) || (d.category && d.category.startsWith(c.slice(0, 4))));
           if (hit) {
-            gp.style.display = "block";
+            gp.style.display = "inline-flex";
             gp.href = "/practice?tab=grammar&cat=" + encodeURIComponent(d.category) + "&mode=micro&auto=1&count=5";
           }
         }).catch(() => {});
@@ -527,9 +637,9 @@ function openLesson(id) {
           try {
             const r = await apiPost("/api/ai/explain/grammar", { topic: d.title, context: d.category, style: ch.dataset.s });
             const text = r.explain || r.text || "";
-            z.innerHTML = '<div class="fb-panel" style="border-color:var(--primary-deep)">'
-              + '<div class="flex" style="font-weight:700;color:var(--primary);gap:6px">' + icon("sparkles", 14) + " AI</div>"
-              + '<div class="mt6" style="white-space:pre-wrap">' + esc(text) + "</div></div>";
+            z.innerHTML = '<div class="fb-panel ai-panel">'
+              + '<div class="ai-panel__head">' + icon("sparkles", 14) + " AI</div>"
+              + '<div class="ai-panel__body">' + esc(text) + "</div></div>";
           } catch (e) { z.innerHTML = '<div class="fb-panel bad">' + esc(e.message || "AI 暂时不可用, 稍后再试") + "</div>"; }
         };
       });
@@ -647,9 +757,9 @@ function openLesson(id) {
         try {
           const r = await apiPost("/api/ai/explain/grammar", { topic: d.title, context: d.category });
           const text = r.explain || r.explanation || r.text || r.answer || "";
-          $("aiZone").innerHTML = '<div class="fb-panel mt14" style="border-color:var(--primary-deep)">'
-            + '<div class="flex" style="font-weight:700;color:var(--primary)">' + icon("sparkles", 15) + "AI 讲解</div>"
-            + '<div class="mt8" style="white-space:pre-wrap">' + esc(text) + "</div></div>";
+          $("aiZone").innerHTML = '<div class="fb-panel mt14 ai-panel">'
+            + '<div class="ai-panel__head">' + icon("sparkles", 15) + "AI 讲解</div>"
+            + '<div class="ai-panel__body">' + esc(text) + "</div></div>";
         } catch (e) { $("aiZone").innerHTML = '<div class="fb-panel bad mt14">' + esc(e.message) + "</div>"; }
       };
       // CEO 拍板(2026-09): 取消教程内全部题目练习 —— 随堂练习区永久留空, 练习一律引流到练习区
@@ -848,7 +958,7 @@ function openLesson(id) {
       + '<div class="page-head"><h1>语法速查</h1>'
       + '<div class="sub">一屏一规则 · 每条配 2-3 句迷你例句 · 常见错误对照。查得越快，记得越牢</div></div>'
       + '<div id="refDaily" class="mb14"></div>'
-      + '<input id="refSearch" class="ex-input" placeholder="搜索：如 情态动词 / must / 条件句…" autocomplete="off" style="width:100%;box-sizing:border-box">'
+      + '<input id="refSearch" class="input" placeholder="搜索：如 情态动词 / must / 条件句…" autocomplete="off">'
       + '<div id="refTopicZone" class="mt14"></div>'
       + '<div id="refList" class="mt14">' + skeletonCards(3, 70) + "</div>";
     $("refBack").onclick = () => { refMode = false; refTopic = ""; renderList(); };
@@ -866,11 +976,11 @@ function openLesson(id) {
           $("refDaily").innerHTML = '<div class="card card-pad daily-tip">'
             + '<div class="flex-between"><span class="pill gold">今日语法一点</span>'
             + '<span class="fs12 dim">' + esc(dd.date) + " · " + esc(it.topic) + "</span></div>"
-            + '<div class="fs16" style="margin:10px 0 4px;font-weight:700">' + esc(it.title) + "</div>"
-            + '<div class="fs13 dim" style="line-height:1.8">' + esc(it.rule) + "</div>"
+            + '<div class="ref-daily__title">' + esc(it.title) + "</div>"
+            + '<div class="ref-daily__rule">' + esc(it.rule) + "</div>"
             + '<div class="fs13 mt8">' + (it.examples && it.examples[0] ? esc(it.examples[0].en) : "") + "</div>"
             + '<div class="fs12 dim">' + (it.examples && it.examples[0] ? esc(it.examples[0].cn) : "") + "</div>"
-            + '<div class="btn-row mt10" style="margin:10px 0 0"><button class="btn btn-ghost" id="refOpen">' + icon("book", 13) + "打开这条速查</button></div></div>";
+            + '<div class="btn-row mt10"><button class="btn btn-ghost" id="refOpen">' + icon("book", 13) + "打开这条速查</button></div></div>";
           $("refOpen").onclick = () => { pendingOpenId = it.id; refTopic = it.topic; refKw = ""; sfx.play("tap"); renderRefList(); };
         }
       }).catch(() => {});
@@ -890,7 +1000,7 @@ function openLesson(id) {
         return true;
       });
       if (!list.length) { $("refList").innerHTML = emptyState("search", "没有匹配", "换个关键词试试，或清空搜索"); return; }
-      $("refList").innerHTML = '<div class="grid stagger" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">'
+      $("refList").innerHTML = '<div class="grid stagger ref-grid">'
         + list.map((it) => refCard(it)).join("") + "</div>";
       document.querySelectorAll("#refList .ref-card").forEach((card) => {
         card.querySelector(".ref-head").onclick = () => {
@@ -910,21 +1020,26 @@ function openLesson(id) {
     }).catch((e) => { $("refList").innerHTML = emptyState("alert", "加载失败", e.message); });
   }
   function refCard(it) {
-    return '<div class="card card-pad ref-card" data-id="' + it.id + '">'
-      + '<div class="ref-head" role="button" tabindex="0"><div class="flex-between">'
-      + '<span class="pill blue" style="padding:2px 8px">' + esc(it.topic) + "</span>"
-      + '<span class="fs12 dim">#' + it.id + "</span></div>"
-      + '<div class="fs15" style="margin:8px 0 4px;font-weight:700">' + esc(it.title) + "</div>"
-      + '<div class="fs13 dim" style="line-height:1.7">' + esc(it.rule) + "</div>"
-      + '<div class="fs13 mt8 ref-formula">' + esc(it.formula) + "</div>"
-      + '<div class="fs12 mt8 ref-toggle" style="color:var(--faint)">' + icon("chevR", 13) + " 展开例句与易错点</div></div>"
+    return '<div class="card ref-card" data-id="' + it.id + '">'
+      + '<button type="button" class="ref-head" aria-expanded="false">'
+      + '<span class="ref-head__top"><span class="pill blue">' + esc(it.topic) + "</span>"
+      + '<span class="fs12 dim">#' + it.id + "</span></span>"
+      + '<span class="ref-card__title">' + esc(it.title) + "</span>"
+      + '<span class="ref-card__rule">' + esc(it.rule) + "</span>"
+      + '<span class="ref-formula">' + esc(it.formula) + "</span>"
+      + '<span class="ref-toggle">' + icon("chevR", 13) + " 展开例句与易错点</span></button>"
       + '<div class="ref-body hidden-row"></div></div>';
   }
   function toggleRef(card, it) {
     const body = card.querySelector(".ref-body");
+    const head = card.querySelector(".ref-head");
     const isOpen = card.classList.contains("open");
-    document.querySelectorAll("#refList .ref-card").forEach((c) => c.classList.remove("open"));
+    document.querySelectorAll("#refList .ref-card").forEach((c) => {
+      c.classList.remove("open");
+      const h = c.querySelector(".ref-head"); if (h) h.setAttribute("aria-expanded", "false");
+    });
     if (isOpen) { sfx.play("tap"); return; }
+    if (head) head.setAttribute("aria-expanded", "true");
     if (!body.dataset.loaded) {
       let h = "";
       (it.examples || []).forEach((e) => {
@@ -934,7 +1049,7 @@ function openLesson(id) {
       });
       const m = it.mistake || {};
       if (m.wrong) {
-        h += '<div class="tut-mistake" style="margin-top:12px"><div class="tm-t">常见错误</div>'
+        h += '<div class="tut-mistake"><div class="tm-t">常见错误</div>'
           + '<div class="tm-wrong">' + icon("x", 13) + " " + esc(m.wrong) + "</div>"
           + '<div class="tm-right">' + icon("check", 13) + " " + esc(m.right) + "</div>"
           + '<div class="tm-why">' + esc(m.why) + "</div></div>";
