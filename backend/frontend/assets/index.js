@@ -62,7 +62,7 @@
       '<div class="home-stage ws">'
 
       + '<header class="ws-head">'
-      + '<div class="ws-greet">' + greet + '</div>'
+      + '<h1 class="ws-greet">' + greet + '</h1>'
       + '<div class="ws-meta">' + today + ' · ' + esc(DECK_NAMES[dk] || '') + '</div>'
       + '</header>'
 

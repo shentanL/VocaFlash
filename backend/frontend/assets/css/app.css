@@ -1,5 +1,9 @@
-/* VocaFlash UI — app.css 入口（CH-01）
-   Phase 1 期间只含旧样式机械导入；Phase 2+ 按层加入 00-tokens → 10-base → 20-layout → 30-components → 40-pages
-   最终 90-legacy.css 清空后删除该 import。
-*/
+/* VocaFlash UI entry — Lamp layers
+   90 legacy first, then 00-tokens (so Lamp palette wins over legacy token values),
+   then base/layout/components/pages. New layers win by order, no !important. */
 @import url("90-legacy.css");
+@import url("00-tokens.css");
+@import url("10-base.css");
+@import url("20-layout.css");
+@import url("30-components.css");
+@import url("40-pages.css");

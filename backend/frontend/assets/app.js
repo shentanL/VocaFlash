@@ -27,7 +27,8 @@ const theme = {
     document.documentElement.dataset.theme = k;
     try { localStorage.setItem("vf_theme", k); } catch (e) {}
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute("content", (THEMES.find((t) => t.key === k) || {}).bg || "#0a0e14");
+    const BG = { dark: "#0c0e13", sakura: "#fdf8f9", tech: "#f5f8fc", gold: "#1a1012" };
+    if (m) m.setAttribute("content", BG[k] || "#0c0e13");
   },
   name(k) { const t = THEMES.find((x) => x.key === (k || theme.get())); return t ? t.name : "暗耀"; },
 };
@@ -425,19 +426,20 @@ function mountNav(active) {
   });
   let mlinks = "";
   NAV_ITEMS.filter((n) => NAV_MOBILE.indexOf(n.key) >= 0).forEach((n) => {
-    mlinks += '<a href="' + n.href + '" class="' + (n.key === active ? "active" : "") + '">'
+    mlinks += '<a href="' + n.href + '" class="' + (n.key === active ? "active" : "") + '"'
+      + (n.key === active ? ' aria-current="page"' : '') + '>'
       + icon(n.ic, 19) + "<span>" + n.label + "</span></a>";
   });
   root.innerHTML =
     '<header class="topnav"><div class="topnav-in">'
     + '<a class="brand" href="/"><span class="logo-badge">' + icon("zap", 17) + "</span>VocaFlash</a>"
-    + '<nav class="navlinks">' + links + "</nav>"
+    + '<nav class="navlinks" aria-label="主导航">' + links + "</nav>"
     + '<div class="nav-right">'
     + '<span class="streak-pill" id="navStreak" title="连续打卡天数">' + icon("flame", 14) + '<span class="num" id="navStreakNum">–</span></span>'
-    + '<button class="icon-btn" id="themeBtn" title="切换皮肤" aria-label="切换皮肤">' + icon("palette", 17) + "</button>"
-    + '<button class="icon-btn" id="sfxBtn" title="音效开关" aria-label="音效开关">' + icon(sfx.on ? "volume" : "volumeOff", 17) + "</button>"
+    + '<button class="icon-btn" id="themeBtn" title="切换皮肤" aria-label="切换皮肤" aria-haspopup="dialog">' + icon("palette", 17) + "</button>"
+    + '<button class="icon-btn" id="sfxBtn" title="音效开关" aria-label="音效开关" aria-pressed="' + (sfx.on ? "true" : "false") + '">' + icon(sfx.on ? "volume" : "volumeOff", 17) + "</button>"
     + "</div></div></header>"
-    + '<nav class="bottomnav">' + mlinks + "</nav>";
+    + '<nav class="bottomnav" aria-label="主导航（底部）">' + mlinks + "</nav>";
   if (!$("toastRoot")) {
     const tr = document.createElement("div");
     tr.id = "toastRoot";
@@ -455,6 +457,26 @@ function mountNav(active) {
     const el = $("navStreakNum");
     if (el) el.textContent = d.streak_days;
   }).catch(() => {});
+}
+
+/* ---------------- 键盘等价：div[role=button] 用 Enter/Space 触发，Esc 关闭弹层 ---------------- */
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+    const el = e.target && e.target.closest ? e.target.closest('[role="button"][tabindex]') : null;
+    if (el && el.tagName !== "BUTTON" && el.tagName !== "A") {
+      e.preventDefault();
+      el.click();
+    }
+  }
+  if (e.key === "Escape") {
+    const masks = document.querySelectorAll(".modal-mask");
+    if (masks.length) { masks.forEach((m) => m.remove()); e.preventDefault(); }
+  }
+});
+
+function say(text) {
+  const live = document.getElementById("vfLive");
+  if (live) { live.textContent = ""; setTimeout(() => { live.textContent = String(text || ""); }, 30); }
 }
 
 /* ---------------- 专注模式：学习会话中隐藏导航（ADHD 单屏单任务） ---------------- */

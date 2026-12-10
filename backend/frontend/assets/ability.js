@@ -20,7 +20,9 @@
 
   function shell() {
     $("app").innerHTML =
-      '<section class="card card-pad mb14"><div class="card-title">今日任务</div>'
+      '<header class="c-page__head mb14"><h1>能力图谱</h1>'
+      + '<div class="fs12 dim mt6">四维分账 · 延迟验证 · 阅读迁移</div></header>'
+      + '<section class="card card-pad mb14"><div class="card-title">今日任务</div>'
       + '<div class="fs12 dim mt8">只统计真实完成量；必做与可选分开，系统推荐理由写在每项里。</div>'
       + '<div id="todayGrid" class="grid grid-3 mt14"></div>'
       + '<div id="todayNote" class="fs12 faint mt10"></div></section>'

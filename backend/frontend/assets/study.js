@@ -25,6 +25,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     session = null; battleListenRef = null; spellListenRef = null;
     allCards = null; cards = []; idx = 0;
     focusMode(false);
+    app.className = "study-entry";
     app.innerHTML = '<div class="page-head"><h1>背单词</h1></div>'
       + '<div id="studyOverview"></div>'
       + '<div id="pendingZone"></div>'
@@ -33,7 +34,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<div class="card card-pad mt14"><div class="card-title">' + icon("library", 17) + '选择词库 <span class="pill gold" id="deckHint" style="display:none"></span></div>'
       + '<div id="deckLine"></div>'
       + '<div class="chips" id="deckChips">' + skeletonChips() + "</div></div>"
-      + '<div class="grid grid-2 mt14">'
+      + '<div class="grid grid-2 mt14" id="modeGrid">'
       + '<div class="card card-pad quick-card" id="modeNormal" role="button" tabindex="0">'
       + '<span class="q-ic tone-blue">' + icon("layers", 19) + '</span>'
       + '<span class="q-t">标准学习 · 约 5-15 分钟</span><span class="q-s">新词/复习量随等级递进（L1 起步 5 新词），连胜 3 题进入心流加量</span></div>'
@@ -53,7 +54,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<span class="q-ic tone-gold">' + icon("link", 19) + '</span>'
       + '<span class="q-t">固定搭配 · 每日一组</span><span class="q-s">专升本高频固定搭配，卡片背面详解（释义 / 双语例句 / 用法 / 辨析），5 组起步每周 +1 至 8 组封顶</span></div>'
       + "</div>"
-      + '<div class="card card-pad mt14"><div class="flex-between flex-wrap" style="gap:8px">'
+      + '<div class="card card-pad mt14" id="spellDiffCard"><div class="flex-between flex-wrap" style="gap:8px">'
       + '<span style="font-weight:800">' + icon("eye", 15) + " 拼写训练难度</span>"
       + '<div class="chips" id="spellModeChips">'
       + '<button class="chip' + (spellModeChoice === "hint" ? " active" : "") + '" data-m="hint">半盲 · 提示字母</button>'

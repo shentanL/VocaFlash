@@ -1,0 +1,106 @@
+/* ============================================================
+   40-pages.css — page-level Lamp layout
+   ============================================================ */
+
+/* ---------- Home ---------- */
+.ws-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.ws-greet { font-family: var(--font-ui); font-size: var(--fs-2xl); font-weight: 600; line-height: 1.3; }
+.ws-meta { color: var(--color-text-3); font-size: var(--fs-sm); }
+.ws-grid { display: grid; gap: var(--space-4); }
+@media (min-width: 1024px) { .ws-grid { grid-template-columns: minmax(0, 1fr) 20rem; align-items: start; } }
+.ws-main, .ws-aside { display: grid; gap: var(--space-4); align-content: start; }
+
+.today-card {
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: none;
+}
+.tc-kicker { color: var(--color-text-3); font-size: var(--fs-sm); letter-spacing: .02em; }
+.tc-num { display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-2) 0 var(--space-3); }
+.tc-num b {
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl); font-weight: 600; line-height: 1;
+  color: var(--color-text);
+}
+.tc-num span { color: var(--color-text-2); font-size: var(--fs-sm); }
+.tc-actions .btn-primary { min-height: 48px; padding-inline: 22px; }
+.tc-split { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); border-top: 1px solid var(--color-border); padding-top: var(--space-3); }
+.tc-split > div { display: flex; flex-direction: column; gap: 2px; }
+.tc-split b { font-size: var(--fs-lg); font-weight: 600; }
+.tc-split span { font-size: var(--fs-xs); color: var(--color-text-3); }
+.tc-hint { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--color-border); font-size: var(--fs-sm); color: var(--color-text-3); }
+.tc-deck { margin-top: var(--space-3); display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.today-card .tc-actions .btn { box-shadow: none; }
+
+.task-card .card-title, .stat-bar, .quick-card { box-shadow: none; }
+.quick-card {
+  display: flex; align-items: flex-start; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text); text-decoration: none;
+}
+.quick-card:hover { background: var(--color-surface-2); transform: none; border-color: var(--color-border-strong); }
+.quick-card .q-ic { width: 34px; height: 34px; border-radius: var(--radius-sm); background: var(--color-surface-2); color: var(--color-accent-text); display: grid; place-items: center; flex: none; }
+.quick-card .q-t { font-weight: 600; font-size: var(--fs-md); }
+.quick-card .q-s { font-size: var(--fs-sm); color: var(--color-text-3); }
+
+/* ---------- Study ---------- */
+#studyOverview .card:first-child, .study-strip { border-color: var(--color-border-strong); }
+.quick-card { cursor: pointer; text-align: start; width: 100%; }
+.grid.grid-2 #modeNormal { grid-column: 1 / -1; border-color: var(--color-accent); background: var(--color-accent-soft); }
+.grid.grid-2 #modeNormal .q-t { font-size: var(--fs-lg); }
+@media (max-width: 767px) { .grid.grid-2 #modeNormal { grid-column: auto; } }
+#fcard { padding: var(--space-5); }
+#fcFront, #fcBack { min-height: 260px; }
+
+/* ---------- Ability ---------- */
+#todayGrid .card, #dimGrid .card { background: var(--color-surface-1); border-color: var(--color-border); }
+#dimGrid .card > div:first-child .pill { font-size: var(--fs-xs); }
+
+/* ---------- Practice ---------- */
+.practice-tabs, .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--color-border); margin-bottom: var(--space-4); overflow-x: auto; }
+.q-card, .exam-card, .paper-card {
+  background: var(--color-surface-1); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); box-shadow: none;
+}
+
+/* ---------- Tutorials / essay / vocab / wrongs ---------- */
+.tut-card, .tpl-card, .word-card, .wrong-card, .vocab-card {
+  background: var(--color-surface-1); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); box-shadow: none;
+}
+.tut-callout, .callout { background: var(--color-surface-2); border-left: 3px solid var(--color-accent); border-radius: var(--radius-sm); }
+
+/* Long passages */
+.passage, .p-text, .reading-text { max-width: var(--w-reading); line-height: 1.8; color: var(--color-text); }
+
+/* History */
+.tl-head { background: var(--color-surface-1); border: 1px solid var(--color-border); }
+.hist-cell { border-radius: 3px; }
+
+/* Pronounce */
+.ph-tile { background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+
+/* Section headings used ad hoc */
+.ws-sec { font-size: var(--fs-xs); color: var(--color-text-3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: var(--space-2); }
+
+/* Links */
+.link-row { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 4px; color: var(--color-text-2); text-decoration: none; border-bottom: 1px solid var(--color-border); }
+.link-row:hover { color: var(--color-text); }
+.link-row:last-child { border-bottom: 0; }
+
+/* Study entry: mode picker above the fold */
+#app.study-entry { display: flex; flex-direction: column; }
+#app.study-entry > .page-head { order: 0; }
+#app.study-entry #studyOverview { order: 1; }
+#app.study-entry #pendingZone { order: 2; }
+#app.study-entry #modeGrid { order: 3; }
+#app.study-entry #spellDiffCard { order: 4; }
+#app.study-entry #rhythmCard { order: 5; }
+#app.study-entry #day21Card { order: 6; }
+#app.study-entry > .card.mt14 { order: 7; }
+#app.study-entry > a.quick-card { order: 8; }
