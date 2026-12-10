@@ -1,0 +1,5 @@
+/* VocaFlash UI — app.css 入口（CH-01）
+   Phase 1 期间只含旧样式机械导入；Phase 2+ 按层加入 00-tokens → 10-base → 20-layout → 30-components → 40-pages
+   最终 90-legacy.css 清空后删除该 import。
+*/
+@import url("90-legacy.css");

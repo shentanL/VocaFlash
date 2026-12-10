@@ -21,7 +21,7 @@ for (const page of PAGES) {
   const route = page === 'index' ? '/' : `/${page}`;
   for (const theme of THEMES) {
     for (const width of WIDTHS) {
-      const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+      const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
       await ctx.addInitScript((t) => {
         try { localStorage.setItem('vf_theme', t); } catch (e) {}
       }, theme);

@@ -1,3 +1,12 @@
+/* ============================================================
+   LEGACY BUNDLE — 90-legacy.css
+   由以下文件按原始加载顺序机械拼接（CH-01，未改任何规则）：
+   1. app.css        (原 DESIGN SYSTEM v2 + v3，2813 行)
+   2. ui-system.css  (307 行)
+   3. app-theme.css  (824 行)
+   仅有的改动：字体 url() 相对路径加 ../ 前缀（文件从 assets/ 移入 assets/css/）
+   该文件将在 Phase 2-6 逐步迁移到 00-tokens/10-base/20-layout/30-components/40-pages 后清空
+   ============================================================ */
 ﻿/* ============================================================
    VocaFlash 设计系统 v2 — "暗黑版多邻国" × ADHD 友好
    借鉴 Duolingo：圆润大字体 / 3D 立体按钮 / 厚描边卡片 / 弹跳微动效
@@ -5,12 +14,12 @@
    ============================================================ */
 @font-face {
   font-family: "Baloo 2";
-  src: url("fonts/baloo2-latin.woff2") format("woff2");
+  src: url("../fonts/baloo2-latin.woff2") format("woff2");
   font-weight: 400 800; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: "Nunito";
-  src: url("fonts/nunito-latin.woff2") format("woff2");
+  src: url("../fonts/nunito-latin.woff2") format("woff2");
   font-weight: 200 1000; font-style: normal; font-display: swap;
 }
 :root {
@@ -2811,3 +2820,1134 @@ body.focus main.wrap { justify-content: center; }
 .tr-alt b{display:block;margin-bottom:3px;font-size:12px;color:var(--accent);font-weight:600}
 .tr-point{overflow-wrap:anywhere}
 .tr-analysis .tr-ana-row span,.tr-ref span{overflow-wrap:anywhere}
+/* ============================================================
+   VocaFlash · 全站设计系统层（UI System v2）
+   2026-11-28 · 依据 ui-ux-pro-max / design-system / ui-styling / frontend-design
+   ------------------------------------------------------------
+   作用：在 app.css（历史样式，双套设计语言叠加）之后做一次统一收口：
+     1) 尺度令牌：字号 / 间距 / 圆角 / 时长
+     2) 组件归一：按钮、卡片、输入、胶囊、标题、表格
+     3) 交互统一：focus-visible、触控尺寸、reduced-motion
+     4) 排版统一：字体继承（消灭 13.3333px 表单默认）、行高、数字等宽
+   不改：布局结构、信息层级、业务组件尺寸语义、四套主题配色
+   ============================================================ */
+
+:root {
+  /* —— 字号阶（整数，消灭半像素） —— */
+  --fs-2xs: 10px;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-base: 14px;
+  --fs-lg: 15px;
+  --fs-xl: 16px;
+  --fs-2xl: 18px;
+  --fs-3xl: 21px;
+  --fs-4xl: 24px;
+  --fs-5xl: 28px;
+
+  /* —— 行高 —— */
+  --lh-tight: 1.3;
+  --lh-snug: 1.45;
+  --lh-body: 1.65;
+
+  /* —— 间距阶（4 的倍数，允许 2px 用于细部） —— */
+  --sp-0: 0;
+  --sp-1: 2px;
+  --sp-2: 4px;
+  --sp-3: 6px;
+  --sp-4: 8px;
+  --sp-5: 12px;
+  --sp-6: 16px;
+  --sp-7: 20px;
+  --sp-8: 24px;
+  --sp-9: 32px;
+  --sp-10: 40px;
+
+  /* —— 圆角阶 —— */
+  --rs-sm: 6px;
+  --rs-md: 8px;
+  --rs-lg: 12px;
+  --rs-xl: 16px;
+  --rs-pill: 999px;
+
+  /* —— 动效时长 —— */
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 260ms;
+  --ease-out: cubic-bezier(.2, .7, .3, 1);
+
+  /* —— 层级 —— */
+  --z-nav: 40;
+  --z-pop: 60;
+  --z-modal: 80;
+
+  /* 强调色上的文字色：暗耀主题此前未定义，导致主按钮出现"浅底白字" */
+  --accent-ink: #1b1408;
+}
+
+/* ============================================================
+   1. 排版基线
+   ============================================================ */
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-size: var(--fs-base);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* 表单控件继承字体：浏览器默认 13.3333px 是半像素字号的主要来源 */
+input, select, textarea, button {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* 标题节奏（不改变既有字号意图，只统一行高与字距） */
+h1, .page-head h1 { line-height: var(--lh-tight); letter-spacing: -0.01em; }
+h2, h3, .card-title { line-height: var(--lh-snug); }
+p { max-width: 72ch; }
+
+/* 数字等宽：分数、天数、进度不跳动 */
+.num, .mono, .tl-table td:last-child, .bt-stat .v, .bt-hud-seg b {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* 字号工具类补齐为整数阶（app.css 只有 12/13/18） */
+.fs10 { font-size: var(--fs-2xs); }
+.fs11 { font-size: var(--fs-xs); }
+.fs12 { font-size: var(--fs-sm); }
+.fs13 { font-size: var(--fs-md); }
+.fs14 { font-size: var(--fs-base); }
+.fs15 { font-size: var(--fs-lg); }
+.fs16 { font-size: var(--fs-xl); }
+.fs18 { font-size: var(--fs-2xl); }
+
+/* ============================================================
+   2. 按钮：一套尺寸语义（高度 36/40/44），一套圆角
+   ============================================================ */
+.btn {
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 1px;
+  border-radius: var(--rs-md);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  gap: var(--sp-3);
+  transition: background-color var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out),
+              color var(--dur-base) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-base) var(--ease-out);
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-lg { min-height: 46px; padding: 10px 24px; font-size: var(--fs-lg); border-radius: var(--rs-lg); }
+.btn-sm { min-height: 30px; padding: 5px 10px; font-size: var(--fs-sm); }
+.btn-ghost { border-color: var(--border); }
+.btn[disabled], .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+/* 胶囊按钮 / 标签：统一字号与内距，不再出现 11.5 / 10.5 */
+.chip {
+  font-size: var(--fs-md);
+  padding: 7px 14px;
+  border-width: 1px;
+  border-bottom-width: 1px;
+  border-radius: var(--rs-pill);
+  min-height: 34px;
+  transition: color var(--dur-base) var(--ease-out),
+              background-color var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out);
+}
+.pill {
+  font-size: var(--fs-xs);
+  padding: 3px 9px;
+  border-width: 1px;
+  border-radius: var(--rs-pill);
+  font-weight: 700;
+}
+.pill.mini, .chip.mini { font-size: var(--fs-2xs); padding: 2px 7px; }
+
+/* ============================================================
+   3. 卡片与面板：一层阴影 + 1px 描边，去掉双层重边框
+   ============================================================ */
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--rs-lg);
+  box-shadow: 0 1px 0 rgba(255,255,255,.02) inset,
+              0 1px 2px rgba(0,0,0,.16),
+              0 12px 28px -26px rgba(0,0,0,.55);
+}
+.card-pad { padding: var(--sp-7); }
+@media (max-width: 560px) { .card-pad { padding: var(--sp-6); } }
+
+.card-title {
+  font-size: var(--fs-lg);
+  margin-bottom: var(--sp-5);
+  gap: var(--sp-4);
+}
+
+/* 表单控件：统一高度、圆角、描边，错误/聚焦一致 */
+input[type="text"], input[type="search"], input[type="number"],
+input[type="password"], input[type="email"], select, textarea {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--rs-md);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--fs-md);
+  transition: border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+textarea { min-height: 96px; line-height: var(--lh-snug); }
+input::placeholder, textarea::placeholder { color: var(--faint); opacity: 1; }
+
+/* 表格：统一行高与分隔线，数字列等宽 */
+table { border-collapse: collapse; }
+th { font-size: var(--fs-xs); letter-spacing: .04em; text-transform: none; }
+td { font-size: var(--fs-md); }
+
+/* 链接：底色下划线偏移，避免贴字 */
+a { text-underline-offset: 3px; }
+
+/* ============================================================
+   4. 交互统一
+   ============================================================ */
+:where(a, button, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--rs-sm);
+}
+:where(button, [role="button"], .btn, .chip):disabled,
+[aria-disabled="true"] { cursor: not-allowed; }
+
+/* 触控：移动端最小可点 40px（chip 36px），不改变桌面密度 */
+@media (max-width: 768px) {
+  .btn, button:not(.bt-attack), .navlink, [role="button"] { min-height: 40px; }
+  .chip { min-height: 36px; }
+  .icon-btn { min-width: 40px; min-height: 40px; display: inline-grid; place-items: center; }
+}
+
+/* 减少动效：全局尊重系统设置 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   5. 滚动条与选区（跨页面一致）
+   ============================================================ */
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+
+/* ============================================================
+   6. 打印：只留正文
+   ============================================================ */
+@media print {
+  .topnav, .bottomnav, .theme-modal, #toastRoot, .btn-row { display: none !important; }
+  body { background: #fff; color: #000; }
+}
+
+/* ============================================================
+   7. 补缺：考点分组（原 CSS 缺失，label 与 chip 挤成一行）
+   ============================================================ */
+.chips { gap: var(--sp-4) var(--sp-5); }
+.chip-group {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+}
+.chip-group + .chip-group { margin-top: var(--sp-1); }
+.chip-gt {
+  flex: 0 0 auto;
+  min-width: 3.2em;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--faint);
+}
+.chip-all { align-self: flex-start; }
+
+/* ============================================================
+   8. 主按钮统一为主题强调色（消除深色主题下的"白底主按钮"）
+   ============================================================ */
+.btn-primary {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 92%, white 8%),
+    var(--accent));
+  border: 1px solid var(--accent-edge);
+  color: var(--accent-ink, #1b1408);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.btn-primary:hover {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 84%, white 16%),
+    color-mix(in srgb, var(--accent) 94%, black 6%));
+  filter: none;
+}
+.btn-primary:active { transform: translateY(1px); box-shadow: none; }
+
+/* 次按钮：低权重但可辨（替换原白底/黑边） */
+.btn-blue {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 42%, transparent);
+  color: color-mix(in srgb, var(--primary) 70%, var(--text));
+}
+.btn-blue:hover { background: color-mix(in srgb, var(--primary) 22%, transparent); }
+
+/* ============================================================
+   9. 触控尺寸兜底（实测：主页 chip 30px / 品牌链接 23px）
+   ============================================================ */
+.icon-btn, .tl-toggle { min-width: 24px; min-height: 24px; }
+
+@media (max-width: 768px) {
+  button.btn, a.btn, .btn { min-height: 42px; }
+  button.chip, a.chip, .chip { min-height: 36px; display: inline-flex; align-items: center; }
+  .brand { min-height: 40px; display: inline-flex; align-items: center; }
+  .navlink { min-height: 40px; }
+  .tl-head { min-height: 44px; }
+}
+
+/* 触控兜底（覆盖页面内更高特异性的局部规则；仅用于可点击尺寸） */
+@media (max-width: 768px) {
+  body .btn { min-height: 42px !important; }
+  body .chip { min-height: 36px !important; display: inline-flex; align-items: center; }
+  body .brand { min-height: 40px; display: inline-flex; align-items: center; }
+  body .icon-btn { min-width: 36px; min-height: 36px; }
+}
+/* ===== 皮肤变量（app.css 为原文件，此处只补 3 套新皮肤；暗耀用原 :root） ===== */
+[data-theme="sakura"] {
+  --bg: #fdf8f9; --panel: #ffffff; --panel-2: #fff5f7; --panel-3: #fbe9ee;
+  --border: #f2dfe5; --border-strong: #e6c6d2;
+  --text: #2c1c23; --dim: #5a424d; --faint: #6b525e;
+  --primary: #a84a6d; --primary-deep: #8a3a59; --primary-edge: #76304b;
+  --accent: #c05075; --accent-hi: #cf6a8e; --accent-edge: #8f3454; --accent-ink: #ffffff;
+  --ok: #2e7d32; --ok-hi: #43a047; --ok-edge: #226326; --ok-dim: #e6f4e9;
+  --danger: #c23a3a; --danger-edge: #9c2b2b; --danger-dim: #fbe9e9;
+  --warn: #8c5808;
+  --tint-fg: #33222a;
+  --shadow-soft: rgba(51,34,42,.10); --shadow-strong: rgba(51,34,42,.25);
+  --glow-1: rgba(212,100,138,.07); --glow-2: rgba(168,74,109,.05);
+  --nav-bg: rgba(253,248,249,.92);
+  --side-bg: #fff8fa;
+}
+[data-theme="tech"] {
+  --bg: #f5f8fc; --panel: #ffffff; --panel-2: #eff6fe; --panel-3: #e3eefa;
+  --border: #d8e4f0; --border-strong: #b8cfe6;
+  --text: #0d1a26; --dim: #425e70; --faint: #587285;
+  --primary: #1f6fb2; --primary-deep: #14568c; --primary-edge: #0f4574;
+  --accent: #0c7788; --accent-hi: #0e93a9; --accent-edge: #064e5b; --accent-ink: #ffffff;
+  --ok: #2c7a4b; --ok-hi: #3f9a63; --ok-edge: #205c38; --ok-dim: #e6f4ea;
+  --danger: #c0392b; --danger-edge: #9a2c21; --danger-dim: #fbe9e7;
+  --warn: #8a5a08;
+  --tint-fg: #10202e;
+  --shadow-soft: rgba(16,32,46,.10); --shadow-strong: rgba(16,32,46,.25);
+  --glow-1: rgba(13,143,168,.06); --glow-2: rgba(31,111,178,.06);
+  --nav-bg: rgba(245,248,252,.92);
+  --side-bg: #f4f8fc;
+}
+[data-theme="gold"] {
+  --bg: #1a1012; --panel: #241619; --panel-2: #2e1e22; --panel-3: #38262a;
+  --border: #4a3338; --border-strong: #64464d;
+  --text: #f5e4e6; --dim: #d4b0b5; --faint: #b08a90;
+  --primary: #d99a9f; --primary-deep: #b76e79; --primary-edge: #8f4e58;
+  --accent: #e8a0a6; --accent-hi: #f5c0c4; --accent-edge: #c07a84; --accent-ink: #2b1418;
+  --ok: #8fbc6a; --ok-hi: #a8d183; --ok-edge: #6b9648; --ok-dim: #1f2a17;
+  --danger: #e8786a; --danger-edge: #b85448; --danger-dim: #3a1a17;
+  --warn: #e8a0a6;
+  --tint-fg: #f5e4e6;
+  --shadow-soft: rgba(0,0,0,.45); --shadow-strong: rgba(0,0,0,.7);
+  --glow-1: rgba(232,160,166,.07); --glow-2: rgba(183,110,121,.05);
+  --nav-bg: rgba(26,16,18,.88);
+  --side-bg: #2e1e22;
+}
+
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) ::selection { background: color-mix(in srgb, var(--primary) 30%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .topnav { background: color-mix(in srgb, var(--bg) 80%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .topnav { border-bottom: 1px solid color-mix(in srgb, var(--tint-fg) 6%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .brand .logo-badge { color: var(--bg); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .navlink:hover { background: color-mix(in srgb, var(--tint-fg) 5%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .navlink.active { background: color-mix(in srgb, var(--tint-fg) 7%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .streak-pill { border: 1px solid color-mix(in srgb, var(--tint-fg) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .icon-btn:hover { background: color-mix(in srgb, var(--tint-fg) 5%, transparent); }
+@media (max-width: 760px) { :is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .bottomnav { border-top: 1px solid color-mix(in srgb, var(--tint-fg) 7%, transparent); } }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .card { border: 1px solid color-mix(in srgb, var(--tint-fg) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .btn { border: 1px solid color-mix(in srgb, var(--tint-fg) 9%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .btn:hover { background: color-mix(in srgb, var(--tint-fg) 5%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .btn:hover { border-color: color-mix(in srgb, var(--tint-fg) 17%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .btn-primary { color: var(--bg); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .btn-primary:hover { filter: brightness(1.12); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .btn-blue { background: color-mix(in srgb, var(--tint-fg) 6%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .btn-blue { border-color: color-mix(in srgb, var(--tint-fg) 9%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .btn-ok { box-shadow: 0 6px 0 var(--ok-edge), 0 14px 30px color-mix(in srgb, var(--ok) 30%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .btn-danger { color: var(--danger); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .btn-ghost:hover { background: color-mix(in srgb, var(--tint-fg) 4%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tone-gold { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tone-red { color: var(--danger); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .pbar { background: color-mix(in srgb, var(--tint-fg) 7%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .pill { border: 1px solid color-mix(in srgb, var(--tint-fg) 9%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .pill.gold { background: color-mix(in srgb, var(--accent) 13%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .pill.gold { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .pill.green { background: color-mix(in srgb, var(--ok) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .pill.blue { background: color-mix(in srgb, var(--primary) 13%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .pill.red { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .pill.red { color: var(--danger); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .chip { border: 1px solid color-mix(in srgb, var(--tint-fg) 9%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .chip:hover { border-color: color-mix(in srgb, var(--tint-fg) 17%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .chip.active { background: color-mix(in srgb, var(--tint-fg) 7%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .chip.active { border-color: color-mix(in srgb, var(--tint-fg) 14%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tab.active { border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .input, .select, textarea.input { background: var(--panel-2); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .modal { border: 1px solid color-mix(in srgb, var(--tint-fg) 10%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .toast { border: 1px solid color-mix(in srgb, var(--tint-fg) 10%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .fc-face { border: 1px solid color-mix(in srgb, var(--tint-fg) 10%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .fc-block { background: color-mix(in srgb, var(--tint-fg) 2%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .fc-block { border: 1px solid color-mix(in srgb, var(--tint-fg) 6%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .fc-mnemonic { border-left-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .fc-mnemonic { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .ph-chip { background: color-mix(in srgb, var(--tint-fg) 4%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .ph-chip { border: 1px solid color-mix(in srgb, var(--tint-fg) 7%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .rate-btn { border: 1px solid color-mix(in srgb, var(--tint-fg) 9%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .rate-btn.r-no:hover { color: var(--danger); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .rate-btn.r-mid:hover { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .rate-btn.r-mid:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .opt.correct { background: color-mix(in srgb, var(--ok) 10%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .opt.wrong { background: color-mix(in srgb, var(--danger) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .ctx-toggle { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .ctx-toggle { border: 1px dashed color-mix(in srgb, var(--accent) 40%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .ctx-toggle:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .pool-opt.correct { background: color-mix(in srgb, var(--ok) 10%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .pool-opt.wrong { background: color-mix(in srgb, var(--danger) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .passage-blank { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .passage-blank { border: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .passage-blank.cur { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .passage-blank.cur { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .fb-panel.good { background: color-mix(in srgb, var(--ok) 7%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .fb-panel.bad { background: color-mix(in srgb, var(--danger) 6%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .fb-mnemonic { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .fb-mnemonic { border: 2px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .rec-btn:hover { box-shadow: 0 0 0 9px color-mix(in srgb, var(--danger) 14%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .mic-meter svg.on { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--ok) 55%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .mn-dot { box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 60%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-section-h .sec-num { background: color-mix(in srgb, var(--accent) 13%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-section-h .sec-num { border: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-example { background: var(--panel); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-formula { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, transparent), color-mix(in srgb, var(--accent) 5%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-formula { border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-formula { color: var(--gold,var(--accent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-rule { background: var(--panel-2); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-li { color: var(--text); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-li-pattern { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-li-pattern { border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-callout.key { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--accent) 4%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-callout.key { border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-callout.hot { background: linear-gradient(135deg, color-mix(in srgb, var(--danger) 13%, transparent), color-mix(in srgb, var(--danger) 3%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-callout.hot { border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-callout.warn { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, transparent), color-mix(in srgb, var(--accent) 3%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-callout.warn { border-left: 3px solid var(--gold,var(--accent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-callout .tc-tag { background: color-mix(in srgb, var(--tint-fg) 14%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-callout .tc-tag { border: 1px solid color-mix(in srgb, var(--tint-fg) 20%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-example mark { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .te-note { color: var(--gold,var(--accent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .wrong-img { outline: 1px solid color-mix(in srgb, var(--tint-fg) 5%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .master-dots i.on { box-shadow: 0 0 6px color-mix(in srgb, var(--ok) 50%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .hero::before { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .mascot { filter: drop-shadow(0 8px 16px color-mix(in srgb, var(--accent) 25%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .countdown-big { text-shadow: 0 4px 18px color-mix(in srgb, var(--accent) 30%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .cel-badge { background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--ok) 40%, transparent), color-mix(in srgb, var(--ok) 10%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .cel-badge { box-shadow: 0 14px 36px color-mix(in srgb, var(--ok) 25%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .ep-card.playing { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .ep-card.watching { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .hw-num { background: color-mix(in srgb, var(--primary) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .hg-tag { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .sub-btn.active { background: color-mix(in srgb, var(--accent) 15%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tab-btn.active { background: color-mix(in srgb, var(--tint-fg) 6%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tab-btn.active { border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tab-badge { background: color-mix(in srgb, var(--accent) 15%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tab-badge { color: var(--gold,var(--accent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tier-badge.t-core { color: var(--gold,var(--accent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tier-badge.t-core { background: color-mix(in srgb, var(--accent) 13%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tier-badge.t-core { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .word-card .w-ex { background: color-mix(in srgb, var(--primary) 7%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .hist-cell { background: color-mix(in srgb, var(--tint-fg) 5%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .path-hero { border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .path-node.cur .path-dot { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .path-node.cur .path-dot { box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 45%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .q-dot.on { box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 50%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .guide-banner { background: linear-gradient(135deg, rgba(95,162,255,.10), color-mix(in srgb, var(--accent) 8%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .fc-ex { background: color-mix(in srgb, var(--primary) 7%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .fc-ex-text mark { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .spell-input:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 13%, transparent), 0 0 22px color-mix(in srgb, var(--primary) 18%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .afx.root { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .afx.suf { color: var(--gold,var(--accent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .afx.suf { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-ex-intro { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .wt-frame { background: var(--panel); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .wt-sample { background: var(--panel); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .wt-point { background: var(--panel); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .d21-node.today { color: var(--accent-ink); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .d21-node.today { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .b-buff.hot { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .b-buff.hot { border: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .b-buff.shield { background: color-mix(in srgb, var(--primary) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .b-buff.shield { border: 2px solid color-mix(in srgb, var(--primary) 45%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .b-mon.boss svg { filter: drop-shadow(0 8px 14px rgba(0,0,0,.5)) drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 45%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .b-input-row .spell-input:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent), 0 0 26px color-mix(in srgb, var(--accent) 24%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .b-hero { background: linear-gradient(180deg, var(--accent-hi), var(--accent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .b-hero { color: var(--accent-ink); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .b-hero { box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 25%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .b-level-tag { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .b-level-tag { border: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .b-level-tag.boss { background: color-mix(in srgb, var(--danger) 14%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .b-level-tag.boss { border-color: color-mix(in srgb, var(--danger) 50%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .b-buff.xray { background: color-mix(in srgb, var(--primary) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .b-buff.xray { border: 2px solid color-mix(in srgb, var(--primary) 45%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .b-buff.revive { background: color-mix(in srgb, var(--ok) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .b-buff.revive { border: 2px solid color-mix(in srgb, var(--ok) 50%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .b-buff.got { background: color-mix(in srgb, var(--tint-fg) 5%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .rank-badge.rk-S { color: var(--accent-ink); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .rank-newbest { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .rank-newbest { border: 2px solid color-mix(in srgb, var(--accent) 50%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .camp-node.cur .camp-dot { color: var(--accent-ink); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .camp-node.cur .camp-dot { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .deck-step.done { border-color: color-mix(in srgb, var(--tint-fg) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .deck-pbar { background: color-mix(in srgb, var(--tint-fg) 7%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .deck-pbar i { background: color-mix(in srgb, var(--tint-fg) 34%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .deck-step.done .deck-pbar i { background: color-mix(in srgb, var(--tint-fg) 45%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .vol-bar { background: color-mix(in srgb, var(--primary) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .vol-bar i { background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .camp-star.big.on { filter: drop-shadow(0 3px 8px color-mix(in srgb, var(--accent) 45%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .spell-v2 .spell-card { background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 10%, transparent), var(--panel) 55%), var(--panel); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .spell-v2 .spell-card { border-color: color-mix(in srgb, var(--primary) 35%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .spell-mascot { background: color-mix(in srgb, var(--primary) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .spell-mascot { border: 2px solid color-mix(in srgb, var(--primary) 40%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .spell-v2 #spellSlow.active { background: color-mix(in srgb, var(--primary) 16%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .spell-ltr.ok { background: color-mix(in srgb, var(--ok) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .spell-ltr.ok { border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .spell-ltr.bad { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .spell-ltr.bad { border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .fc-homophone { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .fc-homophone { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--accent) 4%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .fc-homophone .b-t { color: var(--gold,var(--accent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .cf-row { border-bottom: 1px dashed color-mix(in srgb, var(--tint-fg) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .cf-diff { color: var(--dim); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .cf-tip { color: var(--gold,var(--accent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .up-adv { color: var(--gold,var(--accent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .up-ex { color: var(--dim); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .ls-stem { color: var(--gold,var(--accent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .ls-part { border-bottom: 1px dashed color-mix(in srgb, var(--tint-fg) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .ls-p-point { color: var(--gold,var(--accent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .ls-points { color: var(--dim); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .wf-ad .wf-pos { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .daily-tip { border: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .daily-tip { border-left: 5px solid var(--gold,var(--accent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .daily-tip { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, transparent), rgba(94,151,233,.04)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .ref-ex { background: var(--panel); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) #refSearch { background: var(--panel); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .sel-row { background: var(--panel); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .sel-row.sel-on { border-color: color-mix(in srgb, var(--ok) 55%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .sel-row.sel-on { background: color-mix(in srgb, var(--ok) 6%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .sel-no { color: var(--gold,var(--accent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .pv-box { background: color-mix(in srgb, var(--ok) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .rec-bar { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .rec-bar { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 13%, transparent), color-mix(in srgb, var(--accent) 5%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .resume-bar { border-color: color-mix(in srgb, var(--primary) 45%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .resume-bar { background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 13%, transparent), color-mix(in srgb, var(--primary) 4%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .cd-banner { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .cd-banner { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, transparent), color-mix(in srgb, var(--accent) 5%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .cd-banner .cd-n { text-shadow: 0 0 26px color-mix(in srgb, var(--accent) 60%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .fc-more:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .lb { border-bottom: 2px solid color-mix(in srgb, var(--tint-fg) 42%, transparent) !important; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .lb.pre { border-bottom-color: color-mix(in srgb, var(--accent) 80%, transparent) !important; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .lb.pre { background: color-mix(in srgb, var(--accent) 10%, transparent) !important; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .lb.filled { border-bottom-color: color-mix(in srgb, var(--tint-fg) 75%, transparent) !important; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .dd-opt:hover { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .dd-opt.on { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .route-steps li::before { color: var(--accent-ink); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .irr-note { background: color-mix(in srgb, var(--primary) 6%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .home-stage .aurora.a1 { background: radial-gradient(circle, color-mix(in srgb, var(--primary) 50%, transparent), transparent 65%); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .home-stage .aurora.a2 { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 42%, transparent), transparent 65%); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .home-stage .aurora.a3 { background: radial-gradient(circle, color-mix(in srgb, var(--ok) 16%, transparent), transparent 65%); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .greet-dot { box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 85%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .greet-word { text-shadow: 0 0 34px color-mix(in srgb, var(--accent) 22%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .cd-banner.home-reveal { background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--primary) 8%, transparent) 60%, color-mix(in srgb, var(--accent) 6%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .cd-banner.home-reveal { border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .cd-banner.home-reveal { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent) inset,
+    0 18px 40px rgba(0,0,0,.35); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .cd-banner .cd-orbit { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 25%, transparent), transparent 62%); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .main-panel .panel-glow { background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 16%, transparent), transparent 66%); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .home-welcome { background: color-mix(in srgb, var(--ok) 10%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .home-welcome { border: 1px solid color-mix(in srgb, var(--ok) 32%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .home-path .path-dot { background: radial-gradient(circle at 32% 28%, rgba(24,34,47,.9), color-mix(in srgb, var(--bg) 95%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .home-path .path-node.cur .path-dot { background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--accent) 40%, transparent), rgba(140,95,20,.55)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .home-path .path-node.cur .path-dot { box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 65%, transparent), 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .home-path .path-node.done .path-dot { background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--ok) 32%, transparent), rgba(30,80,10,.5)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .home-path .path-node.done .path-dot { box-shadow: 0 0 16px color-mix(in srgb, var(--ok) 40%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .home-path .path-link.done { background: linear-gradient(90deg, color-mix(in srgb, var(--ok) 70%, transparent), color-mix(in srgb, var(--ok) 25%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .stage-badge { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .stage-badge { border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .stage-badge .sb-num { color: var(--accent-ink); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .why-box { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .why-box { border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .home-quest { border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .home-cta { box-shadow: 0 6px 0 var(--accent-edge), 0 14px 34px color-mix(in srgb, var(--accent) 35%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .supply-panel { border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .goal-fill { box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 50%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .qm-icon.ok { background: color-mix(in srgb, var(--ok) 14%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .qm-icon.ok { box-shadow: 0 0 30px color-mix(in srgb, var(--ok) 35%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .qm-icon.warn { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .qm-icon.warn { box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 35%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .qt-chip:has(input:checked) { background: color-mix(in srgb, var(--primary) 16%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .wl { border-bottom: 1px dashed color-mix(in srgb, var(--primary) 55%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .wl:hover { background: color-mix(in srgb, var(--primary) 16%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .q-nav-dot.cur { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .q-nav-dot.done { background: color-mix(in srgb, var(--ok) 14%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-coach .tc-mn { color: var(--gold,var(--accent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-coach .tc-mastery button.active { border-color: var(--gold,var(--accent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-coach .tc-mastery button.active { color: var(--gold,var(--accent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-coach .tc-mastery button.active { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .coach-root { background: radial-gradient(900px 420px at 85% -10%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 60%),
+    radial-gradient(700px 400px at -10% 0%, color-mix(in srgb, var(--primary) 7%, transparent), transparent 55%),
+    var(--bg); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .coach-top { background: color-mix(in srgb, var(--bg) 92%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .coach-bottom { background: color-mix(in srgb, var(--bg) 92%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .coach-skeleton { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .cs-num { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .gate-listen { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .gate-listen { border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .gate-listen:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) #gateBox .lb.pre { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .gate-diff .spell-ltr.bad { color: var(--danger); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .rhythm-stage.done { border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tr-prompt { background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 8%, transparent), color-mix(in srgb, var(--accent) 5%, transparent)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tr-hint { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tr-hint { border: 1px dashed color-mix(in srgb, var(--accent) 40%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tr-tag { background: color-mix(in srgb, var(--primary) 14%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tr-tag { border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tr-tag.alt { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tr-tag.alt { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tr-tag.bad { background: color-mix(in srgb, var(--danger) 14%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tr-tag.bad { border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .trh-src { background: color-mix(in srgb, var(--primary) 7%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .trh-cmt { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .chip.tr-wd:hover, .chip.tr-wd:focus-visible { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tr-point.ok { background: color-mix(in srgb, var(--ok) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tr-point.no { background: color-mix(in srgb, var(--danger) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tr-issues { background: color-mix(in srgb, var(--warn) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tr-issues { border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tr-ref { background: color-mix(in srgb, var(--primary) 7%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tr-ref { border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tr-ana-row { border-bottom: 1px dashed color-mix(in srgb, var(--tint-fg) 7%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .gv-card { border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .gv-card { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 6%, transparent), rgba(15,22,32,.4)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .gv-cursor { box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 80%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .gv-stage { background: color-mix(in srgb, var(--bg) 55%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .gv-mark { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .gv-hl { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .gv-chip.ok { background: color-mix(in srgb, var(--ok) 10%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .gv-form.on { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .gv-t5-detail { background: color-mix(in srgb, var(--bg) 55%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .t-badge.tone-blue { background: color-mix(in srgb, var(--primary) 14%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .t-badge.tone-gold { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .t-badge.tb-done { background: color-mix(in srgb, var(--ok) 13%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .cat-dot.tone-blue { background: color-mix(in srgb, var(--primary) 16%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .cat-dot.tone-gold { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-item.done-card { border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-w:hover { background: color-mix(in srgb, var(--primary) 16%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-w.lit { background: color-mix(in srgb, var(--accent) 90%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-w.lit { box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 50%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .wl-coll { background: color-mix(in srgb, var(--primary) 5%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .wl-coll-item { border-top: 1px dashed color-mix(in srgb, var(--primary) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .letter-box .lb.ok { border-color: color-mix(in srgb, var(--ok) 55%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .letter-box .lb.ok { background: color-mix(in srgb, var(--ok) 10%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .letter-box .lb.bad { color: var(--danger); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tut-sentence { border-color: color-mix(in srgb, var(--primary) 35%, transparent) !important; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .sb-ans { border: 1.5px dashed color-mix(in srgb, var(--primary) 30%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .sb-word { background: color-mix(in srgb, var(--primary) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .sb-opts .chip.ok { border-color: color-mix(in srgb, var(--ok) 60%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .sb-opts .chip.ok { background: color-mix(in srgb, var(--ok) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .exam-paper { background: repeating-linear-gradient(
+      to bottom,
+      transparent 0, transparent 27px,
+      color-mix(in srgb, var(--tint-fg) 2%, transparent) 27px, color-mix(in srgb, var(--tint-fg) 2%, transparent) 28px
+    ),
+    linear-gradient(180deg, #141d28 0%, #0f1720 100%); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .exam-paper { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tint-fg) 4%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .ep-stem .w { border-bottom: 1px solid color-mix(in srgb, var(--primary) 28%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .ep-stem .w:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .ep-opt:hover { background: color-mix(in srgb, var(--primary) 5%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .ep-note { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .card:hover { border-color: color-mix(in srgb, var(--tint-fg) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .btn-primary:hover { background: var(--text); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .btn-blue:hover { background: color-mix(in srgb, var(--tint-fg) 9%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .pill.gold, .pill.blue { border-color: color-mix(in srgb, var(--accent) 28%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .chip:hover { background: color-mix(in srgb, var(--tint-fg) 4%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .input, input[type="text"], input[type="search"], input[type="number"], textarea, select { border: 1px solid color-mix(in srgb, var(--tint-fg) 9%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .input:focus, input:focus, textarea:focus, select:focus { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tabs { border-bottom: 1px solid color-mix(in srgb, var(--tint-fg) 6%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--tint-fg) 16%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) table.tbl th, table.data-tbl th { border-bottom: 1px solid color-mix(in srgb, var(--tint-fg) 9%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) table.tbl td, table.data-tbl td { border-bottom: 1px solid color-mix(in srgb, var(--tint-fg) 5%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) table.tbl tr:hover td, table.data-tbl tr:hover td { background: color-mix(in srgb, var(--tint-fg) 2%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .today-card .btn-primary { color: var(--accent-ink); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .today-card .btn-primary:disabled { background: color-mix(in srgb, var(--accent) 32%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tc-split { border-top: 1px solid color-mix(in srgb, var(--tint-fg) 6%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tc-deck .chip:hover { border-color: color-mix(in srgb, var(--tint-fg) 22%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .stat-group .sep { color: color-mix(in srgb, var(--tint-fg) 13%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .today-card { border-color: color-mix(in srgb, var(--tint-fg) 13%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .ws-side .card { background: var(--side-bg, var(--panel-2)); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .ws-side .card { border-color: color-mix(in srgb, var(--tint-fg) 8%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .task-card .btn-primary { border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .task-card .btn-primary:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .task-card .btn-primary:hover { border-color: color-mix(in srgb, var(--accent) 65%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .task-card .btn-primary:active { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .task-card .btn-primary:disabled { border-color: color-mix(in srgb, var(--tint-fg) 10%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .task-goal .goal-bar { background: color-mix(in srgb, var(--tint-fg) 7%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .task-goal .q-dot { background: color-mix(in srgb, var(--tint-fg) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .link-row { border-bottom: 1px solid color-mix(in srgb, var(--tint-fg) 5%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .link-row:hover { background: color-mix(in srgb, var(--tint-fg) 2%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .hist-cell:hover { outline: 1px solid color-mix(in srgb, var(--tint-fg) 38%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .rhythm-track { background: color-mix(in srgb, var(--tint-fg) 6%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .rhythm-track { border: 1px solid color-mix(in srgb, var(--tint-fg) 6%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .fc-block { border-left-color: color-mix(in srgb, var(--tint-fg) 16%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .fc-more { border-top: 1px solid color-mix(in srgb, var(--tint-fg) 6%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) details.fc-more { border-top: 1px solid color-mix(in srgb, var(--tint-fg) 6%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) details.fc-more:hover { border-color: color-mix(in srgb, var(--tint-fg) 6%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tier-badge, .tier-badge.t-core, .tier-badge.t-advanced, .tier-badge.t-basic { border: 1px solid color-mix(in srgb, var(--tint-fg) 12%, transparent) !important; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .count-badge, .plural-badge { border-color: color-mix(in srgb, var(--tint-fg) 10%, transparent) !important; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .chip.active, .tab-btn.active { background: color-mix(in srgb, var(--tint-fg) 7%, transparent) !important; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .chip.active, .tab-btn.active { border-color: color-mix(in srgb, var(--tint-fg) 14%, transparent) !important; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .deck-step, .deck-step.on, .deck-step.done, .deck-step.sel { border: 1px solid color-mix(in srgb, var(--tint-fg) 9%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .deck-step.on, .deck-step.sel { border-color: color-mix(in srgb, var(--tint-fg) 22%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .deck-step.on, .deck-step.sel { background: color-mix(in srgb, var(--tint-fg) 3%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .deck-step:hover { border-color: color-mix(in srgb, var(--tint-fg) 17%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .rate-btn.r-hard:hover { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .rate-btn.r-hard:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tr-alt { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .tr-alt { border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --side-bg: #08080a; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --bg: #0a0e14; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --panel: #0f1620; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --panel-2: #131c28; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --panel-3: #18222f; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --border: #1e2937; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --border-strong: #2a3a4e; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --text: #d5e1f2; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --dim: #8b9bb4; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --faint: #5c6b82; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --primary: #7fb2d9; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --primary-deep: #3f7fb5; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --primary-edge: #2b5d86; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --accent: #e8a838; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --accent-hi: #f4c05a; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --accent-edge: #a8741a; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --accent-ink: #3a2a05; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --ok: #58cc02; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --ok-hi: #7be33a; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --ok-edge: #3f9302; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --ok-dim: #16300c; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --danger: #ff6b6b; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --danger-edge: #c23a3a; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --danger-dim: #401414; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --warn: #fbbf24; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --tint-fg: #ffffff; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --glow-1: rgba(232,168,56,.05); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --glow-2: rgba(127,178,217,.06); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] { --nav-bg: rgba(10,14,20,.86); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --side-bg: #fff5f7; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --bg: #fdf8f9; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --panel: #ffffff; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --panel-2: #fff5f7; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --panel-3: #fbe9ee; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --border: #f2dfe5; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --border-strong: #e6c6d2; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --text: #33222a; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --dim: #7f6570; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --faint: #ab909b; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --primary: #a84a6d; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --primary-deep: #8a3a59; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --primary-edge: #76304b; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --accent: #d4648a; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --accent-hi: #ea93b0; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --accent-edge: #a84168; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --accent-ink: #ffffff; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --ok: #3d8f4e; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --ok-hi: #55ab66; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --ok-edge: #2f7039; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --ok-dim: #e6f4e9; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --danger: #c23a3a; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --danger-edge: #9c2b2b; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --danger-dim: #fbe9e9; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --warn: #a9791a; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --tint-fg: #33222a; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --glow-1: rgba(212,100,138,.07); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --glow-2: rgba(168,74,109,.05); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] { --nav-bg: rgba(253,248,249,.88); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --side-bg: #eff6fe; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --bg: #f5f8fc; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --panel: #ffffff; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --panel-2: #eff6fe; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --panel-3: #e3eefa; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --border: #dbe7f3; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --border-strong: #bfd5ea; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --text: #10202e; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --dim: #56707f; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --faint: #8ba0ad; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --primary: #1f6fb2; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --primary-deep: #14568c; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --primary-edge: #0f4574; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --accent: #0d8fa8; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --accent-hi: #35b3cb; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --accent-edge: #0a7186; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --accent-ink: #ffffff; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --ok: #2f8f52; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --ok-hi: #4aa96c; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --ok-edge: #246f40; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --ok-dim: #e6f4ea; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --danger: #c0392b; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --danger-edge: #9a2c21; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --danger-dim: #fbe9e7; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --warn: #a9791a; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --tint-fg: #10202e; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --glow-1: rgba(13,143,168,.06); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --glow-2: rgba(31,111,178,.06); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="tech"] { --nav-bg: rgba(245,248,252,.9); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --side-bg: #26200f; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --bg: #15110a; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --panel: #1e1810; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --panel-2: #26200f; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --panel-3: #2f2714; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --border: #3d3220; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --border-strong: #574626; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --text: #f0e4c8; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --dim: #b8a37a; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --faint: #8a7850; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --primary: #d9b45a; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --primary-deep: #b3892e; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --primary-edge: #8f6c1f; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --accent: #f0c95a; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --accent-hi: #ffe08a; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --accent-edge: #c09a2c; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --accent-ink: #2b2005; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --ok: #7cb342; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --ok-hi: #9bcc5f; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --ok-edge: #5d8f2c; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --ok-dim: #22300f; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --danger: #e2685a; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --danger-edge: #b34a3d; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --danger-dim: #3a1611; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --warn: #f0c95a; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --tint-fg: #fff6e0; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --glow-1: rgba(240,201,90,.07); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --glow-2: rgba(217,180,90,.05); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="gold"] { --nav-bg: rgba(21,17,10,.88); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] .btn, [data-theme="tech"] .btn { box-shadow: none; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="sakura"] ::selection, [data-theme="tech"] ::selection { background: color-mix(in srgb, var(--primary) 22%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-modal { max-width: 400px; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-grid { display: grid; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-grid { grid-template-columns: repeat(2, 1fr); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-grid { gap: 10px; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card { display: flex; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card { align-items: center; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card { gap: 10px; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card { padding: 12px; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card { background: var(--panel-2); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card { border: 2px solid var(--border); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card { border-radius: var(--r-sm); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card { color: var(--text); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card { font: inherit; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card { font-weight: 700; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card { font-size: 14px; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card { text-align: left; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card { cursor: pointer; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card { transition: border-color .15s var(--ease), transform .15s var(--ease); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card:hover { border-color: var(--border-strong); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card:hover { transform: translateY(-1px); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card.on { border-color: var(--accent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-sw { width: 36px; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-sw { height: 36px; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-sw { border-radius: 11px; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-sw { border: 2px solid; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-sw { flex: none; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-sw { display: grid; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-sw { place-items: center; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-sw i { width: 14px; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-sw i { height: 14px; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-sw i { border-radius: 50%; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-sw i { display: block; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-nm { line-height: 1.25; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-ck { margin-left: auto; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-ck { color: var(--accent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-ck { display: flex; }
+@media (max-width: 420px) { :is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-grid { grid-template-columns: 1fr; } }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] .topnav { background: rgba(0,0,0,.72); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] .topnav { border-bottom: 1px solid rgba(255,255,255,.06); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] .input, [data-theme="dark"] .select, [data-theme="dark"] textarea.input { background: #0b1017; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] .btn-primary { background: var(--text); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] .btn-primary { color: #000; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] .btn-primary { border-color: transparent; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] .btn-primary { box-shadow: none; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] .btn-primary:hover { background: #fff; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] .btn-primary:hover { filter: none; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] .today-card .btn-primary { color: #0b0b0c; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] .brand .logo-badge { color: #000; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] .tut-rule { background: rgba(13,20,38,.5); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] .tut-li { color: #dbe4f5; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] .cf-diff, [data-theme="dark"] .up-ex, [data-theme="dark"] .ls-points { color: #c9d6ea; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] ::-webkit-scrollbar-thumb { background: #1b1c20; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) [data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #26282d; }
+/* ---------- 皮肤选择器（app.css 原文件没有，主题层新增） ---------- */
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-modal,
+[data-theme="dark"] .theme-modal { max-width: 400px; }
+.theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card,
+[data-theme="dark"] .theme-card {
+  display: flex; align-items: center; gap: 10px; padding: 12px;
+  background: var(--panel-2); border: 2px solid var(--border); border-radius: var(--r-sm);
+  color: var(--text); font: inherit; font-weight: 700; font-size: 14px; text-align: left;
+  cursor: pointer; transition: border-color .15s var(--ease), transform .15s var(--ease);
+}
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card:hover,
+[data-theme="dark"] .theme-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .theme-card.on,
+[data-theme="dark"] .theme-card.on { border-color: var(--accent); }
+.theme-sw { width: 36px; height: 36px; border-radius: 11px; border: 2px solid; flex: none;
+  display: grid; place-items: center; }
+.theme-sw i { width: 14px; height: 14px; border-radius: 50%; display: block; }
+.theme-nm { line-height: 1.25; }
+.theme-ck { margin-left: auto; color: var(--accent); display: flex; }
+@media (max-width: 420px) { .theme-grid { grid-template-columns: 1fr; } }
+
+
+/* ============================================================
+   调色精修补丁（2026-11-26）
+   作用域：仅 sakura / tech / gold，暗耀不匹配任何一条
+   内容：① 浅色主题低对比文字 ② 语义浅底容器 ③ 暗渐变/黑阴影 ④ gold 层次
+   ============================================================ */
+
+/* ---------- 1. 浅色主题：语义文字色校正（浅底黄字 → 深琥珀/深绿/深红） ---------- */
+:is([data-theme="sakura"],[data-theme="tech"]) .tut-li-pattern { color: color-mix(in srgb, var(--warn) 78%, var(--text)); }
+:is([data-theme="sakura"],[data-theme="tech"]) .tut-li-en { color: color-mix(in srgb, var(--ok) 82%, var(--text)); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"]) .tut-example mark { color: color-mix(in srgb, var(--warn) 76%, var(--text)); background: color-mix(in srgb, var(--warn) 16%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"]) .cf-words { color: color-mix(in srgb, var(--danger) 74%, var(--text)); }
+:is([data-theme="sakura"],[data-theme="tech"]) .wf-ad .wf-pos { color: color-mix(in srgb, var(--warn) 76%, var(--text)); }
+:is([data-theme="sakura"],[data-theme="tech"]) .gv-hl { color: color-mix(in srgb, var(--warn) 74%, var(--text)); }
+:is([data-theme="sakura"],[data-theme="tech"]) .tut-li-n { color: #ffffff; }
+
+/* ---------- 2. 提示块：语义浅底 + 内部全层级文字强制深色 ---------- */
+:is([data-theme="sakura"],[data-theme="tech"]) .tut-callout {
+  color: var(--text);
+  background: color-mix(in srgb, var(--warn) 10%, var(--panel));
+  border-color: color-mix(in srgb, var(--warn) 34%, transparent);
+}
+:is([data-theme="sakura"],[data-theme="tech"]) .tut-callout.tip {
+  color: var(--text);
+  background: color-mix(in srgb, var(--primary) 9%, var(--panel));
+  border-color: color-mix(in srgb, var(--primary) 32%, transparent);
+}
+:is([data-theme="sakura"],[data-theme="tech"]) .tut-callout.warn {
+  color: var(--text);
+  background: color-mix(in srgb, var(--warn) 12%, var(--panel));
+  border-color: color-mix(in srgb, var(--warn) 38%, transparent);
+}
+:is([data-theme="sakura"],[data-theme="tech"]) .tut-callout.hot {
+  color: var(--text);
+  background: color-mix(in srgb, var(--danger) 9%, var(--panel));
+  border-color: color-mix(in srgb, var(--danger) 32%, transparent);
+}
+/* 内部所有后代继承深色；粗体/强调再压一档保证 ≥7:1 */
+:is([data-theme="sakura"],[data-theme="tech"]) .tut-callout *:not(svg):not(svg *) { color: inherit; }
+:is([data-theme="sakura"],[data-theme="tech"]) .tut-callout b,
+:is([data-theme="sakura"],[data-theme="tech"]) .tut-callout strong,
+:is([data-theme="sakura"],[data-theme="tech"]) .tut-callout em { color: var(--text); }
+:is([data-theme="sakura"],[data-theme="tech"]) .tut-callout .tut-callout-h,
+:is([data-theme="sakura"],[data-theme="tech"]) .tut-callout .tut-rule-h { color: color-mix(in srgb, var(--warn) 62%, var(--text)); }
+
+/* 教程规则框 / 列表项：浅底下的表格化排版 */
+:is([data-theme="sakura"],[data-theme="tech"]) .tut-rule {
+  background: var(--panel-2);
+  border-color: var(--border);
+  border-left-color: var(--primary);
+  color: var(--text);
+}
+:is([data-theme="sakura"],[data-theme="tech"]) .tut-rule-h { color: color-mix(in srgb, var(--primary) 74%, var(--text)); }
+:is([data-theme="sakura"],[data-theme="tech"]) .tut-li {
+  background: var(--panel-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+/* ---------- 3. 浅色主题：暗渐变 / 黑底 / 过重阴影 ---------- */
+:is([data-theme="sakura"],[data-theme="tech"]) .bottomnav {
+  background: color-mix(in srgb, var(--panel) 96%, transparent);
+  border-top-color: var(--border);
+}
+:is([data-theme="sakura"],[data-theme="tech"]) .supply-panel {
+  background: linear-gradient(160deg, var(--panel-2), var(--panel));
+}
+:is([data-theme="sakura"],[data-theme="tech"]) .modal { box-shadow: 0 30px 70px -40px var(--shadow-strong); }
+:is([data-theme="sakura"],[data-theme="tech"]) .toast { box-shadow: 0 16px 36px -18px var(--shadow-strong); }
+:is([data-theme="sakura"],[data-theme="tech"]) .dd-menu { box-shadow: 0 14px 34px -16px var(--shadow-strong); }
+:is([data-theme="sakura"],[data-theme="tech"]) .tr-phbox { box-shadow: 0 10px 26px -12px var(--shadow-strong); }
+:is([data-theme="sakura"],[data-theme="tech"]) .home-quest { box-shadow: 0 12px 28px -14px var(--shadow-strong); }
+:is([data-theme="sakura"],[data-theme="tech"]) .home-path .path-dot { box-shadow: 0 4px 12px -4px var(--shadow-strong); }
+:is([data-theme="sakura"],[data-theme="tech"]) .ep-flag { box-shadow: 0 2px 6px var(--shadow-soft); }
+:is([data-theme="sakura"],[data-theme="tech"]) .modal-mask { background: color-mix(in srgb, var(--text) 42%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"]) .cf-face,
+:is([data-theme="sakura"],[data-theme="tech"]) .card,
+:is([data-theme="sakura"],[data-theme="tech"]) .fc-card { box-shadow: 0 10px 26px -18px var(--shadow-strong); }
+
+/* ---------- 4. 玫瑰金：层次与边界（深玫瑰底不糊成一片） ---------- */
+[data-theme="gold"] .card,
+[data-theme="gold"] .ws-side .card { border-color: var(--border); }
+[data-theme="gold"] .tut-rule { background: var(--panel-2); border-color: var(--border); border-left-color: var(--primary); }
+[data-theme="gold"] .tut-li { background: var(--panel-2); border-color: var(--border); color: var(--text); }
+[data-theme="gold"] .tut-callout { background: color-mix(in srgb, var(--warn) 10%, var(--panel)); border-color: color-mix(in srgb, var(--warn) 30%, transparent); color: var(--text); }
+[data-theme="gold"] .tut-callout.tip { background: color-mix(in srgb, var(--primary) 9%, var(--panel)); border-color: color-mix(in srgb, var(--primary) 28%, transparent); }
+[data-theme="gold"] .tut-callout.hot { background: color-mix(in srgb, var(--danger) 9%, var(--panel)); border-color: color-mix(in srgb, var(--danger) 28%, transparent); }
+[data-theme="gold"] .tut-li-pattern { color: color-mix(in srgb, var(--warn) 72%, var(--text)); }
+[data-theme="gold"] .tut-li-en { color: var(--ok); }
+[data-theme="gold"] .gv-hl { color: color-mix(in srgb, var(--warn) 78%, var(--text)); }
+[data-theme="gold"] .tut-example mark { color: color-mix(in srgb, var(--warn) 74%, var(--text)); background: color-mix(in srgb, var(--warn) 16%, transparent); }
+
+/* ============================================================
+   调色精修补丁 2（2026-11-26）
+   ① 修正 .btn-primary 通用覆盖特异性压过 .task-card 描边按钮的问题
+   ② gold 徽章提亮（深棕底上原始彩度不足）
+   ③ 硬编码灰字 plural-t
+   ============================================================ */
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .task-card .btn-primary {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .task-card .btn-primary:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+  color: var(--accent);
+}
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .task-card .btn-primary:active {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .task-card .btn-primary:disabled {
+  background: transparent;
+  color: var(--faint);
+  border-color: color-mix(in srgb, var(--tint-fg) 12%, transparent);
+}
+
+/* 三套主题下主按钮统一实底（避免任何继承到透明底导致同色字） */
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .btn.btn-primary:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .btn.btn-primary:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+}
+
+/* 硬编码灰字 → 跟随主题 */
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .plural-t { color: var(--faint); }
+
+/* gold：深棕底上的彩色徽章统一提亮 */
+[data-theme="gold"] .mc-badge.nv { color: #6f9ede; }
+[data-theme="gold"] .mc-badge.pv { color: #4fb3bf; }
+[data-theme="gold"] .mc-badge.an { color: #b48ede; }
+[data-theme="gold"] .mc-badge.triple { color: #e07a7a; }
+[data-theme="gold"] .cnt-badge.c { color: #4fb37a; }
+[data-theme="gold"] .cnt-badge.u { color: #e08a4a; }
+[data-theme="gold"] .cnt-badge.b { color: #6f9ede; }
+
+
+/* 语义徽章：绿色"完成"用深绿，而非高亮绿 */
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .pill.green,
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .pill.ok { color: var(--ok); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .pill.blue,
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .pill.gold { color: var(--accent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .pill.red,
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .pill.warn { color: var(--danger); }
+
+/* 浅色系卡片阴影 + 边框加强（2026-11-26 视觉修复） */
+[data-theme="sakura"] .card,
+[data-theme="tech"] .card {
+  box-shadow: 0 1px 3px var(--shadow-soft), 0 2px 8px var(--shadow-soft);
+  border: 1px solid var(--border);
+}
+[data-theme="sakura"] .today-card,
+[data-theme="tech"] .today-card {
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 2px 6px var(--shadow-soft), 0 4px 16px var(--shadow-soft);
+}
+[data-theme="sakura"] .btn-ghost,
+[data-theme="tech"] .btn-ghost {
+  border: 1px solid var(--border-strong);
+  background: var(--panel);
+  color: var(--dim);
+}
+[data-theme="sakura"] .btn-ghost:hover,
+[data-theme="tech"] .btn-ghost:hover {
+  background: var(--panel-2);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+[data-theme="sakura"] .tab-btn.active,
+[data-theme="tech"] .tab-btn.active {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+[data-theme="sakura"] .heatmap-cell,
+[data-theme="tech"] .heatmap-cell {
+  border-radius: 3px;
+}
+
+/* 樱花白/科技蓝白：统一 tab 选中态 + 续学按钮暖色调（2026-11-26 最终修复） */
+[data-theme="sakura"] .chip.active,
+[data-theme="tech"] .chip.active {
+  background: color-mix(in srgb, var(--accent) 14%, transparent) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+[data-theme="sakura"] .resume-bar .btn,
+[data-theme="tech"] .resume-bar .btn,
+[data-theme="sakura"] .cd-banner .btn,
+[data-theme="tech"] .cd-banner .btn {
+  background: var(--panel) !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--dim) !important;
+}
+[data-theme="sakura"] .resume-bar .btn:hover,
+[data-theme="tech"] .resume-bar .btn:hover,
+[data-theme="sakura"] .cd-banner .btn:hover,
+[data-theme="tech"] .cd-banner .btn:hover {
+  background: var(--panel-2) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+[data-theme="sakura"] .heatmap-cell,
+[data-theme="tech"] .heatmap-cell {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border-radius: 2px;
+}
+[data-theme="sakura"] .heatmap-cell.done,
+[data-theme="tech"] .heatmap-cell.done {
+  background: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+/* 热力图跟随主题强调色（原 .hist-cell 为硬编码绿色）2026-11-28 */
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .hist-cell { background: color-mix(in srgb, var(--tint-fg) 7%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .hist-cell.h1 { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .hist-cell.h2 { background: color-mix(in srgb, var(--accent) 48%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .hist-cell.h3 { background: color-mix(in srgb, var(--accent) 72%, transparent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .hist-cell.h4 { background: var(--accent); }
+:is([data-theme="sakura"],[data-theme="tech"],[data-theme="gold"]) .hist-cell:hover { outline: 1px solid var(--accent); outline-offset: 1px; }

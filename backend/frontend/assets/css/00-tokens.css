@@ -1,0 +1,200 @@
+/* ============================================================
+   VocaFlash UI — 00-tokens.css（CH-02 第一版：别名期）
+   ------------------------------------------------------------------
+   本文件处于「别名期」：新 token 的值 = 旧系统生效值（像素等价），
+   旧变量通过底部 ALIAS 块映射到新 token；旧选择器规则继续用旧名。
+   CH-07 才切换到 DESIGN-SYSTEM §2 的 Lamp 调色板/字号阶。
+
+   生效值来源（已核对）：
+     dark      = app.css v3 :root（原 2309-2333）+ ui-system :root（原 2835-2887）
+     sakura/tech/gold = app-theme.css 原 2-46 主题块
+   标记 [legacy-compat] 的变量不属于新系统，迁移完毕即删。
+   ============================================================ */
+
+:root, :root[data-theme="dark"] {
+  /* —— 表面（明度阶梯）—— */
+  --color-bg: #000000;
+  --color-surface-1: #0a0a0b;
+  --color-surface-2: #101012;
+  --color-surface-3: #16181b;
+  --color-border: rgba(255,255,255,.09);
+  --color-border-strong: rgba(255,255,255,.17);
+  --color-border-input: #69728a; /* 新 token，暂无使用者 */
+
+  /* —— 文本 —— */
+  --color-text: #ededef;
+  --color-text-2: #8f9196;
+  --color-text-3: #55575c;
+
+  /* —— 强调（"灯"）—— */
+  --color-accent: #e8a838;
+  --color-accent-hover: #f2c063;
+  --color-accent-ink: #1b1408;
+  --color-accent-text: #e8a838;
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 14%, transparent); /* 新公式，暂无使用者 */
+
+  /* —— 语义 —— */
+  --color-info: #9bb8d4;   /* 值 = 旧 --primary */
+  --color-ok: #46a758;
+  --color-warn: #e0a32a;
+  --color-danger: #e5484d;
+  --color-ok-soft: #0e2414;      /* 值 = 旧 --ok-dim（CH-07 换 color-mix）*/
+  --color-warn-soft: color-mix(in srgb, var(--color-warn) 14%, transparent);
+  --color-danger-soft: #2a1113;  /* 值 = 旧 --danger-dim（CH-07 换 color-mix）*/
+
+  /* —— 数据可视化渐变（CH-07 启用）—— */
+  --viz-0: #1b1f29; --viz-1: #4a3a1c; --viz-2: #7d5f21; --viz-3: #b88a2b; --viz-4: #f0b445;
+  --viz-empty-stroke: var(--color-border-strong);
+
+  /* —— 浮层 —— */
+  --shadow-pop: 0 8px 24px rgb(0 0 0 / .45), 0 0 0 1px var(--color-border);
+  --scrim: rgb(5 6 9 / .66);
+
+  /* —— 字体 —— */
+  /* CH-02 别名期：--font-ui 值 = 旧 --body 生效栈，保证逐像素一致；
+     CH-03 换成 Inter 子集后更新。 */
+  --font-ui: "Inter", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: "Source Serif 4", "Songti SC", "Noto Serif CJK SC", "SimSun", Georgia, serif; /* 新，暂无使用者 */
+  --font-mono: "SF Mono", "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+
+  /* —— 旧字号/间距/圆角/动效/层级阶（CH-07 换新阶）—— */
+  --fs-2xs: 10px; --fs-xs: 11px; --fs-sm: 12px; --fs-md: 13px; --fs-base: 14px;
+  --fs-lg: 15px; --fs-xl: 16px; --fs-2xl: 18px; --fs-3xl: 21px; --fs-4xl: 24px; --fs-5xl: 28px;
+  --fs-display: clamp(2.25rem, 6vw, 3.5rem); /* 新，暂无使用者 */
+  --lh-tight: 1.3; --lh-snug: 1.45; --lh-body: 1.65;
+  --sp-0: 0; --sp-1: 2px; --sp-2: 4px; --sp-3: 6px; --sp-4: 8px; --sp-5: 12px;
+  --sp-6: 16px; --sp-7: 20px; --sp-8: 24px; --sp-9: 32px; --sp-10: 40px;
+  --space-0: 0; --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
+  --space-6: 24px; --space-7: 32px; --space-8: 40px; --space-9: 48px; --space-10: 64px;
+  --rs-sm: 6px; --rs-md: 8px; --rs-lg: 12px; --rs-xl: 16px; --rs-pill: 999px;
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-pill: 999px;
+  --dur-fast: 120ms; --dur-base: 180ms; --dur-slow: 260ms;
+  --ease-out: cubic-bezier(.2, .7, .3, 1);
+  --z-nav: 40; --z-pop: 60; --z-modal: 80; --z-toast: 90;
+
+  /* —— 容器 —— */
+  --w-reading: 44rem; --w-app: 70rem; --w-focus: 40rem;
+
+  /* —— [legacy-compat] 旧系统独有，迁移完即删 —— */
+  --bounce: cubic-bezier(.34, 1.4, .64, 1);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --nav-h: 56px;
+  --head: "Inter", "SF Pro Display", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --body: "Inter", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --primary-deep: #6d8fab;
+  --primary-edge: #3c5468;
+  --accent-edge: #8a6520;
+  --ok-hi: #6bd183;
+  --ok-edge: #2f7a3d;
+  --danger-edge: #a83236;
+}
+
+/* ================= 浅色/玫瑰金主题（旧值，CH-07 换 §2.2） ================= */
+
+[data-theme="sakura"] {
+  --color-bg: #fdf8f9;
+  --color-surface-1: #ffffff; --color-surface-2: #fff5f7; --color-surface-3: #fbe9ee;
+  --color-border: #f2dfe5; --color-border-strong: #e6c6d2;
+  --color-border-input: #a98393;
+  --color-text: #2c1c23; --color-text-2: #5a424d; --color-text-3: #6b525e;
+  --color-accent: #c05075; --color-accent-hover: #cf6a8e; --color-accent-ink: #ffffff;
+  --color-accent-text: #a63f64;
+  --color-info: #a84a6d;
+  --color-ok: #2e7d32; --color-ok-soft: #e6f4e9;
+  --color-warn: #8c5808;
+  --color-danger: #c23a3a; --color-danger-soft: #fbe9e9;
+  --shadow-pop: 0 8px 24px rgb(0 0 0 / .12), 0 0 0 1px var(--color-border);
+  --scrim: rgb(20 10 15 / .4);
+  /* [legacy-compat] */
+  --tint-fg: #33222a;
+  --shadow-soft: rgba(51,34,42,.10); --shadow-strong: rgba(51,34,42,.25);
+  --glow-1: rgba(212,100,138,.07); --glow-2: rgba(168,74,109,.05);
+  --nav-bg: rgba(253,248,249,.92);
+  --side-bg: #fff8fa;
+  --primary-deep: #8a3a59; --primary-edge: #76304b;
+  --accent-edge: #8f3454;
+  --ok-hi: #43a047; --ok-edge: #226326;
+  --danger-edge: #9c2b2b;
+}
+
+[data-theme="tech"] {
+  --color-bg: #f5f8fc;
+  --color-surface-1: #ffffff; --color-surface-2: #eff6fe; --color-surface-3: #e3eefa;
+  --color-border: #d8e4f0; --color-border-strong: #b8cfe6;
+  --color-border-input: #7a93ab;
+  --color-text: #0d1a26; --color-text-2: #425e70; --color-text-3: #587285;
+  --color-accent: #0c7788; --color-accent-hover: #0e93a9; --color-accent-ink: #ffffff;
+  --color-accent-text: #0a6676;
+  --color-info: #1f6fb2;
+  --color-ok: #2c7a4b; --color-ok-soft: #e6f4ea;
+  --color-warn: #8a5a08;
+  --color-danger: #c0392b; --color-danger-soft: #fbe9e7;
+  --shadow-pop: 0 8px 24px rgb(0 0 0 / .12), 0 0 0 1px var(--color-border);
+  --scrim: rgb(20 10 15 / .4);
+  /* [legacy-compat] */
+  --tint-fg: #10202e;
+  --shadow-soft: rgba(16,32,46,.10); --shadow-strong: rgba(16,32,46,.25);
+  --glow-1: rgba(13,143,168,.06); --glow-2: rgba(31,111,178,.06);
+  --nav-bg: rgba(245,248,252,.92);
+  --side-bg: #f4f8fc;
+  --primary-deep: #14568c; --primary-edge: #0f4574;
+  --accent-edge: #064e5b;
+  --ok-hi: #3f9a63; --ok-edge: #205c38;
+  --danger-edge: #9a2c21;
+}
+
+[data-theme="gold"] {
+  --color-bg: #1a1012;
+  --color-surface-1: #241619; --color-surface-2: #2e1e22; --color-surface-3: #38262a;
+  --color-border: #4a3338; --color-border-strong: #64464d;
+  --color-border-input: #8a6a70;
+  --color-text: #f5e4e6; --color-text-2: #d4b0b5; --color-text-3: #b08a90;
+  --color-accent: #e8a0a6; --color-accent-hover: #f5c0c4; --color-accent-ink: #2b1418;
+  --color-accent-text: #e8a0a6;
+  --color-info: #d99a9f;
+  --color-ok: #8fbc6a; --color-ok-soft: #1f2a17;
+  --color-warn: #e8a0a6;
+  --color-danger: #e8786a; --color-danger-soft: #3a1a17;
+  --shadow-pop: 0 8px 24px rgb(0 0 0 / .45), 0 0 0 1px var(--color-border);
+  --scrim: rgb(5 6 9 / .66);
+  /* [legacy-compat] */
+  --tint-fg: #f5e4e6;
+  --shadow-soft: rgba(0,0,0,.45); --shadow-strong: rgba(0,0,0,.7);
+  --glow-1: rgba(232,160,166,.07); --glow-2: rgba(183,110,121,.05);
+  --nav-bg: rgba(26,16,18,.88);
+  --side-bg: #2e1e22;
+  --primary-deep: #b76e79; --primary-edge: #8f4e58;
+  --accent-edge: #c07a84;
+  --ok-hi: #a8d183; --ok-edge: #6b9648;
+  --danger-edge: #b85448;
+}
+
+/* ============================================================
+   LEGACY ALIAS 块 — 旧变量名 → 新 token（迁移完成即逐个删除）
+   未列于此的旧变量（--head/--body/--ease/--primary-deep/…/--nav-h/--fs-*/
+   在 CH-02 别名期保持原值（见上方 [legacy-compat]），CH-07 起逐个替换。
+   ============================================================ */
+:root {
+  --bg: var(--color-bg);
+  --panel: var(--color-surface-1);
+  --panel-2: var(--color-surface-2);
+  --panel-3: var(--color-surface-3);
+  --border: var(--color-border);
+  --border-strong: var(--color-border-strong);
+  --text: var(--color-text);
+  --dim: var(--color-text-2);
+  --faint: var(--color-text-3);
+  --accent: var(--color-accent);
+  --accent-hi: var(--color-accent-hover);
+  --accent-ink: var(--color-accent-ink);
+  --primary: var(--color-info);
+  --ok: var(--color-ok);
+  --ok-dim: var(--color-ok-soft);
+  --danger: var(--color-danger);
+  --danger-dim: var(--color-danger-soft);
+  --warn: var(--color-warn);
+  --r: var(--radius-md);
+  --r-sm: var(--radius-sm);
+  --r-lg: var(--radius-lg);
+  --mono: var(--font-mono);
+}

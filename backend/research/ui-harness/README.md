@@ -23,3 +23,21 @@ BASE_URL=http://127.0.0.1:8301 OUT=../../ui-baseline node capture_baseline.mjs
 
 Baseline output (git-ignored): `ui-baseline/screenshots|network|console/`
 naming: `<page>__<theme>__<width>.png|.jsonl|.log`
+
+## ⚠️ Determinism rule: reducedMotion is mandatory
+The pages ship `cardIn` entrance animations (450 ms). Screenshots taken at
++400 ms catch them at different phases **across browser sessions**, producing
+phantom pixel diffs (~7 000 px/card) that masquerade as regressions.
+All contexts must use `reducedMotion: 'reduce'` (the app honours
+`prefers-reduced-motion`). With it, two independent sessions render
+**pixel-identical** (verified 0 px diff). `capture_baseline.mjs` and
+`pixel_gate.mjs` already set it.
+
+## Scripts
+| file | purpose |
+|---|---|
+| `capture_baseline.mjs` | 10 pages × 4 themes × 3 widths: screenshots + console + ordered `/api/` calls |
+| `pixel_gate.mjs` | capture now and pixel-diff against a baseline dir (exit 1 on any diff) |
+| `compare_dirs.mjs` | offline pixel-diff of two existing screenshot dirs |
+| `rawdiff.mjs` | direct RGBA compare → diff count + bbox + hot rows (localise regressions) |
+| `launch_app.py` | uvicorn launcher bound to a test DB copy (`VF_TEST_DB`) |
