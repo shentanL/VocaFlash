@@ -1132,7 +1132,7 @@
     const zone = $("unknownZone");
     if (!zone) return;
     let r = null;
-    try { r = await apiPost("/api/words/extract", { texts: texts.slice(0, 30) }); } catch (e) { return; }
+    try { r = await apiPost("/api/words/extract", { texts: Array.from(new Set(texts)) }); } catch (e) { return; }
     const words = (r.words || []).slice(0, 15);
     if (!words.length) return;
     zone.innerHTML = '<div class="card mt20" style="text-align:left">'

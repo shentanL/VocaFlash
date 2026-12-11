@@ -3,7 +3,7 @@
 import logging
 import threading
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from ..core import word_tools
 
@@ -34,9 +34,9 @@ def _ensure_exam_freq(db) -> None:
         def _run():
             global _freq_done
             try:
-                fm = word_tools.exam_freq_map()
+                fm = word_tools.exam_freq_map(db)
                 if fm:
-                    db.set_exam_freqs(fm)
+                    db.set_exam_freqs(fm, reset=True)
             except Exception:
                 # 后台写库失败 = 考频缺失 → 留痕(可后台重算)
                 logger.warning("真题考频写库失败", exc_info=True)
@@ -56,8 +56,9 @@ class CollectBody(BaseModel):
 
 
 class ExtractBody(BaseModel):
-    texts: list[str] = []
+    texts: list[str] = Field(default_factory=list, max_length=5000)
     deck_key: str = ""
+    limit: int | None = Field(default=None, ge=1, le=200)
 
 
 @router.get("/lookup")
@@ -128,9 +129,12 @@ def word_extract(body: ExtractBody, request: Request):
             learned_extra = {r[0] for r in rows}
         except Exception:
             logger.debug("已学词读取失败,生词提取不含已学过滤", exc_info=True)
-    words = word_tools.extract_unknown(db, body.texts or [],
-                                       learned_extra=learned_extra, limit=40)
-    return {"total": len(words), "words": words}
+    res = word_tools.extract_unknown_full(
+        db, body.texts or [], learned_extra=learned_extra,
+        limit=body.limit or 40,
+    )
+    res["total"] = len(res["words"])
+    return res
 
 
 @router.get("/collected")

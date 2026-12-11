@@ -2,6 +2,7 @@
 """\u9898\u76ee\u751f\u8bcd\u5de5\u5177\uff1a\u5206\u8bcd / \u771f\u9898\u8003\u9891\u7edf\u8ba1 / \u751f\u8bcd\u63d0\u53d6\u8fc7\u6ee4 / \u8f7b\u91cf\u515c\u5e95\u8bcd\u5178\u3002"""
 import json
 import logging
+import os
 import re
 
 logger = logging.getLogger(__name__)
@@ -28,9 +29,16 @@ s t ll re ve d m
 
 _WORD_RE = re.compile(r"[A-Za-z][A-Za-z'\u2019-]*")
 
-# \u8f7b\u91cf\u8fd8\u539f\uff1a\u5e38\u89c1\u540e\u7f00\u2192\u539f\u5f62\u5019\u9009
-_SUFFIXES = [("ies", "y"), ("es", ""), ("s", ""), ("ed", ""), ("ing", ""),
-             ("ly", ""), ("er", ""), ("est", ""), ("\'s", ""), ("\u2019s", "")]
+# 公开别名：word_pipeline 复用同一份停用词与屈折规则，避免数据二次维护
+STOPWORDS = _STOPWORDS
+
+
+def irregulars() -> dict:
+    return _IRREGULAR
+
+
+def rule_candidates(word: str) -> list:
+    return _rule_candidates(word)
 
 
 def _norm(w: str) -> str:
@@ -38,32 +46,19 @@ def _norm(w: str) -> str:
 
 
 def tokenize(text: str) -> list[str]:
-    """\u4ece\u6587\u672c\u63d0\u53d6\u82f1\u6587\u5355\u8bcd\uff08\u5c0f\u5199\u3001\u53bb\u6807\u70b9\u3001\u8df3\u8fc7\u7eaf\u6570\u5b57/\u7f29\u5199\uff09\u3002"""
-    out = []
-    for raw in _WORD_RE.findall(text or ""):
-        w = _norm(raw)
-        if len(w) < 3 or not w.isalpha():
-            continue
-        if w in _STOPWORDS:
-            continue
-        out.append(w)
-    return out
+    """从文本提取英文候选词（小写、去标点、跳过纯数字/缩写）。
+
+    V2.2 起委托 word_pipeline：保留连字符/撇号复合词，剥离所有格与缩写。
+    """
+    from .word_pipeline import tokenize_simple
+    return tokenize_simple(text or "")
 
 
-def stem_candidates(word: str) -> list[str]:
-    """\u8f7b\u91cf\u540e\u7f00\u8fd8\u539f\u5019\u9009\uff08running\u2192run\uff09\u3002"""
-    w = _norm(word)
-    cands = [w]
-    for suf, strip in _SUFFIXES:
-        if w.endswith(suf) and len(w) - len(suf) >= 3:
-            base = w[: -len(suf)] + strip
-            if base not in cands:
-                cands.append(base)
-    return cands
+def exam_freq_map(db=None) -> dict:
+    """真题考频：{canonical lemma: count}（题干+选项+passage）。
 
-
-def exam_freq_map() -> dict:
-    """\u4ece\u771f\u9898\u5e93\u7edf\u8ba1\u8bcd\u9891\uff1a{word: count}\uff08\u5305\u542b\u9898\u5e72+\u9009\u9879+passage\uff09\u3002"""
+    V2.2：分词与词形归并走统一管线，屈折形式合并到同一 lemma。
+    """
     texts = []
     try:
         bank = json.loads((_DATA / "exam_bank.json").read_text(encoding="utf-8"))
@@ -77,68 +72,66 @@ def exam_freq_map() -> dict:
                         texts.append(v)
     except Exception:
         return {}
-    return Counter(w for t in texts for w in tokenize(t))
+    if db is None:
+        return Counter(w for t in texts for w in tokenize(t))
+    from .word_pipeline import Resolver, load_lexicon, tokenize as tokenize_rich
+    lex = load_lexicon(db)
+    resolver = Resolver(set(lex))
+    whole = frozenset(k for k in lex if "-" in k or "'" in k)
+    cnt = Counter()
+    for t in texts:
+        for tk in tokenize_rich(t, whole_lib=whole):
+            if tk.reason or len(tk.key) < 3 or tk.key in STOPWORDS:
+                continue
+            if not tk.key.replace("-", "").replace("'", "").isalpha():
+                continue
+            cnt[resolver.resolve(tk.key).lemma] += 1
+    return cnt
 
 
 def build_library_index(db) -> tuple[set, set]:
-    """\u8bcd\u5e93\u5c0f\u5199\u96c6\u5408 + \u5df2\u5b66/\u5df2\u6536\u85cf\u8bcd\u96c6\u5408\uff08\u6709 review_state \u5373\u7b97\uff09\u3002"""
-    rows = db._query("SELECT LOWER(word), id FROM words") if hasattr(db, "_query") else []
-    lib = {r[0] for r in rows}
-    learned = set()
-    if db is not None:
-        try:
-            rs = db._query("SELECT w.word FROM review_state r JOIN words w ON w.id=r.word_id")
-            learned = {r[0].lower() for r in rs}
-        except Exception:
-            learned = set()
+    """兼容旧接口：词库小写集合 + 已学/已收藏小写集合（失败会抛错，不静默降级）。"""
+    from .word_pipeline import load_lexicon, load_learned
+    lib = set(load_lexicon(db))
+    learned = load_learned(db) if db is not None else set()
     return lib, learned
+
+
+def _decorate(db, words: list[dict]) -> list[dict]:
+    """只为最终返回的少量词补 meaning/phonetic/exam_freq（沿用旧字段名）。"""
+    for rec in words:
+        info = None
+        if rec.get("in_library") and db is not None:
+            info = db.word_lookup(rec["word"])
+        rec["meaning"] = (info or {}).get("meaning", "") if rec.get("in_library") else ""
+        rec["phonetic"] = (info or {}).get("phonetic", "") if rec.get("in_library") else ""
+        rec["exam_freq"] = (info or {}).get("exam_freq", 0) if rec.get("in_library") else 0
+    return words
+
+
+def extract_unknown_full(db, texts: list[str], learned_extra: set | None = None,
+                         limit: int = 30) -> dict:
+    """V2.2 完整结果：words + total_candidates/truncated/truncated_input/skipped。
+
+    VOCAFLASH_LEGACY_EXTRACT=1 时回退到旧实现（一个发布周期内的回滚开关）。
+    """
+    if os.environ.get("VOCAFLASH_LEGACY_EXTRACT") == "1":
+        from . import word_legacy
+        words = word_legacy.extract_unknown(db, texts or [], learned_extra, limit)
+        return {"words": words, "total_candidates": len(words), "truncated": False,
+                "truncated_input": False, "skipped": {}}
+    from .word_pipeline import extract
+    res = extract(db, texts or [], learned_extra=learned_extra, limit=limit)
+    _decorate(db, res["words"])
+    return res
 
 
 def extract_unknown(db, texts: list[str], learned_extra: set | None = None,
                     limit: int = 30) -> list[dict]:
-    """\u4ece\u9898\u76ee\u6587\u672c\u63d0\u53d6\u751f\u8bcd\uff1a\u8fc7\u6ee4\u505c\u7528\u8bcd/\u5df2\u5b66/\u5df2\u6536\u85cf\uff0c\u6309\u9891\u6b21\u6392\u5e8f\u3002
-    \u8fd4\u56de [{word, count, in_library, meaning, phonetic}]\u3002
-    """
-    cnt = Counter(w for t in (texts or []) for w in tokenize(t))
-    if not cnt:
-        return []
-    lib, learned = build_library_index(db)
-    learned |= learned_extra or set()
-    # \u5df2\u6536\u85cf\uff08vocab_notes\uff09
-    noted = set()
-    if db is not None:
-        try:
-            for r in db._query("SELECT LOWER(word) FROM vocab_notes"):
-                noted.add(r[0])
-        except Exception:
-            logger.debug("vocab_notes 读取失败", exc_info=True)
-    out = []
-    for w, c in cnt.most_common(200):
-        if w in learned or w in noted:
-            continue
-        cands = lemmatize_candidates(w, lib)
-        in_lib = bool(cands)
-        info = None
-        if in_lib:
-            info = db.word_lookup(w) if db is not None else None
-            if info is None:
-                info = db.word_lookup(cands[0]) if db is not None else None
-        # \u63a8\u8350\u539f\u5f62\uff08playing\u2192play\uff09\uff0c\u6536\u85cf\u65f6\u5f52\u5e76\u5230\u8bcd\u5e93\u539f\u5f62
-        rec = w
-        if in_lib:
-            rec = (info or {}).get("lemma") or (cands[0] if cands else w)
-        out.append({
-            "word": rec, "count": c, "in_library": in_lib,
-            "meaning": (info or {}).get("meaning", "") if in_lib else "",
-            "phonetic": (info or {}).get("phonetic", "") if in_lib else "",
-            "exam_freq": (info or {}).get("exam_freq", 0) if in_lib else 0,
-        })
-        if len(out) >= limit:
-            break
-    return out
+    """从题目文本提取生词（旧返回形态：list[{word,count,in_library,meaning,phonetic,exam_freq}]）。"""
+    return extract_unknown_full(db, texts, learned_extra=learned_extra, limit=limit)["words"]
 
 
-# \u8f7b\u91cf\u515c\u5e95\u8bcd\u5178\uff1a\u8bcd\u5e93\u5916\u5e38\u89c1\u8d85\u7eb2\u8bcd\uff08\u53ef\u6269\u5c55\uff09
 _FALLBACK = {
     "awesome": "\u68d2\u6781\u4e86\uff1b\u4ee4\u4eba\u60ca\u53f9\u7684", "actually": "\u5b9e\u9645\u4e0a\uff1b\u5176\u5b9e",
     "probably": "\u53ef\u80fd\uff1b\u5927\u6982", "especially": "\u5c24\u5176\uff1b\u7279\u522b",
@@ -308,71 +301,42 @@ def _rule_candidates(w: str) -> list:
 
 
 def lemmatize_candidates(word: str, lib_set: set) -> list:
-    """\u8bcd\u5f62\u8fd8\u539f\u5019\u9009\u539f\u5f62\u5217\u8868\uff08\u4ec5\u4fdd\u7559\u5728\u8bcd\u5e93\u4e2d\u7684\uff09\uff0c\u4f18\u5148\u7ea7\uff1a
-    word_forms \u7cbe\u786e\u547d\u4e2d > \u4e0d\u89c4\u5219\u8868 > \u89c4\u5219\u8fd8\u539f\u3002
+    """旧接口：返回 [canonical lemma, *其他已验证词干]；OOV 返回 []。
+
+    只看屈折（规则+不规则），不再使用派生词族 word_forms.json。
     """
+    from .word_pipeline import Resolver
     w = (word or "").strip().lower()
-    if not w or not w.isalpha():
+    if not w:
         return []
-    if w in lib_set:
-        return [w]
-    seen, out = set(), []
-    # 1) word_forms \u5bb6\u65cf
-    try:
-        from .word_forms import lookup as _wf_lookup
-        fam = _wf_lookup(w)
-        if fam and fam.get("base"):
-            b = fam["base"].lower()
-            if b in lib_set and b not in seen:
-                out.append(b); seen.add(b)
-    except Exception:
-        logger.debug("lemma 候选失败 word=%s", word, exc_info=True)
-    # 2) \u4e0d\u89c4\u5219\u8868
-    for b in _IRREGULAR.get(w, []):
-        if b in lib_set and b not in seen:
-            out.append(b); seen.add(b)
-    # 3) \u89c4\u5219\u8fd8\u539f
-    for b in _rule_candidates(w):
-        if b in lib_set and b not in seen:
-            out.append(b); seen.add(b)
-    return out
+    r = Resolver(set(lib_set)).resolve(w)
+    if r.how == "library":
+        return [r.lemma]
+    if r.how in ("irregular", "rule"):
+        return [r.lemma, *r.alts]
+    return []
 
 
 def collect_question_words(db, question: str = "", options: dict | None = None,
                            source: str = "") -> dict:
-    """\u7b54\u9519\u81ea\u52a8\u6536\u751f\u8bcd\uff1a\u628a\u9898\u5e72+\u9009\u9879\u91cc\u6ca1\u5b66\u8fc7\u7684\u5355\u8bcd\u5168\u90e8\u6536\u8fdb\u751f\u8bcd\u672c/\u590d\u4e60\u961f\u5217\u3002
-    \u8bcd\u5e93\u5185 \u2192 \u590d\u4e60\u961f\u5217\uff08\u660e\u5929\u590d\u4e60\uff09\uff1b\u8bcd\u5e93\u5916 \u2192 vocab_notes\u3002
-    \u8fd4\u56de {"collected": \u65b0\u6536\u51e0\u4e2a, "already": \u5df2\u6709\u51e0\u4e2a, "words": \u65b0\u6536\u8bcd\u5217\u8868}\u3002
-    """
-    texts = [(question or "").strip()] + [str(v) for v in (options or {}).values() if v]
-    cnt = Counter(w for t in texts for w in tokenize(t))
-    if not cnt or db is None:
+    """答错自动收生词：只收管线判定为“未学”的 canonical lemma。"""
+    if db is None:
         return {"collected": 0, "already": 0, "words": []}
-    # \u5df2\u5b66/\u5df2\u6536\u85cf\u96c6\u5408
-    learned = set()
-    try:
-        for r in db._query("SELECT LOWER(w.word) FROM review_state r JOIN words w ON w.id=r.word_id"):
-            learned.add(r[0])
-    except Exception:
-        logger.debug("已学词读取失败", exc_info=True)
-    try:
-        for r in db._query("SELECT LOWER(word) FROM vocab_notes"):
-            learned.add(r[0])
-    except Exception:
-        logger.debug("vocab_notes 读取失败(生词提取降级)", exc_info=True)
+    if os.environ.get("VOCAFLASH_LEGACY_EXTRACT") == "1":
+        from . import word_legacy
+        return word_legacy.collect_question_words(db, question, options, source)
+    texts = [(question or "").strip()] + [str(v) for v in (options or {}).values() if v]
+    res = extract_unknown_full(db, texts, limit=10 ** 6)
     collected, already, words = 0, 0, []
-    for w, _c in cnt.most_common():
-        if w in learned:
-            already += 1
-            continue
+    for rec in res["words"]:
+        w = rec["word"]
         try:
-            res = db.collect_word(w, source=source)
-            if res.get("collected"):
+            r = db.collect_word(w, source=source)
+            if r.get("collected"):
                 collected += 1
-                words.append(res.get("word", w))
+                words.append(r.get("word", w))
             else:
                 already += 1
-            learned.add(w)
         except Exception:
-            logger.debug("生词收集失败", exc_info=True)
+            logger.debug("生词收集失败 word=%s", w, exc_info=True)
     return {"collected": collected, "already": already, "words": words[:20]}

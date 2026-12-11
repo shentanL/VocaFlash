@@ -174,29 +174,27 @@ _STOP = {
 def _extract_words(db, en: str, limit: int = 8) -> list:
     """从英文句子提取「本句词库词」（原始数据缺失时兜底）。
 
-    1,232 / 1,734 句的 words 字段是空的（短语库 742 条 + 扩充库 490 条），
-    导致翻译页只显示固定搭配、看不到单词提示（2026-11-25 用户投诉）。
-    规则：先去停用词，再优先取「在词库中出现过」的实词，不足补常见实词。
+    V2.2：分词与词形归并统一走 word_pipeline.tokenize/Resolver。
+    词库词优先展示 canonical lemma（studies → study），词库外保留 surface。
     """
-    toks = re.findall(r"[A-Za-z][A-Za-z'-]{2,}", en or "")
-    cands, seen = [], set()
-    for t in toks:
-        tl = t.lower().strip("'-")
-        if not tl or tl in _STOP or tl in seen:
-            continue
-        seen.add(tl)
-        cands.append(tl)
-    if not cands:
-        return []
+    from .word_pipeline import Resolver, tokenize_simple
     lib = set()
     try:
-        marks = ",".join("?" * len(cands))
-        rows = db._query(
-            "SELECT DISTINCT LOWER(word) FROM words WHERE LOWER(word) IN (%s)" % marks,
-            tuple(cands))
-        lib = {r[0] for r in rows}
+        lib = set(db._library_word_set())
     except Exception:
         lib = set()
+    resolver = Resolver(lib)
+    toks = tokenize_simple(en or "", lib)
+    cands, seen = [], set()
+    for t in toks:
+        r = resolver.resolve(t)
+        key = r.lemma if r.how != "oov" else t
+        if key in seen or key in _STOP or len(key) < 3:
+            continue
+        seen.add(key)
+        cands.append(key)
+    if not cands:
+        return []
     in_lib = [w for w in cands if w in lib]
     rest = [w for w in cands if w not in lib]
     return (in_lib + rest)[:limit]

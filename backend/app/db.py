@@ -892,10 +892,17 @@ class VocabDB:
 
         info = _hit(w)
         if info is None:
-            # 词形还原：先精确检索词库集合，再取字母命中的候选查库
-            from .core.word_tools import lemmatize_candidates
+            # 词形还原：统一 Resolver（仅屈折，词库验证），再取候选查库
+            import os
             lib = self._library_word_set()
-            for cand in lemmatize_candidates(w, lib):
+            if os.environ.get("VOCAFLASH_LEGACY_EXTRACT") == "1":
+                from .core.word_legacy import lemmatize_candidates
+                cands = lemmatize_candidates(w, lib)
+            else:
+                from .core.word_pipeline import Resolver
+                r = Resolver(lib).resolve(w)
+                cands = [r.lemma, *r.alts] if r.how != "oov" else []
+            for cand in cands:
                 hit = _hit(cand)
                 if hit:
                     hit["original"] = word
@@ -913,16 +920,6 @@ class VocabDB:
                         "source_desc": r[5] or "", "exam_freq": 0,
                         "in_library": False, "word_id": None}
         return info
-        rows = self._query(
-            "SELECT word, phonetic, meaning, example, context_sentence, source_desc"
-            " FROM vocab_notes WHERE LOWER(word)=?", (w,))
-        if rows:
-            r = rows[0]
-            return {"word": r[0], "phonetic": r[1] or "", "meaning": r[2] or "",
-                    "example": r[3] or "", "context_sentence": r[4] or "",
-                    "source_desc": r[5] or "", "exam_freq": 0,
-                    "in_library": False, "word_id": None}
-        return None
 
     def collect_word(self, word: str, sentence: str = "", source: str = "") -> dict:
         """收藏生词：词库内→立即进复习队列；词库外→进生词本。"""
@@ -945,19 +942,20 @@ class VocabDB:
             self.mark_collected(wid, source)
             return {"word": lookup["word"], "in_library": True, "collected": True,
                     "status": "已加入生词本（保留原复习进度）"}
-        # 词库外 → vocab_notes upsert
+        # 词库外 → vocab_notes upsert（统一小写键，避免 Apple/apple 两条）
+        note = w.lower()
         with self._lock:
             self._conn.execute(
                 "INSERT INTO vocab_notes(word, phonetic, meaning, example, context_sentence, source_desc)"
                 " VALUES(?,?,?,?,?,?)"
                 " ON CONFLICT(word) DO UPDATE SET context_sentence=excluded.context_sentence,"
                 " source_desc=excluded.source_desc",
-                (w, (lookup or {}).get("phonetic", "") or "",
+                (note, (lookup or {}).get("phonetic", "") or "",
                  (lookup or {}).get("meaning", "") or "",
                  (lookup or {}).get("example", "") or "",
                  (sentence or "").strip(), (source or "").strip()))
             self._conn.commit()
-        return {"word": w, "in_library": False, "collected": True,
+        return {"word": note, "in_library": False, "collected": True,
                 "status": "已加入生词本（超纲词，自动记录原句）"}
 
     def release_word(self, word_id: int) -> bool:
@@ -1088,17 +1086,21 @@ class VocabDB:
             self._conn.commit()
             return (c1.rowcount or 0) + (c2.rowcount or 0) > 0
 
-    def set_exam_freqs(self, freq_map: dict) -> None:
-        """批量写入真题考频：freq_map: {word: count}，单事务 executemany 快速写入。"""
-        if not freq_map:
+    def set_exam_freqs(self, freq_map: dict, reset: bool = False) -> None:
+        """批量写入真题考频：freq_map: {lemma: count}。
+
+        reset=True 先清零再写，用于按 lemma 重算后的全量刷新。
+        """
+        if not freq_map and not reset:
             return
-        pairs = [(int(f), w.lower()) for w, f in freq_map.items()
-                 if w and str(w).isalpha()]
-        if not pairs:
-            return
+        pairs = [(int(f), str(w).lower()) for w, f in (freq_map or {}).items()
+                 if w and all(ch.isalpha() or ch in "-'" for ch in str(w))]
         with self._lock:
-            self._conn.executemany(
-                "UPDATE words SET exam_freq=? WHERE LOWER(word)=?", pairs)
+            if reset:
+                self._conn.execute("UPDATE words SET exam_freq=0")
+            if pairs:
+                self._conn.executemany(
+                    "UPDATE words SET exam_freq=? WHERE LOWER(word)=?", pairs)
             self._conn.commit()
 
     def words_with_exam_freq(self, deck_id: int, limit: int = 50) -> list[dict]:
