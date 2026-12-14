@@ -463,6 +463,71 @@ class TestGradingWithStubChat(unittest.TestCase):
         self.assertEqual(self.db.translate_log_count(), n0 + 1, "同一 request_id 只记一条")
 
 
+    def _partial_json(self):
+        d = json.loads(GOOD_JSON)
+        d["verdict"] = "partial"
+        d["cause"] = "漏译"
+        d["points"] = [{"point": "时间状语", "ok": True, "why": "已译"},
+                       {"point": "年龄表达", "ok": False, "why": "漏译"}]
+        return json.dumps(d, ensure_ascii=False)
+
+    def _wrong_json(self):
+        d = json.loads(GOOD_JSON)
+        d["verdict"] = "wrong"
+        d["cause"] = "漏译"
+        d["points"] = [{"point": "时间状语", "ok": False, "why": "漏译"}]
+        return json.dumps(d, ensure_ascii=False)
+
+    def _check_sequence(self, sid, outputs, req):
+        calls = []
+
+        def fake(prompt):
+            calls.append(prompt)
+            return outputs[min(len(calls) - 1, len(outputs) - 1)]
+
+        translate._chat = fake
+        r = self.client.post("/api/translate/check",
+                             json={"sid": sid, "mode": "en2zh", "answer": "测试译文",
+                                   "request_id": req}).json()
+        return r, calls
+
+    def test_partial_second_opinion_can_upgrade_to_wrong(self):
+        sid = self._sid()
+        n0 = self.db.translate_log_count()
+        r, calls = self._check_sequence(sid, [self._partial_json(), self._wrong_json()],
+                                        "stub-second-wrong")
+        self.assertEqual(len(calls), 2)
+        self.assertIn("复核任务", calls[1])
+        self.assertEqual(r["verdict"], "wrong")
+        self.assertTrue(r.get("second_opinion"))
+        self.assertEqual(self.db.translate_log_count(), n0 + 1)
+
+    def test_partial_second_opinion_keeps_partial_when_second_is_correct(self):
+        sid = self._sid()
+        r, calls = self._check_sequence(sid, [self._partial_json(), GOOD_JSON],
+                                        "stub-second-correct")
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(r["verdict"], "partial", "第二次说 correct 也不能把 partial 升级")
+        self.assertTrue(r.get("second_opinion"))
+
+    def test_partial_second_opinion_invalid_keeps_partial(self):
+        sid = self._sid()
+        r, calls = self._check_sequence(sid, [self._partial_json(), "不是 JSON"],
+                                        "stub-second-invalid")
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(r["verdict"], "partial")
+        self.assertFalse(r.get("second_opinion"))
+
+    def test_non_partial_does_not_call_second_opinion(self):
+        sid = self._sid()
+        r, calls = self._check_sequence(sid, [GOOD_JSON], "stub-no-second-correct")
+        self.assertEqual(r["verdict"], "correct")
+        self.assertEqual(len(calls), 1)
+        r, calls = self._check_sequence(sid, [self._wrong_json()], "stub-no-second-wrong")
+        self.assertEqual(r["verdict"], "wrong")
+        self.assertEqual(len(calls), 1)
+
+
 class TestChatGuardrails(unittest.TestCase):
     """_chat：TLS 校验默认开启、2 次尝试、22 秒、短暂停顿后返回空。"""
 

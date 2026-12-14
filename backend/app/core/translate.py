@@ -3,6 +3,7 @@
 
 出题：预设句库(translate_sentences.json, 实词已校验在专升本词库内)，出过的不再出，按难度梯度(易→难)。
 判定：AI 两步(提要点 → 逐点核对) + 意思优先(不因表达不地道判错) + 给改法 + 参考译文；无 AI 时降级自评。
+      partial 会再用一版更严格的 prompt 复核一次（额外 1 次调用），只允许改判为更谨慎的 wrong。
 """
 import datetime
 import json
@@ -430,6 +431,21 @@ def _prompt_zh2en(s: dict, answer: str) -> str:
     )
 
 
+def _second_opinion_prompt(s: dict, answer: str, mode: str, first: dict) -> str:
+    """对 partial 的第二次、从严复核 prompt（只在 partial 时调用一次）。"""
+    base = _prompt_zh2en(s, answer) if mode == "zh2en" else _prompt_en2zh(s, answer)
+    missed = "、".join((p.get("point") or "")[:30]
+                       for p in (first.get("points") or []) if not p.get("ok"))
+    return (base
+            + "\n\n【复核任务】上一判为 partial"
+            + (f"（未通过要点：{missed}）" if missed else "")
+            + "。请换一个更严格的阅卷角度，独立重新核对原句与译文："
+            + "如果关键要点缺失、否定/主体/动作/逻辑译错，或存在使句子不成立的重大语法错误，必须改判 wrong；"
+            + "不要因为上一判是 partial 就保留 partial，也不要为了显得严格而把局部小问题升级成 wrong。"
+            + "只输出与上面相同结构的 JSON。"
+            )
+
+
 def _schedule(db, sid: int, mode: str, result: dict, answer: str, today=None) -> None:
     """翻错 → 入错题本(明天重练); 重练翻对 → 按 1/3/7/15 天逐级推进; 走完四级 → 移出。
 
@@ -469,6 +485,8 @@ def check_translation(db, sid: int, mode: str, answer: str, today=None, log: boo
     log=False 时不写答题历史/不重排期(供老记录补解析用, 避免重复计数)。
     request_id 非空时幂等：同一 request_id 重复/并发提交只判分一次、只记一条历史、只推进一次 step。
     只有 verdict 为 correct/partial/wrong 时才落库；unknown（离线/非法输出）不产生任何记录与排期。
+    partial 会自动做一次更严格的复核（额外 1 次 AI 调用），只有复核改判 wrong 才采用；
+    复核返回 correct/partial/unknown 都保留更谨慎的 partial，避免误升为正确。
     """
     s = _find(sid)
     if not s:
@@ -493,10 +511,20 @@ def check_translation(db, sid: int, mode: str, answer: str, today=None, log: boo
         result = {"verdict": "unknown", "points": [], "analysis": [], "tense": "", "pattern": "",
                   "cause": "", "issues": "", "comment": "AI 暂时连不上或返回异常, 请对照参考译文自评",
                   "alt": ""}
+    # ② partial 才做一次从严复核：只允许变得更谨慎（wrong），不允许升为 correct。
+    if verdict_ok and result.get("verdict") == "partial":
+        second = _parse(_chat(_second_opinion_prompt(s, answer, mode, result)))
+        if second is None:
+            logger.warning("translate second opinion unavailable; keeping partial")
+        else:
+            result["second_opinion"] = True
+            if second.get("verdict") == "wrong":
+                second["second_opinion"] = True
+                result = second
     result["reference"] = ref
     result["source"] = "ai" if verdict_ok else "offline"
     result["sid"] = sid
-    # ② 只对真实判定落库：unknown 不写历史、不改排期
+    # ③ 只对真实判定落库：unknown 不写历史、不改排期
     if verdict_ok and log:
         ts = datetime.datetime.now().isoformat(timespec="seconds")
         first = db.translate_request_put(request_id, sid, mode, answer, result, ts) if request_id else True
