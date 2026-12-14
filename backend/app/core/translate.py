@@ -6,19 +6,36 @@
 """
 import datetime
 import json
+import logging
 import os
 import random
 import re
+import time
 from pathlib import Path
 
 import httpx
 
+logger = logging.getLogger(__name__)
+
 _DATA = Path(__file__).resolve().parent.parent / "data"
 _MODEL = "deepseek-chat"
 _URL = "https://api.deepseek.com/chat/completions"
-_TIMEOUT = 60
+_TIMEOUT = 22          # 单次调用上限（20–25 秒）；避免用户长时间干等
+_RETRIES = 2           # 总共尝试 2 次；用完立即返回 unknown，前端走「自己对照」
+_RETRY_PAUSE = 1.0     # 两次尝试之间只短暂停顿
+# 默认开启 TLS 校验；代理/自签证书用 VOCAFLASH_CA_BUNDLE 指向证书文件
+_CA_BUNDLE = os.environ.get("VOCAFLASH_CA_BUNDLE") or os.environ.get("SSL_CERT_FILE") or True
 
 _SENT = None
+_SENT_DIAG: list[dict] = []       # 每个句库文件的加载结果（文件名/条数/错误），供 /stats 暴露
+
+
+def _load_stats() -> list[dict]:
+    """返回最近一次句库加载的逐文件诊断（先确保已加载）。"""
+    load_sentences()
+    return [dict(x) for x in _SENT_DIAG]
+
+
 _LEVEL_ORDER = {"easy": 0, "mid": 1, "hard": 2}
 _LEVELS = ("easy", "mid", "hard")
 # 难度进阶阶梯(按"已学句数"; 小学渣友好: 起步先不碰 hard 保护信心, 稳了再逐档加)
@@ -91,20 +108,39 @@ _GRAMMAR_TOP = 11
 
 
 def load_sentences() -> list[dict]:
-    """合并句库(普通句 + 含固定搭配句), 统一编号(避免两库 id 冲突)。"""
-    global _SENT
+    """合并句库(普通句 + 含固定搭配句), 统一编号(避免两库 id 冲突)。
+
+    任何一个文件加载失败都不再静默跳过：记录文件名/条数/错误到 _SENT_DIAG，
+    并写 warning 日志；无法解析的文件按 0 条处理，其余文件继续加载。
+    """
+    global _SENT, _SENT_DIAG
     if _SENT is None:
         items = []
+        diag = []
         for fn in _SENT_FILES:
             p = _DATA / fn
-            if p.exists():
-                try:
-                    items += json.loads(p.read_text(encoding="utf-8"))
-                except Exception:
-                    pass
+            entry = {"file": fn, "loaded": 0, "error": ""}
+            if not p.exists():
+                entry["error"] = "missing"
+                logger.warning("translate sentence file missing: %s (0 loaded)", fn)
+                diag.append(entry)
+                continue
+            try:
+                data = json.loads(p.read_text(encoding="utf-8"))
+                if not isinstance(data, list):
+                    raise ValueError("top-level JSON is not a list")
+                entry["loaded"] = len(data)
+                items += data
+                logger.info("translate sentence file loaded: %s (%d)", fn, len(data))
+            except Exception as exc:
+                entry["error"] = f"{type(exc).__name__}: {exc}"[:200]
+                logger.warning("translate sentence file failed: %s (%d loaded): %s",
+                               fn, 0, entry["error"])
+            diag.append(entry)
         for i, s in enumerate(items):
             s["id"] = i + 1
         _SENT = items
+        _SENT_DIAG = diag
     return _SENT
 
 
@@ -112,17 +148,20 @@ def _chat(prompt: str, max_tokens: int = 1200) -> str:
     key = os.environ.get("DEEPSEEK_API_KEY", "")
     if not key:
         return ""
-    for _ in range(4):
+    for attempt in range(1, _RETRIES + 1):
         try:
             r = httpx.post(_URL, headers={"Authorization": f"Bearer {key}",
                                           "Content-Type": "application/json"},
                            json={"model": _MODEL, "messages": [{"role": "user", "content": prompt}],
                                  "max_tokens": max_tokens, "temperature": 0.2},
-                           timeout=_TIMEOUT, verify=False)
+                           timeout=_TIMEOUT, verify=_CA_BUNDLE)
             r.raise_for_status()
             return r.json()["choices"][0]["message"]["content"].strip()
-        except Exception:
-            continue
+        except Exception as exc:
+            logger.warning("translate AI call failed (attempt %d/%d): %s: %s",
+                           attempt, _RETRIES, type(exc).__name__, exc)
+            if attempt < _RETRIES:
+                time.sleep(_RETRY_PAUSE)
     return ""
 
 
@@ -160,44 +199,30 @@ def _skeleton(en: str) -> str:
     return "".join(out)
 
 
-_STOP = {
-    "a", "an", "the", "of", "to", "in", "on", "at", "by", "for", "with", "from", "as",
-    "and", "or", "but", "if", "is", "are", "was", "were", "be", "been", "being", "am",
-    "do", "does", "did", "has", "have", "had", "will", "would", "can", "could", "should",
-    "may", "might", "must", "not", "no", "it", "its", "this", "that", "these", "those",
-    "i", "you", "he", "she", "we", "they", "me", "him", "her", "us", "them", "my", "your",
-    "his", "our", "their", "so", "than", "too", "very", "just", "also", "there", "here",
-    "what", "which", "who", "how", "when", "where", "all", "any", "some", "more", "most",
-}
-
-
 def _extract_words(db, en: str, limit: int = 8) -> list:
-    """从英文句子提取「本句词库词」（原始数据缺失时兜底）。
+    """从英文句子提取「本句词库词」提示。
 
-    V2.2：分词与词形归并统一走 word_pipeline.tokenize/Resolver。
-    词库词优先展示 canonical lemma（studies → study），词库外保留 surface。
+    统一走 word_pipeline 的共享提取管线（与 /api/words/extract 同一套规则）：
+      - 只返回词库内词，避免把专有名词/拼写噪音塞给学习者；
+      - 自动跳过已学词（review_state / vocab_notes）；
+      - 屈折形归一：studies → study、children's → child；
+      - 已学状态读取失败时 fail-closed 抛错，不假装“没学过”。
     """
-    from .word_pipeline import Resolver, tokenize_simple
-    lib = set()
+    from .word_tools import extract_unknown_full
     try:
-        lib = set(db._library_word_set())
-    except Exception:
-        lib = set()
-    resolver = Resolver(lib)
-    toks = tokenize_simple(en or "", lib)
-    cands, seen = [], set()
-    for t in toks:
-        r = resolver.resolve(t)
-        key = r.lemma if r.how != "oov" else t
-        if key in seen or key in _STOP or len(key) < 3:
-            continue
-        seen.add(key)
-        cands.append(key)
-    if not cands:
+        res = extract_unknown_full(db, [en or ""], limit=max(limit * 3, limit))
+    except Exception as exc:
+        logger.warning("word hint extraction failed: %s: %s", type(exc).__name__, exc)
         return []
-    in_lib = [w for w in cands if w in lib]
-    rest = [w for w in cands if w not in lib]
-    return (in_lib + rest)[:limit]
+    out = []
+    for w in res.get("words") or []:
+        lemma = (w.get("word") or "").strip().lower()
+        if not lemma or not w.get("in_library") or lemma in out:
+            continue
+        out.append(lemma)
+        if len(out) >= limit:
+            break
+    return out
 
 
 def pick_session(db, mode: str, n: int = 5) -> dict:
@@ -255,7 +280,7 @@ def pick_session(db, mode: str, n: int = 5) -> dict:
     out = []
     for s in picked:
         item = {"id": s["id"], "level": s.get("level", "easy"),
-                "words": s.get("words") or _extract_words(db, s.get("en", "")),
+                "words": _extract_words(db, s.get("en", "")),
                 "phrase": s.get("phrase", ""), "review": s["id"] in due_ids,
                 "tense": s.get("tense", ""), "grammar": s.get("grammar", ""),
                 "point": s.get("point", ""),
@@ -315,6 +340,13 @@ def _parse(text: str):
         pts.append({"point": str(p["point"])[:80], "ok": bool(p.get("ok")),
                     "why": str(p.get("why", ""))[:120]})
     if not pts:
+        return None
+    # 执行 prompt 自身的一致性规则：违反 → 视为不可信输出（调用方置 unknown，
+    # 不落历史、不排期），而不是保存一个会影响后续复习的错判。
+    failed = sum(1 for p in pts if not p["ok"])
+    if v == "wrong" and failed == 0:
+        return None
+    if v == "partial" and failed >= 2:
         return None
     ana = []
     raw_ana = d.get("analysis")
@@ -541,4 +573,9 @@ def mistakes(db) -> dict:
 
 
 def stats(db) -> dict:
-    return db.translate_stats()
+    out = dict(db.translate_stats())
+    files = _load_stats()
+    out["sentences_loaded"] = len(load_sentences())
+    out["sentence_files"] = files
+    out["sentence_load_errors"] = sum(1 for f in files if f.get("error"))
+    return out

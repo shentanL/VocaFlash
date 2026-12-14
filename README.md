@@ -62,6 +62,12 @@ Copy `backend/.env.example` to `backend/.env` and add a DeepSeek key:
 DEEPSEEK_API_KEY=your-key-here
 ```
 
+If your network uses an intercepting proxy, keep TLS verification on and point at the proxy's CA file instead of disabling it:
+
+```bash
+VOCAFLASH_CA_BUNDLE=C:\certs\corp-ca.pem
+```
+
 Without a key the app still works — word explanations fall back to the local dictionary, and reading explanations simply say they are unavailable. No feature in the core learning loop depends on AI.
 
 ---

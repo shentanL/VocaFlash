@@ -797,6 +797,11 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     btn.disabled = true; btn.innerHTML = "AI 判定中…";
     apiPost("/api/translate/check", { sid: c.id, mode: trMode, answer: ans, request_id: trReqId }).then((r) => {
       if (!r || r.error) { toast((r && r.error) || "判定失败", "err"); btn.disabled = false; btn.innerHTML = icon("check", 16) + " 提交判定"; return; }
+      if ((r.verdict || "unknown") === "unknown") {
+        // 判不了 ≠ 错误：不记账、不排期，给用户「自己对照」再决定重试/跳过
+        renderTrUnknown(c, ans, r || {});
+        return;
+      }
       trResults.push(r || {});
       trSaveBatch(trIdx + 1);   // 本句已判分 → 存档指向下一句，退出不重做
       renderTrFeedback(c, ans, r || {});
@@ -805,6 +810,43 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       toast(e.message, "err");
       btn.disabled = false; btn.innerHTML = icon("check", 16) + " 重试提交";
     });
+  }
+
+  /* AI 暂时判不了：内联「自己对照」步骤，而不是只弹 toast。
+     这段不落库、不推进排期；重试复用同一 request_id，跳过只影响本次本地进度。 */
+  function renderTrUnknown(c, ans, r) {
+    const isEn = trMode === "en2zh";
+    app.innerHTML = '<div class="page-head"><h1>' + icon("type", 20) + " " + (trIdx + 1) + " / " + trCards.length + " · 自己对照</h1></div>"
+      + '<div class="card card-pad">'
+      + '<div class="ta-c"><div class="q-ic tone-blue" style="margin:0 auto">' + icon("bulb", 24) + "</div>"
+      + '<div class="q-t mt8">AI 暂时判不了这道题</div>'
+      + '<div class="q-s dim">先自己对照参考译文；这次不会计入成绩，也不会影响复习排期。</div></div>'
+      + '<div class="tr-row mt14"><b>你的译文</b><span>' + esc(ans) + "</span></div>"
+      + '<div class="tr-ref"><b>' + (isEn ? "题库参考译文" : "题库参考英文") + "</b><span>" + esc(r.reference || "") + "</span></div>"
+      + '<div class="tr-row"><b>下一步</b><span>觉得还能改，点「重试判分」；暂时不想判，点「跳过这题」。</span></div>'
+      + '<div class="btn-row mt14" style="justify-content:center">'
+      + '<button class="btn btn-primary" id="trRetry">' + icon("refresh", 15) + " 重试判分</button>"
+      + '<button class="btn btn-ghost" id="trSkip">' + icon("arrowR", 15) + " 跳过这题</button></div></div>";
+    $("trRetry").onclick = () => {
+      const btn = $("trRetry");
+      btn.disabled = true; btn.innerHTML = "重新判分中…";
+      apiPost("/api/translate/check", { sid: c.id, mode: trMode, answer: ans, request_id: trReqId }).then((res) => {
+        if (!res || res.error) { toast((res && res.error) || "判定失败", "err"); btn.disabled = false; btn.innerHTML = icon("refresh", 15) + " 重试判分"; return; }
+        if ((res.verdict || "unknown") === "unknown") { renderTrUnknown(c, ans, res || {}); return; }
+        trResults.push(res || {});
+        trSaveBatch(trIdx + 1);
+        renderTrFeedback(c, ans, res || {});
+      }).catch((e) => {
+        toast(e.message, "err");
+        btn.disabled = false; btn.innerHTML = icon("refresh", 15) + " 重试判分";
+      });
+    };
+    $("trSkip").onclick = () => {
+      trResults.push(r || {});
+      trSaveBatch(trIdx + 1);
+      trIdx += 1;
+      renderTrCard();
+    };
   }
 
   function renderTrFeedback(c, ans, r) {

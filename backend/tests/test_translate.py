@@ -5,6 +5,8 @@ import json
 import os
 import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from fastapi.testclient import TestClient
 
@@ -105,7 +107,11 @@ class TestTranslate(unittest.TestCase):
     def test_stats(self):
         r = self.client.get("/api/translate/stats")
         self.assertEqual(r.status_code, 200)
-        self.assertIn("total", r.json())
+        d = r.json()
+        self.assertIn("total", d)
+        self.assertGreater(d.get("sentences_loaded", 0), 100)
+        self.assertEqual(len(d.get("sentence_files") or []), 3)
+        self.assertEqual(d.get("sentence_load_errors"), 0)
 
     def test_mistakes_endpoint(self):
         r = self.client.get("/api/translate/mistakes")
@@ -186,6 +192,33 @@ class TestParseHardening(unittest.TestCase):
         bad["verdict"] = "unknown"
         self.assertIsNone(translate._parse(json.dumps(bad, ensure_ascii=False)))
 
+    def test_all_points_ok_cannot_be_wrong(self):
+        """prompt 规则：所有要点 ok=true 时不得判 wrong → 整份输出作废。"""
+        bad = json.loads(GOOD_JSON)
+        bad["verdict"] = "wrong"
+        bad["cause"] = "用词"
+        self.assertIsNone(translate._parse(json.dumps(bad, ensure_ascii=False)))
+
+    def test_two_failed_points_cannot_be_partial(self):
+        """prompt 规则：2 个及以上要点 ok=false 时不得判 partial → 整份输出作废。"""
+        bad = json.loads(GOOD_JSON)
+        bad["verdict"] = "partial"
+        bad["cause"] = "漏译"
+        bad["points"] = [{"point": "要点一", "ok": False, "why": "漏"},
+                         {"point": "要点二", "ok": False, "why": "错"}]
+        self.assertIsNone(translate._parse(json.dumps(bad, ensure_ascii=False)))
+
+    def test_one_failed_point_partial_allowed(self):
+        """恰好一个要点失败时 partial 合法，保留判定。"""
+        ok = json.loads(GOOD_JSON)
+        ok["verdict"] = "partial"
+        ok["cause"] = "漏译"
+        ok["points"] = [{"point": "要点一", "ok": True, "why": "已译"},
+                        {"point": "要点二", "ok": False, "why": "漏"}]
+        r = translate._parse(json.dumps(ok, ensure_ascii=False))
+        self.assertIsNotNone(r)
+        self.assertEqual(r["verdict"], "partial")
+
     def test_missing_points_rejected(self):
         bad = json.loads(GOOD_JSON)
         bad["points"] = []
@@ -211,6 +244,8 @@ class TestParseHardening(unittest.TestCase):
     def test_invalid_cause_cleared(self):
         bad = json.loads(GOOD_JSON)
         bad["verdict"] = "wrong"
+        # wrong 必须至少有一个失败要点（否则违反 prompt 一致性规则，整份输出会被拒绝）
+        bad["points"] = [{"point": "他说他会来", "ok": False, "why": "漏译"}]
         bad["cause"] = "我不确定"
         r = translate._parse(json.dumps(bad, ensure_ascii=False))
         self.assertEqual(r["cause"], "")
@@ -348,6 +383,146 @@ class TestIdempotency(unittest.TestCase):
                                     "request_id": "req-D"}).json()
         self.assertEqual(r2["verdict"], "correct")
         self.assertFalse(r2.get("cached"))
+
+
+class TestGradingWithStubChat(unittest.TestCase):
+    """真实判分链路（stub 掉 _chat）：好/坏模型输出、一致性规则、重复提交幂等。"""
+
+    def setUp(self):
+        self.client = make_client()
+        self.db = self.client.app.state.db
+        self._orig_chat = translate._chat
+
+    def tearDown(self):
+        translate._chat = self._orig_chat
+        self.client.__exit__(None, None, None)
+
+    def _sid(self):
+        return self.client.get("/api/translate/session?mode=en2zh").json()["sentences"][0]["id"]
+
+    def _check(self, sid, output, req):
+        translate._chat = lambda prompt: output
+        return self.client.post("/api/translate/check",
+                                json={"sid": sid, "mode": "en2zh", "answer": "测试译文",
+                                      "request_id": req}).json()
+
+    def test_good_output_is_persisted(self):
+        sid = self._sid()
+        n0 = self.db.translate_log_count()
+        r = self._check(sid, GOOD_JSON, "stub-good")
+        self.assertEqual(r["verdict"], "correct")
+        self.assertTrue(r["points"])
+        self.assertEqual(self.db.translate_log_count(), n0 + 1)
+
+    def test_bad_model_output_is_unknown_and_not_persisted(self):
+        sid = self._sid()
+        n0 = self.db.translate_log_count()
+        r = self._check(sid, "我觉得翻译得不错，但不给 JSON。", "stub-bad")
+        self.assertEqual(r["verdict"], "unknown")
+        self.assertEqual(r["source"], "offline")
+        self.assertEqual(self.db.translate_log_count(), n0, "不可判输出不得落历史/排期")
+
+    def test_all_ok_but_wrong_is_unknown_and_not_persisted(self):
+        sid = self._sid()
+        n0 = self.db.translate_log_count()
+        bad = json.loads(GOOD_JSON)
+        bad["verdict"] = "wrong"
+        bad["cause"] = "用词"
+        r = self._check(sid, json.dumps(bad, ensure_ascii=False), "stub-allok-wrong")
+        self.assertEqual(r["verdict"], "unknown")
+        self.assertEqual(self.db.translate_log_count(), n0)
+
+    def test_two_failures_but_partial_is_unknown_and_not_persisted(self):
+        sid = self._sid()
+        n0 = self.db.translate_log_count()
+        bad = json.loads(GOOD_JSON)
+        bad["verdict"] = "partial"
+        bad["cause"] = "漏译"
+        bad["points"] = [{"point": "a", "ok": False, "why": "漏"},
+                         {"point": "b", "ok": False, "why": "错"}]
+        r = self._check(sid, json.dumps(bad, ensure_ascii=False), "stub-twofail-partial")
+        self.assertEqual(r["verdict"], "unknown")
+        self.assertEqual(self.db.translate_log_count(), n0)
+
+    def test_repeated_submit_same_request_id_counts_once(self):
+        sid = self._sid()
+        n0 = self.db.translate_log_count()
+        calls = {"n": 0}
+
+        def fake(prompt):
+            calls["n"] += 1
+            return GOOD_JSON
+
+        translate._chat = fake
+        body = {"sid": sid, "mode": "en2zh", "answer": "同一份答案", "request_id": "stub-repeat"}
+        r1 = self.client.post("/api/translate/check", json=body).json()
+        r2 = self.client.post("/api/translate/check", json=body).json()
+        self.assertEqual(r1["verdict"], r2["verdict"])
+        self.assertTrue(r2.get("cached"))
+        self.assertEqual(calls["n"], 1, "同一 request_id 只调一次模型")
+        self.assertEqual(self.db.translate_log_count(), n0 + 1, "同一 request_id 只记一条")
+
+
+class TestChatGuardrails(unittest.TestCase):
+    """_chat：TLS 校验默认开启、2 次尝试、22 秒、短暂停顿后返回空。"""
+
+    def test_retries_twice_with_tls_on(self):
+        calls = []
+
+        def fail(*args, **kwargs):
+            calls.append(kwargs)
+            raise RuntimeError("network down")
+
+        with mock.patch.object(translate, "_CA_BUNDLE", True), \
+                mock.patch.object(translate.httpx, "post", side_effect=fail), \
+                mock.patch.object(translate.time, "sleep") as sleep, \
+                mock.patch.dict(os.environ, {"DEEPSEEK_API_KEY": "test-key"}):
+            self.assertEqual(translate._chat("x"), "")
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(sleep.call_count, 1)
+        for c in calls:
+            self.assertIs(c["verify"], True, "不得关闭 TLS 校验")
+            self.assertEqual(c["timeout"], 22)
+
+
+class TestWordHints(unittest.TestCase):
+    """提示词走共享管线：屈折归一、只保留词库词、跳过已学词。"""
+
+    def test_hints_use_pipeline_and_skip_known(self):
+        client = make_client()
+        try:
+            db = client.app.state.db
+            hints = translate._extract_words(db, "She studies children's books with people.")
+            self.assertIn("study", hints)
+            self.assertIn("child", hints)
+            self.assertNotIn("children's", hints)
+            db.collect_word("study", source="test")
+            hints2 = translate._extract_words(db, "She studies children's books with people.")
+            self.assertNotIn("study", hints2, "已学词不应再出现在提示里")
+        finally:
+            client.__exit__(None, None, None)
+
+
+class TestSentenceFileDiagnostics(unittest.TestCase):
+    """坏/缺失句库文件不再静默：逐文件诊断可被 /stats 暴露。"""
+
+    def test_broken_file_is_visible_while_good_file_loads(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "translate_sentences.json").write_text(
+                json.dumps([{"en": "A test.", "zh": "一个测试。", "level": "easy"}]),
+                encoding="utf-8")
+            (root / "translate_phrases.json").write_text("{not valid json", encoding="utf-8")
+            old_data, old_sent, old_diag = translate._DATA, translate._SENT, translate._SENT_DIAG
+            translate._DATA, translate._SENT, translate._SENT_DIAG = root, None, []
+            try:
+                items = translate.load_sentences()
+                diag = {x["file"]: x for x in translate._SENT_DIAG}
+                self.assertEqual(len(items), 1)
+                self.assertTrue(diag["translate_phrases.json"]["error"])
+                self.assertEqual(diag["translate_extra.json"]["error"], "missing")
+            finally:
+                translate._DATA, translate._SENT, translate._SENT_DIAG = old_data, old_sent, old_diag
 
 
 if __name__ == "__main__":
