@@ -707,11 +707,10 @@ class VocabDB:
         return self._core_only_cond(alias)
 
     def _cross_deck_learned_cond(self, deck_id: int, alias: str = "w") -> str:
-        """跨词库去重：排除「同一单词已在别的词库学过」的词。
+        """历史跨词库去重条件（已停用，保留仅供旧查询兼容）。
 
-        review_state 按 word_id 存，而同一个单词在中考/专升本/四级里是三条
-        不同的 words 行 —— 导致中考学过 able 后，专升本还把 able 当新词。
-        词库间重复词多达 3795 个，必须按 word 文本去重。
+        2026-12 修复：新词按「本词库无 review_state」判定，不再因为别的词库学过
+        而吞掉本词库新词（否则中考剩 69 个未学词只安排 17 个新词）。
         """
         return (" AND LOWER(%s.word) NOT IN ("
                 "SELECT LOWER(w2.word) FROM words w2"
@@ -781,8 +780,8 @@ class VocabDB:
     def pool_breakdown(self, deck_id: int) -> dict:
         """池数量可解释（任务 3.2）：原始 / 候选 / 排除原因 / 有效池 / 已首学 / 待首学。
 
-        不变量：pool = learned + cross_deck_excluded + new_remaining
-        （cross_deck_excluded = 池内合法但已在别的词库学过，不再算新词）
+        不变量：pool = learned + new_remaining
+        （cross_deck_excluded 字段保留兼容，恒为 0；别的词库学过不再阻止本词库学新词）
         """
         total = self._query("SELECT COUNT(*) FROM words WHERE deck_id=?", (deck_id,))[0][0]
         cand_rows = self._query(
@@ -1819,9 +1818,6 @@ class VocabDB:
         learned_ids = {r[0] for r in self._query(
             "SELECT word_id FROM review_state r JOIN words w ON w.id=r.word_id"
             " WHERE w.deck_id=?", (deck_id,))}
-        cross_words = {r[0].lower() for r in self._query(
-            "SELECT DISTINCT w2.word FROM words w2 JOIN review_state r2 ON r2.word_id=w2.id"
-            " WHERE w2.deck_id<>?", (deck_id,))}
         zk = {r[0].lower() for r in self._query(
             "SELECT word FROM words WHERE deck_id=(SELECT id FROM decks WHERE key='zhongkao')")}
         c4 = {r[0].lower() for r in self._query(
@@ -1844,8 +1840,6 @@ class VocabDB:
                 key = "EXCLUDED_DECK_RULE"
             elif wid in learned_ids:
                 key = "LEARNED_HERE"
-            elif lw in cross_words:
-                key = "EXCLUDED_LEARNED_IN_OTHER_DECK"
             else:
                 key = "NEW_CANDIDATE"
             counts[key] = counts.get(key, 0) + 1
@@ -1860,7 +1854,7 @@ class VocabDB:
     def explain_candidate(self, deck_id: int, word: str, today: str = "") -> dict:
         """解释某个词为什么在/不在学习队列（V2.1 可观测性，只读）。
 
-        返回逐层判定：是否存在 → 准入 → 分库规则 → 跨词库去重 → 已学/到期/掌握状态，
+        返回逐层判定：是否存在 → 准入 → 分库规则 → 本库已学/到期/掌握状态（跨库已学仅作信息展示），
         以及最终「本应作为新词 / 复习 / 不入选」的结论。
         """
         import datetime as _dt
@@ -1919,8 +1913,6 @@ class VocabDB:
             conclusion = "REVIEW_DUE"
         elif learned:
             conclusion = "NOT_DUE_YET"
-        elif learned_other:
-            conclusion = "EXCLUDED_LEARNED_IN_OTHER_DECK"
         else:
             conclusion = "NEW_WORD_CANDIDATE"
 
@@ -1942,8 +1934,7 @@ class VocabDB:
             " w.example_video, w.mnemonic, w.exam_freq FROM words w"
             " LEFT JOIN review_state r ON r.word_id = w.id"
             " WHERE w.deck_id=? AND r.word_id IS NULL" + self._not_blocked_cond("w")
-            + self._learn_cond(deck_id, "w")
-            + self._cross_deck_learned_cond(deck_id, "w"),
+            + self._learn_cond(deck_id, "w"),
             (deck_id,))
         out = []
         for r in rows:
@@ -1962,8 +1953,7 @@ class VocabDB:
             "SELECT w.word, COALESCE(w.exam_freq,0) FROM words w"
             " LEFT JOIN review_state r ON r.word_id = w.id"
             " WHERE w.deck_id=? AND r.word_id IS NULL" + self._not_blocked_cond("w")
-            + self._learn_cond(deck_id, "w")
-            + self._cross_deck_learned_cond(deck_id, "w"),
+            + self._learn_cond(deck_id, "w"),
             (deck_id,))
         return sum(1 for (w, f) in rows if eligibility.is_eligible(w, f))
 

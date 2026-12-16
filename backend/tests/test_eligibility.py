@@ -131,6 +131,40 @@ class TestPoolConsistency(unittest.TestCase):
             self.assertEqual(self.db.pool_count(did), bd["pool"], key)
             self.assertEqual(self.db.pool_learned_count(did), bd["learned"], key)
 
+
+    def test_new_words_not_blocked_by_other_deck(self):
+        """回归：在别的词库学过，不应把本词库的新词吞掉（今天 17 个新词 bug）。"""
+        tmp = tempfile.mktemp(suffix=".db")
+        db = VocabDB(tmp)
+        try:
+            db.import_all_levels()
+            did = db._deck_id("zhongkao")
+            other = db._deck_id("zhuanshengben")
+            other_words = {w.lower() for (w,) in db._query(
+                "SELECT word FROM words WHERE deck_id=?", (other,))}
+            target = next((w for w in db.new_word_pool(did)
+                           if w["word"].lower() in other_words), None)
+            self.assertIsNotNone(target, "测试数据应有跨词库重复词")
+            before = db.new_word_count(did)
+            # 学的是专升本词库里的同名词副本，不是中考这条 word_id
+            wid_other = db._query(
+                "SELECT id FROM words WHERE deck_id=? AND lower(word)=lower(?) LIMIT 1",
+                (other, target["word"]))[0][0]
+            db.upsert_review_state(wid_other, 1, 1, 2.5, "2026-12-20", 0, 0)
+            after = db.new_word_count(did)
+            self.assertEqual(after, before, "跨库已学不应减少本库新词数")
+            self.assertIn(target["word"], [w["word"] for w in db.new_word_pool(did)])
+            self.assertEqual(db.pool_breakdown(did)["new_remaining"], after)
+        finally:
+            try:
+                db.close()
+            except Exception:
+                pass
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+
     def test_hyphen_words_enter_new_pool(self):
         """连字符词必须能被取到（原实现被 isalpha 永久排除）。"""
         did = self.db._deck_id("zhuanshengben")

@@ -52,7 +52,7 @@
 |---|---|---|---|
 | 浏览池 | 词库全部词 | `query_words` | 词库页浏览/搜索，**不走**学习过滤 |
 | 学习池 | 词库 + 黑名单排除 + 分库规则 + 准入规则 | `db.pool_count` / `pool_learned_count` | 进度分母、二轮判定 |
-| 新词池 | 学习池中 **无 review_state 记录** 且 **未在其他词库学过** | `db.new_word_pool` / `new_word_count` | 新词唯一来源 |
+| 新词池 | 学习池中 **本词库无 review_state 记录**（不再看其他词库是否学过） | `db.new_word_pool` / `new_word_count` | 新词唯一来源 |
 | 复习池 | 学习池中 有复习记录、`mastered=0`、`due_date ≤ 今天` | `db.due_words` | 到期复习 |
 | 回访池 | `last_review ≤ 今天-21`（含已掌握），按最久未见排序 | `db.stale_words` | 老词抽查 |
 | 生词本池 | `review_state.collected=1` | `db.collected_spell_words` | 睡前顽固词、生词本拼写 |
@@ -67,7 +67,7 @@
 
 ### 1.2 跨词库去重（`_cross_deck_learned_cond` / `_cross_deck_review_cond`）
 
-- **新词池**：排除「同一单词已在别的词库学过」（按小写词形比较，不按 word_id）。
+- **新词池**：只按本词库 `review_state` 判断；同一单词即使别的词库学过，本词库未学时仍算新词（2026-12 修复 17 个新词 bug）。
 - **复习池**：同一单词若多个词库都有记录，只由 `deck_id` 最小的词库负责复习，避免一个词被复习两遍。
 
 ### 1.3 准入规则（`app/core/eligibility.py`）
