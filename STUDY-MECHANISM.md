@@ -20,7 +20,7 @@
 
 三条附加约束：
 
-1. **新词只按本词库去重**：同一单词在别的词库学过，仍可在本词库作为新词学习（2026-12 修复）；复习仍按 `deck_id` 最小归属去重（`_cross_deck_review_cond`）
+1. **跨词库去重**：同一单词在别的词库已有复习记录 → 不算本词库新词，归入 `cross_deck_learned`（已覆盖进度）；复习仍按 `deck_id` 最小归属去重（`_cross_deck_review_cond`）
 2. **准入规则**（`eligibility.py`）：**字母数 ≥ 4**（沿用原产品规则「三个字母及以下不学」，`AD`/`ax` 等被排除）；只允许「字母片段 + 单个连字符/撇号」；
    **连字符词与撇号词可以进池**（`so-called`、`up-to-date`、`e-mail`、`don't`）；
    全大写缩写（AIDS/DVD/TRUE）不进池但可查原因；弯撇号 ’ 与直撇号 ' 等价
@@ -28,11 +28,11 @@
 
 ### 池数量可解释（`db.pool_breakdown`）
 
-不变量：`pool = learned + new_remaining`（`cross_deck_excluded` 字段保留兼容，恒为 0）
+不变量：`pool = learned + cross_deck_learned + new_remaining`（进度/二轮判断用 `learned + cross_deck_learned = pool_covered`）
 
 实测（2026-11-23）：
 
-| 词库 | 原始 | 有效池 | 已首学 | 跨库已学排除（历史） | 待首学 |
+| 词库 | 原始 | 有效池 | 本库已学 | 跨库已学 | 待首学 |
 |---|---|---|---|---|---|
 | 专升本 | 4229 | 1445 | 1443 | 0 | **2**（`so-called`、`up-to-date`） |
 | 中考 | 2394 | 2140 | 1583 | 27 | 530 |

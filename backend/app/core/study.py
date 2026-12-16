@@ -455,7 +455,7 @@ class StudyService:
             # 二轮复习（2026-11 用户设定）: core 池全部学过 → 新词归零、只刷复习，
             # 复习卡强制拼写；用户给词库加词后 learned<pool 自动回到一轮，不会卡死。
             _pool = self.db.pool_count(deck_id)
-            _pool_learned = self.db.pool_learned_count(deck_id)
+            _pool_learned = self.db.pool_covered_count(deck_id)   # 含跨库已学
             round_complete = _pool > 0 and _pool_learned >= _pool
             plan["round"] = 2 if round_complete else 1
             plan["pool"] = _pool
@@ -1064,7 +1064,7 @@ class StudyService:
         # 默写用全部原始卡：不套拼写门禁（默写需要单词本体，门禁只锁背词卡）
         all_cards = [self._card_item(r, is_spell, all_new) for r in all_rows]
         _pool = self.db.pool_count(session["deck_id"])
-        _learned = self.db.pool_learned_count(session["deck_id"])
+        _learned = self.db.pool_covered_count(session["deck_id"])
         return {
             "session_id": session_id,
             "deck_key": deck_key,

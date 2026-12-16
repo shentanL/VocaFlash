@@ -78,7 +78,7 @@ def selection_quality(db, days: int = 90) -> dict:
         for d in db.list_decks():
             did = db._deck_id(d["key"])
             total = db.pool_count(did)
-            learned = db.pool_learned_count(did)
+            learned = db.pool_covered_count(did)
             coverage[d["key"]] = {"learned": learned, "pool": total,
                                   "rate": round(learned / total, 4) if total else None}
     except Exception:

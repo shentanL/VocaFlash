@@ -46,6 +46,8 @@ def due_overview(request: Request):
         lrows = db._query(
             "SELECT COUNT(DISTINCT r.word_id) FROM review_state r"
             " JOIN words w ON w.id = r.word_id WHERE w.deck_id = ?", (deck_id,))
+        cross_n = db.cross_deck_learned_count(deck_id)
+        covered_n = db.pool_covered_count(deck_id)
         decks.append({"key": d["key"], "name": d["name"], "level": d["level"],
                       "due": db.due_count(deck_id, today),
                       "upcoming": db.upcoming_due_count(deck_id, today),
@@ -53,7 +55,9 @@ def due_overview(request: Request):
                       "learned": lrows[0][0],
                       "total": db.word_count(d["key"]),
                       "pool": db.pool_count(deck_id),
-                      "learned_pool": db.pool_learned_count(deck_id),
+                      "learned_pool": covered_n,
+                      "learned_pool_local": db.pool_learned_count(deck_id),
+                      "cross_deck_learned": cross_n,
                       "new_daily": _nd, "review_daily": _rd})
     return {"today": today, "decks": decks,
             "total_due": sum(x["due"] for x in decks),

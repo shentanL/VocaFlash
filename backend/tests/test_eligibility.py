@@ -124,7 +124,7 @@ class TestPoolConsistency(unittest.TestCase):
             self.assertEqual(self.db.new_word_count(did), len(pool), key)
 
     def test_pool_count_matches_learned_plus_new(self):
-        """pool_count = 池内已学 + 池内待学（不含跨库已学）。"""
+        """pool_count = 池内已学 + 跨库已学 + 池内待学。"""
         for key in ("zhuanshengben", "zhongkao"):
             did = self.db._deck_id(key)
             bd = self.db.pool_breakdown(did)
@@ -132,8 +132,8 @@ class TestPoolConsistency(unittest.TestCase):
             self.assertEqual(self.db.pool_learned_count(did), bd["learned"], key)
 
 
-    def test_new_words_not_blocked_by_other_deck(self):
-        """回归：在别的词库学过，不应把本词库的新词吞掉（今天 17 个新词 bug）。"""
+    def test_cross_deck_learned_is_counted_not_new(self):
+        """回归：别的词库学过 → 本库不算新词，但计入跨库已学/已覆盖进度。"""
         tmp = tempfile.mktemp(suffix=".db")
         db = VocabDB(tmp)
         try:
@@ -146,15 +146,17 @@ class TestPoolConsistency(unittest.TestCase):
                            if w["word"].lower() in other_words), None)
             self.assertIsNotNone(target, "测试数据应有跨词库重复词")
             before = db.new_word_count(did)
-            # 学的是专升本词库里的同名词副本，不是中考这条 word_id
+            before_cross = db.cross_deck_learned_count(did)
             wid_other = db._query(
                 "SELECT id FROM words WHERE deck_id=? AND lower(word)=lower(?) LIMIT 1",
                 (other, target["word"]))[0][0]
             db.upsert_review_state(wid_other, 1, 1, 2.5, "2026-12-20", 0, 0)
-            after = db.new_word_count(did)
-            self.assertEqual(after, before, "跨库已学不应减少本库新词数")
-            self.assertIn(target["word"], [w["word"] for w in db.new_word_pool(did)])
-            self.assertEqual(db.pool_breakdown(did)["new_remaining"], after)
+            self.assertEqual(db.new_word_count(did), before - 1, "跨库已学不能算本库新词")
+            self.assertEqual(db.cross_deck_learned_count(did), before_cross + 1)
+            self.assertNotIn(target["word"], [w["word"] for w in db.new_word_pool(did)])
+            bd = db.pool_breakdown(did)
+            self.assertEqual(bd["learned_covered"], bd["learned"] + bd["cross_deck_learned"])
+            self.assertEqual(bd["learned"] + bd["cross_deck_learned"] + bd["new_remaining"], bd["pool"])
         finally:
             try:
                 db.close()

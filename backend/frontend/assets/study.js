@@ -91,7 +91,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
           return '<div class="deck-step' + (x.key === deck ? " on" : "") + (p >= 60 ? " done" : "") + '" style="flex:1;min-width:0">'
             + '<div class="fs12" style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.name) + (p >= 60 ? " " + icon("check", 12) : "") + "</div>"
             + '<div class="deck-pbar"><i style="width:' + Math.min(100, p) + '%"></i></div>'
-            + '<div class="fs11 dim mono" title="背单词池内已学 / 池大小">' + (x.learned_pool || 0) + "/" + (x.pool || 0) + " · " + p + "%</div></div>";
+            + '<div class="fs11 dim mono" title="背单词池内已学 / 池大小（含跨库已学）">' + (x.learned_pool || 0) + "/" + (x.pool || 0) + " · " + p + "%</div></div>";
         }).join("");
         let hint = "";
         if (curWeak && curWeak.key !== deck) {
@@ -99,8 +99,10 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
             + " 翻身路线推荐：先把 <b>" + esc(curWeak.name) + "</b> 学到 60%（现在 " + pct(curWeak) + "%），再开下一本，别跳级</div>";
         }
         const _cur = line.find((x) => x.key === deck) || {};
+        const _cross = _cur.cross_deck_learned || 0;
         const poolNote = '<div class="fs12 dim mt8">进度按 <b style="color:var(--primary)">背单词池（核心 '
-          + (_cur.pool || 0) + ' 词）</b>计：已学 ' + (_cur.learned_pool || 0) + ' / ' + (_cur.pool || 0)
+          + (_cur.pool || 0) + ' 词）</b>计：已覆盖 ' + (_cur.learned_pool || 0) + ' / ' + (_cur.pool || 0)
+          + (_cross ? '（含跨库已学 ' + _cross + '）' : '')
           + '；词库全量 ' + (_cur.total || 0) + ' 词可在词库页浏览/搜索</div>';
         $("deckLine").innerHTML = '<div class="deck-line mb8">' + segs + "</div>" + hint + poolNote;
       }

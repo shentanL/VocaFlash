@@ -780,8 +780,8 @@ class VocabDB:
     def pool_breakdown(self, deck_id: int) -> dict:
         """池数量可解释（任务 3.2）：原始 / 候选 / 排除原因 / 有效池 / 已首学 / 待首学。
 
-        不变量：pool = learned + new_remaining
-        （cross_deck_excluded 字段保留兼容，恒为 0；别的词库学过不再阻止本词库学新词）
+        不变量：pool = learned + cross_deck_learned + new_remaining
+        （cross_deck_learned = 池内合法但已在别的词库学过：计入已覆盖，不算新词）
         """
         total = self._query("SELECT COUNT(*) FROM words WHERE deck_id=?", (deck_id,))[0][0]
         cand_rows = self._query(
@@ -806,13 +806,17 @@ class VocabDB:
             (deck_id,))
         learned = sum(1 for (w, f) in learned_rows if eligibility.is_eligible(w, f))
         remaining = self.new_word_count(deck_id)
+        cross = self.cross_deck_learned_count(deck_id)
         return {
             "deck_total": total,
             "candidate": pool,
             "excluded": reasons,
             "pool": pool,
             "learned": learned,
-            "cross_deck_excluded": max(0, pool - learned - remaining),
+            "cross_deck_learned": cross,
+            "cross_deck_excluded": cross,
+            "learned_covered": learned + cross,
+            "pool_covered": learned + cross,
             "new_remaining": remaining,
             "new_available": remaining,
         }
@@ -1818,6 +1822,9 @@ class VocabDB:
         learned_ids = {r[0] for r in self._query(
             "SELECT word_id FROM review_state r JOIN words w ON w.id=r.word_id"
             " WHERE w.deck_id=?", (deck_id,))}
+        cross_words = {r[0].lower() for r in self._query(
+            "SELECT DISTINCT w2.word FROM words w2 JOIN review_state r2 ON r2.word_id=w2.id"
+            " WHERE w2.deck_id<>?", (deck_id,))}
         zk = {r[0].lower() for r in self._query(
             "SELECT word FROM words WHERE deck_id=(SELECT id FROM decks WHERE key='zhongkao')")}
         c4 = {r[0].lower() for r in self._query(
@@ -1840,6 +1847,8 @@ class VocabDB:
                 key = "EXCLUDED_DECK_RULE"
             elif wid in learned_ids:
                 key = "LEARNED_HERE"
+            elif lw in cross_words:
+                key = "EXCLUDED_LEARNED_IN_OTHER_DECK"
             else:
                 key = "NEW_CANDIDATE"
             counts[key] = counts.get(key, 0) + 1
@@ -1854,7 +1863,7 @@ class VocabDB:
     def explain_candidate(self, deck_id: int, word: str, today: str = "") -> dict:
         """解释某个词为什么在/不在学习队列（V2.1 可观测性，只读）。
 
-        返回逐层判定：是否存在 → 准入 → 分库规则 → 本库已学/到期/掌握状态（跨库已学仅作信息展示），
+        返回逐层判定：是否存在 → 准入 → 分库规则 → 跨词库去重 → 已学/到期/掌握状态，
         以及最终「本应作为新词 / 复习 / 不入选」的结论。
         """
         import datetime as _dt
@@ -1913,6 +1922,8 @@ class VocabDB:
             conclusion = "REVIEW_DUE"
         elif learned:
             conclusion = "NOT_DUE_YET"
+        elif learned_other:
+            conclusion = "EXCLUDED_LEARNED_IN_OTHER_DECK"
         else:
             conclusion = "NEW_WORD_CANDIDATE"
 
@@ -1934,7 +1945,8 @@ class VocabDB:
             " w.example_video, w.mnemonic, w.exam_freq FROM words w"
             " LEFT JOIN review_state r ON r.word_id = w.id"
             " WHERE w.deck_id=? AND r.word_id IS NULL" + self._not_blocked_cond("w")
-            + self._learn_cond(deck_id, "w"),
+            + self._learn_cond(deck_id, "w")
+            + self._cross_deck_learned_cond(deck_id, "w"),
             (deck_id,))
         out = []
         for r in rows:
@@ -1953,9 +1965,28 @@ class VocabDB:
             "SELECT w.word, COALESCE(w.exam_freq,0) FROM words w"
             " LEFT JOIN review_state r ON r.word_id = w.id"
             " WHERE w.deck_id=? AND r.word_id IS NULL" + self._not_blocked_cond("w")
-            + self._learn_cond(deck_id, "w"),
+            + self._learn_cond(deck_id, "w")
+            + self._cross_deck_learned_cond(deck_id, "w"),
             (deck_id,))
         return sum(1 for (w, f) in rows if eligibility.is_eligible(w, f))
+
+    def cross_deck_learned_count(self, deck_id: int) -> int:
+        """池内合法、本库未学，但已在其他词库学过的词数（已学覆盖，不算新词）。"""
+        rows = self._query(
+            "SELECT w.word, COALESCE(w.exam_freq,0) FROM words w"
+            " LEFT JOIN review_state r ON r.word_id = w.id"
+            " WHERE w.deck_id=? AND r.word_id IS NULL" + self._not_blocked_cond("w")
+            + self._learn_cond(deck_id, "w")
+            + " AND LOWER(w.word) IN ("
+              "SELECT LOWER(w2.word) FROM words w2"
+              " JOIN review_state r2 ON r2.word_id = w2.id"
+              " WHERE w2.deck_id <> ?)",
+            (deck_id, deck_id))
+        return sum(1 for (w, f) in rows if eligibility.is_eligible(w, f))
+
+    def pool_covered_count(self, deck_id: int) -> int:
+        """池内已覆盖数 = 本库已学 + 跨库已学（用于进度/二轮判断）。"""
+        return self.pool_learned_count(deck_id) + self.cross_deck_learned_count(deck_id)
 
     # ---------- 会话 ----------
 
