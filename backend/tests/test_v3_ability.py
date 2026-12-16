@@ -71,7 +71,8 @@ class TestAbility(unittest.TestCase):
 
     def test_delayed_schedule_pending_and_answer(self):
         wid = self._word_id()
-        base = (datetime.now() - timedelta(days=8)).isoformat(timespec="seconds")
+        base = (datetime.combine(TODAY, datetime.min.time())
+                - timedelta(days=8)).isoformat(timespec="seconds")
         self.db.schedule_delayed(wid, base)
         self.db.schedule_delayed(wid, base)          # 幂等
         rows = self.db._query("SELECT COUNT(*) FROM delayed_tests WHERE word_id=?", (wid,))[0][0]
@@ -93,6 +94,26 @@ class TestAbility(unittest.TestCase):
         if other in self.db.delayed_summary():
             o = self.db.delayed_summary()[other]
             self.assertGreaterEqual(o["tested"], 0)
+
+    def test_study_answer_marks_due_delayed_windows(self):
+        """真实复习答到该词时，到期未核销的 24H/7D 延迟窗口要记为已验证。"""
+        wid = self._word_id()
+        self.db.upsert_review_state(wid, 3, 2, 2.5, TODAY.isoformat(), 0, 0, 0,
+                                    stability=5.0,
+                                    last_review=(TODAY - timedelta(days=3)).isoformat(),
+                                    reps=3, mastery_state="learning", mastery_src="fsrs")
+        base = (datetime.combine(TODAY, datetime.min.time())
+                - timedelta(days=8)).isoformat(timespec="seconds")
+        self.db.schedule_delayed(wid, base)
+        sid = self.svc.start_session("zhongkao", SessionType.NORMAL)["session_id"]
+        self.svc.answer(sid, wid, 4, 900)
+        states = self.db._query(
+            "SELECT window_hours, status FROM delayed_tests WHERE word_id=? ORDER BY window_hours",
+            (wid,))
+        by = {int(h): st for h, st in states}
+        self.assertEqual(by.get(24), "tested")
+        self.assertEqual(by.get(168), "tested")
+        self.assertEqual(by.get(720), "pending", "30 天窗口尚未到期，不能提前核销")
 
     def test_study_answer_records_ability(self):
         did = self.db._deck_id("zhongkao")

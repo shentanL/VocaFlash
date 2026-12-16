@@ -1749,6 +1749,29 @@ class VocabDB:
         return [{"id": r[0], "word_id": r[1], "window_hours": r[2], "due_at": r[3],
                  "word": r[4], "phonetic": r[5], "meaning": r[6]} for r in rows]
 
+    def mark_delayed_for_word(self, word_id: int, correct: bool, quality: int = 0,
+                              now: str = "", commit: bool = True) -> int:
+        """把该词已到期的延迟验证（24H/7D/30D）用本次真实复习结果核销。
+
+        只更新 status='pending' 且 due_at<=now 的行；不会凭空补造测试。
+        返回本次核销的窗口数。
+        """
+        import datetime as _dt
+        now = now or _dt.datetime.now().isoformat(timespec="seconds")
+        rows = self._query(
+            "SELECT id FROM delayed_tests WHERE word_id=? AND status='pending'"
+            " AND due_at <= ?", (word_id, now))
+        if not rows:
+            return 0
+        for (tid,) in rows:
+            self._execute(
+                "UPDATE delayed_tests SET tested_at=?, correct=?, quality=?,"
+                " status='tested' WHERE id=?",
+                (now, 1 if correct else 0, int(quality or 0), tid))
+        if commit:
+            self._commit()
+        return len(rows)
+
     def delayed_answer(self, test_id: int, correct: bool, quality: int = 0) -> dict:
         import datetime as _dt
         rows = self._query(

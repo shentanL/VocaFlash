@@ -1411,6 +1411,13 @@ class StudyService:
                                    attempts=attempts, saw_answer=saw_answer,
                                    hints_used=hints_used)
 
+            # 延迟验证核销：到期的 24H/7D/30D 窗口用本次真实复习结果记 evidence
+            try:
+                if not is_new:
+                    self.db.mark_delayed_for_word(word_id, correct, quality, _ans_at, commit=False)
+            except Exception:
+                pass
+
             # V3 四维能力分账（2026-12-05）：只记录可解释的测试信号，不改 FSRS。
             #   meaning：非新词的复习/练习，quality>=3 视为识别正确
             #   recall ：门禁卡首答（first_try_correct）或拼写训练
