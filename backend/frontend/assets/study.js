@@ -1532,7 +1532,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       flame.classList.remove("bump"); void flame.offsetWidth; flame.classList.add("bump");
       sfx.play(r.correct ? "correct" : "wrong");
       if (!r.correct) {
-        toast("记不住没关系，这轮还会再见它一次" + (r.collected ? "（已自动加入生词本）" : "") + "，看着答案再记一遍", "gold", 2600);
+        toast("记不住没关系，过几张会再见它一次" + (r.collected ? "（已自动加入生词本）" : "") + "，看着答案再记一遍", "gold", 2600);
       } else if (r.collected) {
         toast("模糊也收进生词本了，复习时再见它", "gold", 1800);
       }
@@ -1545,10 +1545,19 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         $("pFill").style.width = "100%";
         setTimeout(finish, 450);
       } else {
-        // 服务端是下一张卡的权威：重学同一个词不推进主卡，换主卡才 idx++
-        const sameWord = r.next_card && r.next_card.word_id === c.word_id;
-        if (!sameWord) idx++;
-        if (r.next_card) cards[idx] = r.next_card;
+        // 服务端是下一张卡的权威：重学同一词不推进；延迟重学插入下一位（不覆盖主卡）
+        if (r.next_card) {
+          if (r.next_card.word_id === c.word_id) {
+            cards[idx] = r.next_card;                    // 同一词重学：占当前槽
+          } else if (idx + 1 < cards.length && cards[idx + 1].word_id === r.next_card.word_id) {
+            idx += 1; cards[idx] = r.next_card;          // 正常下一张主卡
+          } else {
+            const found = cards.findIndex((x, i) => i > idx && x.word_id === r.next_card.word_id);
+            if (found > -1) cards.splice(found, 1);
+            cards.splice(idx + 1, 0, r.next_card);       // 延迟重学卡插入下一位，总卡数 +1
+            idx += 1;
+          }
+        }
         if (mode === "normal" || mode === "micro") progressSave("study", { deck: deck, mode: mode, idx: idx, total: cards.length });
         setTimeout(showCard, 380);
       }

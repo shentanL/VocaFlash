@@ -207,14 +207,23 @@ class TestStudySession(unittest.TestCase):
         self.assertTrue(sess2["plan"]["suggest_break"])  # 提示休息
 
     def test_retry_wrong_twice_moves_on(self):
-        """连错重学：答错→重学→再错 = 真遗忘，会话必须继续往下（不能死循环）。"""
+        """答错不再立刻重复：隔 5 张主卡后重学；再错 = 真遗忘，继续往下。"""
         sess = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
         wid = sess["cards"][0]["word_id"]
-        r1 = self.svc.answer(sess["session_id"], wid, 1)
-        self.assertFalse(r1["correct"])
-        self.assertEqual(r1["next_card"]["word_id"], wid)      # 第一次错 → 重学同一个词
-        self.assertIn("examples", r1["next_card"])             # 重学卡已补全可直接渲染
-        self.assertIn("phonemes", r1["next_card"])
+        r = self.svc.answer(sess["session_id"], wid, 1)
+        self.assertFalse(r["correct"])
+        self.assertNotEqual(r["next_card"]["word_id"], wid,
+                            "答错后下一张不能立刻又是同一个词")
+        # 间隔 5 张主卡后，重学卡才插回来
+        seen = 0
+        while r["next_card"] and r["next_card"]["word_id"] != wid and seen < 8:
+            nc = r["next_card"]
+            r = self.svc.answer(sess["session_id"], nc["word_id"], 5)
+            seen += 1
+        self.assertEqual(r["next_card"]["word_id"], wid, "重学卡应在 5 张后回来")
+        self.assertEqual(seen, 5)
+        self.assertIn("examples", r["next_card"])             # 重学卡已补全可直接渲染
+        self.assertIn("phonemes", r["next_card"])
         r2 = self.svc.answer(sess["session_id"], wid, 1)        # 重学再错
         self.assertFalse(r2["correct"])
         self.assertIsNotNone(r2["next_card"])                   # 不卡死，继续下一张
@@ -241,6 +250,29 @@ class TestStudySession(unittest.TestCase):
         d = self.db.get_daily_stats("2026-08-12")
         self.assertEqual(d["new_count"], len(cards))
         self.assertEqual(d["correct"] + d["wrong"], len(cards))
+
+    def test_seen_answer_cannot_be_rated_easy(self):
+        """看了答案后再自评 5：最高按 Hard(2)/wrong，不进 long_term，也不能拿 Easy 间隔。"""
+        sess = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        wid = sess["cards"][0]["word_id"]
+        r = self.svc.answer(sess["session_id"], wid, 5, 800,
+                            first_try_correct=0, attempts=2, saw_answer=1)
+        self.assertFalse(r["correct"])
+        self.assertEqual(r["quality"], 2)
+        self.assertTrue(self.db.card_in_retry(sess["session_id"], wid))
+        q = self.db._query(
+            "SELECT quality, saw_answer FROM session_answers WHERE session_id=? AND word_id=?",
+            (sess["session_id"], wid))[0]
+        self.assertEqual((q[0], q[1]), (2, 1))
+
+    def test_first_try_wrong_cannot_be_rated_easy(self):
+        """首错后自评最高 Good(3)，禁止用 Easy 拉长下次间隔。"""
+        sess = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        wid = sess["cards"][1]["word_id"]
+        r = self.svc.answer(sess["session_id"], wid, 5, 800,
+                            first_try_correct=0, attempts=2, saw_answer=0)
+        self.assertTrue(r["correct"])
+        self.assertEqual(r["quality"], 3)
 
     def test_retry_correct_updates_final_outcome(self):
         """答错→重学答对：最终按答对计，且仍只有一条记录。"""
@@ -942,7 +974,7 @@ class TestRoundTwoSpellGate(unittest.TestCase):
     """二轮复习 + 拼写门禁（2026-11 用户设定 v2）。
 
     - 一轮：新词不锁，复习卡锁（先拼后翻）
-    - 二轮（core 池全部学过）：新词归零、全部复习卡、全部锁拼写
+    - 二轮（core 池全部学过）：新词归零；约 25% 薄弱词主动提取（锁拼写），其余识别复习
     - 拼错 → 服务端强制 quality=1 + 本轮重学；拼对 → 保留自评
     """
 
@@ -980,11 +1012,34 @@ class TestRoundTwoSpellGate(unittest.TestCase):
         self.assertEqual(s["plan"]["new_words"], 0)
         self.assertFalse(any(c["is_new"] for c in s["cards"]))
         self.assertTrue(s["cards"])
+        modes = {c.get("review_modality") for c in s["cards"]}
+        self.assertEqual(modes, {"active_recall", "recognition"},
+                         "二轮应混合主动提取与识别，不再全轮强制拼写")
+        self.assertEqual(s["plan"]["active_recall"],
+                         sum(1 for c in s["cards"] if c["spell_required"]))
         for c in s["cards"]:
-            self.assertTrue(c["spell_required"], "二轮复习卡必须全部锁拼写")
-            self.assertEqual(c["word"], "", "门禁卡正面不能下发单词")
-            self.assertTrue(c.get("word_secret"), "门禁卡需要前端即时判定用 word_secret")
-            self.assertTrue(c.get("audio_url"))
+            if c["spell_required"]:
+                self.assertEqual(c["review_modality"], "active_recall")
+                self.assertEqual(c["word"], "", "门禁卡正面不能下发单词")
+                self.assertTrue(c.get("word_secret"), "门禁卡需要前端即时判定用 word_secret")
+                self.assertTrue(c.get("audio_url"))
+            else:
+                self.assertEqual(c["review_modality"], "recognition")
+                self.assertTrue(c["word"], "识别卡正面应显示单词")
+                self.assertFalse(c.get("word_secret"))
+
+    def test_round_two_next_card_keeps_modality(self):
+        """服务端返回下一张卡时也要保留 recognition/active_recall，不能全变门禁。"""
+        self._seed_full_pool()
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        by_id = {c["word_id"]: c for c in s["cards"]}
+        c = next(c for c in s["cards"] if not c["spell_required"])
+        r = self.svc.answer(s["session_id"], c["word_id"], 5, 700)
+        nc = r["next_card"]
+        self.assertIsNotNone(nc)
+        self.assertIn(nc["word_id"], by_id)
+        self.assertEqual(nc["spell_required"], by_id[nc["word_id"]]["spell_required"])
+        self.assertEqual(nc["review_modality"], by_id[nc["word_id"]]["review_modality"])
 
     def test_round_two_quota_matches_deck(self):
         """二轮复习量按词库区分：专升本 50 张、中考 _nd+_rd=100 —— 与首页 totalTarget 一致。

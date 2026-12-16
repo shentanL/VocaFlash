@@ -241,7 +241,8 @@ CREATE TABLE IF NOT EXISTS session_retry (
   word_id INTEGER NOT NULL,
   is_new INTEGER DEFAULT 0,
   position INTEGER DEFAULT 0,
-  consumed INTEGER DEFAULT 0
+  consumed INTEGER DEFAULT 0,
+  ready_after INTEGER DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS exam_dates (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -449,6 +450,10 @@ class VocabDB:
         _ccols = {r[1] for r in self._conn.execute("PRAGMA table_info(session_cards)").fetchall()}
         if "is_recall" not in _ccols:
             self._conn.execute("ALTER TABLE session_cards ADD COLUMN is_recall INTEGER DEFAULT 0")
+        # 2026-12：答错重学卡要隔开若干张再出现（不再下一张立刻重复）
+        _rcols = {r[1] for r in self._conn.execute("PRAGMA table_info(session_retry)").fetchall()}
+        if "ready_after" not in _rcols:
+            self._conn.execute("ALTER TABLE session_retry ADD COLUMN ready_after INTEGER DEFAULT 0")
                 # V3 B2 迁移（2026-12-01）：客观行为列（评分校准）。
         # first_try_correct: 1=首次提交即对, 0=首错, -1=未上报/不适用
         # attempts: 提交次数（含本次）; saw_answer: 是否点了「看答案」; hints_used: 提示使用次数
@@ -1115,17 +1120,22 @@ class VocabDB:
         return [{"id": r[0], "word": r[1], "phonetic": r[2] or "", "meaning": r[3] or "",
                  "exam_freq": r[4] or 0} for r in rows]
 
+    RETRY_GAP = 5   # 答错后至少隔 5 张其他卡再重学，避免「看答案→立刻重复」
+
     def requeue_card(self, session_id: int, word_id: int) -> None:
-        """连错重学：把答错的卡排到会话尾部（本轮再学一次，第二次错才真判遗忘）。"""
+        """答错排入延迟重学队列：隔若干张后再出现，第二次错才真判遗忘。"""
         with self._lock:
             pos = self._conn.execute(
                 "SELECT COALESCE(MAX(position),0)+1 FROM session_retry WHERE session_id=?",
                 (session_id,)).fetchone()[0]
+            answered = self._conn.execute(
+                "SELECT COUNT(*) FROM session_answers WHERE session_id=?",
+                (session_id,)).fetchone()[0]
             self._conn.execute(
-                "INSERT INTO session_retry(session_id, word_id, is_new, position)"
-                " SELECT ?, word_id, is_new, ? FROM session_cards"
+                "INSERT INTO session_retry(session_id, word_id, is_new, position, ready_after)"
+                " SELECT ?, word_id, is_new, ?, ? FROM session_cards"
                 " WHERE session_id=? AND word_id=? LIMIT 1",
-                (session_id, pos, session_id, word_id))
+                (session_id, pos, int(answered) + 1 + self.RETRY_GAP, session_id, word_id))
             self._conn.commit()
 
     def card_in_retry(self, session_id: int, word_id: int) -> bool:
@@ -2203,14 +2213,15 @@ class VocabDB:
             " WHERE session_id=? ORDER BY id", (session_id,))
 
     def next_unanswered_card(self, session_id: int) -> Optional[dict]:
-        """下一张未作答卡：重学队列优先，然后主卡。"""
-        # 重学卡（未消费）优先
+        """下一张未作答卡：先主卡；重学卡到达间隔后插入；主卡耗尽再兜底重学。"""
+        answered = self._query(
+            "SELECT COUNT(*) FROM session_answers WHERE session_id=?", (session_id,))[0][0]
         rows = self._query(
             "SELECT r.word_id, r.is_new, r.position, w.word, w.phonetic, w.meaning,"
             " w.example, w.example_cn, w.example_video FROM session_retry r"
             " JOIN words w ON w.id = r.word_id"
-            " WHERE r.session_id=? AND r.consumed=0"
-            " ORDER BY r.position LIMIT 1", (session_id,))
+            " WHERE r.session_id=? AND r.consumed=0 AND COALESCE(r.ready_after,0) <= ?"
+            " ORDER BY r.position LIMIT 1", (session_id, int(answered)))
         if not rows:
             rows = self._query(
                 "SELECT c.word_id, c.is_new, c.position, w.word, w.phonetic, w.meaning,"
@@ -2220,6 +2231,14 @@ class VocabDB:
                 " (SELECT word_id FROM session_answers WHERE session_id=?)"
                 " ORDER BY c.position LIMIT 1",
                 (session_id, session_id))
+        if not rows:
+            # 主卡耗尽但还有未到间隔的重学卡：兜底，避免丢卡
+            rows = self._query(
+                "SELECT r.word_id, r.is_new, r.position, w.word, w.phonetic, w.meaning,"
+                " w.example, w.example_cn, w.example_video FROM session_retry r"
+                " JOIN words w ON w.id = r.word_id"
+                " WHERE r.session_id=? AND r.consumed=0"
+                " ORDER BY r.position LIMIT 1", (session_id,))
         if not rows:
             return None
         r = rows[0]
@@ -2234,6 +2253,23 @@ class VocabDB:
             "SELECT is_new FROM session_cards WHERE session_id=? AND word_id=?",
             (session_id, word_id))
         return bool(rows[0][0]) if rows else False
+
+    def card_modality_hint(self, session_id: int, word_id: int) -> str:
+        """返回二轮卡片的题型标记（active_recall / recognition），旧会话返回空串。"""
+        rows = self._query(
+            "SELECT reason FROM session_cards WHERE session_id=? AND word_id=? LIMIT 1",
+            (session_id, word_id))
+        if not rows:
+            return ""
+        try:
+            reasons = json.loads(rows[0][0] or "[]")
+        except (ValueError, TypeError):
+            return ""
+        if "ACTIVE_RECALL" in reasons:
+            return "active_recall"
+        if "RECOGNITION" in reasons:
+            return "recognition"
+        return ""
 
     def session_card_count(self, session_id: int) -> int:
         rows = self._query("SELECT COUNT(*) FROM session_cards WHERE session_id=?", (session_id,))

@@ -662,6 +662,16 @@ class StudyService:
                 combined = combined + [_d]
             plan["weak_boost"] = len(_weak_ids)
 
+        # 二轮自适应题型：薄弱词主动提取，其余识别；一轮保持原逻辑
+        _round2_active: set[int] = set()
+        if (campaign_level is None and endless_wave is None
+                and session_type in (SessionType.NORMAL, SessionType.MICRO)
+                and plan.get("round") == 2):
+            _round2_active = self._pick_active_recall_ids(combined, new_ids)
+            plan["active_recall"] = len(_round2_active)
+            plan["recognition"] = sum(1 for c in combined
+                                      if c["id"] not in new_ids and c["id"] not in _round2_active)
+
         # V2.1 选择原因（可观测性）：每张卡为什么进入本轮，写入 session_cards.reason
         _reason_map: dict[int, list[str]] = {}
         for c in combined:
@@ -685,6 +695,10 @@ class StudyService:
                 rs.append("HIGH_EXAM_FREQUENCY")
             if wid in carry_ids:
                 rs.append("UNFINISHED_RESUME")
+            if wid in _round2_active:
+                rs.append("ACTIVE_RECALL")
+            elif plan.get("round") == 2 and wid not in new_ids:
+                rs.append("RECOGNITION")
             _reason_map[wid] = rs
         import json as _json
         for pos, c in enumerate(combined):
@@ -700,7 +714,11 @@ class StudyService:
         # 睡前/晨读/闯关/拼写训练保持原逻辑。
         gate = (not is_spell and campaign_level is None and endless_wave is None
                 and session_type in (SessionType.NORMAL, SessionType.MICRO))
-        card_list = [self._card_item(c, is_spell, new_ids, gate) for c in combined]
+        if gate and plan.get("round") == 2:
+            card_list = [self._card_item(c, is_spell, new_ids,
+                                         c["id"] in _round2_active) for c in combined]
+        else:
+            card_list = [self._card_item(c, is_spell, new_ids, gate) for c in combined]
         for it in card_list:
             wid = it.get("word_id")
             if wid in _recall_ids:
@@ -851,6 +869,54 @@ class StudyService:
     REVIEW_WARMUP = 2   # 前 2 张热身：前 8 里最短/最熟且「低风险」的先上
     CLUSTER_GAP = 5     # 形近/同义词至少隔 5 张（前摄干扰控制）
     CLUSTER_MAX_DEFER = 3   # 因语义簇冲突最多后移 3 次，防止高危词被无限延迟
+
+    ACTIVE_RECALL_SHARE = 0.25   # 二轮：约 25% 薄弱词走主动提取（拼写门禁），其余识别复习
+
+    def _pick_active_recall_ids(self, cards: list, new_ids: set) -> set:
+        """二轮自适应题型：从复习卡里挑出最需要的薄弱词做主动提取。
+
+        识别（看词说义）是阅读优先项；只有历史易错/低稳定/低提取正确率的词
+        才升级为主动提取（拼写门禁）。若没有弱信号，仍保留约 25% 抽查，
+        避免整轮退化成只有再认。
+        """
+        ids = [c["id"] for c in cards if c["id"] not in new_ids]
+        if not ids:
+            return set()
+        qm = ",".join("?" * len(ids))
+        rows = self.db._query(
+            "SELECT r.word_id, COALESCE(r.lapses,0), COALESCE(r.consecutive_wrong,0),"
+            " COALESCE(r.stability,0), COALESCE(r.mastery_state,''),"
+            " COALESCE(a.attempts,0), COALESCE(a.correct,0)"
+            " FROM review_state r LEFT JOIN word_ability a"
+            " ON a.word_id=r.word_id AND a.dim='recall'"
+            " WHERE r.word_id IN (%s)" % qm, tuple(ids))
+        info = {int(r[0]): r for r in rows}
+        scored = []
+        for c in cards:
+            wid = c["id"]
+            if wid in new_ids:
+                continue
+            r = info.get(wid)
+            if not r:
+                continue
+            lapses, cw, stability, mstate, att, ok = (
+                int(r[1] or 0), int(r[2] or 0), float(r[3] or 0),
+                str(r[4] or ""), int(r[5] or 0), int(r[6] or 0))
+            score = min(3, lapses) * 2 + min(2, cw) * 3
+            if stability and stability < 3:
+                score += 2
+            if mstate == "relearning":
+                score += 3
+            if att >= 2 and (ok / max(1, att)) < 0.7:
+                score += 2
+            risk = c.get("_risk")
+            if risk is not None and float(risk) < 0.5:
+                score += 2
+            scored.append((score, float(risk) if risk is not None else 1.0,
+                           -int(c.get("_freq") or 0), wid))
+        scored.sort(key=lambda x: (-x[0], x[1], x[2], x[3]))
+        q = max(1, int(round(len(ids) * self.ACTIVE_RECALL_SHARE)))
+        return {x[3] for x in scored[:q]}
 
     def _order_review_cards(self, cards: list, today: str) -> list:
         """复习队列排序（研究依据 2026-11）:
@@ -1022,6 +1088,14 @@ class StudyService:
             item["formal_review"] = bool(item["is_new"]) or (not _due) or _due <= self._today()
         except Exception:
             item["formal_review"] = True
+        if is_spell:
+            item["review_modality"] = "spelling"
+        elif gate:
+            item["review_modality"] = "active_recall"
+        elif item["is_new"]:
+            item["review_modality"] = "new_learning"
+        else:
+            item["review_modality"] = "recognition"
         return item
 
     def resume_session(self, session_id: int) -> dict:
@@ -1052,7 +1126,19 @@ class StudyService:
                  and session["session_type"] in (SessionType.NORMAL.value,
                                                  SessionType.MICRO.value))
         new_ids = {r["word_id"] for r in remaining if r["is_new"]}
-        card_list = [self._card_item(r, is_spell, new_ids, _gate) for r in remaining]
+
+        def _resume_gate(r):
+            if not _gate:
+                return False
+            mod = self.db.card_modality_hint(session_id, r["word_id"])
+            if mod == "recognition":
+                return False
+            if mod == "active_recall":
+                return True
+            return _gate
+
+        card_list = [self._card_item(r, is_spell, new_ids, _resume_gate(r))
+                     for r in remaining]
         # 全部原始卡（供背诵默写用）：续学后默写不能只剩没背完的词。
         # is_new 用实时复习状态重算，不再信创建时的旧快照。
         all_rows = self.db.list_session_cards(session_id)
@@ -1209,6 +1295,15 @@ class StudyService:
             spell_ok = bool(real) and (spelling or "").strip() == real.strip()
             if real and not spell_ok:
                 quality = 1
+
+        # 客观校准（2026-12）：点过「看答案」或首次提交错误后，自评不能算完美提取。
+        # 看答案 → 最高 Hard(2)（不是真实回忆，标 wrong 并延迟重学）；
+        # 首次错后自评 → 最多 Good(3)，禁止再用 Easy 拉长下次间隔。
+        if int(saw_answer or 0) == 1:
+            quality = min(int(quality or 0), 2)
+        elif (first_try_correct is not None and int(first_try_correct) == 0
+              and int(quality or 0) > 3):
+            quality = 3
 
         # FSRS 间隔重复：只有「正式复习」才走 FSRS 更新。
         # 强化练习（到期不足时从已学未到期词补的卡）不改 FSRS 时间线，
@@ -1376,6 +1471,12 @@ class StudyService:
             _gate = (not is_spell
                      and session["session_type"] in (SessionType.NORMAL.value,
                                                      SessionType.MICRO.value))
+            if _gate:
+                _mod = self.db.card_modality_hint(session_id, next_card["word_id"])
+                if _mod == "recognition" and not self.db.card_in_retry(session_id, next_card["word_id"]):
+                    _gate = False
+                elif _mod == "active_recall":
+                    _gate = True
             _nids = {next_card["word_id"]} if next_card.get("is_new") else set()
             next_card = self._card_item(next_card, is_spell, _nids, _gate)
 
