@@ -1004,6 +1004,18 @@ class TestRoundTwoSpellGate(unittest.TestCase):
         self.db._commit()
         return len(rows)
 
+    def test_gate_typo_selfrating_not_again(self):
+        """拼错两次后按词义自评：最高 Good(3)，不强制 Again，spelling 单独记错。"""
+        self._seed_full_pool()
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        c = s["cards"][0]
+        r = self.svc.answer(s["session_id"], c["word_id"], 5, 900, spelling="zzz",
+                            first_try_correct=0, attempts=3, saw_answer=0)
+        self.assertTrue(r["correct"])
+        self.assertEqual(r["quality"], 3)
+        self.assertFalse(r["spell_ok"])
+        self.assertFalse(self.db.card_in_retry(s["session_id"], c["word_id"]))
+
     def test_round_two_plan_and_gate(self):
         n = self._seed_full_pool()
         self.assertGreater(n, 0)
@@ -1040,6 +1052,29 @@ class TestRoundTwoSpellGate(unittest.TestCase):
         self.assertIn(nc["word_id"], by_id)
         self.assertEqual(nc["spell_required"], by_id[nc["word_id"]]["spell_required"])
         self.assertEqual(nc["review_modality"], by_id[nc["word_id"]]["review_modality"])
+
+    def test_round_two_floats_without_non_due_padding(self):
+        """二轮到期不足时提前结束，不再拿未到期词硬凑满 50 张。"""
+        self._seed_full_pool()
+        did = self.db._deck_id("zhuanshengben")
+        today = "2026-08-12"
+        self.db._execute(
+            "UPDATE review_state SET due_date='2099-01-01', last_review=? WHERE word_id IN"
+            " (SELECT id FROM words WHERE deck_id=?)", (today, did))
+        ids = [r[0] for r in self.db._query(
+            "SELECT r.word_id FROM review_state r JOIN words w ON w.id=r.word_id"
+            " WHERE w.deck_id=? LIMIT 2", (did,))]
+        self.db._execute("UPDATE review_state SET due_date='2026-01-01' WHERE word_id IN (?,?)",
+                         tuple(ids))
+        self.db._commit()
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        self.assertEqual(s["plan"]["round"], 2)
+        self.assertEqual(s["plan"]["review_words"], 2)
+        self.assertEqual(s["plan"]["total_cards"], 2)
+        self.assertEqual(len(s["cards"]), 2)
+        reasons = self.db._query(
+            "SELECT reason FROM session_cards WHERE session_id=?", (s["session_id"],))
+        self.assertFalse(any("EXTRA_PRACTICE_FILL" in (r[0] or "") for r in reasons))
 
     def test_round_two_quota_matches_deck(self):
         """二轮复习量按词库区分：专升本 50 张、中考 _nd+_rd=100 —— 与首页 totalTarget 一致。
@@ -1080,15 +1115,16 @@ class TestRoundTwoSpellGate(unittest.TestCase):
             self.assertFalse(c["spell_required"])
             self.assertTrue(c["word"])
 
-    def test_spell_wrong_forces_quality_one(self):
+    def test_spell_wrong_does_not_override_meaning_rating(self):
+        """W1：普通复习拼错只记 spelling 维度，不再把词义自评强制成 Again。"""
         self._seed_full_pool()
         s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
         c = s["cards"][0]
         r = self.svc.answer(s["session_id"], c["word_id"], 5, 0, spelling="zzz")
-        self.assertFalse(r["correct"])
-        self.assertEqual(r["quality"], 1)
+        self.assertTrue(r["correct"])
+        self.assertEqual(r["quality"], 5)
         self.assertFalse(r["spell_ok"])
-        self.assertTrue(self.db.card_in_retry(s["session_id"], c["word_id"]))
+        self.assertFalse(self.db.card_in_retry(s["session_id"], c["word_id"]))
 
     def test_spell_correct_keeps_self_rating(self):
         self._seed_full_pool()
@@ -1101,15 +1137,16 @@ class TestRoundTwoSpellGate(unittest.TestCase):
         self.assertEqual(r["quality"], 3)
         self.assertTrue(r["correct"])
 
-    def test_spell_case_mismatch_fails(self):
-        """大小写不一致必须判错（全严格判定）。"""
+    def test_spell_case_mismatch_is_recorded_separately(self):
+        """拼写严格判定保留在 spell_ok/spelling 维度，但不绑架词义评分。"""
         self._seed_full_pool()
         s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
         c = s["cards"][1]
         real = self.db.get_word_by_id(c["word_id"])["word"]
         r = self.svc.answer(s["session_id"], c["word_id"], 3, 0, spelling=real.upper() + "-")
         self.assertFalse(r["spell_ok"])
-        self.assertEqual(r["quality"], 1)
+        self.assertEqual(r["quality"], 3)
+        self.assertTrue(r["correct"])
 
     def test_micro_round_two_no_new(self):
         self._seed_full_pool()

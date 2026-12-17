@@ -7,7 +7,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   let deck = qs.get("deck") || store.get("deck", "zhuanshengben");
   let mode = qs.get("mode") === "battle" ? "battle" : qs.get("mode") === "spelling" ? "spelling" : "normal";
   let session = null, cards = [], idx = 0, flipped = false, answering = false, cardShownAt = 0;
-  let gateTries = 0, gatePassed = false, gateFailed = false;   // 拼写门禁（复习卡先拼后翻）
+  let gateTries = 0, gatePassed = false, gateFailed = false, gateSpelling = "", gateReason = "";   // 拼写门禁（复习卡先拼后翻）
   let allCards = null;   // 本轮全部原始卡（续学后用于背诵默写，不能只剩没背完的）
   let celebrateCtx = null;   // 完成页上下文(f/dictCards/sess), 供一意多词退出时恢复完成页
   let exIdx = 0;                // 例句沉浸：当前例句序号
@@ -1097,7 +1097,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       return;
     }
     gateTries++;
-    if (gateTries >= 2) { gateReveal(); return; }
+    gateSpelling = typed;
+    if (gateTries >= 2) { gateReveal("typo"); return; }
     sfx.play("wrong");
     const fb = $("gateFb");
     if (fb) fb.innerHTML = '<div class="gate-tip">正确写法（红格是你拼错的字母）</div>'
@@ -1108,15 +1109,22 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     if (box) box.querySelectorAll(".lb:not(.pre)").forEach((s) => { s.textContent = ""; s.classList.remove("filled"); });
   }
 
-  /* 看答案 / 连错两次：翻面看完整卡，计「不认识」→ 本轮重学 + 进生词本 */
-  function gateReveal() {
+  /* 拼错两次：拼写单独记错，翻面后按词义自评（不再自动判 Again）；
+     主动点「看答案」：仍按没想起来处理（quality=1）。
+     W1（2026-12）：拼写能力与记忆评分解耦。 */
+  function gateReveal(reason) {
     if (answering || gatePassed) return;   // 已翻面/已提交则忽略
+    const typed = (($("gateInput") && $("gateInput").value) || "").trim();
+    gateSpelling = typed || gateSpelling || "zzz";
+    gateReason = reason || "giveup";
     gatePassed = true; gateFailed = true;
     flip();
-    $("rateRow").classList.add("hidden-row");
-    // 提示交给 answer() 统一发一条，避免两条 toast 叠在一起
-    const typed = (($("gateInput") && $("gateInput").value) || "").trim();
-    setTimeout(() => { if (!answering) answer(1, typed || "zzz"); }, 2400);
+    if (gateReason === "giveup") {
+      $("rateRow").classList.add("hidden-row");
+      setTimeout(() => { if (!answering) answer(1, gateSpelling); }, 2400);
+      return;
+    }
+    toast("拼写已记错（spelling 维度单独统计）；请按词义回忆自评", "gold", 3200);
   }
 
   function showSpellCard() {
@@ -1250,7 +1258,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
 
   function showCard() {
     flipped = false; answering = false; exIdx = 0;
-    gateTries = 0; gatePassed = false; gateFailed = false;
+    gateTries = 0; gatePassed = false; gateFailed = false; gateSpelling = ""; gateReason = "";
     const c = cur();
     const fc = $("fcard");
     fc.classList.remove("flipped", "correct-flash", "wrong-flash");
@@ -1309,7 +1317,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       const gi = $("gateInput");
       if (gi) { bindLetterBox("gateInput", () => checkGate(), true); gi.focus(); }
       $("gateCheck").onclick = (e) => { e.stopPropagation(); checkGate(); };
-      $("gateShow").onclick = (e) => { e.stopPropagation(); gateReveal(); };
+      $("gateShow").onclick = (e) => { e.stopPropagation(); gateReveal("giveup"); };
       $("gateListen").onclick = (e) => { e.stopPropagation(); listen(); };
     }
     const _lb = $("fcFront").querySelector(".listen-btn");
@@ -1514,12 +1522,14 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     const _body = { word_id: c.word_id, quality: q, response_time_ms: rt };
     // 拼写门禁：服务端复判拼写（显式 spelling 优先——看答案/拼错时传错误串）
     if (spelling != null) _body.spelling = spelling;
-    else if (c.spell_required && c.word_secret) _body.spelling = c.word_secret;
+    else if (c.spell_required && c.word_secret) {
+      _body.spelling = (gateFailed && gateReason === "typo") ? (gateSpelling || "zzz") : c.word_secret;
+    }
     // V3 客观行为上报（仅门禁卡）：首次是否答对 / 提交次数 / 是否看答案
     if (c.spell_required && c.word_secret) {
       _body.first_try_correct = (gatePassed && !gateFailed && gateTries === 0) ? 1 : 0;
       _body.attempts = gateTries + 1;
-      _body.saw_answer = gateFailed ? 1 : 0;
+      _body.saw_answer = (gateFailed && gateReason === "giveup") ? 1 : 0;
       _body.hints_used = 0;
     }
     try {

@@ -31,6 +31,9 @@
       + '<div class="fs12 dim mt8">只统计真正做过的测试；没测过 ≠ 答错，也不计为掌握。</div>'
       + '<div id="delayedGrid" class="grid grid-3 mt14"></div>'
       + '<div id="delayedList" class="mt14"></div></section>'
+      + '<section class="card card-pad mb14"><div class="card-title">掌握分层 · 期望 vs 实测</div>'
+      + '<div class="fs12 dim mt8">Durable=通过≥21天延迟检验；Fragile=最近有错/稳定性低；期望来自 FSRS，实测来自已完成的延迟验证。</div>'
+      + '<div id="masteryBox" class="mt12 fs13"></div></section>'
       + '<section class="card card-pad mb14"><div class="card-title">四维训练</div>'
       + '<div class="chips mt10" id="dimBtns"></div>'
       + '<div class="chips mt8" id="modeBtns"></div>'
@@ -80,8 +83,23 @@
       return '<div class="card card-pad"><div class="fs12 dim">' + WINDOW_LABEL[h] + ' 保持</div>'
         + '<div style="font-size:26px;font-weight:700;margin:8px 0 2px">' + pct(x.rate) + '</div>'
         + '<div class="fs12 faint">已测 ' + x.tested + ' · 待测 ' + x.pending
+        + (x.avg_delay_days !== null && x.avg_delay_days !== undefined
+            ? ' · 平均延迟 ' + x.avg_delay_days + ' 天' : "")
         + (x.insufficient ? ' · <span class="pill faint mini">样本不足</span>' : "") + "</div></div>";
     }).join("");
+    const m = r.mastery || {};
+    const t = m.tiers || {};
+    $("masteryBox").innerHTML =
+      '<div class="chips">'
+      + '<span class="pill faint mini">新词 ' + (t.new || 0) + '</span>'
+      + '<span class="pill blue mini">学习中 ' + (t.learning || 0) + '</span>'
+      + '<span class="pill gold mini">脆弱 ' + (t.fragile || 0) + '</span>'
+      + '<span class="pill green mini">稳定 ' + (t.stable || 0) + '</span>'
+      + '<span class="pill night mini">稳固 ' + (t.durable || 0) + '</span></div>'
+      + '<div class="fs12 faint mt8">已学 ' + (m.learned || 0) + ' 词 · '
+      + 'FSRS 期望保持率 <b>' + pct(m.expected_recall) + '</b> · '
+      + '延迟实测保持率 <b>' + pct(m.measured_recall) + '</b>'
+      + '（已测 ' + (m.measured_tested || 0) + ' · 待测 ' + (m.delayed_pending || 0) + '）</div>';
   }
 
   async function loadDelayed() {

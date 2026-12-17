@@ -111,6 +111,21 @@ class TestMasteryStateMachine(unittest.TestCase):
         self.assertEqual(st["mastery_state"], "long_term")
         self.assertEqual(st["mastered"], 1)
 
+    def test_historical_lapses_no_longer_blocks_long_term(self):
+        """W3：lapses 只要在 consolidating 起点后没有新增，就可通过延迟检验。"""
+        wid, _ = self._word()
+        self.db.upsert_review_state(wid, 4, 21, 2.5, TODAY.isoformat(), 4, 0, 0,
+                                    stability=30.0, difficulty=2.0, fsrs_state=2,
+                                    last_review=(TODAY - timedelta(days=21)).isoformat(),
+                                    reps=4, lapses=2, mastery_state="consolidating",
+                                    mastery_src="fsrs", mastery_lapses=2)
+        svc = self._svc()
+        sid = svc.start_session("zhongkao", SessionType.NORMAL)["session_id"]
+        svc.answer(sid, wid, 5, 700)
+        st = self.db.get_review_state(wid)
+        self.assertEqual(st["mastery_state"], "long_term")
+        self.assertEqual(st["mastery_lapses"], 2)
+
     def test_again_demotes_long_term_to_relearning(self):
         """long_term 词正式复习 Again → relearning 且回队列（mastered=0）。"""
         wid, _ = self._word()

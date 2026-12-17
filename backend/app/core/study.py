@@ -452,8 +452,9 @@ class StudyService:
                 plan["review_words"] = min(due_avail, max(plan["review_words"], n * 2 + 3))
                 plan["total_cards"] = plan["new_words"] + plan["review_words"]
                 plan["suggest_break"] = False
-            # 二轮复习（2026-11 用户设定）: core 池全部学过 → 新词归零、只刷复习，
-            # 复习卡强制拼写；用户给词库加词后 learned<pool 自动回到一轮，不会卡死。
+            # 二轮复习（2026-11 用户设定）: core 池全部学过 → 新词归零、只刷复习；
+            # 2026-12 起按薄弱度混合主动提取/识别，且到期不足时 float 不凑数；
+            # 用户给词库加词后 learned<pool 自动回到一轮，不会卡死。
             _pool = self.db.pool_count(deck_id)
             _pool_learned = self.db.pool_covered_count(deck_id)   # 含跨库已学
             round_complete = _pool > 0 and _pool_learned >= _pool
@@ -538,7 +539,7 @@ class StudyService:
             else:
                 # 标准学习：到期不足时只补「未来 7 天内会到期」的词，
                 # 不再从两个月后的词里硬凑复习量（2026-10 效率优化）
-                if len(review_cards) < plan["review_words"]:
+                if len(review_cards) < plan["review_words"] and plan.get("round") != 2:
                     _have = {c["id"] for c in review_cards}
                     review_cards += self.db.learned_words(
                         deck_id, plan["review_words"] - len(review_cards), _have,
@@ -550,6 +551,10 @@ class StudyService:
                         review_cards += self.db.learned_words(
                             deck_id, plan["review_words"] - len(review_cards), _have,
                             today=today, skip_reviewed_days=3)
+                    plan["review_words"] = len(review_cards)
+                    plan["total_cards"] = plan["new_words"] + plan["review_words"]
+                elif len(review_cards) < plan["review_words"]:
+                    # 二轮 float：到期不足就提前结束，不再拿未到期词凑满 50/100
                     plan["review_words"] = len(review_cards)
                     plan["total_cards"] = plan["new_words"] + plan["review_words"]
                 new_cards = (self._new_words_tiered(deck_id, plan["new_words"], flow)
@@ -1282,8 +1287,8 @@ class StudyService:
 
         # 拼写判定：
         # - 拼写训练会话：拼对=5、拼错=1（原逻辑）
-        # - 标准会话的拼写门禁：前端拼错/看答案时会传 spelling；拼错强制按
-        #   「不认识」计，拼对保留用户自评（5/3）。服务端复判，防前端篡改。
+        # - 标准会话的拼写门禁（2026-12 W1 解耦）：spelling 只写 spelling 能力，
+        #   不再覆盖词义自评；拼写训练会话仍严格 5/1。服务端复判，防前端篡改。
         spell_ok = None
         if session["session_type"] == SessionType.SPELLING.value:
             real = (self.db.get_word_by_id(word_id) or {}).get("word", "")
@@ -1291,10 +1296,10 @@ class StudyService:
             spell_ok = bool(real) and (spelling or "").strip() == real.strip()
             quality = 5 if spell_ok else 1
         elif (spelling or "").strip():
+            # 2026-12 二轮优化：普通复习的拼写门禁只记 spelling 能力，
+            # 不再把「词义会但拼错」强制打成 Again（拼写训练会话仍严格 5/1）。
             real = (self.db.get_word_by_id(word_id) or {}).get("word", "")
             spell_ok = bool(real) and (spelling or "").strip() == real.strip()
-            if real and not spell_ok:
-                quality = 1
 
         # 客观校准（2026-12）：点过「看答案」或首次提交错误后，自评不能算完美提取。
         # 看答案 → 最高 Hard(2)（不是真实回忆，标 wrong 并延迟重学）；
@@ -1364,22 +1369,30 @@ class StudyService:
         # long_term 不因非正式练习的错误降级（extra_practice 不参与状态机）。
         _prev_m = str(rs.get("mastery_state") or "learning") if rs else "learning"
         _prev_int = int(rs.get("interval_days") or 0) if rs else 0
+        _prev_ml = int(rs.get("mastery_lapses") or 0) if rs else 0
         _is_spell_sess = session["session_type"] == SessionType.SPELLING.value
         if not correct and (_is_formal or _is_spell_sess):
             mastery_state = "relearning"
+            mastery_lapses = int(result["lapses"])
         elif _prev_m == "relearning" and correct:
             mastery_state = "learning"
+            mastery_lapses = int(result["lapses"])
         elif (correct and _is_formal and _prev_int >= MASTERED_INTERVAL_DAYS
               and result["interval_days"] >= MASTERED_INTERVAL_DAYS):
-            # 连续两次间隔≥21 天的正式复习都正确 = 独立延迟检验通过
-            if result["reps"] >= 4 and result["lapses"] == 0:
+            # 连续两次间隔≥21 天的正式复习都正确 = 独立延迟检验通过；
+            # lapses 只要从本轮 consolidating 起点起没有新增就允许 durable，
+            # 不再要求历史累计 lapses==0（旧规则会让错过一次的词永久无法掌握）。
+            if result["reps"] >= 4 and int(result["lapses"]) == _prev_ml:
                 mastery_state = "long_term"
             else:
                 mastery_state = "consolidating"
+            mastery_lapses = int(result["lapses"])
         elif result["interval_days"] >= MASTERED_INTERVAL_DAYS and _prev_m not in ("long_term",):
             mastery_state = "consolidating"
+            mastery_lapses = int(result["lapses"])
         else:
             mastery_state = _prev_m or "learning"
+            mastery_lapses = _prev_ml if rs else int(result["lapses"])
         mastered = 1 if mastery_state == "long_term" else 0
 
         try:
@@ -1390,6 +1403,7 @@ class StudyService:
                 fsrs_state=result["fsrs_state"], fsrs_step=result["fsrs_step"],
                 last_review=result["last_review"], reps=result["reps"], lapses=result["lapses"],
                 mastery_state=mastery_state, mastery_src="fsrs",
+                mastery_lapses=mastery_lapses,
             )
 
             _ans_at = self._now_str()
@@ -1435,10 +1449,14 @@ class StudyService:
                                            mode="spelling", source="study", ts=_ans_at)
                     self.db.record_ability(word_id, "recall", correct, quality,
                                            mode="spelling", source="study", ts=_ans_at)
-                elif int(first_try_correct) in (0, 1) and not is_new:
-                    self.db.record_ability(word_id, "recall",
-                                           int(first_try_correct) == 1, quality,
-                                           mode="gate", source="study", ts=_ans_at)
+                else:
+                    if spell_ok is not None and not is_new:
+                        self.db.record_ability(word_id, "spelling", bool(spell_ok), quality,
+                                               mode="gate", source="study", ts=_ans_at)
+                    if int(first_try_correct) in (0, 1) and not is_new:
+                        self.db.record_ability(word_id, "recall",
+                                               int(first_try_correct) == 1, quality,
+                                               mode="gate", source="study", ts=_ans_at)
             except Exception:
                 # 能力分账失败不能阻断答题（主流程数据优先）
                 pass

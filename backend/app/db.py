@@ -89,7 +89,8 @@ CREATE TABLE IF NOT EXISTS review_state (
   fsrs_step INTEGER DEFAULT 0,
   last_review TEXT DEFAULT '',
   reps INTEGER DEFAULT 0,
-  lapses INTEGER DEFAULT 0
+  lapses INTEGER DEFAULT 0,
+  mastery_lapses INTEGER DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS study_sessions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -496,6 +497,11 @@ class VocabDB:
             self._conn.execute("ALTER TABLE review_state ADD COLUMN mastery_src TEXT DEFAULT ''")
             self._conn.execute("UPDATE review_state SET mastery_state='long_term', mastery_src='legacy' WHERE mastered=1")
             self._conn.execute("UPDATE review_state SET mastery_src='fsrs' WHERE mastery_state='learning' AND mastered=0 AND reps>0")
+        rcols = {r[1] for r in self._conn.execute("PRAGMA table_info(review_state)").fetchall()}
+        if "mastery_lapses" not in rcols:
+            self._conn.execute("ALTER TABLE review_state ADD COLUMN mastery_lapses INTEGER DEFAULT 0")
+            # 老数据把当前 lapses 作为本轮 durable 起点，不再永久卡死 lapses>0 的词
+            self._conn.execute("UPDATE review_state SET mastery_lapses=COALESCE(lapses,0)")
                 # review_state 迁移：老库无 collected 列 → 补列；仅首次迁移时把「收藏但未学过」的词回填为已收藏
         rcols = {r[1] for r in self._conn.execute("PRAGMA table_info(review_state)").fetchall()}
         if "collected" not in rcols:
@@ -1272,7 +1278,7 @@ class VocabDB:
             "SELECT word_id, n, interval_days, ease, due_date,"
             " consecutive_correct, consecutive_wrong, mastered, collected,"
             " stability, difficulty, fsrs_state, fsrs_step, last_review, reps, lapses,"
-            " mastery_state, mastery_src"
+            " mastery_state, mastery_src, COALESCE(mastery_lapses,0)"
             " FROM review_state WHERE word_id=?",
             (word_id,),
         )
@@ -1282,7 +1288,7 @@ class VocabDB:
         keys = ("word_id", "n", "interval_days", "ease", "due_date",
                 "consecutive_correct", "consecutive_wrong", "mastered", "collected",
                 "stability", "difficulty", "fsrs_state", "fsrs_step", "last_review", "reps", "lapses",
-                "mastery_state", "mastery_src")
+                "mastery_state", "mastery_src", "mastery_lapses")
         return dict(zip(keys, row))
 
     def upsert_review_state(self, word_id: int, n: int, interval_days: int, ease: float,
@@ -1292,13 +1298,14 @@ class VocabDB:
                             fsrs_state: int = 1, fsrs_step: int = 0,
                             last_review: str = "", reps: int = 0, lapses: int = 0,
                             mastery_state: str | None = None,
-                            mastery_src: str | None = None):
+                            mastery_src: str | None = None,
+                            mastery_lapses: int | None = None):
         self._execute(
             "INSERT INTO review_state(word_id, n, interval_days, ease, due_date,"
             " consecutive_correct, consecutive_wrong, mastered,"
             " stability, difficulty, fsrs_state, fsrs_step, last_review, reps, lapses,"
-            " mastery_state, mastery_src)"
-            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,COALESCE(?,'learning'),COALESCE(?,''))"
+            " mastery_state, mastery_src, mastery_lapses)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,COALESCE(?,'learning'),COALESCE(?,''),?)"
             " ON CONFLICT(word_id) DO UPDATE SET n=excluded.n,"
             " interval_days=excluded.interval_days, ease=excluded.ease,"
             " due_date=excluded.due_date,"
@@ -1309,10 +1316,11 @@ class VocabDB:
             " fsrs_state=excluded.fsrs_state, fsrs_step=excluded.fsrs_step,"
             " last_review=excluded.last_review, reps=excluded.reps, lapses=excluded.lapses,"
             " mastery_state=COALESCE(excluded.mastery_state, review_state.mastery_state),"
-            " mastery_src=COALESCE(excluded.mastery_src, review_state.mastery_src)",
+            " mastery_src=COALESCE(excluded.mastery_src, review_state.mastery_src),"
+            " mastery_lapses=COALESCE(excluded.mastery_lapses, review_state.mastery_lapses)",
             (word_id, n, interval_days, ease, due_date, consec_correct, consec_wrong, mastered,
              stability, difficulty, fsrs_state, fsrs_step, last_review, reps, lapses,
-             mastery_state, mastery_src),
+             mastery_state, mastery_src, mastery_lapses),
         )
         if commit:
             self._commit()
@@ -1831,18 +1839,73 @@ class VocabDB:
         return [{"causes": r[0], "count": r[1]} for r in rows]
 
     def delayed_summary(self) -> dict:
+        """延迟验证测量流：计划窗口、实际完成延迟、命中率（只读、不做调度）。"""
         out = {}
-        for hours, tested, ok, pending in self._query(
+        for hours, tested, ok, pending, avg_delay in self._query(
                 "SELECT window_hours,"
                 " SUM(CASE WHEN status='tested' THEN 1 ELSE 0 END),"
                 " SUM(CASE WHEN status='tested' AND correct=1 THEN 1 ELSE 0 END),"
-                " SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END)"
+                " SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END),"
+                " AVG(CASE WHEN status='tested' AND COALESCE(tested_at,'')<>''"
+                "          THEN MAX(0.0, julianday(tested_at)-julianday(due_at)) END)"
                 " FROM delayed_tests GROUP BY window_hours"):
-            out[str(hours)] = {"tested": int(tested or 0), "correct": int(ok or 0),
-                               "rate": round(ok / tested, 4) if tested else None,
-                               "pending": int(pending or 0),
-                               "insufficient": int(tested or 0) < 30}
+            out[str(hours)] = {
+                "window_hours": int(hours),
+                "planned_days": round(int(hours) / 24.0, 2),
+                "tested": int(tested or 0), "correct": int(ok or 0),
+                "rate": round(ok / tested, 4) if tested else None,
+                "pending": int(pending or 0),
+                "avg_delay_days": round(float(avg_delay), 2) if avg_delay is not None else None,
+                "insufficient": int(tested or 0) < 30}
         return out
+
+    def mastery_overview(self, today: str = "") -> dict:
+        """掌握分层 + 期望保留率 vs 延迟实测（只读报告，不参与调度）。"""
+        import datetime as _dt
+        import math
+        today_d = _dt.date.fromisoformat(today[:10]) if today else _dt.date.today()
+        rows = self._query(
+            "SELECT COALESCE(r.mastery_state,'learning'), COALESCE(r.lapses,0),"
+            " COALESCE(r.mastery_lapses,0), COALESCE(r.stability,0),"
+            " COALESCE(r.last_review,''), COALESCE(r.mastered,0)"
+            " FROM words w LEFT JOIN review_state r ON r.word_id=w.id")
+        tiers = {"new": 0, "learning": 0, "fragile": 0, "stable": 0, "durable": 0}
+        learned = 0
+        rs = []
+        for state, lapses, baseline, stability, last_review, mastered in rows:
+            if last_review == "" and int(lapses or 0) == 0 and stability == 0:
+                tiers["new"] += 1
+                continue
+            learned += 1
+            state = str(state or "learning")
+            lapses, baseline = int(lapses or 0), int(baseline or 0)
+            stability = float(stability or 0)
+            if state == "long_term" or int(mastered or 0):
+                tier = "durable"
+            elif state == "consolidating":
+                tier = "stable"
+            elif state == "relearning" or lapses > baseline or (0 < stability < 3):
+                tier = "fragile"
+            else:
+                tier = "learning"
+            tiers[tier] += 1
+            if stability > 0 and last_review:
+                try:
+                    days = max(0, (today_d - _dt.date.fromisoformat(str(last_review)[:10])).days)
+                    rs.append((1.0 + (19.0 / 81.0) * days / stability) ** -0.5)
+                except ValueError:
+                    pass
+        dl = self.delayed_summary()
+        tested = sum(v["tested"] for v in dl.values())
+        correct = sum(v["correct"] for v in dl.values())
+        pending = sum(v["pending"] for v in dl.values())
+        return {
+            "total": len(rows), "learned": learned, "tiers": tiers,
+            "expected_recall": round(sum(rs) / len(rs), 4) if rs else None,
+            "measured_recall": round(correct / tested, 4) if tested else None,
+            "measured_tested": tested, "measured_correct": correct,
+            "delayed_pending": pending,
+        }
 
     def audit_candidates(self, deck_id: int, sample: int = 5) -> dict:
         """整库候选审计（V2.1）：按结论分桶计数 + 每桶样例，解释「为什么没选它」。

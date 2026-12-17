@@ -37,6 +37,20 @@ class TestAbility(unittest.TestCase):
                                         reps=3, mastery_state="learning", mastery_src="fsrs")
         return [r[0] for r in rows]
 
+    def test_mastery_overview_reports_tiers_and_expected_recall(self):
+        ids = self._seed_learned(5)
+        self.db.upsert_review_state(ids[0], 2, 1, 2.5, TODAY.isoformat(), 0, 2, 0,
+                                    stability=1.0,
+                                    last_review=(TODAY - timedelta(days=1)).isoformat(),
+                                    reps=2, lapses=2, mastery_lapses=0,
+                                    mastery_state="relearning", mastery_src="fsrs")
+        m = self.db.mastery_overview(today=TODAY.isoformat())
+        self.assertGreaterEqual(m["learned"], 5)
+        self.assertEqual(sum(m["tiers"].values()), m["total"])
+        self.assertGreaterEqual(m["tiers"]["fragile"], 1)
+        self.assertIsNotNone(m["expected_recall"])
+        self.assertIsNotNone(m["measured_recall"]) if m["measured_tested"] else None
+
     def test_record_and_summary(self):
         wid = self._word_id()
         self.db.record_ability(wid, "meaning", True, 5, ts="2026-12-05T10:00:00")
@@ -89,6 +103,9 @@ class TestAbility(unittest.TestCase):
         self.db.delayed_answer(test["id"], True, 5)
         summ = self.db.delayed_summary()[str(test["window_hours"])]
         self.assertGreaterEqual(summ["tested"], 1)
+        self.assertEqual(summ["window_hours"], int(test["window_hours"]))
+        self.assertEqual(summ["planned_days"], round(int(test["window_hours"]) / 24, 2))
+        self.assertIsNotNone(summ["avg_delay_days"])
         # 未测的窗口不得计入分母
         other = "24" if str(test["window_hours"]) != "24" else "168"
         if other in self.db.delayed_summary():

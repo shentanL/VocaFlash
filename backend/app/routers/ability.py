@@ -17,7 +17,7 @@ def _db(request: Request):
 def ability_summary(request: Request):
     db = _db(request)
     return {"dims": ab.DIMS, "abilities": db.ability_summary(),
-            "delayed": db.delayed_summary()}
+            "delayed": db.delayed_summary(), "mastery": db.mastery_overview()}
 
 
 @router.get("/ability/weak")
