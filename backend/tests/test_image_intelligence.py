@@ -45,6 +45,25 @@ class TestImageIntelligence(unittest.TestCase):
         self.assertEqual(out[0]["id"], 2)
         self.assertGreater(out[0]["score"], out[-1]["score"])
 
+    def test_finalize_record_rules(self):
+        base = {"image_url": "/wordimg/x.jpg", "image_source": "pixabay_search",
+                "image_manual": None, "image_audit": 1, "image_audit2": None,
+                "image_audit3": None, "image_category": "concrete_noun",
+                "image_eligibility": "high_visual_value", "image_width": 800,
+                "image_height": 600, "image_sha256": "a" * 64}
+        self.assertEqual(ii.finalize_record(base)["status"], "approved")
+        self.assertEqual(ii.finalize_record({**base, "image_manual": 0})["status"], "rejected")
+        self.assertEqual(ii.finalize_record({**base, "image_eligibility": "not_suitable_for_imaging"})["status"], "rejected")
+        self.assertEqual(ii.finalize_record({**base, "image_width": 100, "image_height": 80})["status"], "needs_replacement")
+        self.assertEqual(ii.finalize_record({**base, "image_sha256": ""})["status"], "needs_replacement")
+        self.assertEqual(ii.finalize_record({**base, "image_source": "ai"})["status"], "pending_review")
+        self.assertEqual(ii.finalize_record({**base, "image_audit": 0, "image_audit2": None,
+                                             "image_audit3": 1})["status"], "pending_review")
+        self.assertEqual(ii.finalize_record({**base, "image_manual": 1, "image_source": "pixabay"})["status"], "approved")
+
+    def test_ai_license_not_claimed_project_owned(self):
+        self.assertNotIn("project-owned", ii.license_for_source("ai").lower())
+
     def test_license_mapping(self):
         self.assertEqual(ii.license_for_source("pixabay_search"), "Pixabay Content License")
         self.assertIn("CogView", ii.license_for_source("ai"))

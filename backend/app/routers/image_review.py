@@ -126,5 +126,10 @@ def intelligence_stats(request: Request):
         "by_category": _group("image_category"),
         "by_source": _group("image_source"),
         "by_license": _group("image_license"),
+        "by_license_status": _group("image_license_status"),
+        "by_validation_reason": _group("image_validation_reason"),
+        "validation_version": (db._query(
+            "SELECT image_validation_version FROM words WHERE COALESCE(image_validation_version,'')<>'' LIMIT 1"
+        ) or [[""]])[0][0],
         "duplicate_sha_groups": int(dup[0][0] or 0),
     }

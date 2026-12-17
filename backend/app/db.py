@@ -546,6 +546,9 @@ class VocabDB:
             ("image_phash", "TEXT DEFAULT ''"),
             ("image_retrieved_at", "TEXT DEFAULT ''"),
             ("image_reviewed_at", "TEXT DEFAULT ''"),
+            ("image_validation_version", "TEXT DEFAULT ''"),
+            ("image_validation_reason", "TEXT DEFAULT ''"),
+            ("image_license_status", "TEXT DEFAULT ''"),
         ]
         _added_status = "image_status" not in _wcols
         for _col, _ddl in _img_add:

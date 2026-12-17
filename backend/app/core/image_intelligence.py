@@ -267,15 +267,105 @@ def rank_candidates(word: str, meaning: str, candidates: list[dict]) -> list[dic
     return out
 
 
+VALIDATION_VERSION = "image-final-v1"
+
+
 def license_for_source(source: str) -> str:
     s = (source or "").lower()
     if s.startswith("pixabay"):
         return "Pixabay Content License"
     if s == "ai":
-        return "AI generated (CogView-3-Flash) — project-owned output"
+        # 不能把生成服务条款等同于 project-owned；许可未单独核实时不作为生产图
+        return "AI generated (CogView-3-Flash) — generation terms not verified"
     if s == "wikimedia":
         return "Wikimedia Commons (license must be verified per file)"
     return ""
+
+
+def license_status_for_source(source: str) -> str:
+    s = (source or "").lower()
+    if s.startswith("pixabay"):
+        return "provider_license_known"
+    if s == "ai":
+        return "unverified_generation_terms"
+    if s == "wikimedia":
+        return "unverified_per_file"
+    return "unknown_source"
+
+
+def finalize_record(row: dict) -> dict:
+    """对单条图像记录给出最终生产决定（确定性规则，不调用外部付费服务）。
+
+    row 至少含：image_url, image_source, image_manual, image_audit, image_audit2,
+    image_audit3, image_category, image_eligibility, image_width, image_height。
+    返回 status/reason/license_status；不确定的一律不显示（pending_review/rejected）。
+    """
+    src = (row.get("image_source") or "").lower()
+    if not (row.get("image_url") or "").strip():
+        return {"status": "", "reason": "text_only_no_image", "license_status": ""}
+    if row.get("image_manual") == 0:
+        return {"status": "rejected", "reason": "manual_reject", "license_status": license_status_for_source(src)}
+    elig = row.get("image_eligibility") or ""
+    if elig == "not_suitable_for_imaging":
+        return {"status": "rejected", "reason": "visual_eligibility_not_suitable",
+                "license_status": license_status_for_source(src)}
+    w, h = int(row.get("image_width") or 0), int(row.get("image_height") or 0)
+    if w and h and (w < 200 or h < 150):
+        return {"status": "needs_replacement", "reason": "resolution_too_small",
+                "license_status": license_status_for_source(src)}
+    if not (row.get("image_sha256") or ""):
+        return {"status": "needs_replacement", "reason": "missing_file_or_hash",
+                "license_status": license_status_for_source(src)}
+    # 语义证据：严格通过 / 严格拒绝后的宽松复核通过 / 人工通过
+    if row.get("image_manual") == 1:
+        sem = ("approved", "manual_approval")
+    elif row.get("image_audit") == 1:
+        sem = ("approved", "legacy_model_strict_audit")
+    elif row.get("image_audit2") == 1:
+        sem = ("approved", "legacy_model_loose_recheck")
+    elif row.get("image_audit3") == 1:
+        sem = ("pending_review", "lenient_only_needs_human")
+    else:
+        sem = ("pending_review", "no_semantic_evidence")
+    # 许可证据：Pixabay 来源许可明确；AI/Wikimedia/未知来源不自动放行
+    lic_status = license_status_for_source(src)
+    if sem[0] != "approved":
+        return {"status": sem[0], "reason": sem[1], "license_status": lic_status}
+    if lic_status != "provider_license_known":
+        return {"status": "pending_review", "reason": "license_unverified:" + lic_status,
+                "license_status": lic_status}
+    return {"status": "approved", "reason": sem[1] + "|" + lic_status,
+            "license_status": lic_status}
+
+
+def finalize_collection(db, apply: bool = True) -> dict:
+    """全量最终校验（幂等）：所有有图词条都写入状态/原因/许可状态/版本。"""
+    rows = db._query(
+        "SELECT id, word, image_url, image_source, image_manual, image_audit,"
+        " image_audit2, image_audit3, image_category, image_eligibility,"
+        " image_width, image_height, image_sha256 FROM words"
+        " WHERE COALESCE(image_url,'')<>''")
+    counts = {}
+    out = []
+    for r in rows:
+        d = {"id": r[0], "word": r[1], "image_url": r[2], "image_source": r[3],
+             "image_manual": r[4], "image_audit": r[5], "image_audit2": r[6],
+             "image_audit3": r[7], "image_category": r[8], "image_eligibility": r[9],
+             "image_width": r[10], "image_height": r[11], "image_sha256": r[12]}
+        res = finalize_record(d)
+        out.append((res, d))
+        counts[res["status"]] = counts.get(res["status"], 0) + 1
+    if apply:
+        for res, d in out:
+            db._execute(
+                "UPDATE words SET image_status=?, image_validation_version=?,"
+                " image_validation_reason=?, image_license_status=?,"
+                " image_license=CASE WHEN ?='' THEN image_license ELSE ? END"
+                " WHERE id=?",
+                (res["status"], VALIDATION_VERSION, res["reason"], res["license_status"],
+                 license_for_source(d["image_source"]), license_for_source(d["image_source"]), d["id"]))
+        db._commit()
+    return {"total": len(rows), "counts": counts}
 
 
 def file_metadata(path: str | Path) -> dict:

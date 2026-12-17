@@ -1,0 +1,3481 @@
+{
+  "validation_version": "image-final-v1",
+  "total_image_records": 8938,
+  "exact_duplicate_groups": 2058,
+  "perceptual_duplicate_groups": 2061,
+  "policy": "No files deleted. Exact duplicates are reported for reversible canonical reuse; perceptual matches are not merged automatically. All original associations kept.",
+  "exact_groups_sample": [
+    [
+      {
+        "word_id": 32925,
+        "word": "ability",
+        "image_url": "/wordimg/32925.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33178,
+        "word": "competition",
+        "image_url": "/wordimg/33178.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35596,
+        "word": "athlete",
+        "image_url": "/wordimg/35596.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36096,
+        "word": "competition",
+        "image_url": "/wordimg/36096.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40798,
+        "word": "athlete",
+        "image_url": "/wordimg/40798.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41238,
+        "word": "competition",
+        "image_url": "/wordimg/41238.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 42378,
+        "word": "leap",
+        "image_url": "/wordimg/42378.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32929,
+        "word": "abroad",
+        "image_url": "/wordimg/32929.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33921,
+        "word": "return",
+        "image_url": "/wordimg/33921.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34635,
+        "word": "leave",
+        "image_url": "/wordimg/34635.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32932,
+        "word": "accept",
+        "image_url": "/wordimg/32932.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35343,
+        "word": "accept",
+        "image_url": "/wordimg/35343.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40633,
+        "word": "accept",
+        "image_url": "/wordimg/40633.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40634,
+        "word": "acceptable",
+        "image_url": "/wordimg/40634.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32933,
+        "word": "accident",
+        "image_url": "/wordimg/32933.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33111,
+        "word": "careless",
+        "image_url": "/wordimg/33111.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34383,
+        "word": "peel",
+        "image_url": "/wordimg/34383.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35347,
+        "word": "accident",
+        "image_url": "/wordimg/35347.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35635,
+        "word": "awkward",
+        "image_url": "/wordimg/35635.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35911,
+        "word": "careless",
+        "image_url": "/wordimg/35911.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 37139,
+        "word": "injury",
+        "image_url": "/wordimg/37139.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39574,
+        "word": "careless",
+        "image_url": "/wordimg/39574.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40637,
+        "word": "accident",
+        "image_url": "/wordimg/40637.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 42220,
+        "word": "injury",
+        "image_url": "/wordimg/42220.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 43848,
+        "word": "slip",
+        "image_url": "/wordimg/43848.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44019,
+        "word": "peel",
+        "image_url": "/wordimg/44019.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32935,
+        "word": "achieve",
+        "image_url": "/wordimg/32935.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34376,
+        "word": "champion",
+        "image_url": "/wordimg/34376.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35962,
+        "word": "champion",
+        "image_url": "/wordimg/35962.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36846,
+        "word": "glory",
+        "image_url": "/wordimg/36846.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 37315,
+        "word": "league",
+        "image_url": "/wordimg/37315.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41122,
+        "word": "champion",
+        "image_url": "/wordimg/41122.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32937,
+        "word": "act",
+        "image_url": "/wordimg/32937.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34420,
+        "word": "think",
+        "image_url": "/wordimg/34420.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38983,
+        "word": "think",
+        "image_url": "/wordimg/38983.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40653,
+        "word": "act",
+        "image_url": "/wordimg/40653.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44409,
+        "word": "think",
+        "image_url": "/wordimg/44409.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32938,
+        "word": "action",
+        "image_url": "/wordimg/32938.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33466,
+        "word": "health",
+        "image_url": "/wordimg/33466.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34897,
+        "word": "flee",
+        "image_url": "/wordimg/34897.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35225,
+        "word": "runner",
+        "image_url": "/wordimg/35225.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35597,
+        "word": "athletic",
+        "image_url": "/wordimg/35597.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35961,
+        "word": "challenging",
+        "image_url": "/wordimg/35961.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36683,
+        "word": "flee",
+        "image_url": "/wordimg/36683.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36976,
+        "word": "health",
+        "image_url": "/wordimg/36976.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38366,
+        "word": "runner",
+        "image_url": "/wordimg/38366.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39764,
+        "word": "endure",
+        "image_url": "/wordimg/39764.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40350,
+        "word": "persistent",
+        "image_url": "/wordimg/40350.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 42068,
+        "word": "health",
+        "image_url": "/wordimg/42068.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 43994,
+        "word": "flee",
+        "image_url": "/wordimg/43994.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44111,
+        "word": "runner",
+        "image_url": "/wordimg/44111.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32939,
+        "word": "active",
+        "image_url": "/wordimg/32939.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33449,
+        "word": "gym",
+        "image_url": "/wordimg/33449.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33517,
+        "word": "improve",
+        "image_url": "/wordimg/33517.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36924,
+        "word": "gym",
+        "image_url": "/wordimg/36924.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39822,
+        "word": "fitness",
+        "image_url": "/wordimg/39822.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39852,
+        "word": "gym",
+        "image_url": "/wordimg/39852.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40024,
+        "word": "physical",
+        "image_url": "/wordimg/40024.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32940,
+        "word": "activity",
+        "image_url": "/wordimg/32940.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33427,
+        "word": "goal",
+        "image_url": "/wordimg/33427.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36851,
+        "word": "goal",
+        "image_url": "/wordimg/36851.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36969,
+        "word": "he",
+        "image_url": "/wordimg/36969.jpg",
+        "status": "rejected"
+      },
+      {
+        "word_id": 37255,
+        "word": "kid",
+        "image_url": "/wordimg/37255.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40655,
+        "word": "active",
+        "image_url": "/wordimg/40655.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40656,
+        "word": "activity",
+        "image_url": "/wordimg/40656.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41957,
+        "word": "goal",
+        "image_url": "/wordimg/41957.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32941,
+        "word": "add",
+        "image_url": "/wordimg/32941.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35379,
+        "word": "add",
+        "image_url": "/wordimg/35379.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40662,
+        "word": "add",
+        "image_url": "/wordimg/40662.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32942,
+        "word": "address",
+        "image_url": "/wordimg/32942.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35383,
+        "word": "address",
+        "image_url": "/wordimg/35383.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39473,
+        "word": "address",
+        "image_url": "/wordimg/39473.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32943,
+        "word": "advertisement",
+        "image_url": "/wordimg/32943.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35404,
+        "word": "advertisement",
+        "image_url": "/wordimg/35404.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40671,
+        "word": "advertisement",
+        "image_url": "/wordimg/40671.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32944,
+        "word": "advice",
+        "image_url": "/wordimg/32944.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 32999,
+        "word": "ask",
+        "image_url": "/wordimg/32999.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39484,
+        "word": "advice",
+        "image_url": "/wordimg/39484.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40789,
+        "word": "ask",
+        "image_url": "/wordimg/40789.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32945,
+        "word": "advise",
+        "image_url": "/wordimg/32945.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35406,
+        "word": "advise",
+        "image_url": "/wordimg/35406.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40673,
+        "word": "advise",
+        "image_url": "/wordimg/40673.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32946,
+        "word": "afford",
+        "image_url": "/wordimg/32946.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33167,
+        "word": "coin",
+        "image_url": "/wordimg/33167.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33533,
+        "word": "interest",
+        "image_url": "/wordimg/33533.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33675,
+        "word": "money",
+        "image_url": "/wordimg/33675.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35134,
+        "word": "means",
+        "image_url": "/wordimg/35134.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35456,
+        "word": "allowance",
+        "image_url": "/wordimg/35456.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35485,
+        "word": "amount",
+        "image_url": "/wordimg/35485.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36060,
+        "word": "coin",
+        "image_url": "/wordimg/36060.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36655,
+        "word": "finance",
+        "image_url": "/wordimg/36655.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 37189,
+        "word": "invest",
+        "image_url": "/wordimg/37189.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 37191,
+        "word": "investment",
+        "image_url": "/wordimg/37191.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 37570,
+        "word": "money",
+        "image_url": "/wordimg/37570.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38299,
+        "word": "reserve",
+        "image_url": "/wordimg/38299.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39491,
+        "word": "afford",
+        "image_url": "/wordimg/39491.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39820,
+        "word": "finance",
+        "image_url": "/wordimg/39820.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39934,
+        "word": "invest",
+        "image_url": "/wordimg/39934.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40550,
+        "word": "reserve",
+        "image_url": "/wordimg/40550.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41206,
+        "word": "coin",
+        "image_url": "/wordimg/41206.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 42261,
+        "word": "investment",
+        "image_url": "/wordimg/42261.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 42617,
+        "word": "money",
+        "image_url": "/wordimg/42617.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32947,
+        "word": "afraid",
+        "image_url": "/wordimg/32947.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35413,
+        "word": "afraid",
+        "image_url": "/wordimg/35413.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40678,
+        "word": "afraid",
+        "image_url": "/wordimg/40678.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32948,
+        "word": "after",
+        "image_url": "/wordimg/32948.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35416,
+        "word": "after",
+        "image_url": "/wordimg/35416.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32952,
+        "word": "age",
+        "image_url": "/wordimg/32952.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35422,
+        "word": "age",
+        "image_url": "/wordimg/35422.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40686,
+        "word": "age",
+        "image_url": "/wordimg/40686.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32953,
+        "word": "ago",
+        "image_url": "/wordimg/32953.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34175,
+        "word": "time",
+        "image_url": "/wordimg/34175.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35355,
+        "word": "accurate",
+        "image_url": "/wordimg/35355.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 37880,
+        "word": "past",
+        "image_url": "/wordimg/37880.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38150,
+        "word": "punctual",
+        "image_url": "/wordimg/38150.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39017,
+        "word": "time",
+        "image_url": "/wordimg/39017.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39465,
+        "word": "accurate",
+        "image_url": "/wordimg/39465.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39521,
+        "word": "approximately",
+        "image_url": "/wordimg/39521.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41112,
+        "word": "century",
+        "image_url": "/wordimg/41112.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44434,
+        "word": "time",
+        "image_url": "/wordimg/44434.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32954,
+        "word": "agree",
+        "image_url": "/wordimg/32954.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 37328,
+        "word": "legal",
+        "image_url": "/wordimg/37328.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 37855,
+        "word": "paperwork",
+        "image_url": "/wordimg/37855.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38130,
+        "word": "proposal",
+        "image_url": "/wordimg/38130.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39653,
+        "word": "contract",
+        "image_url": "/wordimg/39653.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39944,
+        "word": "legal",
+        "image_url": "/wordimg/39944.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40689,
+        "word": "agree",
+        "image_url": "/wordimg/40689.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32955,
+        "word": "agreement",
+        "image_url": "/wordimg/32955.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34200,
+        "word": "trade",
+        "image_url": "/wordimg/34200.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35430,
+        "word": "agreement",
+        "image_url": "/wordimg/35430.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38491,
+        "word": "settlement",
+        "image_url": "/wordimg/38491.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39066,
+        "word": "trade",
+        "image_url": "/wordimg/39066.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40515,
+        "word": "convincing",
+        "image_url": "/wordimg/40515.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40635,
+        "word": "acceptance",
+        "image_url": "/wordimg/40635.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40668,
+        "word": "advantage",
+        "image_url": "/wordimg/40668.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40690,
+        "word": "agreement",
+        "image_url": "/wordimg/40690.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 43321,
+        "word": "significance",
+        "image_url": "/wordimg/43321.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 43494,
+        "word": "trade",
+        "image_url": "/wordimg/43494.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32957,
+        "word": "airline",
+        "image_url": "/wordimg/32957.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35439,
+        "word": "airline",
+        "image_url": "/wordimg/35439.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40697,
+        "word": "airline",
+        "image_url": "/wordimg/40697.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32958,
+        "word": "airplane",
+        "image_url": "/wordimg/32958.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35441,
+        "word": "airplane",
+        "image_url": "/wordimg/35441.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40698,
+        "word": "airplane",
+        "image_url": "/wordimg/40698.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32959,
+        "word": "airport",
+        "image_url": "/wordimg/32959.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34345,
+        "word": "flight",
+        "image_url": "/wordimg/34345.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35442,
+        "word": "airport",
+        "image_url": "/wordimg/35442.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36686,
+        "word": "flight",
+        "image_url": "/wordimg/36686.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40699,
+        "word": "airport",
+        "image_url": "/wordimg/40699.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41812,
+        "word": "flight",
+        "image_url": "/wordimg/41812.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 42248,
+        "word": "international",
+        "image_url": "/wordimg/42248.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32968,
+        "word": "also",
+        "image_url": "/wordimg/32968.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35464,
+        "word": "also",
+        "image_url": "/wordimg/35464.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40712,
+        "word": "also",
+        "image_url": "/wordimg/40712.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32977,
+        "word": "animal",
+        "image_url": "/wordimg/32977.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35500,
+        "word": "animal",
+        "image_url": "/wordimg/35500.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40736,
+        "word": "animal",
+        "image_url": "/wordimg/40736.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32979,
+        "word": "answer",
+        "image_url": "/wordimg/32979.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35508,
+        "word": "answer",
+        "image_url": "/wordimg/35508.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40740,
+        "word": "answer",
+        "image_url": "/wordimg/40740.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32980,
+        "word": "ant",
+        "image_url": "/wordimg/32980.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35509,
+        "word": "ant",
+        "image_url": "/wordimg/35509.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40741,
+        "word": "ant",
+        "image_url": "/wordimg/40741.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32985,
+        "word": "anywhere",
+        "image_url": "/wordimg/32985.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34048,
+        "word": "somewhere",
+        "image_url": "/wordimg/34048.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32986,
+        "word": "appear",
+        "image_url": "/wordimg/32986.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33302,
+        "word": "end",
+        "image_url": "/wordimg/33302.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34104,
+        "word": "sun",
+        "image_url": "/wordimg/34104.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35231,
+        "word": "scenery",
+        "image_url": "/wordimg/35231.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35262,
+        "word": "sunset",
+        "image_url": "/wordimg/35262.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35886,
+        "word": "calm",
+        "image_url": "/wordimg/35886.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38846,
+        "word": "sun",
+        "image_url": "/wordimg/38846.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38853,
+        "word": "sunset",
+        "image_url": "/wordimg/38853.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39743,
+        "word": "dramatically",
+        "image_url": "/wordimg/39743.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40812,
+        "word": "attractive",
+        "image_url": "/wordimg/40812.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 43655,
+        "word": "sunset",
+        "image_url": "/wordimg/43655.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44344,
+        "word": "sun",
+        "image_url": "/wordimg/44344.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44612,
+        "word": "wonderful",
+        "image_url": "/wordimg/44612.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32987,
+        "word": "apple",
+        "image_url": "/wordimg/32987.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33976,
+        "word": "September",
+        "image_url": "/wordimg/33976.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35532,
+        "word": "apple",
+        "image_url": "/wordimg/35532.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36763,
+        "word": "fresh",
+        "image_url": "/wordimg/36763.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38331,
+        "word": "ripe",
+        "image_url": "/wordimg/38331.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40757,
+        "word": "apple",
+        "image_url": "/wordimg/40757.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 43157,
+        "word": "real",
+        "image_url": "/wordimg/43157.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 43241,
+        "word": "ripe",
+        "image_url": "/wordimg/43241.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32990,
+        "word": "arm",
+        "image_url": "/wordimg/32990.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35559,
+        "word": "arm",
+        "image_url": "/wordimg/35559.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40771,
+        "word": "arm",
+        "image_url": "/wordimg/40771.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32991,
+        "word": "army",
+        "image_url": "/wordimg/32991.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34041,
+        "word": "soldier",
+        "image_url": "/wordimg/34041.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35561,
+        "word": "army",
+        "image_url": "/wordimg/35561.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35817,
+        "word": "brave",
+        "image_url": "/wordimg/35817.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38655,
+        "word": "soldier",
+        "image_url": "/wordimg/38655.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40772,
+        "word": "army",
+        "image_url": "/wordimg/40772.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40982,
+        "word": "brave",
+        "image_url": "/wordimg/40982.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44249,
+        "word": "soldier",
+        "image_url": "/wordimg/44249.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32994,
+        "word": "art",
+        "image_url": "/wordimg/32994.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35314,
+        "word": "works",
+        "image_url": "/wordimg/35314.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35569,
+        "word": "art",
+        "image_url": "/wordimg/35569.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39252,
+        "word": "visual",
+        "image_url": "/wordimg/39252.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39403,
+        "word": "works",
+        "image_url": "/wordimg/39403.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40779,
+        "word": "art",
+        "image_url": "/wordimg/40779.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44690,
+        "word": "incomplete",
+        "image_url": "/wordimg/44690.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32995,
+        "word": "article",
+        "image_url": "/wordimg/32995.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35570,
+        "word": "article",
+        "image_url": "/wordimg/35570.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40780,
+        "word": "article",
+        "image_url": "/wordimg/40780.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33004,
+        "word": "August",
+        "image_url": "/wordimg/33004.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35614,
+        "word": "August",
+        "image_url": "/wordimg/35614.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33006,
+        "word": "Australia",
+        "image_url": "/wordimg/33006.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33007,
+        "word": "Australian",
+        "image_url": "/wordimg/33007.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40817,
+        "word": "Australia",
+        "image_url": "/wordimg/40817.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40818,
+        "word": "Australian",
+        "image_url": "/wordimg/40818.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 42798,
+        "word": "opera",
+        "image_url": "/wordimg/42798.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33008,
+        "word": "autumn",
+        "image_url": "/wordimg/33008.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33126,
+        "word": "change",
+        "image_url": "/wordimg/33126.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33737,
+        "word": "October",
+        "image_url": "/wordimg/33737.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34591,
+        "word": "fall",
+        "image_url": "/wordimg/34591.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35433,
+        "word": "ahead",
+        "image_url": "/wordimg/35433.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35623,
+        "word": "autumn",
+        "image_url": "/wordimg/35623.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36597,
+        "word": "fall",
+        "image_url": "/wordimg/36597.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38180,
+        "word": "quiet",
+        "image_url": "/wordimg/38180.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40824,
+        "word": "autumn",
+        "image_url": "/wordimg/40824.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41735,
+        "word": "fall",
+        "image_url": "/wordimg/41735.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33012,
+        "word": "baby",
+        "image_url": "/wordimg/33012.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33623,
+        "word": "lovely",
+        "image_url": "/wordimg/33623.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40835,
+        "word": "baby",
+        "image_url": "/wordimg/40835.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41128,
+        "word": "charming",
+        "image_url": "/wordimg/41128.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33014,
+        "word": "background",
+        "image_url": "/wordimg/33014.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35641,
+        "word": "background",
+        "image_url": "/wordimg/35641.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39547,
+        "word": "background",
+        "image_url": "/wordimg/39547.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33015,
+        "word": "bag",
+        "image_url": "/wordimg/33015.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35648,
+        "word": "bag",
+        "image_url": "/wordimg/35648.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40840,
+        "word": "bag",
+        "image_url": "/wordimg/40840.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33016,
+        "word": "ball",
+        "image_url": "/wordimg/33016.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33385,
+        "word": "football",
+        "image_url": "/wordimg/33385.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35654,
+        "word": "ball",
+        "image_url": "/wordimg/35654.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36710,
+        "word": "football",
+        "image_url": "/wordimg/36710.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40844,
+        "word": "ball",
+        "image_url": "/wordimg/40844.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41836,
+        "word": "football",
+        "image_url": "/wordimg/41836.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33017,
+        "word": "balloon",
+        "image_url": "/wordimg/33017.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35656,
+        "word": "balloon",
+        "image_url": "/wordimg/35656.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36687,
+        "word": "float",
+        "image_url": "/wordimg/36687.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40845,
+        "word": "balloon",
+        "image_url": "/wordimg/40845.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44513,
+        "word": "up",
+        "image_url": "/wordimg/44513.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33018,
+        "word": "bamboo",
+        "image_url": "/wordimg/33018.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35658,
+        "word": "bamboo",
+        "image_url": "/wordimg/35658.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33019,
+        "word": "banana",
+        "image_url": "/wordimg/33019.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35660,
+        "word": "banana",
+        "image_url": "/wordimg/35660.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40846,
+        "word": "banana",
+        "image_url": "/wordimg/40846.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33020,
+        "word": "bank",
+        "image_url": "/wordimg/33020.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35664,
+        "word": "bank",
+        "image_url": "/wordimg/35664.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40849,
+        "word": "bank",
+        "image_url": "/wordimg/40849.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33022,
+        "word": "basket",
+        "image_url": "/wordimg/33022.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35678,
+        "word": "basket",
+        "image_url": "/wordimg/35678.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40863,
+        "word": "basket",
+        "image_url": "/wordimg/40863.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33023,
+        "word": "basketball",
+        "image_url": "/wordimg/33023.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35679,
+        "word": "basketball",
+        "image_url": "/wordimg/35679.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40864,
+        "word": "basketball",
+        "image_url": "/wordimg/40864.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33024,
+        "word": "bathroom",
+        "image_url": "/wordimg/33024.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35684,
+        "word": "bathroom",
+        "image_url": "/wordimg/35684.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40868,
+        "word": "bathroom",
+        "image_url": "/wordimg/40868.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41368,
+        "word": "curl",
+        "image_url": "/wordimg/41368.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33025,
+        "word": "be",
+        "image_url": "/wordimg/33025.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35690,
+        "word": "be",
+        "image_url": "/wordimg/35690.jpg",
+        "status": "approved"
+      }
+    ]
+  ],
+  "perceptual_groups_sample": [
+    [
+      {
+        "word_id": 32925,
+        "word": "ability",
+        "image_url": "/wordimg/32925.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33178,
+        "word": "competition",
+        "image_url": "/wordimg/33178.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35596,
+        "word": "athlete",
+        "image_url": "/wordimg/35596.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36096,
+        "word": "competition",
+        "image_url": "/wordimg/36096.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40798,
+        "word": "athlete",
+        "image_url": "/wordimg/40798.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41238,
+        "word": "competition",
+        "image_url": "/wordimg/41238.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 42378,
+        "word": "leap",
+        "image_url": "/wordimg/42378.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32929,
+        "word": "abroad",
+        "image_url": "/wordimg/32929.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33921,
+        "word": "return",
+        "image_url": "/wordimg/33921.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34635,
+        "word": "leave",
+        "image_url": "/wordimg/34635.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32932,
+        "word": "accept",
+        "image_url": "/wordimg/32932.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35343,
+        "word": "accept",
+        "image_url": "/wordimg/35343.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40633,
+        "word": "accept",
+        "image_url": "/wordimg/40633.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40634,
+        "word": "acceptable",
+        "image_url": "/wordimg/40634.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32933,
+        "word": "accident",
+        "image_url": "/wordimg/32933.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33111,
+        "word": "careless",
+        "image_url": "/wordimg/33111.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34383,
+        "word": "peel",
+        "image_url": "/wordimg/34383.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35347,
+        "word": "accident",
+        "image_url": "/wordimg/35347.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35635,
+        "word": "awkward",
+        "image_url": "/wordimg/35635.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35911,
+        "word": "careless",
+        "image_url": "/wordimg/35911.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 37139,
+        "word": "injury",
+        "image_url": "/wordimg/37139.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39574,
+        "word": "careless",
+        "image_url": "/wordimg/39574.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40637,
+        "word": "accident",
+        "image_url": "/wordimg/40637.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 42220,
+        "word": "injury",
+        "image_url": "/wordimg/42220.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 43848,
+        "word": "slip",
+        "image_url": "/wordimg/43848.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44019,
+        "word": "peel",
+        "image_url": "/wordimg/44019.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32935,
+        "word": "achieve",
+        "image_url": "/wordimg/32935.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34376,
+        "word": "champion",
+        "image_url": "/wordimg/34376.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35962,
+        "word": "champion",
+        "image_url": "/wordimg/35962.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36846,
+        "word": "glory",
+        "image_url": "/wordimg/36846.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 37315,
+        "word": "league",
+        "image_url": "/wordimg/37315.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41122,
+        "word": "champion",
+        "image_url": "/wordimg/41122.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32937,
+        "word": "act",
+        "image_url": "/wordimg/32937.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34420,
+        "word": "think",
+        "image_url": "/wordimg/34420.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38983,
+        "word": "think",
+        "image_url": "/wordimg/38983.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40653,
+        "word": "act",
+        "image_url": "/wordimg/40653.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44409,
+        "word": "think",
+        "image_url": "/wordimg/44409.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32938,
+        "word": "action",
+        "image_url": "/wordimg/32938.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33466,
+        "word": "health",
+        "image_url": "/wordimg/33466.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34897,
+        "word": "flee",
+        "image_url": "/wordimg/34897.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35225,
+        "word": "runner",
+        "image_url": "/wordimg/35225.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35597,
+        "word": "athletic",
+        "image_url": "/wordimg/35597.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35961,
+        "word": "challenging",
+        "image_url": "/wordimg/35961.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36683,
+        "word": "flee",
+        "image_url": "/wordimg/36683.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36976,
+        "word": "health",
+        "image_url": "/wordimg/36976.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38366,
+        "word": "runner",
+        "image_url": "/wordimg/38366.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39764,
+        "word": "endure",
+        "image_url": "/wordimg/39764.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40350,
+        "word": "persistent",
+        "image_url": "/wordimg/40350.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 42068,
+        "word": "health",
+        "image_url": "/wordimg/42068.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 43994,
+        "word": "flee",
+        "image_url": "/wordimg/43994.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44111,
+        "word": "runner",
+        "image_url": "/wordimg/44111.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32939,
+        "word": "active",
+        "image_url": "/wordimg/32939.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33449,
+        "word": "gym",
+        "image_url": "/wordimg/33449.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33517,
+        "word": "improve",
+        "image_url": "/wordimg/33517.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36924,
+        "word": "gym",
+        "image_url": "/wordimg/36924.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39822,
+        "word": "fitness",
+        "image_url": "/wordimg/39822.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39852,
+        "word": "gym",
+        "image_url": "/wordimg/39852.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40024,
+        "word": "physical",
+        "image_url": "/wordimg/40024.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32940,
+        "word": "activity",
+        "image_url": "/wordimg/32940.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33427,
+        "word": "goal",
+        "image_url": "/wordimg/33427.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36851,
+        "word": "goal",
+        "image_url": "/wordimg/36851.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36969,
+        "word": "he",
+        "image_url": "/wordimg/36969.jpg",
+        "status": "rejected"
+      },
+      {
+        "word_id": 37255,
+        "word": "kid",
+        "image_url": "/wordimg/37255.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40655,
+        "word": "active",
+        "image_url": "/wordimg/40655.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40656,
+        "word": "activity",
+        "image_url": "/wordimg/40656.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41957,
+        "word": "goal",
+        "image_url": "/wordimg/41957.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32941,
+        "word": "add",
+        "image_url": "/wordimg/32941.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35379,
+        "word": "add",
+        "image_url": "/wordimg/35379.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40662,
+        "word": "add",
+        "image_url": "/wordimg/40662.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32942,
+        "word": "address",
+        "image_url": "/wordimg/32942.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35383,
+        "word": "address",
+        "image_url": "/wordimg/35383.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39473,
+        "word": "address",
+        "image_url": "/wordimg/39473.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32943,
+        "word": "advertisement",
+        "image_url": "/wordimg/32943.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35404,
+        "word": "advertisement",
+        "image_url": "/wordimg/35404.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40671,
+        "word": "advertisement",
+        "image_url": "/wordimg/40671.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32944,
+        "word": "advice",
+        "image_url": "/wordimg/32944.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 32999,
+        "word": "ask",
+        "image_url": "/wordimg/32999.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39484,
+        "word": "advice",
+        "image_url": "/wordimg/39484.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40789,
+        "word": "ask",
+        "image_url": "/wordimg/40789.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32945,
+        "word": "advise",
+        "image_url": "/wordimg/32945.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35406,
+        "word": "advise",
+        "image_url": "/wordimg/35406.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40673,
+        "word": "advise",
+        "image_url": "/wordimg/40673.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32946,
+        "word": "afford",
+        "image_url": "/wordimg/32946.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33167,
+        "word": "coin",
+        "image_url": "/wordimg/33167.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33533,
+        "word": "interest",
+        "image_url": "/wordimg/33533.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33675,
+        "word": "money",
+        "image_url": "/wordimg/33675.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35134,
+        "word": "means",
+        "image_url": "/wordimg/35134.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35456,
+        "word": "allowance",
+        "image_url": "/wordimg/35456.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35485,
+        "word": "amount",
+        "image_url": "/wordimg/35485.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36060,
+        "word": "coin",
+        "image_url": "/wordimg/36060.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36655,
+        "word": "finance",
+        "image_url": "/wordimg/36655.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 37189,
+        "word": "invest",
+        "image_url": "/wordimg/37189.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 37191,
+        "word": "investment",
+        "image_url": "/wordimg/37191.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 37570,
+        "word": "money",
+        "image_url": "/wordimg/37570.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38299,
+        "word": "reserve",
+        "image_url": "/wordimg/38299.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39491,
+        "word": "afford",
+        "image_url": "/wordimg/39491.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39820,
+        "word": "finance",
+        "image_url": "/wordimg/39820.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39934,
+        "word": "invest",
+        "image_url": "/wordimg/39934.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40550,
+        "word": "reserve",
+        "image_url": "/wordimg/40550.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41206,
+        "word": "coin",
+        "image_url": "/wordimg/41206.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 42261,
+        "word": "investment",
+        "image_url": "/wordimg/42261.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 42617,
+        "word": "money",
+        "image_url": "/wordimg/42617.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32947,
+        "word": "afraid",
+        "image_url": "/wordimg/32947.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35413,
+        "word": "afraid",
+        "image_url": "/wordimg/35413.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40678,
+        "word": "afraid",
+        "image_url": "/wordimg/40678.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32948,
+        "word": "after",
+        "image_url": "/wordimg/32948.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35416,
+        "word": "after",
+        "image_url": "/wordimg/35416.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32952,
+        "word": "age",
+        "image_url": "/wordimg/32952.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35422,
+        "word": "age",
+        "image_url": "/wordimg/35422.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40686,
+        "word": "age",
+        "image_url": "/wordimg/40686.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32953,
+        "word": "ago",
+        "image_url": "/wordimg/32953.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34175,
+        "word": "time",
+        "image_url": "/wordimg/34175.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35355,
+        "word": "accurate",
+        "image_url": "/wordimg/35355.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 37880,
+        "word": "past",
+        "image_url": "/wordimg/37880.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38150,
+        "word": "punctual",
+        "image_url": "/wordimg/38150.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39017,
+        "word": "time",
+        "image_url": "/wordimg/39017.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39465,
+        "word": "accurate",
+        "image_url": "/wordimg/39465.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39521,
+        "word": "approximately",
+        "image_url": "/wordimg/39521.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41112,
+        "word": "century",
+        "image_url": "/wordimg/41112.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44434,
+        "word": "time",
+        "image_url": "/wordimg/44434.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32954,
+        "word": "agree",
+        "image_url": "/wordimg/32954.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 37328,
+        "word": "legal",
+        "image_url": "/wordimg/37328.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 37855,
+        "word": "paperwork",
+        "image_url": "/wordimg/37855.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38130,
+        "word": "proposal",
+        "image_url": "/wordimg/38130.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39653,
+        "word": "contract",
+        "image_url": "/wordimg/39653.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39944,
+        "word": "legal",
+        "image_url": "/wordimg/39944.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40689,
+        "word": "agree",
+        "image_url": "/wordimg/40689.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32955,
+        "word": "agreement",
+        "image_url": "/wordimg/32955.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34200,
+        "word": "trade",
+        "image_url": "/wordimg/34200.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35430,
+        "word": "agreement",
+        "image_url": "/wordimg/35430.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38491,
+        "word": "settlement",
+        "image_url": "/wordimg/38491.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39066,
+        "word": "trade",
+        "image_url": "/wordimg/39066.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40515,
+        "word": "convincing",
+        "image_url": "/wordimg/40515.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40635,
+        "word": "acceptance",
+        "image_url": "/wordimg/40635.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40668,
+        "word": "advantage",
+        "image_url": "/wordimg/40668.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40690,
+        "word": "agreement",
+        "image_url": "/wordimg/40690.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 43321,
+        "word": "significance",
+        "image_url": "/wordimg/43321.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 43494,
+        "word": "trade",
+        "image_url": "/wordimg/43494.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32957,
+        "word": "airline",
+        "image_url": "/wordimg/32957.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35439,
+        "word": "airline",
+        "image_url": "/wordimg/35439.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40697,
+        "word": "airline",
+        "image_url": "/wordimg/40697.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32958,
+        "word": "airplane",
+        "image_url": "/wordimg/32958.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35441,
+        "word": "airplane",
+        "image_url": "/wordimg/35441.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40698,
+        "word": "airplane",
+        "image_url": "/wordimg/40698.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32959,
+        "word": "airport",
+        "image_url": "/wordimg/32959.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34345,
+        "word": "flight",
+        "image_url": "/wordimg/34345.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35442,
+        "word": "airport",
+        "image_url": "/wordimg/35442.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36686,
+        "word": "flight",
+        "image_url": "/wordimg/36686.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40699,
+        "word": "airport",
+        "image_url": "/wordimg/40699.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41812,
+        "word": "flight",
+        "image_url": "/wordimg/41812.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 42248,
+        "word": "international",
+        "image_url": "/wordimg/42248.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32968,
+        "word": "also",
+        "image_url": "/wordimg/32968.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35464,
+        "word": "also",
+        "image_url": "/wordimg/35464.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40712,
+        "word": "also",
+        "image_url": "/wordimg/40712.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32977,
+        "word": "animal",
+        "image_url": "/wordimg/32977.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35500,
+        "word": "animal",
+        "image_url": "/wordimg/35500.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40736,
+        "word": "animal",
+        "image_url": "/wordimg/40736.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32979,
+        "word": "answer",
+        "image_url": "/wordimg/32979.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35508,
+        "word": "answer",
+        "image_url": "/wordimg/35508.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40740,
+        "word": "answer",
+        "image_url": "/wordimg/40740.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32980,
+        "word": "ant",
+        "image_url": "/wordimg/32980.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35509,
+        "word": "ant",
+        "image_url": "/wordimg/35509.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40741,
+        "word": "ant",
+        "image_url": "/wordimg/40741.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32985,
+        "word": "anywhere",
+        "image_url": "/wordimg/32985.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34048,
+        "word": "somewhere",
+        "image_url": "/wordimg/34048.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32986,
+        "word": "appear",
+        "image_url": "/wordimg/32986.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33302,
+        "word": "end",
+        "image_url": "/wordimg/33302.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34104,
+        "word": "sun",
+        "image_url": "/wordimg/34104.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35231,
+        "word": "scenery",
+        "image_url": "/wordimg/35231.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35262,
+        "word": "sunset",
+        "image_url": "/wordimg/35262.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35886,
+        "word": "calm",
+        "image_url": "/wordimg/35886.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38846,
+        "word": "sun",
+        "image_url": "/wordimg/38846.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38853,
+        "word": "sunset",
+        "image_url": "/wordimg/38853.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39743,
+        "word": "dramatically",
+        "image_url": "/wordimg/39743.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40812,
+        "word": "attractive",
+        "image_url": "/wordimg/40812.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 43655,
+        "word": "sunset",
+        "image_url": "/wordimg/43655.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44344,
+        "word": "sun",
+        "image_url": "/wordimg/44344.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44612,
+        "word": "wonderful",
+        "image_url": "/wordimg/44612.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32987,
+        "word": "apple",
+        "image_url": "/wordimg/32987.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33976,
+        "word": "September",
+        "image_url": "/wordimg/33976.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35532,
+        "word": "apple",
+        "image_url": "/wordimg/35532.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36763,
+        "word": "fresh",
+        "image_url": "/wordimg/36763.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38331,
+        "word": "ripe",
+        "image_url": "/wordimg/38331.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40757,
+        "word": "apple",
+        "image_url": "/wordimg/40757.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 43157,
+        "word": "real",
+        "image_url": "/wordimg/43157.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 43241,
+        "word": "ripe",
+        "image_url": "/wordimg/43241.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32990,
+        "word": "arm",
+        "image_url": "/wordimg/32990.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35559,
+        "word": "arm",
+        "image_url": "/wordimg/35559.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40771,
+        "word": "arm",
+        "image_url": "/wordimg/40771.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32991,
+        "word": "army",
+        "image_url": "/wordimg/32991.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34041,
+        "word": "soldier",
+        "image_url": "/wordimg/34041.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35561,
+        "word": "army",
+        "image_url": "/wordimg/35561.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35817,
+        "word": "brave",
+        "image_url": "/wordimg/35817.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38655,
+        "word": "soldier",
+        "image_url": "/wordimg/38655.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40772,
+        "word": "army",
+        "image_url": "/wordimg/40772.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40982,
+        "word": "brave",
+        "image_url": "/wordimg/40982.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44249,
+        "word": "soldier",
+        "image_url": "/wordimg/44249.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32994,
+        "word": "art",
+        "image_url": "/wordimg/32994.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35314,
+        "word": "works",
+        "image_url": "/wordimg/35314.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35569,
+        "word": "art",
+        "image_url": "/wordimg/35569.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39252,
+        "word": "visual",
+        "image_url": "/wordimg/39252.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39403,
+        "word": "works",
+        "image_url": "/wordimg/39403.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40779,
+        "word": "art",
+        "image_url": "/wordimg/40779.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44690,
+        "word": "incomplete",
+        "image_url": "/wordimg/44690.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 32995,
+        "word": "article",
+        "image_url": "/wordimg/32995.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35570,
+        "word": "article",
+        "image_url": "/wordimg/35570.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40780,
+        "word": "article",
+        "image_url": "/wordimg/40780.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33002,
+        "word": "Atlantic",
+        "image_url": "/wordimg/33002.jpg",
+        "status": "pending_review"
+      },
+      {
+        "word_id": 33014,
+        "word": "background",
+        "image_url": "/wordimg/33014.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34539,
+        "word": "trash",
+        "image_url": "/wordimg/34539.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34917,
+        "word": "arrow",
+        "image_url": "/wordimg/34917.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35568,
+        "word": "arrow",
+        "image_url": "/wordimg/35568.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35641,
+        "word": "background",
+        "image_url": "/wordimg/35641.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36083,
+        "word": "committee",
+        "image_url": "/wordimg/36083.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36803,
+        "word": "garbage",
+        "image_url": "/wordimg/36803.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 37124,
+        "word": "Indicate",
+        "image_url": "/wordimg/37124.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38460,
+        "word": "see",
+        "image_url": "/wordimg/38460.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39547,
+        "word": "background",
+        "image_url": "/wordimg/39547.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 39606,
+        "word": "committee",
+        "image_url": "/wordimg/39606.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40778,
+        "word": "arrow",
+        "image_url": "/wordimg/40778.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41024,
+        "word": "bull",
+        "image_url": "/wordimg/41024.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41915,
+        "word": "garbage",
+        "image_url": "/wordimg/41915.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 42669,
+        "word": "nasty",
+        "image_url": "/wordimg/42669.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 43775,
+        "word": "trash",
+        "image_url": "/wordimg/43775.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44482,
+        "word": "turn",
+        "image_url": "/wordimg/44482.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33004,
+        "word": "August",
+        "image_url": "/wordimg/33004.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35614,
+        "word": "August",
+        "image_url": "/wordimg/35614.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33006,
+        "word": "Australia",
+        "image_url": "/wordimg/33006.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33007,
+        "word": "Australian",
+        "image_url": "/wordimg/33007.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40817,
+        "word": "Australia",
+        "image_url": "/wordimg/40817.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40818,
+        "word": "Australian",
+        "image_url": "/wordimg/40818.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 42798,
+        "word": "opera",
+        "image_url": "/wordimg/42798.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33008,
+        "word": "autumn",
+        "image_url": "/wordimg/33008.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33126,
+        "word": "change",
+        "image_url": "/wordimg/33126.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33737,
+        "word": "October",
+        "image_url": "/wordimg/33737.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 34591,
+        "word": "fall",
+        "image_url": "/wordimg/34591.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35433,
+        "word": "ahead",
+        "image_url": "/wordimg/35433.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35623,
+        "word": "autumn",
+        "image_url": "/wordimg/35623.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36597,
+        "word": "fall",
+        "image_url": "/wordimg/36597.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 38180,
+        "word": "quiet",
+        "image_url": "/wordimg/38180.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40824,
+        "word": "autumn",
+        "image_url": "/wordimg/40824.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41735,
+        "word": "fall",
+        "image_url": "/wordimg/41735.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33012,
+        "word": "baby",
+        "image_url": "/wordimg/33012.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33623,
+        "word": "lovely",
+        "image_url": "/wordimg/33623.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40835,
+        "word": "baby",
+        "image_url": "/wordimg/40835.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41128,
+        "word": "charming",
+        "image_url": "/wordimg/41128.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33015,
+        "word": "bag",
+        "image_url": "/wordimg/33015.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35648,
+        "word": "bag",
+        "image_url": "/wordimg/35648.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40840,
+        "word": "bag",
+        "image_url": "/wordimg/40840.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33016,
+        "word": "ball",
+        "image_url": "/wordimg/33016.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 33385,
+        "word": "football",
+        "image_url": "/wordimg/33385.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35654,
+        "word": "ball",
+        "image_url": "/wordimg/35654.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36710,
+        "word": "football",
+        "image_url": "/wordimg/36710.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40844,
+        "word": "ball",
+        "image_url": "/wordimg/40844.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41836,
+        "word": "football",
+        "image_url": "/wordimg/41836.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33017,
+        "word": "balloon",
+        "image_url": "/wordimg/33017.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35656,
+        "word": "balloon",
+        "image_url": "/wordimg/35656.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 36687,
+        "word": "float",
+        "image_url": "/wordimg/36687.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40845,
+        "word": "balloon",
+        "image_url": "/wordimg/40845.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 44513,
+        "word": "up",
+        "image_url": "/wordimg/44513.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33018,
+        "word": "bamboo",
+        "image_url": "/wordimg/33018.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35658,
+        "word": "bamboo",
+        "image_url": "/wordimg/35658.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33019,
+        "word": "banana",
+        "image_url": "/wordimg/33019.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35660,
+        "word": "banana",
+        "image_url": "/wordimg/35660.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40846,
+        "word": "banana",
+        "image_url": "/wordimg/40846.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33020,
+        "word": "bank",
+        "image_url": "/wordimg/33020.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35664,
+        "word": "bank",
+        "image_url": "/wordimg/35664.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40849,
+        "word": "bank",
+        "image_url": "/wordimg/40849.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33022,
+        "word": "basket",
+        "image_url": "/wordimg/33022.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35678,
+        "word": "basket",
+        "image_url": "/wordimg/35678.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40863,
+        "word": "basket",
+        "image_url": "/wordimg/40863.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33023,
+        "word": "basketball",
+        "image_url": "/wordimg/33023.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35679,
+        "word": "basketball",
+        "image_url": "/wordimg/35679.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40864,
+        "word": "basketball",
+        "image_url": "/wordimg/40864.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33024,
+        "word": "bathroom",
+        "image_url": "/wordimg/33024.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35684,
+        "word": "bathroom",
+        "image_url": "/wordimg/35684.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 40868,
+        "word": "bathroom",
+        "image_url": "/wordimg/40868.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 41368,
+        "word": "curl",
+        "image_url": "/wordimg/41368.jpg",
+        "status": "approved"
+      }
+    ],
+    [
+      {
+        "word_id": 33025,
+        "word": "be",
+        "image_url": "/wordimg/33025.jpg",
+        "status": "approved"
+      },
+      {
+        "word_id": 35690,
+        "word": "be",
+        "image_url": "/wordimg/35690.jpg",
+        "status": "approved"
+      }
+    ]
+  ]
+}
