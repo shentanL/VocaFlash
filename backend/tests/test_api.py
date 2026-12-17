@@ -327,7 +327,13 @@ class TestApi(unittest.TestCase):
         r2 = self.client.post(f"/api/wrongs/{wid}/answer", json={"choice": "B"})
         self.assertTrue(r2.json()["correct"])
         r3 = self.client.post(f"/api/wrongs/{wid}/answer", json={"choice": "B"})
-        self.assertTrue(r3.json()["mastered"])
+        self.assertFalse(r3.json()["mastered"], "同一天重复答对不能直接掌握")
+        import sqlite3
+        con = sqlite3.connect(self.client._db_path)
+        con.execute("UPDATE wrong_questions SET last_correct_date='2020-01-01' WHERE id=?", (wid,))
+        con.commit(); con.close()
+        r4 = self.client.post(f"/api/wrongs/{wid}/answer", json={"choice": "B"})
+        self.assertTrue(r4.json()["mastered"])
         self.client.delete(f"/api/wrongs/{wid}")
 
     def test_wrongs_photo_upload(self):

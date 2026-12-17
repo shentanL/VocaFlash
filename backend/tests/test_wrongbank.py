@@ -43,23 +43,36 @@ class TestWrongBank(unittest.TestCase):
         self.assertEqual(m["source_type"], "manual")
         self.assertEqual(self.svc.count(), 2)
 
+    def _make_last_correct_yesterday(self, wid):
+        self.db._exec("UPDATE wrong_questions SET last_correct_date=? WHERE id=?",
+                      ((date.today() - timedelta(days=1)).isoformat(), wid))
+        self.db._commit()
+
     def test_answer_correct_twice_masters(self):
         item = self.svc.add_auto("Q?", {"A": "a", "B": "b"}, "A", "B")
         r1 = self.svc.answer(item["id"], "A")
         self.assertTrue(r1["correct"])
         self.assertFalse(r1["mastered"])            # 第一次答对未掌握
-        r2 = self.svc.answer(item["id"], "A")
-        self.assertTrue(r2["mastered"])             # 连续两次答对 → 掌握
-        self.assertEqual(r2["correct_count"], 2)
+        r2 = self.svc.answer(item["id"], "A")       # 同一天重复答对，不推进
+        self.assertFalse(r2["mastered"])
+        self.assertEqual(r2["correct_count"], 1)
+        self._make_last_correct_yesterday(item["id"])
+        r3 = self.svc.answer(item["id"], "A")       # 跨天第二次答对 → 掌握
+        self.assertTrue(r3["mastered"])
+        self.assertEqual(r3["correct_count"], 2)
 
     def test_answer_wrong_resets_mastered(self):
         item = self.svc.add_auto("Q?", {"A": "a", "B": "b"}, "A", "B")
         self.svc.answer(item["id"], "A")
+        self._make_last_correct_yesterday(item["id"])
         self.svc.answer(item["id"], "A")            # 已掌握
         r = self.svc.answer(item["id"], "B")        # 又答错
         self.assertFalse(r["correct"])
         self.assertFalse(r["mastered"])             # 掌握状态重置
+        self.assertEqual(r["correct_count"], 0)
         self.assertEqual(r["wrong_count"], 1)        # 重练答错不累加
+        misses = self.db._query("SELECT COUNT(*) FROM miss_events WHERE wrong_id=?", (item["id"],))[0][0]
+        self.assertEqual(misses, 1)
 
     def test_context_saved_and_returned(self):
         """大题干（原文/材料）随错题入库并返回，供前端展示题目原文。"""

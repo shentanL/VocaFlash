@@ -18,6 +18,7 @@ from pathlib import Path
 from fsrs import Card, Rating
 
 from .srs import _scheduler, _to_dt
+from . import flags
 
 _DATA = Path(__file__).resolve().parent.parent / "data"
 
@@ -52,6 +53,19 @@ def core_order() -> dict:
 
 def per_day(done_days: int) -> int:
     return min(5 + done_days // 7, 8)
+
+
+def quota_for(done_days: int, due_count: int = 0) -> int:
+    """WP6 A：基础配额 + 逾期 backlog 加成，封顶 10；开关可回滚。"""
+    base = per_day(done_days)
+    if not flags.enabled("phrase_backlog_quota", True):
+        return base
+    extra = 0
+    if due_count > base * 2:
+        extra = 1
+    if due_count > base * 4:
+        extra = 2
+    return min(10, base + extra)
 
 
 def _today_words(db, today: str):
@@ -156,10 +170,9 @@ def today_plan(db, today: str) -> dict:
     order = core_order()
     states = db.phrase_all_states()
     done_days = db.phrase_done_count()
-    quota = per_day(done_days)
     answered = db.phrase_formal_today(today)
-
     due_rows = [r for r in db.phrase_due_rows(today) if r["phrase"] not in answered]
+    quota = quota_for(done_days, len(due_rows))
     due_plan = due_rows[:quota]
     remaining_due = max(0, len(due_rows) - len(due_plan))
 
@@ -175,8 +188,13 @@ def today_plan(db, today: str) -> dict:
         return 2
 
     new_cand = [ph for ph in detail if ph not in states]
-    new_cand.sort(key=lambda ph: (hit_rank(ph), _difficulty(ph, detail[ph].get("cat", "")),
-                                 order.get(ph, 9999)))
+    if flags.enabled("phrase_frequency_first", True):
+        # WP6 B：同命中优先级下先按真题频率（core 排名）取 Top-N
+        new_cand.sort(key=lambda ph: (hit_rank(ph), order.get(ph, 9999),
+                                      _difficulty(ph, detail[ph].get("cat", ""))))
+    else:
+        new_cand.sort(key=lambda ph: (hit_rank(ph), _difficulty(ph, detail[ph].get("cat", "")),
+                                      order.get(ph, 9999)))
     new_plan = new_cand[:slots] if slots > 0 else []
 
     cards = []

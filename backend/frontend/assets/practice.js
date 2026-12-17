@@ -6,6 +6,7 @@
   // 会话状态
   let kind = null, sid = null, questions = [], qMap = {}, qi = 0, answered = 0, total = 0, locked = false;
   let examFmt = "choice", examPassage = "", examOptions = [], prevNos = [];
+  let examSuggestions = [], qShownAt = 0;
   let answeredNos = {};  // 超星式答题卡：已答题号记录
 
   /* ================= 入口 ================= */
@@ -85,9 +86,11 @@
         chips += '<div class="chip-group"><span class="chip-gt">' + esc(g) + "</span>"
           + groups[g].map((c) => chipHtml(c, stMap[c])).join("") + "</div>";
       });
+      const rec = st && st.recommended;
       const summary = totalU
         ? '<div class="fs12 dim mb10">' + icon("target", 13) + " 题库共 <b>" + totalU.total + "</b> 题 · 未做 <b>" + totalU.unseen
-          + "</b> · 待复习 <b>" + totalU.review + "</b> · 已做 <b>" + (totalU.total - totalU.unseen) + "</b></div>"
+          + "</b> · 待复习 <b>" + totalU.review + "</b> · 已做 <b>" + (totalU.total - totalU.unseen) + "</b>"
+          + (rec ? ' · 推荐先练 <b>' + esc(rec.category) + "</b>" : "") + "</div>"
         : "";
       $("tabBody").innerHTML = summary +
         '<div id="gTip" class="mb14"></div>'
@@ -896,6 +899,10 @@
         + '<span class="fs11 faint" style="font-weight:500;margin-left:8px">点词即查 · 不认识的顺手收进生词本</span>'
         + "</div><div class='q-passage'>"
         + renderPassageHTML(examPassage, q.no) + "</div></div>" : "")
+      + ((kind === "exam" && examSuggestions.length) ? '<div class="card mb14"><div class="card-title card-pad" style="padding-bottom:0;margin-bottom:6px">'
+        + icon("sparkles", 15) + "原文生词建议（未自动收录）</div><div class=\"fs12 dim\" style=\"padding:0 16px 12px\">"
+        + examSuggestions.map((x) => '<b>' + esc(x.word) + "</b> " + esc(x.meaning || "")).join(" · ")
+        + "</div></div>" : "")
       + '<div class="card"><div class="flex-between card-pad" style="padding-bottom:0">'
       + '<span class="pill blue">' + esc(kind === "grammar" || kind === "custom" ? (q.category || "自建题") : (meta && meta.title || "真题")) + "</span>"
       + ((kind === "grammar" || kind === "custom") && q.is_new !== undefined ? '<span class="pill ' + (q.is_new ? "green" : "gold") + '">' + (q.is_new ? "新题" : "复习") + "</span>" : "")
@@ -986,6 +993,10 @@
       : "/api/practice/exams/session/" + sid + "/answer";
     try {
       const r = await apiPost(url, { question_no: q.no, choice: choice || undefined, rating: rating == null ? undefined : rating });
+      if (kind === "exam") {
+        apiPost("/api/practice/timing", { session_id: Number(sid), question_no: q.no,
+          elapsed_ms: Math.max(0, Date.now() - qShownAt) }).catch(() => {});
+      }
       answeredNos[q.no] = true;
       const curDot = document.querySelector(".q-nav-dot.cur");
       if (curDot) curDot.classList.add("done");

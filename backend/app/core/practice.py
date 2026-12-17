@@ -19,6 +19,8 @@ import threading
 from pathlib import Path
 from typing import Optional
 
+from . import flags
+
 logger = logging.getLogger(__name__)
 
 _DATA = Path(__file__).resolve().parent.parent / "data"
@@ -197,8 +199,15 @@ class PracticeService:
         total = {"total": sum(v["total"] for v in agg.values()),
                  "unseen": sum(v["unseen"] for v in agg.values()),
                  "review": sum(v["review"] for v in agg.values())}
-        return {"total": total, "categories": [
-            {"category": k, **v} for k, v in sorted(agg.items())]}
+        cats = [{"category": k, **v} for k, v in sorted(agg.items())]
+        # WP10：推荐考点 = 待复习题最多（其次未做最多）的考点；无记录返回 null
+        rec = None
+        if cats:
+            best = max(cats, key=lambda x: (x["review"], x["unseen"], -x["total"]))
+            if best["review"] > 0 or best["unseen"] > 0:
+                rec = {"category": best["category"], "review": best["review"],
+                       "unseen": best["unseen"]}
+        return {"total": total, "categories": cats, "recommended": rec}
 
     def start_grammar(self, category: Optional[str] = None, count: Optional[int] = None,
                       mode: str = "normal") -> dict:
@@ -215,7 +224,14 @@ class PracticeService:
         seen_map = self._seen_map(pool_all)
         tier_stats = self._tier_stats(seen_map, pool_all)
         mastered = self._mastered_tiers(tier_stats)
-        candidates = [q for q in pool_all if q.get("difficulty", 2) not in mastered]
+        due_set = set()
+        if flags.enabled("grammar_spacing", True) and self._db is not None:
+            try:
+                due_set = self._db.grammar_due_nos()
+            except Exception:
+                due_set = set()
+        candidates = [q for q in pool_all
+                      if q.get("difficulty", 2) not in mastered or q["no"] in due_set]
         if len(candidates) < count:
             candidates = pool_all
         random.shuffle(candidates)
@@ -223,15 +239,21 @@ class PracticeService:
         def _sort_key(q):
             seen_t, corr = seen_map.get(q["no"], (0, 0))
             acc = (corr / seen_t) if seen_t else 0.0
-            # 未做优先 → 难度升序 → 错得多的先复习
-            return (0 if q["no"] not in seen_map else 1,
-                    q.get("difficulty", 2), acc)
+            # WP7：到期 → 未做 → 其余；同档难度升序、错得多的先复习
+            if q["no"] in due_set:
+                pri = 0
+            elif q["no"] not in seen_map:
+                pri = 1
+            else:
+                pri = 2
+            return (pri, q.get("difficulty", 2), acc)
         candidates.sort(key=_sort_key)
         pool = candidates[:count]
         new_count = sum(1 for q in pool if q["no"] not in seen_map)
         questions = [{"no": q["no"], "question": q["question"], "options": q["options"],
                       "hint": q.get("hint", ""), "difficulty": q.get("difficulty", 2),
-                      "is_new": q["no"] not in seen_map}
+                      "is_new": q["no"] not in seen_map,
+                      "is_due": q["no"] in due_set}
                      for q in pool]
         sid = self._new_session_id()
         self._sessions[sid] = {
@@ -681,6 +703,23 @@ class PracticeService:
             return any(q.get("answer") in pool for q in items)
         return all(not (q.get("options") or {}) or bool(q.get("answer")) for q in items)
 
+    def suggest_passage_words(self, passage: str, limit: int = 8) -> list[dict]:
+        """WP9：从阅读/完形原文提取未学词建议（不自动收藏，仅建议）。"""
+        if not passage or self._db is None:
+            return []
+        try:
+            from . import word_tools
+            res = word_tools.extract_unknown_full(self._db, [passage], limit=max(1, limit))
+            out = []
+            for r in (res.get("words") or [])[:limit]:
+                out.append({"word": r.get("word", ""), "meaning": r.get("meaning", ""),
+                            "phonetic": r.get("phonetic", ""),
+                            "exam_freq": r.get("exam_freq", 0)})
+            return out
+        except Exception:
+            logger.debug("原文生词建议提取失败", exc_info=True)
+            return []
+
     def start_exam(self, source: str, section_type: str = None,
                    section_id: str = None, count: Optional[int] = None) -> dict:
         """开启真题小节。section_id（source__索引）优先，能精确定位到某篇阅读/七选五/选词填空/
@@ -761,6 +800,8 @@ class PracticeService:
             "passage": section.get("passage", ""),
             "options": section.get("options", []),
             "total": len(pool), "questions": questions, "skipped": skipped,
+            "passage_word_suggestions": self.suggest_passage_words(
+                section.get("passage", "") or "", limit=8),
         }
 
     def answer_exam(self, session_id: int, question_no: int, choice: str = None,

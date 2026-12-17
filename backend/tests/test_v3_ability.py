@@ -38,6 +38,12 @@ class TestAbility(unittest.TestCase):
                                         reps=3, mastery_state="learning", mastery_src="fsrs")
         return [r[0] for r in rows]
 
+    def test_wp5_exam_aware_retention_tiers(self):
+        from app.core.srs import retention_for
+        self.assertEqual(retention_for(date(2026, 12, 1), date(2027, 4, 20)), 0.90)
+        self.assertEqual(retention_for(date(2027, 3, 1), date(2027, 4, 20)), 0.93)
+        self.assertEqual(retention_for(date(2027, 4, 1), date(2027, 4, 20)), 0.95)
+
     def test_expected_recall_matches_fsrs_library(self):
         """F1：期望保持率必须调用当前安装的 FSRS 库，而不是手写旧曲线。"""
         from fsrs import Card

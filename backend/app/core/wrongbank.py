@@ -142,8 +142,10 @@ class WrongBankService:
         rows = self._db._conn.execute(
             f"SELECT id, source_type, source_desc, question, options, correct_answer, "
             f" user_answer, explanation, image_path, category, context, wrong_count, correct_count, "
-            f" mastered, created_at, last_wrong_at, reason FROM wrong_questions {where} "
-            f" ORDER BY last_wrong_at DESC, id DESC LIMIT ? OFFSET ?",
+            f" mastered, created_at, last_wrong_at, reason, last_correct_date"
+            f" FROM wrong_questions {where} "
+            f" ORDER BY (SELECT COUNT(*) FROM miss_events e WHERE e.wrong_id=wrong_questions.id) DESC,"
+            f" last_wrong_at DESC, id DESC LIMIT ? OFFSET ?",
             (*params, limit, offset)).fetchall()
         return [self._row_to_dict(r) for r in rows]
 
@@ -201,16 +203,31 @@ class WrongBankService:
         if item["options"] and choice not in item["options"]:
             raise ValueError(f"非法选项: {choice}")
         correct = choice == item["correct_answer"]
+        today = date.today().isoformat()
         if correct:
-            new_cc = item["correct_count"] + 1
-            mastered = 1 if new_cc >= _MASTER_THRESHOLD else item["mastered"]
-            self._db._exec(
-                "UPDATE wrong_questions SET correct_count=?, mastered=? WHERE id=?",
-                (new_cc, mastered, wrong_id))
+            # WP8：两次正确必须在不同天；同日重复点击不推进掌握
+            last_ok = str(item.get("last_correct_date") or "")
+            if last_ok == today:
+                new_cc = item["correct_count"]
+                mastered = item["mastered"]
+            else:
+                new_cc = item["correct_count"] + 1
+                mastered = 1 if new_cc >= _MASTER_THRESHOLD else item["mastered"]
+                self._db._exec(
+                    "UPDATE wrong_questions SET correct_count=?, mastered=?,"
+                    " last_correct_date=? WHERE id=?",
+                    (new_cc, mastered, today, wrong_id))
+            if last_ok == today:
+                self._db._exec(
+                    "UPDATE wrong_questions SET correct_count=?, mastered=? WHERE id=?",
+                    (new_cc, mastered, wrong_id))
         else:
-            # 重练答错也不累加：只刷新答案与时间，回到队列头部
+            # 重练答错也不累加：重置连续正确、记录 miss_event、回到队列头部
             self._db._exec(
-                "UPDATE wrong_questions SET "
+                "INSERT INTO miss_events(wrong_id, user_answer) VALUES(?,?)",
+                (wrong_id, choice))
+            self._db._exec(
+                "UPDATE wrong_questions SET correct_count=0, last_correct_date='', "
                 " user_answer=?, last_wrong_at=datetime('now','localtime'), "
                 " mastered=0 WHERE id=?",
                 (choice, wrong_id))
@@ -244,7 +261,8 @@ class WrongBankService:
         row = self._db._conn.execute(
             "SELECT id, source_type, source_desc, question, options, correct_answer, "
             " user_answer, explanation, image_path, category, context, wrong_count, correct_count, "
-            " mastered, created_at, last_wrong_at, reason FROM wrong_questions WHERE id=?",
+            " mastered, created_at, last_wrong_at, reason, last_correct_date"
+            " FROM wrong_questions WHERE id=?",
             (wrong_id,)).fetchone()
         if row is None:
             return None
@@ -259,4 +277,5 @@ class WrongBankService:
             "image_path": r[8], "category": r[9], "context": r[10] or "",
             "wrong_count": r[11], "correct_count": r[12], "mastered": bool(r[13]),
             "created_at": r[14], "last_wrong_at": r[15], "reason": (r[16] or "") if len(r) > 16 else "",
+            "last_correct_date": (r[17] or "") if len(r) > 17 else "",
         }

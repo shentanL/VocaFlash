@@ -297,6 +297,35 @@ class TestPracticeService(unittest.TestCase):
             answered |= {q["no"] for q in sess["questions"]}
         self.assertGreaterEqual(len(answered), 30)
 
+    def test_wp7_grammar_spacing_ladder_and_due(self):
+        """WP7：1/3/7… 语法间隔写库；到期题优先；能力状态给出推荐考点。"""
+        db, svc = self._db_svc()
+        qno = svc._bank["questions"][0]["no"]
+        db.record_grammar_answer(qno, True)
+        row = db._query("SELECT interval_days, due_date FROM grammar_seen WHERE question_no=?", (qno,))[0]
+        self.assertEqual(row[0], 1)
+        self.assertTrue(row[1])
+        db._execute("UPDATE grammar_seen SET interval_days=1, due_date='2020-01-01' WHERE question_no=?", (qno,))
+        db._commit()
+        db.record_grammar_answer(qno, True)
+        row2 = db._query("SELECT interval_days FROM grammar_seen WHERE question_no=?", (qno,))[0]
+        self.assertEqual(row2[0], 3)
+        db.record_grammar_answer(qno, False)
+        row3 = db._query("SELECT interval_days FROM grammar_seen WHERE question_no=?", (qno,))[0]
+        self.assertEqual(row3[0], 1)
+        st = svc.grammar_status()
+        self.assertIn("recommended", st)
+        if st["recommended"]:
+            self.assertIn(st["recommended"]["category"], [c["category"] for c in st["categories"]])
+
+    def test_wp9_timing_and_passage_suggestions(self):
+        db, svc = self._db_svc()
+        r = db.record_practice_timing(99, 1, 12345)
+        self.assertEqual(r["elapsed_ms"], 12345)
+        sm = db.practice_timing_summary()
+        self.assertGreaterEqual(sm["n"], 1)
+        self.assertIsInstance(svc.suggest_passage_words("Photosynthesis transforms sunlight."), list)
+
     def test_grammar_mastered_tier_skipped(self):
         """难度档答对>=8次后整体跳过，避免反复出基础题。"""
         db, svc = self._db_svc()

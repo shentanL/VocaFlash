@@ -100,6 +100,16 @@ class TestTodayPlan(PhraseCase):
         self.assertEqual(plan["remaining_due"], 1)
         self.assertEqual(plan["new_in_plan"], 0)
 
+    def test_backlog_quota_is_capped(self):
+        """WP6 A：到期 backlog 超过基础配额 4 倍时提高配额，但封顶 10。"""
+        phs = list(load_detail().keys())[:35]
+        for i, ph in enumerate(phs):
+            review(self.db, ph, 1, D0, request_id="bq%d" % i)
+        plan = today_plan(self.db, "2026-11-24")
+        self.assertGreaterEqual(plan["per_day"], 6)
+        self.assertLessEqual(plan["per_day"], 10)
+        self.assertEqual(plan["due_in_plan"], plan["per_day"])
+
     def test_answered_today_not_repeated(self):
         """当天已正式评级的短语不再出现在计划里。"""
         plan = today_plan(self.db, D0)

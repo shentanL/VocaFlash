@@ -284,3 +284,21 @@ def exam_answer(session_id: int, body: AnswerBody, request: Request):
         return _svc(request).answer_exam(session_id, body.question_no, body.choice, body.rating)
     except ValueError as e:
         raise HTTPException(400, str(e))
+
+
+class TimingBody(BaseModel):
+    session_id: int
+    question_no: int
+    elapsed_ms: int = Field(default=0, ge=0, le=3600000)
+
+
+@router.post("/timing")
+def practice_timing(body: TimingBody, request: Request):
+    """WP9：真题小节逐题计时（additive，只记录不改判分）。"""
+    return request.app.state.db.record_practice_timing(
+        body.session_id, body.question_no, body.elapsed_ms)
+
+
+@router.get("/timing/summary")
+def practice_timing_summary(request: Request):
+    return request.app.state.db.practice_timing_summary()

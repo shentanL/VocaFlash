@@ -6,7 +6,7 @@ import json
 import re
 import sqlite3
 import threading
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Optional
 
 from .vocab import LEVEL_META, load_level, VISIBLE_DECKS
@@ -269,15 +269,25 @@ CREATE TABLE IF NOT EXISTS wrong_questions (
   correct_count INTEGER DEFAULT 0,
   mastered INTEGER DEFAULT 0,
   created_at TEXT DEFAULT (datetime('now','localtime')),
-  last_wrong_at TEXT DEFAULT ''
+  last_wrong_at TEXT DEFAULT '',
+  last_correct_date TEXT DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_wrongs_mastered ON wrong_questions(mastered);
+CREATE TABLE IF NOT EXISTS miss_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  wrong_id INTEGER NOT NULL,
+  ts TEXT DEFAULT (datetime('now','localtime')),
+  user_answer TEXT DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_miss_events_wrong ON miss_events(wrong_id);
 
 CREATE TABLE IF NOT EXISTS grammar_seen (
   question_no INTEGER PRIMARY KEY,
   seen INTEGER NOT NULL DEFAULT 0,
   correct INTEGER NOT NULL DEFAULT 0,
-  last_seen TEXT DEFAULT ''
+  last_seen TEXT DEFAULT '',
+  due_date TEXT DEFAULT '',
+  interval_days INTEGER DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS practice_sessions (
@@ -293,6 +303,13 @@ CREATE TABLE IF NOT EXISTS practice_stats (
   wrong INTEGER DEFAULT 0,
   selfcheck INTEGER DEFAULT 0,  -- 翻译/写作/问答：自评完成次数
   date TEXT DEFAULT (date('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS practice_timing (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_id INTEGER NOT NULL,
+  question_no INTEGER NOT NULL,
+  elapsed_ms INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT DEFAULT (datetime('now','localtime'))
 );
 CREATE TABLE IF NOT EXISTS speak_stats (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -481,6 +498,8 @@ class VocabDB:
         wcols = {r[1] for r in self._conn.execute("PRAGMA table_info(wrong_questions)").fetchall()}
         if "context" not in wcols:
             self._conn.execute("ALTER TABLE wrong_questions ADD COLUMN context TEXT DEFAULT ''")
+        if "last_correct_date" not in wcols:
+            self._conn.execute("ALTER TABLE wrong_questions ADD COLUMN last_correct_date TEXT DEFAULT ''")
         # P1-5 错因归因列（词不认识/语法不会/逻辑没懂/粗心, 由用户标记或 AI 初判）
         if "reason" not in wcols:
             self._conn.execute("ALTER TABLE wrong_questions ADD COLUMN reason TEXT DEFAULT ''")
@@ -519,6 +538,12 @@ class VocabDB:
         if "collected" not in rcols:
             self._conn.execute("ALTER TABLE review_state ADD COLUMN collected INTEGER DEFAULT 0")
             self._conn.execute("UPDATE review_state SET collected=1 WHERE n=0 AND interval_days=0")
+        # WP7 语法间隔复习：additive 列（旧记录保持 due_date=''，按未到期/未安排处理）
+        _gcols = {r[1] for r in self._conn.execute("PRAGMA table_info(grammar_seen)").fetchall()}
+        if "due_date" not in _gcols:
+            self._conn.execute("ALTER TABLE grammar_seen ADD COLUMN due_date TEXT DEFAULT ''")
+        if "interval_days" not in _gcols:
+            self._conn.execute("ALTER TABLE grammar_seen ADD COLUMN interval_days INTEGER DEFAULT 0")
         # phrase_review 迁移: 老库无 FSRS 列 → 补列(固定搭配升级 FSRS)
         _pcols = {r[1] for r in self._conn.execute("PRAGMA table_info(phrase_review)").fetchall()}
         for _col, _ddl in (
@@ -2638,14 +2663,39 @@ class VocabDB:
         return {r[0]: (r[1], r[2]) for r in rows}
 
     def record_grammar_answer(self, question_no: int, correct: bool):
-        """记录一次作答：seen+1，答对则 correct+1。"""
+        """记录一次作答 + WP7 语法间隔（1/3/7/16/35 天，答错回到 1 天）。"""
+        from .core import flags
+        today = date.today()
+        row = self._query(
+            "SELECT COALESCE(interval_days,0) FROM grammar_seen WHERE question_no=?",
+            (question_no,))
+        cur_interval = int(row[0][0] or 0) if row else 0
+        ladder = (1, 3, 7, 16, 35)
+        if correct:
+            nxt = next((x for x in ladder if x > cur_interval), ladder[-1])
+        else:
+            nxt = 1
+        due = (today + timedelta(days=nxt)).isoformat() if flags.enabled("grammar_spacing", True) else ""
         self._exec(
-            "INSERT INTO grammar_seen(question_no, seen, correct, last_seen) VALUES(?,1,?,?)"
+            "INSERT INTO grammar_seen(question_no, seen, correct, last_seen, due_date, interval_days)"
+            " VALUES(?,1,?,?,?,?)"
             " ON CONFLICT(question_no) DO UPDATE SET"
             " seen=grammar_seen.seen+1,"
             " correct=grammar_seen.correct+excluded.correct,"
-            " last_seen=excluded.last_seen",
-            (question_no, 1 if correct else 0, date.today().isoformat()))
+            " last_seen=excluded.last_seen,"
+            " due_date=CASE WHEN ? THEN excluded.due_date ELSE grammar_seen.due_date END,"
+            " interval_days=CASE WHEN ? THEN excluded.interval_days ELSE grammar_seen.interval_days END",
+            (question_no, 1 if correct else 0, today.isoformat(), due, nxt,
+             1 if flags.enabled("grammar_spacing", True) else 0,
+             1 if flags.enabled("grammar_spacing", True) else 0))
+
+    def grammar_due_nos(self, today: str = "") -> set:
+        """到期需要复习的语法题号（due_date <= today 且已安排）。"""
+        today = today or date.today().isoformat()
+        rows = self._query(
+            "SELECT question_no FROM grammar_seen WHERE COALESCE(due_date,'')<>''"
+            " AND due_date <= ?", (today,))
+        return {int(r[0]) for r in rows}
 
 
     def record_practice_answer(self, qtype: str, correct: bool):
@@ -2667,6 +2717,27 @@ class VocabDB:
             "INSERT INTO practice_stats(qtype, selfcheck, date) VALUES(?,1,date('now','localtime'))"
             " ON CONFLICT(qtype, date) DO UPDATE SET selfcheck=practice_stats.selfcheck+1",
             (qtype,))
+
+    def record_practice_timing(self, session_id: int, question_no: int,
+                               elapsed_ms: int) -> dict:
+        ms = max(0, min(int(elapsed_ms or 0), 3600000))
+        cur = self._exec(
+            "INSERT INTO practice_timing(session_id, question_no, elapsed_ms) VALUES(?,?,?)",
+            (int(session_id), int(question_no), ms))
+        return {"id": cur.lastrowid, "elapsed_ms": ms}
+
+    def practice_timing_summary(self) -> dict:
+        rows = self._query(
+            "SELECT COUNT(*), COALESCE(SUM(elapsed_ms),0) FROM practice_timing")
+        n, total = int(rows[0][0] or 0), int(rows[0][1] or 0)
+        by = {}
+        for sid, cnt, sm in self._query(
+                "SELECT session_id, COUNT(*), SUM(elapsed_ms) FROM practice_timing"
+                " GROUP BY session_id ORDER BY session_id DESC LIMIT 50"):
+            by[str(sid)] = {"n": int(cnt or 0), "avg_ms": round((sm or 0) / max(1, cnt)),
+                            "total_ms": int(sm or 0)}
+        return {"n": n, "total_ms": total, "avg_ms": round(total / n) if n else None,
+                "sessions": by}
 
     def practice_stats_all(self) -> dict:
         """累计各题型作答统计：{qtype: {correct, wrong, selfcheck}}。"""

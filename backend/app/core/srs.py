@@ -11,9 +11,56 @@ import datetime
 from fsrs import Scheduler, Card, Rating
 
 DEFAULT_RETENTION = 0.9  # 目标记忆保留率（Anki 官方推荐值）
-_scheduler = Scheduler(desired_retention=DEFAULT_RETENTION,
+
+
+def _load_fsrs_config() -> tuple[float, tuple | None]:
+    """WP5：可选 data/fsrs_params.json（离线拟合参数）+ 环境变量保留率覆盖。
+
+    文件格式：{"desired_retention": 0.9, "parameters": [21 个数]} 或直接 21 数数组。
+    没有文件时完全沿用当前默认，不改现有调度。
+    """
+    import json
+    import os
+    from pathlib import Path
+    retention = DEFAULT_RETENTION
+    params = None
+    fp = Path(__file__).resolve().parent.parent / "data" / "fsrs_params.json"
+    if fp.exists():
+        try:
+            data = json.loads(fp.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                params = tuple(float(x) for x in data) if len(data) == 21 else None
+            elif isinstance(data, dict):
+                if isinstance(data.get("parameters"), list) and len(data["parameters"]) == 21:
+                    params = tuple(float(x) for x in data["parameters"])
+                if data.get("desired_retention") is not None:
+                    retention = float(data["desired_retention"])
+        except Exception:
+            params = None
+    env_r = os.environ.get("VOCAFLASH_FSRS_RETENTION")
+    if env_r:
+        try:
+            retention = float(env_r)
+        except ValueError:
+            pass
+    return max(0.70, min(0.99, retention)), params
+
+
+_RETENTION, _PARAMS = _load_fsrs_config()
+_scheduler = Scheduler(desired_retention=_RETENTION,
+                       **({"parameters": _PARAMS} if _PARAMS else {}),
                        learning_steps=(), relearning_steps=(),
                        enable_fuzzing=False)  # 确定性调度：间隔可预期、可测试
+
+
+def retention_for(today: datetime.date, exam_date: datetime.date) -> float:
+    """WP5 考试日期感知保留率：常规 0.90，临考 60 天 0.93，临考 30 天 0.95。"""
+    days = (exam_date - today).days
+    if days <= 30:
+        return 0.95
+    if days <= 60:
+        return 0.93
+    return 0.90
 
 
 def _rating(quality: int) -> Rating:
