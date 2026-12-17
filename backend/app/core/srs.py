@@ -88,3 +88,35 @@ def review(state: dict | None, quality: int, today: datetime.date) -> dict:
         "lapses": lapses,
         "last_review": today.isoformat(),
     }
+
+
+def retrievability(state: dict | None, today: datetime.date) -> float | None:
+    """用当前安装的 FSRS 库计算可提取性（F1：不再手写旧曲线）。
+
+    state 为 review_state 行；没有 stability/last_review 时返回 None。
+    """
+    if not state:
+        return None
+    try:
+        stability = float(state.get("stability") or 0)
+    except (TypeError, ValueError):
+        return None
+    if stability <= 0 or not state.get("last_review"):
+        return None
+    try:
+        due_dt = _to_dt(state.get("due_date"), today)
+        last_dt = _to_dt(state.get("last_review"), today)
+        card = Card.from_dict({
+            "card_id": int(state.get("word_id") or 0),
+            "state": int(state.get("fsrs_state") or 1),
+            "step": int(state.get("fsrs_step") or 0),
+            "stability": stability,
+            "difficulty": float(state.get("difficulty") or 0),
+            "due": due_dt.isoformat(),
+            "last_review": last_dt.isoformat(),
+        })
+        now = datetime.datetime(today.year, today.month, today.day,
+                                tzinfo=datetime.timezone.utc)
+        return round(float(_scheduler.get_card_retrievability(card, now)), 6)
+    except Exception:
+        return None

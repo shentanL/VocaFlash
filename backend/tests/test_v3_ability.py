@@ -6,6 +6,7 @@ from datetime import date, datetime, timedelta
 
 from app.db import VocabDB
 from app.core import ability as ab
+from app.core import srs as srs_mod
 from app.core.study import StudyService
 from app.core.scheduler import SessionType
 
@@ -36,6 +37,36 @@ class TestAbility(unittest.TestCase):
                                         last_review=(TODAY - timedelta(days=3)).isoformat(),
                                         reps=3, mastery_state="learning", mastery_src="fsrs")
         return [r[0] for r in rows]
+
+    def test_expected_recall_matches_fsrs_library(self):
+        """F1：期望保持率必须调用当前安装的 FSRS 库，而不是手写旧曲线。"""
+        from fsrs import Card
+        import datetime as dt
+        st = {"word_id": 7, "stability": 12.0, "difficulty": 5.5,
+              "fsrs_state": 2, "fsrs_step": 0, "last_review": "2026-11-20",
+              "due_date": "2026-12-05"}
+        got = srs_mod.retrievability(st, TODAY)
+        card = Card.from_dict({
+            "card_id": 7, "state": 2, "step": 0, "stability": 12.0, "difficulty": 5.5,
+            "due": "2026-12-05T00:00:00+00:00", "last_review": "2026-11-20T00:00:00+00:00"})
+        now = dt.datetime(TODAY.year, TODAY.month, TODAY.day, tzinfo=dt.timezone.utc)
+        want = srs_mod._scheduler.get_card_retrievability(card, now)
+        self.assertAlmostEqual(got, round(float(want), 6), places=6)
+
+    def test_retention_probe_calibration_report(self):
+        """F3：探针按预测 R 分桶并给出预测/实测，不拿不同总体硬比。"""
+        wid = self._word_id()
+        self.db.record_retention_probe(wid, "2026-12-01T10:00:00", "delayed_24h",
+                                      1.0, 0.90, True, 5)
+        self.db.record_retention_probe(wid, "2026-12-02T10:00:00", "stale_recall",
+                                      30.0, 0.60, False, 1)
+        rep = self.db.retention_report()
+        self.assertEqual(rep["n"], 2)
+        self.assertEqual(rep["observed_rate"], 0.5)
+        self.assertAlmostEqual(rep["brier"], ((0.9 - 1) ** 2 + (0.6 - 0) ** 2) / 2, places=4)
+        self.assertEqual(rep["by_source"]["delayed_24h"]["n"], 1)
+        self.assertTrue(any(b["n"] for b in rep["buckets"]))
+        self.assertTrue(rep["insufficient"])
 
     def test_mastery_overview_reports_tiers_and_expected_recall(self):
         ids = self._seed_learned(5)
@@ -129,7 +160,7 @@ class TestAbility(unittest.TestCase):
             (wid,))
         by = {int(h): st for h, st in states}
         self.assertEqual(by.get(24), "tested")
-        self.assertEqual(by.get(168), "tested")
+        self.assertEqual(by.get(168), "skipped", "一次迟到复习不能同时核销 7D 窗口")
         self.assertEqual(by.get(720), "pending", "30 天窗口尚未到期，不能提前核销")
 
     def test_study_answer_records_ability(self):

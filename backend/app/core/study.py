@@ -8,13 +8,15 @@
 - 即时反馈：每次答题返回 streak / 对错 / 下一张卡
 """
 import datetime
+
+from . import flags
 import random
 import re
 from functools import lru_cache
 from urllib.parse import quote
 from typing import Callable, Optional
 
-from .srs import review as srs_review
+from .srs import review as srs_review, retrievability as srs_retrievability
 from .phonetics import word_phonemes
 from .word_affix import analyze as affix_analyze, related_words as affix_related
 from .memory_tools import (
@@ -539,7 +541,8 @@ class StudyService:
             else:
                 # 标准学习：到期不足时只补「未来 7 天内会到期」的词，
                 # 不再从两个月后的词里硬凑复习量（2026-10 效率优化）
-                if len(review_cards) < plan["review_words"] and plan.get("round") != 2:
+                if (len(review_cards) < plan["review_words"]
+                        and (plan.get("round") != 2 or not flags.enabled("round_two_float", True))):
                     _have = {c["id"] for c in review_cards}
                     review_cards += self.db.learned_words(
                         deck_id, plan["review_words"] - len(review_cards), _have,
@@ -671,7 +674,7 @@ class StudyService:
         _round2_active: set[int] = set()
         if (campaign_level is None and endless_wave is None
                 and session_type in (SessionType.NORMAL, SessionType.MICRO)
-                and plan.get("round") == 2):
+                and plan.get("round") == 2 and flags.enabled("round_two_modalities", True)):
             _round2_active = self._pick_active_recall_ids(combined, new_ids)
             plan["active_recall"] = len(_round2_active)
             plan["recognition"] = sum(1 for c in combined
@@ -702,7 +705,8 @@ class StudyService:
                 rs.append("UNFINISHED_RESUME")
             if wid in _round2_active:
                 rs.append("ACTIVE_RECALL")
-            elif plan.get("round") == 2 and wid not in new_ids:
+            elif (plan.get("round") == 2 and wid not in new_ids
+                  and flags.enabled("round_two_modalities", True)):
                 rs.append("RECOGNITION")
             _reason_map[wid] = rs
         import json as _json
@@ -719,7 +723,8 @@ class StudyService:
         # 睡前/晨读/闯关/拼写训练保持原逻辑。
         gate = (not is_spell and campaign_level is None and endless_wave is None
                 and session_type in (SessionType.NORMAL, SessionType.MICRO))
-        if gate and plan.get("round") == 2:
+        if (gate and plan.get("round") == 2
+                and flags.enabled("round_two_modalities", True)):
             card_list = [self._card_item(c, is_spell, new_ids,
                                          c["id"] in _round2_active) for c in combined]
         else:
@@ -875,7 +880,7 @@ class StudyService:
     CLUSTER_GAP = 5     # 形近/同义词至少隔 5 张（前摄干扰控制）
     CLUSTER_MAX_DEFER = 3   # 因语义簇冲突最多后移 3 次，防止高危词被无限延迟
 
-    ACTIVE_RECALL_SHARE = 0.25   # 二轮：约 25% 薄弱词走主动提取（拼写门禁），其余识别复习
+    ACTIVE_RECALL_SHARE = 0.25   # 默认上限；实际比例由 flags 控制，且只给有弱信号的词
 
     def _pick_active_recall_ids(self, cards: list, new_ids: set) -> set:
         """二轮自适应题型：从复习卡里挑出最需要的薄弱词做主动提取。
@@ -920,7 +925,13 @@ class StudyService:
             scored.append((score, float(risk) if risk is not None else 1.0,
                            -int(c.get("_freq") or 0), wid))
         scored.sort(key=lambda x: (-x[0], x[1], x[2], x[3]))
-        q = max(1, int(round(len(ids) * self.ACTIVE_RECALL_SHARE)))
+        if flags.enabled("active_recall_weak_only", True):
+            # F4：没有弱信号就不强制拼写（D1 已确认不考拼写产出时）
+            scored = [x for x in scored if x[0] > 0]
+            if not scored:
+                return set()
+        share = flags.number("active_recall_share", self.ACTIVE_RECALL_SHARE)
+        q = max(1, int(round(len(ids) * max(0.0, min(1.0, share)))))
         return {x[3] for x in scored[:q]}
 
     def _order_review_cards(self, cards: list, today: str) -> list:
@@ -1300,6 +1311,8 @@ class StudyService:
             # 不再把「词义会但拼错」强制打成 Again（拼写训练会话仍严格 5/1）。
             real = (self.db.get_word_by_id(word_id) or {}).get("word", "")
             spell_ok = bool(real) and (spelling or "").strip() == real.strip()
+            if not flags.enabled("review_spelling_decoupled", True) and real and not spell_ok:
+                quality = 1
 
         # 客观校准（2026-12）：点过「看答案」或首次提交错误后，自评不能算完美提取。
         # 看答案 → 最高 Hard(2)（不是真实回忆，标 wrong 并延迟重学）；
@@ -1310,7 +1323,18 @@ class StudyService:
               and int(quality or 0) > 3):
             quality = 3
 
-        # FSRS 间隔重复：只有「正式复习」才走 FSRS 更新。
+        # F3：记录本次复习开始前的预测可提取性（探针校准用，不参与调度）
+        _probe_pred = None
+        _probe_elapsed = 0.0
+        if rs and rs.get("last_review"):
+            _probe_pred = srs_retrievability(rs, self.today_fn())
+            try:
+                _lr = datetime.date.fromisoformat(str(rs["last_review"])[:10])
+                _probe_elapsed = max(0.0, (self.today_fn() - _lr).days)
+            except ValueError:
+                _probe_elapsed = 0.0
+
+        # FSRS 间隔重复：只有「正式复习」才走 FSRS 更新。        # FSRS 间隔重复：只有「正式复习」才走 FSRS 更新。
         # 强化练习（到期不足时从已学未到期词补的卡）不改 FSRS 时间线，
         # 否则等于把未来几天的到期日提前改写，污染真实排程（2026-11 审计 P0）。
         _today_iso = self.today_fn().isoformat()
@@ -1428,7 +1452,19 @@ class StudyService:
             # 延迟验证核销：到期的 24H/7D/30D 窗口用本次真实复习结果记 evidence
             try:
                 if not is_new:
-                    self.db.mark_delayed_for_word(word_id, correct, quality, _ans_at, commit=False)
+                    self.db.mark_delayed_for_word(
+                        word_id, correct, quality, _ans_at, commit=False,
+                        predicted_r=_probe_pred, elapsed_days=_probe_elapsed)
+            except Exception:
+                pass
+
+            # F3：老词回访槽（≥21 天未见）的作答是独立保持探针，记录预测 vs 实测
+            try:
+                if (not is_new and _probe_pred is not None
+                        and self.db.card_is_recall(session_id, word_id)):
+                    self.db.record_retention_probe(
+                        word_id, _ans_at, "stale_recall", _probe_elapsed,
+                        _probe_pred, correct, quality, commit=False)
             except Exception:
                 pass
 

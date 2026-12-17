@@ -91,6 +91,32 @@ class TestVocabDB(unittest.TestCase):
         hits = self.db.search_words("cet4", "突然")
         self.assertGreaterEqual(len(hits), 1)
 
+    def test_search_wildcards_are_literal(self):
+        """B1：% 和 _ 不能当通配符返回全库。"""
+        self.db.import_all_levels()
+        self.assertEqual(self.db.search_words_page("zhuanshengben", "%")[1], 0)
+        self.assertEqual(self.db.search_words_page("zhuanshengben", "_")[1], 0)
+
+    def test_search_ranking_and_pagination(self):
+        """B2/B3：exact/prefix 优先；去重后总数为真实 distinct 数，分页可翻。"""
+        self.db.import_all_levels()
+        page, total = self.db.search_words_page("zhuanshengben", "a", limit=5)
+        self.assertNotIn("AD", [w["word"] for w in page])
+        self.assertGreaterEqual(total, 1)
+        w1, n1 = self.db.search_words_page("zhuanshengben", "an", limit=30)
+        w2, n2 = self.db.search_words_page("zhuanshengben", "an", limit=30, offset=30)
+        self.assertEqual(n1, n2)
+        self.assertGreater(n1, 60)
+        self.assertEqual(len(w1), 30)
+        self.assertEqual(len(w2), 30)
+        self.assertNotEqual({x["word"] for x in w1}, {x["word"] for x in w2})
+
+    def test_search_resolves_inflection_and_hyphen(self):
+        """B4：studies→study；e mail→e-mail。"""
+        self.db.import_all_levels()
+        self.assertEqual(self.db.search_words_page("zhuanshengben", "studies")[0][0]["word"], "study")
+        self.assertEqual(self.db.search_words_page("zhuanshengben", "e mail")[0][0]["word"], "e-mail")
+
     def test_word_detail_includes_fields(self):
         self.db.import_all_levels()
         w = self.db.query_words("zhuanshengben", limit=1)[0]

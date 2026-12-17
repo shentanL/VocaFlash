@@ -214,6 +214,11 @@ extra_practice / spelling / dictate / legacy）、`is_formal`、`modality`。
 - **二轮 float（2026-12 W2）**：二轮到期复习不足配额时提前结束，不再用未到期词硬凑 50/100 张；一轮不受影响
 - **掌握分层（2026-12 W3）**：`review_state.mastery_lapses` 记录本轮 durable 起点；不再要求历史累计 `lapses==0`，只要从 consolidating 起点后无新增 lapse 即可通过 ≥21 天延迟检验；能力页显示 新词/学习中/脆弱/稳定/稳固 分层
 - **延迟验证核销（2026-12 W5）**：非新词被真实复习时，自动把已到期的 24H/7D/30D `delayed_tests` 窗口记为已验证（只记 evidence，不改 FSRS）；能力页同时显示 FSRS 期望保持率 vs 延迟实测保持率与平均延迟天数
+- **F1 期望保持率**：`srs.retrievability()` 直接调用当前安装的 FSRS 库（FSRS-6 参数），不再手写旧公式
+- **F2 一次复习只核销一个延迟窗口**：最早到期窗口记 tested，其余已到期的旧窗口记 skipped，避免一次迟到回答同时冒充 24H/7D/30D 三段证据
+- **F3 保持探针**：新增 `retention_probe` 表；延迟窗口与老词回访卡都记录复习前的预测可提取性、实际间隔、结果；`GET /api/stats/retention` 输出校准桶，能力页显示预测 vs 实测（样本不足标出）
+- **F4 主动提取只看弱信号**：默认取消「无弱信号也强制 25% 拼写」，可用 `VOCAFLASH_ACTIVE_RECALL_SHARE` 调上限；`VOCAFLASH_ACTIVE_RECALL_WEAK_ONLY=0` 恢复旧行为
+- **F5 回滚开关**：`VOCAFLASH_REVIEW_SPELLING_DECOUPLED=0`、`VOCAFLASH_ROUND_TWO_FLOAT=0`、`VOCAFLASH_ROUND_TWO_MODALITIES=0` 分别恢复旧行为，均有回归测试
 - **答错延迟重学（2026-12）**：答错卡至少隔 5 张其他卡再回队列（`session_retry.ready_after`），不再下一张立即重复；主卡耗尽才兜底
 - **每轮张数沿用各词库目标，与首页 `totalTarget` 完全一致**：
   - 专升本：**50 张**（全复习）

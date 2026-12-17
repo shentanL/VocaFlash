@@ -18,6 +18,12 @@ def daily(days: int = 7, request: Request = None):
     return {"days": StudyService(request.app.state.db).daily_history(days)}
 
 
+@router.get("/retention")
+def retention(request: Request):
+    """F3 校准报告：延迟/回访探针的预测可提取性 vs 实际正确率。"""
+    return request.app.state.db.retention_report()
+
+
 @router.get("/streak")
 def streak(request: Request):
     svc = StudyService(request.app.state.db)

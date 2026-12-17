@@ -2,10 +2,12 @@
 """学习会话引擎测试：会话编排、SM-2 落库、心流调节、打卡统计。
 用固定日期注入，模拟时间流逝验证到期复习。
 """
+import os
 import tempfile
 import unittest
 from datetime import date, timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 from app.db import VocabDB
 from app.core.study import StudyService
@@ -1039,6 +1041,59 @@ class TestRoundTwoSpellGate(unittest.TestCase):
                 self.assertEqual(c["review_modality"], "recognition")
                 self.assertTrue(c["word"], "识别卡正面应显示单词")
                 self.assertFalse(c.get("word_secret"))
+
+    def test_flag_spelling_decoupled_off_restores_strict_gate(self):
+        """F5 回滚开关：解耦关闭时拼写错仍强制 Again。"""
+        self._seed_full_pool()
+        with patch.dict(os.environ, {"VOCAFLASH_REVIEW_SPELLING_DECOUPLED": "0"}):
+            s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+            c = s["cards"][0]
+            r = self.svc.answer(s["session_id"], c["word_id"], 5, 0, spelling="zzz")
+            self.assertFalse(r["correct"])
+            self.assertEqual(r["quality"], 1)
+            self.assertFalse(r["spell_ok"])
+            self.assertTrue(self.db.card_in_retry(s["session_id"], c["word_id"]))
+
+    def test_flag_round_two_modalities_off_all_gate(self):
+        """F5 回滚开关：题型自适应关闭时回到全门禁。"""
+        self._seed_full_pool()
+        with patch.dict(os.environ, {"VOCAFLASH_ROUND_TWO_MODALITIES": "0"}):
+            s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+            self.assertTrue(s["cards"])
+            self.assertTrue(all(c["spell_required"] for c in s["cards"]))
+            self.assertTrue(all(c["review_modality"] == "active_recall" for c in s["cards"]))
+
+    def test_flag_round_two_float_off_pads_to_quota(self):
+        """F5 回滚开关：float 关闭时恢复用已学未到期词凑满配额。"""
+        self._seed_full_pool()
+        did = self.db._deck_id("zhuanshengben")
+        self.db._execute(
+            "UPDATE review_state SET due_date='2099-01-01' WHERE word_id IN"
+            " (SELECT id FROM words WHERE deck_id=?)", (did,))
+        ids = [r[0] for r in self.db._query(
+            "SELECT r.word_id FROM review_state r JOIN words w ON w.id=r.word_id"
+            " WHERE w.deck_id=? LIMIT 2", (did,))]
+        self.db._execute("UPDATE review_state SET due_date='2026-01-01' WHERE word_id IN (?,?)",
+                         tuple(ids))
+        self.db._commit()
+        with patch.dict(os.environ, {"VOCAFLASH_ROUND_TWO_FLOAT": "0"}):
+            s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+            self.assertEqual(s["plan"]["review_words"], 50)
+            self.assertGreaterEqual(len(s["cards"]), 50)
+
+    def test_round_two_weak_only_no_weak_no_gate(self):
+        """F4：没有弱信号时（D1 不考拼写产出）不强制 25% 拼写门禁。"""
+        self._seed_full_pool()
+        did = self.db._deck_id("zhuanshengben")
+        self.db._execute(
+            "UPDATE review_state SET due_date='2026-08-12', last_review='2026-08-12',"
+            " stability=100, difficulty=5, lapses=0, consecutive_wrong=0,"
+            " mastery_state='learning' WHERE word_id IN"
+            " (SELECT id FROM words WHERE deck_id=?)", (did,))
+        self.db._commit()
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        self.assertEqual(s["plan"].get("active_recall", 0), 0)
+        self.assertFalse(any(c["spell_required"] for c in s["cards"]))
 
     def test_round_two_next_card_keeps_modality(self):
         """服务端返回下一张卡时也要保留 recognition/active_recall，不能全变门禁。"""

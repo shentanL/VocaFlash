@@ -128,11 +128,16 @@ def word_detail(word: str, request: Request):
 
 
 @router.get("/words/{deck_key}/search")
-def search_words(deck_key: str, q: str, request: Request):
+def search_words(deck_key: str, q: str, limit: int = 60, offset: int = 0,
+                 request: Request = None):
     db = request.app.state.db
-    words = _with_phonemes(vocab_features.with_tier(db.search_words(deck_key, q.strip())))
+    limit = max(1, min(int(limit), 200))
+    offset = max(0, int(offset))
+    words, total = db.search_words_page(deck_key, q.strip(), limit=limit, offset=offset)
+    words = _with_phonemes(vocab_features.with_tier(words))
     for w in words:                                 # 兼类/可数性/复数(2026-09, 与浏览列表同口径)
         w["countability"] = countability(w.get("word", ""))
         w["plural"] = plural(w.get("word", ""))
         w["multiclass"] = multiclass(w.get("word", ""))
-    return {"deck_key": deck_key, "query": q, "count": len(words), "words": words}
+    return {"deck_key": deck_key, "query": q, "count": total, "total": total,
+            "offset": offset, "limit": limit, "words": words}

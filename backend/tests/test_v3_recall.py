@@ -91,6 +91,9 @@ class TestRecallCards(unittest.TestCase):
         # 正式复习：last_review 更新到今天，且状态仍是 long_term（答对不降级）
         self.assertEqual(after["last_review"], TODAY.isoformat())
         self.assertEqual(after["mastery_state"], "long_term")
+        # F3：回访卡作答也要记录为保持探针
+        rep = self.db.retention_report()
+        self.assertGreaterEqual(rep["by_source"].get("stale_recall", {}).get("n", 0), 1)
 
     def test_recall_wrong_demotes(self):
         """回访卡答错 → relearning（真正把遗忘的老词拉回队列）。"""

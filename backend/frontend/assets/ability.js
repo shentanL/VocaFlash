@@ -98,8 +98,11 @@
       + '<span class="pill night mini">稳固 ' + (t.durable || 0) + '</span></div>'
       + '<div class="fs12 faint mt8">已学 ' + (m.learned || 0) + ' 词 · '
       + 'FSRS 期望保持率 <b>' + pct(m.expected_recall) + '</b> · '
-      + '延迟实测保持率 <b>' + pct(m.measured_recall) + '</b>'
-      + '（已测 ' + (m.measured_tested || 0) + ' · 待测 ' + (m.delayed_pending || 0) + '）</div>';
+      + '探针校准 ' + ((m.probe && m.probe.n)
+          ? '（n=' + m.probe.n + '，预测 ' + pct(m.probe.predicted_mean)
+            + ' / 实测 ' + pct(m.probe.observed_rate) + '）'
+          : '（暂无探针样本）')
+      + ' · 待测 ' + (m.delayed_pending || 0) + '</div>';
   }
 
   async function loadDelayed() {

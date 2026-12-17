@@ -3,6 +3,7 @@
 单连接 + threading.Lock（FastAPI 线程池安全），写失败静默降级。
 """
 import json
+import re
 import sqlite3
 import threading
 from datetime import date, datetime
@@ -393,6 +394,17 @@ class VocabDB:
               last_ts TEXT DEFAULT '',
               PRIMARY KEY(word_id, dim)
             );
+            CREATE TABLE IF NOT EXISTS retention_probe(
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              word_id INTEGER NOT NULL,
+              ts TEXT NOT NULL,
+              source TEXT NOT NULL,
+              elapsed_days REAL DEFAULT 0,
+              predicted_r REAL,
+              correct INTEGER DEFAULT 0,
+              quality INTEGER DEFAULT 0
+            );
+            CREATE INDEX IF NOT EXISTS idx_retention_probe_ts ON retention_probe(ts);
             CREATE TABLE IF NOT EXISTS delayed_tests(
               id INTEGER PRIMARY KEY AUTOINCREMENT,
               word_id INTEGER NOT NULL,
@@ -856,26 +868,84 @@ class VocabDB:
         )
         return [self._word_dict(r) for r in rows]
 
-    def search_words(self, deck_key: str, q: str) -> list[dict]:
-        """全词库自由搜索(2026-09): 跨所有 deck、不受分层/core 过滤限制。
-        词首/词中/中文释义/音标子串匹配, 大小写不敏感; 词首前缀匹配优先排序。"""
-        like = f"%{q}%"
-        prefix = f"{q}%"
+    @staticmethod
+    def _like_escape(q: str) -> str:
+        """F/B1：LIKE 参数转义，%、_、\ 按字面匹配。"""
+        return (q or "").replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+    def search_words_page(self, deck_key: str, q: str, limit: int = 60,
+                          offset: int = 0) -> tuple[list[dict], int]:
+        """词库搜索（B1-B4/B8）：转义通配符、排序、跨 deck 去重后再分页。
+
+        - 精确（忽略大小写）→ 前缀 → 词中 → 释义/音标；
+        - 同词优先当前 deck，其次 deck_id 小的；小写词条排在首字母大写词条前；
+        - 查询为词形/空格变体时用 word_lookup 解析词头（studies→study, e mail→e-mail）。
+        """
+        q = (q or "").strip()
+        if not q:
+            return [], 0
+        active = self._deck_id(deck_key)
+        esc = self._like_escape(q)
+        like = f"%{esc}%"
+        prefix = f"{esc}%"
         rows = self._query(
-            "SELECT id, word, phonetic, meaning, example, example_cn, example_video, mnemonic FROM words"
-            " WHERE word LIKE ? OR meaning LIKE ? OR phonetic LIKE ?"
-            " ORDER BY (word LIKE ?) DESC, word LIMIT 60",
-            (like, like, like, prefix),
-        )
-        seen, out = set(), []
+            "SELECT id, word, phonetic, meaning, example, example_cn, example_video,"
+            " mnemonic, deck_id FROM words"
+            " WHERE word LIKE ? ESCAPE '\\' OR meaning LIKE ? ESCAPE '\\'"
+            " OR phonetic LIKE ? ESCAPE '\\'", (like, like, like))
+        ql = q.lower()
+        best: dict[str, tuple] = {}
         for r in rows:
             w = self._word_dict(r)
-            k = w["word"].lower()
-            if k in seen:
-                continue
-            seen.add(k)
-            out.append(w)
-        return out
+            head = (w.get("word") or "").strip()
+            wl = head.lower()
+            if head.lower() == ql:
+                rank = 0
+            elif head.lower().startswith(ql):
+                rank = 1
+            elif ql in wl:
+                rank = 2
+            else:
+                rank = 3
+            # 同名跨 deck：当前 deck 优先，其次 deck_id 小者
+            dpri = (0 if active is not None and int(r[8] or 0) == active else 1,
+                    int(r[8] or 0))
+            key = wl
+            if key not in best or (rank, dpri) < (best[key][0], best[key][1]):
+                best[key] = (rank, dpri, w)
+        out = []
+        for wl, (rank, _dpri, w) in best.items():
+            head = (w.get("word") or "").strip()
+            proper = 1 if head[:1].isupper() else 0
+            out.append((rank, proper, wl, w))
+        # B4：词形/空格/连字符变体解析（只补一个词头，不改变原有匹配）
+        resolved_word = None
+        if re.fullmatch(r"[A-Za-z][A-Za-z' .-]*", q):
+            cands = [q, q.replace(" ", "-"), q.replace("-", " "), q.replace(" ", "")]
+            for cand in cands:
+                if not cand or cand.lower() in best:
+                    continue
+                hit = self.word_lookup(cand)
+                if hit and hit.get("in_library") and hit.get("word_id"):
+                    rr = self._query(
+                        "SELECT id, word, phonetic, meaning, example, example_cn,"
+                        " example_video, mnemonic, deck_id FROM words WHERE id=? LIMIT 1",
+                        (int(hit["word_id"]),))
+                    if rr:
+                        w = self._word_dict(rr[0])
+                        resolved_word = w.get("word")
+                        out.append((-1, 0, w["word"].lower(), w))
+                        best[w["word"].lower()] = (0, (0, 0), w)
+                        break
+        out.sort(key=lambda x: (x[0], x[1], x[2]))
+        total = len(out)
+        words = [x[3] for x in out[max(0, offset):max(0, offset) + max(1, limit)]]
+        return words, total
+
+    def search_words(self, deck_key: str, q: str) -> list[dict]:
+        """兼容旧调用：返回第一页 60 条（全词库，B1-B4 规则）。"""
+        words, _ = self.search_words_page(deck_key, q, limit=60, offset=0)
+        return words
 
     # ---------- 题目生词：查词 / 收藏 / 生词本 / 考频 ----------
 
@@ -1015,14 +1085,17 @@ class VocabDB:
         词库外的词保留原句与来源，标注 in_library=False。按字母排序、去重。
         """
         q = (q or "").strip()
-        like = f"%{q}%" if q else "%"
+        like = (f"%{self._like_escape(q)}%" if q else "%")
         items: dict[str, dict] = {}
         # ① 词库内：已在复习队列的词
         rows = self._query(
             "SELECT w.word, w.phonetic, w.meaning, w.example, w.example_cn, w.mnemonic,"
             " w.exam_freq, r.mastered, r.due_date FROM review_state r"
             " JOIN words w ON w.id=r.word_id"
-            " WHERE r.collected=1 AND LOWER(w.word) LIKE ?", (like,))
+            " WHERE r.collected=1 AND (LOWER(w.word) LIKE ? ESCAPE '\\'"
+            " OR COALESCE(w.meaning,'') LIKE ? ESCAPE '\\'"
+            " OR COALESCE(w.phonetic,'') LIKE ? ESCAPE '\\')",
+            (like, like, like))
         for r in rows:
             items[r[0].lower()] = {"word": r[0], "phonetic": r[1] or "", "meaning": r[2] or "",
                                    "example": r[3] or "", "example_cn": r[4] or "",
@@ -1032,7 +1105,9 @@ class VocabDB:
         # ② 词库外：vocab_notes
         rows = self._query(
             "SELECT word, phonetic, meaning, example, context_sentence, source_desc"
-            " FROM vocab_notes WHERE LOWER(word) LIKE ?", (like,))
+            " FROM vocab_notes WHERE LOWER(word) LIKE ? ESCAPE '\\'"
+            " OR COALESCE(meaning,'') LIKE ? ESCAPE '\\' OR COALESCE(phonetic,'') LIKE ? ESCAPE '\\'",
+            (like, like, like))
         for r in rows:
             key = r[0].lower()
             if key not in items:
@@ -1758,7 +1833,9 @@ class VocabDB:
                  "word": r[4], "phonetic": r[5], "meaning": r[6]} for r in rows]
 
     def mark_delayed_for_word(self, word_id: int, correct: bool, quality: int = 0,
-                              now: str = "", commit: bool = True) -> int:
+                              now: str = "", commit: bool = True,
+                              predicted_r: float | None = None,
+                              elapsed_days: float | None = None) -> int:
         """把该词已到期的延迟验证（24H/7D/30D）用本次真实复习结果核销。
 
         只更新 status='pending' 且 due_at<=now 的行；不会凭空补造测试。
@@ -1767,18 +1844,30 @@ class VocabDB:
         import datetime as _dt
         now = now or _dt.datetime.now().isoformat(timespec="seconds")
         rows = self._query(
-            "SELECT id FROM delayed_tests WHERE word_id=? AND status='pending'"
-            " AND due_at <= ?", (word_id, now))
+            "SELECT id, window_hours FROM delayed_tests WHERE word_id=? AND status='pending'"
+            " AND due_at <= ? ORDER BY window_hours ASC", (word_id, now))
         if not rows:
             return 0
-        for (tid,) in rows:
+        # F2：一次复习最多核销一个窗口（最早到期的那一个）；其余已到期的旧窗口
+        # 标 skipped，不能拿同一次回答重复充当 24H/7D/30D 三段证据。
+        tid, chosen_hours = rows[0][0], rows[0][1]
+        self._execute(
+            "UPDATE delayed_tests SET tested_at=?, correct=?, quality=?,"
+            " status='tested' WHERE id=?",
+            (now, 1 if correct else 0, int(quality or 0), tid))
+        self._execute(
+            "INSERT INTO retention_probe(word_id, ts, source, elapsed_days,"
+            " predicted_r, correct, quality) VALUES(?,?,?,?,?,?,?)",
+            (word_id, now, "delayed_%dh" % int(chosen_hours),
+             float(elapsed_days or 0.0), predicted_r,
+             1 if correct else 0, int(quality or 0)))
+        for (other_id, _hours) in rows[1:]:
             self._execute(
-                "UPDATE delayed_tests SET tested_at=?, correct=?, quality=?,"
-                " status='tested' WHERE id=?",
-                (now, 1 if correct else 0, int(quality or 0), tid))
+                "UPDATE delayed_tests SET status='skipped' WHERE id=? AND status='pending'",
+                (other_id,))
         if commit:
             self._commit()
-        return len(rows)
+        return 1
 
     def delayed_answer(self, test_id: int, correct: bool, quality: int = 0) -> dict:
         import datetime as _dt
@@ -1838,6 +1927,64 @@ class VocabDB:
             " ORDER BY COUNT(*) DESC LIMIT ?", (int(limit),))
         return [{"causes": r[0], "count": r[1]} for r in rows]
 
+    def record_retention_probe(self, word_id: int, ts: str, source: str,
+                               elapsed_days: float, predicted_r: float | None,
+                               correct: bool, quality: int = 0,
+                               commit: bool = True) -> None:
+        self._execute(
+            "INSERT INTO retention_probe(word_id, ts, source, elapsed_days,"
+            " predicted_r, correct, quality) VALUES(?,?,?,?,?,?,?)",
+            (word_id, ts, source, float(elapsed_days or 0.0), predicted_r,
+             1 if correct else 0, int(quality or 0)))
+        if commit:
+            self._commit()
+
+    def retention_report(self) -> dict:
+        """F3 校准：探针的预测 R vs 实际正确率（按桶 + 按来源）。"""
+        rows = self._query(
+            "SELECT source, elapsed_days, predicted_r, correct FROM retention_probe"
+            " WHERE predicted_r IS NOT NULL")
+        buckets_def = [(0.0, 0.5), (0.5, 0.7), (0.7, 0.85), (0.85, 0.95), (0.95, 1.01)]
+        buckets = [{"lo": lo, "hi": hi, "n": 0, "pred_sum": 0.0, "correct": 0}
+                   for lo, hi in buckets_def]
+        by_source = {}
+        pred_sum = 0.0
+        correct_n = 0
+        brier = 0.0
+        for source, elapsed, pred, ok in rows:
+            pred = float(pred or 0.0)
+            ok = int(ok or 0)
+            pred_sum += pred
+            correct_n += ok
+            brier += (pred - ok) ** 2
+            for b in buckets:
+                if b["lo"] <= pred < b["hi"]:
+                    b["n"] += 1
+                    b["pred_sum"] += pred
+                    b["correct"] += ok
+                    break
+            src = by_source.setdefault(str(source), {"n": 0, "correct": 0,
+                                                       "pred_sum": 0.0})
+            src["n"] += 1
+            src["correct"] += ok
+            src["pred_sum"] += pred
+        out_b = []
+        for b in buckets:
+            out_b.append({"lo": b["lo"], "hi": b["hi"], "n": b["n"],
+                          "predicted": round(b["pred_sum"] / b["n"], 4) if b["n"] else None,
+                          "observed": round(b["correct"] / b["n"], 4) if b["n"] else None})
+        out_s = {}
+        for k, v in by_source.items():
+            out_s[k] = {"n": v["n"], "predicted": round(v["pred_sum"] / v["n"], 4),
+                        "observed": round(v["correct"] / v["n"], 4)}
+        n = len(rows)
+        return {"n": n,
+                "predicted_mean": round(pred_sum / n, 4) if n else None,
+                "observed_rate": round(correct_n / n, 4) if n else None,
+                "brier": round(brier / n, 4) if n else None,
+                "buckets": out_b, "by_source": out_s,
+                "insufficient": n < 30}
+
     def delayed_summary(self) -> dict:
         """延迟验证测量流：计划窗口、实际完成延迟、命中率（只读、不做调度）。"""
         out = {}
@@ -1865,14 +2012,18 @@ class VocabDB:
         import math
         today_d = _dt.date.fromisoformat(today[:10]) if today else _dt.date.today()
         rows = self._query(
-            "SELECT COALESCE(r.mastery_state,'learning'), COALESCE(r.lapses,0),"
+            "SELECT w.id, COALESCE(r.mastery_state,'learning'), COALESCE(r.lapses,0),"
             " COALESCE(r.mastery_lapses,0), COALESCE(r.stability,0),"
-            " COALESCE(r.last_review,''), COALESCE(r.mastered,0)"
+            " COALESCE(r.last_review,''), COALESCE(r.mastered,0),"
+            " COALESCE(r.difficulty,0), COALESCE(r.fsrs_state,1), COALESCE(r.fsrs_step,0),"
+            " COALESCE(r.due_date,'')"
             " FROM words w LEFT JOIN review_state r ON r.word_id=w.id")
+        from .core.srs import retrievability as _retrievability
         tiers = {"new": 0, "learning": 0, "fragile": 0, "stable": 0, "durable": 0}
         learned = 0
         rs = []
-        for state, lapses, baseline, stability, last_review, mastered in rows:
+        for (wid, state, lapses, baseline, stability, last_review, mastered,
+             difficulty, fsrs_state, fsrs_step, due_date) in rows:
             if last_review == "" and int(lapses or 0) == 0 and stability == 0:
                 tiers["new"] += 1
                 continue
@@ -1889,12 +2040,12 @@ class VocabDB:
             else:
                 tier = "learning"
             tiers[tier] += 1
-            if stability > 0 and last_review:
-                try:
-                    days = max(0, (today_d - _dt.date.fromisoformat(str(last_review)[:10])).days)
-                    rs.append((1.0 + (19.0 / 81.0) * days / stability) ** -0.5)
-                except ValueError:
-                    pass
+            rval = _retrievability({
+                "word_id": wid, "stability": stability, "difficulty": difficulty,
+                "fsrs_state": fsrs_state, "fsrs_step": fsrs_step,
+                "last_review": last_review, "due_date": due_date}, today_d)
+            if rval is not None:
+                rs.append(rval)
         dl = self.delayed_summary()
         tested = sum(v["tested"] for v in dl.values())
         correct = sum(v["correct"] for v in dl.values())
@@ -1905,6 +2056,7 @@ class VocabDB:
             "measured_recall": round(correct / tested, 4) if tested else None,
             "measured_tested": tested, "measured_correct": correct,
             "delayed_pending": pending,
+            "probe": self.retention_report(),
         }
 
     def audit_candidates(self, deck_id: int, sample: int = 5) -> dict:

@@ -6,7 +6,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   const qs = new URLSearchParams(location.search);
   let deck = store.get("deck", "zhuanshengben");
   let tab = qs.get("tab") || "words";
-  let words = [], offset = 0, totalCount = 0, searching = "", tier = "all", phraseCat = "all", PAGE = 24;
+  let words = [], offset = 0, totalCount = 0, searching = "", tier = "all", phraseCat = "all", PAGE = 24, searchReq = 0;
   const PHRASE_CATS = [["all", "全部"], ["动词+sb+to do", "动词+sb+to do"], ["只接 to do", "只接 to do"], ["只接 doing", "只接 doing"], ["to doing 易混", "to doing 易混"], ["使役/感官动词", "使役/感官动词"], ["固定句式", "固定句式"], ["动词短语", "动词短语"], ["介词短语", "介词短语"], ["复杂介词", "复杂介词"], ["副词短语", "副词短语"], ["be+形+介词", "be+形+介词"], ["关联短语", "关联短语"], ["数量短语", "数量短语"]];
   const PHRASE_TIPS = {
     "动词+sb+to do": "🧩 动词+某人+去做某事：tell / ask / want / allow / encourage / force / remind / persuade / teach… + sb + to do。卡片上“真题×N”=浙江真题里真实出现过，数字越大越优先背。",
@@ -38,7 +38,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<div class="tac mt20" id="moreZone"></div>';
 
     document.querySelectorAll("#tabs .tab-btn").forEach((b) => {
-      b.onclick = () => { tab = b.dataset.t; store.set("vocabTab", tab); renderShell(); sfx.play("tap"); };
+      b.onclick = () => { tab = b.dataset.t; searching = ""; searchReq++; store.set("vocabTab", tab); renderShell(); sfx.play("tap"); };
     });
     if (tab === "words") renderWordBar(); else renderFeatureBar();
     load(true);
@@ -103,6 +103,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
 
   async function load(reset) {
     if (reset) { offset = 0; words = []; $("wordZone").innerHTML = skeletonCards(6, 92); }
+    const reqId = ++searchReq;
     try {
       let d;
       if (tab === "words") {
@@ -112,7 +113,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         } else {
           const base = "/api/words/" + deck;
           d = searching
-            ? await apiGet(base + "/search?q=" + encodeURIComponent(searching))
+            ? await apiGet(base + "/search?q=" + encodeURIComponent(searching)
+                + "&limit=" + PAGE + "&offset=" + offset)
             : await apiGet(base + "?limit=" + PAGE + "&offset=" + offset + "&tier=" + tier + "&sort=tier");
         }
       } else {
@@ -122,13 +124,14 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         d = await apiGet(ep + "?limit=" + PAGE + "&offset=" + offset + catQ + (searching ? "&q=" + encodeURIComponent(searching) : ""));
         d.words = d.items || [];
       }
+      if (reqId !== searchReq) return;              // B5：旧请求晚到不能覆盖新结果
       const list = d.words || [];
-      totalCount = searching ? d.count || d.total : d.total;
+      totalCount = searching ? (d.total != null ? d.total : d.count) : d.total;
       words = reset ? list : words.concat(list);
       offset = words.length;
       if (tab !== "words" && $("featTotal")) $("featTotal").textContent = d.total;
       render();
-    } catch (e) { $("wordZone").innerHTML = emptyState("alert", "加载失败", e.message); }
+    } catch (e) { if (reqId === searchReq) $("wordZone").innerHTML = emptyState("alert", "加载失败", e.message); }
   }
 
   function render() {
@@ -159,8 +162,11 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       });
       $("wordZone").innerHTML = html + "</div>";
     }
-    $("moreZone").innerHTML = (!searching && offset < totalCount)
-      ? '<button class="btn btn-ghost" id="moreBtn">加载更多（已看 ' + offset + " / " + totalCount + " 词 · 全量词库）</button>"
+    $("moreZone").innerHTML = (offset < totalCount)
+      ? '<button class="btn btn-ghost" id="moreBtn">'
+        + (searching ? "加载更多（已看 " + offset + " / " + totalCount + " 条）"
+                     : "加载更多（已看 " + offset + " / " + totalCount + " 词 · 全量词库）")
+        + "</button>"
       : '<span class="faint fs12">' + (searching ? "共匹配 " + totalCount + " 条（全量词库）" : "共 " + totalCount + " 词（全量词库；背单词只从核心池取词）") + "</span>";
     if ($("moreBtn")) $("moreBtn").onclick = () => load(false);
     document.querySelectorAll(".word-card[data-i]").forEach((el) => {
