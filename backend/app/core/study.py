@@ -1079,14 +1079,16 @@ class StudyService:
                 " image_status='approved' OR ((COALESCE(image_status,'')='') AND "
                 " (image_manual=1 OR (image_manual IS NULL AND (image_audit=1 OR ((image_audit IS NULL OR image_audit=0) AND image_audit2=1) OR image_audit3=1)))))", (wid,))
             if _img and _img[0][0]:
-                item["image_url"] = _img[0][0]
-                item["image_thumb"] = _img[0][1] or _img[0][0]
-                # 2026-12：测试/复习模式正面不再给答案在图；图片只在翻面后出现。
-                # 学习模式（新词）正面仍给图，帮助建立词义联系。
                 item["image_category"] = _img[0][4]
                 item["image_eligibility"] = _img[0][5]
                 if item["is_new"]:
+                    # 初始学习：正面给图建立词义联系。
+                    item["image_url"] = _img[0][0]
+                    item["image_thumb"] = _img[0][1] or _img[0][0]
                     item["front_image_url"] = _img[0][0]
+                else:
+                    # 复习/测试/主动提取：提交前不把图片 URL 下发给客户端，避免从 payload 偷看。
+                    item["image_hidden"] = True
         except Exception:
             pass
         if not is_spell and c["word"]:

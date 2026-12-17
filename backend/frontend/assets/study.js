@@ -1359,7 +1359,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + (c.image_url
         ? '<div class="fc-img"><img src="' + esc(c.image_thumb || c.image_url) + '" alt="' + esc(c.word)
           + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\'"></div>'
-        : '<div class="fc-noimg">这个词暂无配图</div>')
+        : (c.image_hidden ? "" : '<div class="fc-noimg">这个词暂无配图</div>'))
       + (c.example ? '<div class="fc-block"><div>' + coloredWords(c.example, c.example_roles) + "</div>"
         + (c.example_cn ? '<div class="b-cn">' + esc(c.example_cn) + "</div>" : "") + "</div>" : "")
       + ((c.collocations && c.collocations.length) ? '<div class="fc-block fc-coll"><div class="b-t">' + icon("layers", 13) + "常考搭配"
