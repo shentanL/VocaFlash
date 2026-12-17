@@ -105,3 +105,26 @@ def review_undo(request: Request, word_id: int = 0):
     db._execute("UPDATE words SET image_manual=NULL WHERE id=?", (wid,))
     db._conn.commit()
     return {"ok": True, "word_id": wid}
+
+
+@router.get("/intelligence/stats")
+def intelligence_stats(request: Request):
+    """图像智能审计：审批状态 / 视觉资格 / 分类 / 来源 / 许可 / 重复粗检。"""
+    db = _db(request)
+    def _group(col):
+        rows = db._query(
+            f"SELECT COALESCE(NULLIF({col},''),'(空)'), COUNT(*) FROM words"
+            f" WHERE COALESCE(image_url,'')<>'' GROUP BY 1 ORDER BY 2 DESC")
+        return {str(a): int(b) for a, b in rows}
+    dup = db._query(
+        "SELECT COUNT(*) FROM (SELECT image_sha256 FROM words"
+        " WHERE COALESCE(image_sha256,'')<>'' GROUP BY image_sha256 HAVING COUNT(*)>1)")
+    return {
+        "with_image": db._query("SELECT COUNT(*) FROM words WHERE COALESCE(image_url,'')<>''")[0][0],
+        "by_status": _group("image_status"),
+        "by_eligibility": _group("image_eligibility"),
+        "by_category": _group("image_category"),
+        "by_source": _group("image_source"),
+        "by_license": _group("image_license"),
+        "duplicate_sha_groups": int(dup[0][0] or 0),
+    }

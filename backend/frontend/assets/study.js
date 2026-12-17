@@ -1299,8 +1299,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
           + '<div class="fc-recall">' + icon("eye", 22)
           + '<div class="fc-phonetic big">/' + esc(mainPhonetic(c.phonetic) || "…") + '/</div>'
           + '<div class="fc-recall-tip">点击翻面 · 说出这个单词</div></div>'
-          + (c.image_url
-            ? '<div class="fc-img"><img src="' + esc(c.image_url) + '" alt="" loading="lazy"'
+          + (c.front_image_url
+            ? '<div class="fc-img"><img src="' + esc(c.front_image_url) + '" alt="" loading="lazy"'
               + ' referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\'"></div>'
             : "")
           + '<div class="fc-ex" id="fcEx" style="display:none"></div>');

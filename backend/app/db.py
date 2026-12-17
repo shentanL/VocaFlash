@@ -62,6 +62,17 @@ CREATE TABLE IF NOT EXISTS words (
   mnemonic TEXT DEFAULT '',
   exam_freq INTEGER DEFAULT 0,
   in_zsb_syllabus INTEGER DEFAULT 0,
+  image_url TEXT DEFAULT '',
+  image_thumb TEXT DEFAULT '',
+  image_tags TEXT DEFAULT '',
+  image_query TEXT DEFAULT '',
+  image_audit INTEGER,
+  image_audit_note TEXT DEFAULT '',
+  image_audit2 INTEGER,
+  image_prompt TEXT DEFAULT '',
+  image_source TEXT DEFAULT '',
+  image_manual INTEGER,
+  image_audit3 INTEGER,
   UNIQUE(deck_id, word)
 );
 CREATE INDEX IF NOT EXISTS idx_words_deck ON words(deck_id);
@@ -518,6 +529,49 @@ class VocabDB:
             self._conn.execute("ALTER TABLE custom_questions ADD COLUMN qtype TEXT DEFAULT ''")
         if "difficulty" not in ccols:
             self._conn.execute("ALTER TABLE custom_questions ADD COLUMN difficulty INTEGER DEFAULT 2")
+        # 2026-12 图像智能：可审核资产状态 + 元数据（全部 additive）
+        _wcols = {r[1] for r in self._conn.execute("PRAGMA table_info(words)").fetchall()}
+        _img_add = [
+            ("image_status", "TEXT DEFAULT ''"),
+            ("image_category", "TEXT DEFAULT ''"),
+            ("image_eligibility", "TEXT DEFAULT ''"),
+            ("image_pos", "TEXT DEFAULT ''"),
+            ("image_sense", "TEXT DEFAULT ''"),
+            ("image_license", "TEXT DEFAULT ''"),
+            ("image_author", "TEXT DEFAULT ''"),
+            ("image_source_url", "TEXT DEFAULT ''"),
+            ("image_width", "INTEGER DEFAULT 0"),
+            ("image_height", "INTEGER DEFAULT 0"),
+            ("image_sha256", "TEXT DEFAULT ''"),
+            ("image_phash", "TEXT DEFAULT ''"),
+            ("image_retrieved_at", "TEXT DEFAULT ''"),
+            ("image_reviewed_at", "TEXT DEFAULT ''"),
+        ]
+        _added_status = "image_status" not in _wcols
+        for _col, _ddl in _img_add:
+            if _col not in _wcols:
+                self._conn.execute(f"ALTER TABLE words ADD COLUMN {_col} {_ddl}")
+        if _added_status:
+            # 按现有审核规则回填状态：通过→approved，人工否决→rejected，其余→pending_review
+            self._conn.execute(
+                "UPDATE words SET image_status = CASE"
+                " WHEN COALESCE(image_url,'')='' THEN ''"
+                " WHEN image_manual=0 THEN 'rejected'"
+                " WHEN image_manual=1 THEN 'approved'"
+                " WHEN image_audit=1 OR COALESCE(image_audit3,0)=1"
+                "   OR ((image_audit IS NULL OR image_audit=0) AND image_audit2=1)"
+                "   THEN 'approved'"
+                " ELSE 'pending_review' END")
+            self._conn.execute(
+                "UPDATE words SET image_license = CASE"
+                " WHEN LOWER(COALESCE(image_source,'')) LIKE 'pixabay%' THEN 'Pixabay Content License'"
+                " WHEN image_source='ai' THEN 'AI generated (CogView-3-Flash) — project-owned output'"
+                " WHEN image_source='wikimedia' THEN 'Wikimedia Commons (verify per file)'"
+                " ELSE COALESCE(image_license,'') END"
+                " WHERE COALESCE(image_url,'')<>''")
+            self._conn.execute(
+                "UPDATE words SET image_retrieved_at=COALESCE(NULLIF(image_retrieved_at,''),"
+                " datetime('now','localtime')) WHERE COALESCE(image_url,'')<>''")
         # V3 迁移（2026-12-01）：掌握状态机（与 FSRS 调度分离）。
         # mastery_state: learning/consolidating/long_term/relearning
         # mastery_src:   fsrs(新状态机写入) / legacy(历史 mastered=1 回填，诚实标注)

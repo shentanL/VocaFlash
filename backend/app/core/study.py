@@ -1073,15 +1073,19 @@ class StudyService:
         # 放在 is_spell 判断之外，拼写模式也要用图当回忆线索。
         try:
             _img = self.db._query(
-                "SELECT image_url, image_thumb, image_source FROM words WHERE id=? AND "
-                "(image_manual=1 OR (image_manual IS NULL AND (image_audit=1 OR ((image_audit IS NULL OR image_audit=0) AND image_audit2=1) OR image_audit3=1)))", (wid,))
+                "SELECT image_url, image_thumb, image_source, COALESCE(image_status,''),"
+                " COALESCE(image_category,''), COALESCE(image_eligibility,'')"
+                " FROM words WHERE id=? AND COALESCE(image_eligibility,'')<>'not_suitable_for_imaging' AND ("
+                " image_status='approved' OR ((COALESCE(image_status,'')='') AND "
+                " (image_manual=1 OR (image_manual IS NULL AND (image_audit=1 OR ((image_audit IS NULL OR image_audit=0) AND image_audit2=1) OR image_audit3=1)))))", (wid,))
             if _img and _img[0][0]:
                 item["image_url"] = _img[0][0]
                 item["image_thumb"] = _img[0][1] or _img[0][0]
-                # 拼写门禁正面专用图：词卡/图标类（image_source=icon_or_card，
-                # 图上直接印单词）不许出现在正面；真实场景图可作语义线索。
-                # 翻面后统一用 image_url（完整图）。
-                if gate and (_img[0][2] or "") != "icon_or_card":
+                # 2026-12：测试/复习模式正面不再给答案在图；图片只在翻面后出现。
+                # 学习模式（新词）正面仍给图，帮助建立词义联系。
+                item["image_category"] = _img[0][4]
+                item["image_eligibility"] = _img[0][5]
+                if item["is_new"]:
                     item["front_image_url"] = _img[0][0]
         except Exception:
             pass
