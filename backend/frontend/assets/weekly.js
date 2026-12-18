@@ -15,6 +15,7 @@
   }
   async function refreshStatus() {
     stopTimer();
+    document.body.classList.remove("focus");
     try { const s = await apiGet("/api/weekly/status"); renderStatus(s); }
     catch (e) { app.innerHTML = '<div class="card card-pad">加载失败：' + esc(e.message) + "</div>"; }
   }
@@ -86,6 +87,7 @@
   }
   function loadAssessment(d) {
     stopTimer();
+    if (!d || !d.current) document.body.classList.remove("focus");
     assessment = d;
     serverOffset = Date.parse(d.server_now) / 1000 - Date.now() / 1000;
     if (tick) clearInterval(tick);
@@ -93,9 +95,60 @@
     if (d.all_done) { renderSubmit(d); return; }
     renderQuestion(d);
   }
+  function weeklyLetterBox(q) {
+    const pat = Array.isArray(q.letter_pattern) ? q.letter_pattern : [];
+    const n = pat.length;
+    if (!n) return '<input class="input weekly-input" id="wAnswer" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="拼写单词">';
+    const fs = n > 16 ? 15 : n > 12 ? 18 : n > 9 ? 22 : 27;
+    let slots = "";
+    pat.forEach((p) => {
+      slots += '<span class="lb' + (p.pre ? ' pre' : '') + '">' + (p.pre ? esc(p.ch) : '') + '</span>';
+    });
+    return '<div class="gate-box" id="wGateBox"><div class="letter-box" data-len="' + n + '" style="--lbfs:' + fs + 'px">'
+      + slots + '<input class="lb-input" id="wAnswer" maxlength="' + n + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="拼写单词"></div>'
+      + '<div class="gate-hint">半盲已给第 1/4/7… 个字母 · Enter 检查</div></div>';
+  }
+  function weeklyEffective(q, raw) {
+    const pat = Array.isArray(q.letter_pattern) ? q.letter_pattern : null;
+    if (!pat || !pat.length) return raw;
+    const blanks = pat.filter((p) => !p.pre).length;
+    if (raw.length !== blanks) return raw;
+    let out = "", t = 0;
+    pat.forEach((p) => { out += p.pre ? p.ch : (raw[t++] || ""); });
+    return out;
+  }
+  function bindWeeklyBox(q, onEnter) {
+    const inp = $("wAnswer"); if (!inp) return;
+    const pat = Array.isArray(q.letter_pattern) ? q.letter_pattern : null;
+    if (!pat || !pat.length) return;
+    const box = inp.closest(".letter-box");
+    const slots = box ? box.querySelectorAll(".lb") : [];
+    const update = () => {
+      const v = inp.value;
+      if (v.length >= slots.length) {
+        slots.forEach((s, i) => {
+          if (s.classList.contains("pre")) return;
+          s.textContent = v[i] || "";
+          s.classList.toggle("filled", !!v[i]);
+        });
+        return;
+      }
+      let bi = 0;
+      slots.forEach((s) => {
+        if (s.classList.contains("pre")) return;
+        s.textContent = v[bi] || "";
+        s.classList.toggle("filled", !!v[bi]);
+        bi++;
+      });
+    };
+    inp.addEventListener("input", update);
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); onEnter && onEnter(); } });
+  }
+
   function renderQuestion(d) {
     const q = d.current;
     if (!q) { renderSubmit(d); return; }
+    document.body.classList.add("focus");
     const isVocab = q.section === "vocab";
     const total = d.total_questions;
     const directionTip = isVocab ? "看中文释义，输入英文单词"
@@ -112,18 +165,19 @@
       + '<div class="gate-mean weekly-prompt">' + esc(q.prompt || "") + '</div>'
       + '<div class="fs12 dim mt8">' + directionTip + (isVocab ? " · 拼写必须正确 · 60 秒到自动交卷" : " · 支持多义项") + '</div>'
       + '</div>'
-      + '<div class="weekly-answer"><input class="input weekly-input" id="wAnswer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'
-      + (isVocab ? "输入英文单词" : (q.direction === "en_to_zh" ? "输入中文词义" : "输入英文单词")) + '" aria-label="' + directionTip + '"></div>'
+      + '<div class="weekly-answer">' + (isVocab ? weeklyLetterBox(q)
+        : '<input class="input weekly-input" id="wAnswer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'
+          + (q.direction === "en_to_zh" ? "输入中文词义" : "输入英文单词") + '" aria-label="' + directionTip + '">') + '</div>'
       + '<button class="btn btn-primary btn-block gate-check-btn" id="wSubmit">' + icon("check", 16) + (isVocab ? " 检查拼写" : " 提交答案") + '</button>'
-      + '<div class="fs12 faint tac mt10" id="wHint">' + (isVocab ? "Enter 提交 · 计时以服务器截止时间为准" : "无时限 · Enter 提交") + '</div>'
+      + '<div class="fs12 faint tac mt10" id="wHint">' + (isVocab ? "Enter 检查 · 计时以服务器截止时间为准" : "无时限 · Enter 提交") + '</div>'
       + '</div></div>';
     if ($("backWeekly")) $("backWeekly").onclick = () => { stopTimer(); refreshStatus(); };
     const inp = $("wAnswer");
-    if (inp) {
-      inp.focus();
-      inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); submitAnswer(q.id, inp.value); } };
-    }
-    if ($("wSubmit")) $("wSubmit").onclick = () => submitAnswer(q.id, inp ? inp.value : "");
+    const send = () => submitAnswer(q.id, weeklyEffective(q, inp ? inp.value : ""));
+    if (inp) { inp.focus(); }
+    if (isVocab) bindWeeklyBox(q, send);
+    else if (inp) inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); send(); } };
+    if ($("wSubmit")) $("wSubmit").onclick = send;
     if (isVocab) {
       const upd = () => {
         if (!q.deadline_ts || !$("wTimer")) return;
@@ -156,6 +210,7 @@
   }
   function renderSubmit(d) {
     stopTimer();
+    document.body.classList.remove("focus");
     app.innerHTML = '<div class="card card-pad"><div class="card-title">全部题目已完成</div>'
       + '<div class="fs13 mb12">共 ' + d.total_questions + " 题，已答 " + d.answered_count + " 题。确认提交后生成本周报告并解锁正常学习。</div>"
       + '<button class="btn btn-primary" id="wFinalSubmit">确认提交</button></div>';
@@ -163,6 +218,7 @@
   }
   function renderReport(r) {
     stopTimer();
+    document.body.classList.remove("focus");
     if (!r) { app.innerHTML = '<div class="card card-pad">暂无报告</div>'; return; }
     app.innerHTML = '<div class="page-head"><h1>测评报告</h1><div class="sub">' + esc(r.week_start || "") + " ~ " + esc(r.week_end || "") + '</div></div>'
       + '<div class="card card-pad mb14"><div class="fs12 dim">总分</div><div style="font-size:34px;font-weight:700">' + (r.score || 0) + " / " + (r.total_questions || 0) + "</div>"

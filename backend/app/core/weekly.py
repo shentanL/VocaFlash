@@ -326,6 +326,18 @@ class WeeklyAssessmentService:
             q["feedback"] = r[11] or ""
             q["correct"] = bool(r[10]) if r[10] >= 0 else None
             q["response"] = r[12] or ""
+        elif r[2] == "vocab":
+            # 只下发题面已可见的提示字母（第 1/4/7…位），完整答案不下发
+            try:
+                meta = json.loads(r[13] or "{}")
+                w = str(meta.get("word") or "")
+                q["letter_pattern"] = [
+                    {"ch": ch if (i == 0 or i % 3 == 0) else "", "pre": (i == 0 or i % 3 == 0)}
+                    for i, ch in enumerate(w)]
+                q["letter_length"] = len(w)
+            except Exception:
+                q["letter_pattern"] = []
+                q["letter_length"] = 0
         return q
 
     def _qrows(self, aid: int) -> list[tuple]:
