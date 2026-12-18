@@ -23,28 +23,60 @@
 
   function shell() {
     _root().innerHTML =
-      '<section class="card card-pad mb14"><div class="card-title">今日任务</div>'
-      + '<div class="fs12 dim mt8">只统计真实完成量；必做与可选分开，系统推荐理由写在每项里。</div>'
-      + '<div id="todayGrid" class="grid grid-3 mt14"></div>'
-      + '<div id="todayNote" class="fs12 faint mt10"></div></section>'
-      + '<section class="card card-pad mb14"><div class="card-title">能力图谱 · 四维分账</div>'
-      + '<div class="fs12 dim mt8">每个维度单独计分，互不替代：识别 ≠ 提取 ≠ 拼写 ≠ 语境。</div>'
-      + '<div id="dimGrid" class="grid grid-2 mt14"></div></section>'
-      + '<section class="card card-pad mb14"><div class="card-title">延迟记忆验证</div>'
-      + '<div class="fs12 dim mt8">只统计真正做过的测试；没测过 ≠ 答错，也不计为掌握。</div>'
-      + '<div id="delayedGrid" class="grid grid-3 mt14"></div>'
-      + '<div id="delayedList" class="mt14"></div></section>'
-      + '<section class="card card-pad mb14"><div class="card-title">掌握分层 · 期望 vs 实测</div>'
-      + '<div class="fs12 dim mt8">Durable=通过≥21天延迟检验；Fragile=最近有错/稳定性低；期望来自 FSRS，实测来自已完成的延迟验证。</div>'
-      + '<div id="masteryBox" class="mt12 fs13"></div></section>'
-      + '<section class="card card-pad mb14"><div class="card-title">四维训练</div>'
+      '<section class="card card-pad mb14 ability-shell">'
+      + '<div class="flex-between flex-wrap"><div class="card-title">能力与训练</div>'
+      + '<span class="fs12 faint">四维分账 · 延迟验证 · 掌握分层 · 专项训练</span></div>'
+      + '<div class="tabs mt12" id="abilTabs">'
+      + '<button class="tab-btn active" data-ab="overview">' + icon("sparkles", 14) + '概览</button>'
+      + '<button class="tab-btn" data-ab="today">' + icon("target", 14) + '今日任务</button>'
+      + '<button class="tab-btn" data-ab="train">' + icon("layers", 14) + '四维训练</button>'
+      + '<button class="tab-btn" data-ab="reading">' + icon("book", 14) + '阅读迁移</button>'
+      + '</div>'
+      + '<div class="abil-pane mt14" data-pane="overview">'
+      + '<div class="grid grid-2">'
+      + '<div class="card card-pad"><div class="card-title">能力图谱 · 四维分账</div>'
+      + '<div class="fs12 dim mt6">识别 ≠ 提取 ≠ 拼写 ≠ 语境，各自计分。</div>'
+      + '<div id="dimGrid" class="grid grid-2 mt12"></div></div>'
+      + '<div class="card card-pad"><div class="card-title">掌握分层 · 期望 vs 实测</div>'
+      + '<div class="fs12 dim mt6">稳固=通过≥21天延迟检验；期望来自 FSRS，实测来自延迟探针。</div>'
+      + '<div id="masteryBox" class="mt12 fs13"></div></div>'
+      + '</div>'
+      + '<div class="card card-pad mt14"><div class="card-title">延迟记忆验证</div>'
+      + '<div class="fs12 dim mt6">只统计真正做过的测试；没测过 ≠ 答错。</div>'
+      + '<div id="delayedGrid" class="grid grid-3 mt12"></div>'
+      + '<div id="delayedList" class="mt12"></div></div>'
+      + '</div>'
+      + '<div class="abil-pane mt14 hidden" data-pane="today">'
+      + '<div class="card card-pad"><div class="card-title">今日任务</div>'
+      + '<div class="fs12 dim mt6">只统计真实完成量；必做与可选分开。</div>'
+      + '<div id="todayGrid" class="grid grid-3 mt12"></div>'
+      + '<div id="todayNote" class="fs12 faint mt10"></div></div>'
+      + '</div>'
+      + '<div class="abil-pane mt14 hidden" data-pane="train">'
+      + '<div class="card card-pad"><div class="card-title">四维训练</div>'
       + '<div class="chips mt10" id="dimBtns"></div>'
       + '<div class="chips mt8" id="modeBtns"></div>'
-      + '<div id="trainBox" class="mt14"></div></section>'
-      + '<section class="card card-pad"><div class="card-title">阅读迁移 · 真题</div>'
-      + '<div class="fs12 dim mt8">来自真实浙江省专升本真题；答对/答错都计入「语境理解」维度。</div>'
+      + '<div id="trainBox" class="mt14"></div></div>'
+      + '</div>'
+      + '<div class="abil-pane mt14 hidden" data-pane="reading">'
+      + '<div class="card card-pad"><div class="card-title">阅读迁移 · 真题</div>'
+      + '<div class="fs12 dim mt6">来自真实浙江省专升本真题；答对/答错都计入语境维度。</div>'
       + '<div id="readingList" class="mt12"></div>'
-      + '<div id="readingBox" class="mt14"></div></section>';
+      + '<div id="readingBox" class="mt14"></div></div>'
+      + '</div>'
+      + '</section>';
+  }
+
+  function bindTabs() {
+    const tabs = document.querySelectorAll("#abilTabs .tab-btn");
+    const panes = document.querySelectorAll(".abil-pane");
+    tabs.forEach((b) => {
+      b.onclick = () => {
+        const key = b.dataset.ab;
+        tabs.forEach((x) => x.classList.toggle("active", x === b));
+        panes.forEach((p) => p.classList.toggle("hidden", p.dataset.pane !== key));
+      };
+    });
   }
 
   async function loadPlan() {
@@ -310,6 +342,7 @@
     $("dimBtns").querySelectorAll(".chip").forEach((b) => {
       b.onclick = () => { renderModes(b.dataset.dim); startTrain(b.dataset.dim); };
     });
+    bindTabs();
     await Promise.all([loadPlan(), loadSummary(), loadDelayed(), loadReading()]);
   }
 

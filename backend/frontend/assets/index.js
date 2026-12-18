@@ -81,9 +81,7 @@
       + '</aside>'
       + '</div>'
 
-      + '<div id="volZone"></div>'
       + '</div>';
-    renderVol();
     renderResume();
 
   /* 继续上次：与背单词页同一套后端 pending 机制（不再读 localStorage 存档） */
