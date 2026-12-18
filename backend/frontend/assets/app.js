@@ -107,7 +107,12 @@ function optKeys(opts) {
 }
 
 function esc(s) {
+  if (window.VocaSecurity && window.VocaSecurity.escapeHtml) return window.VocaSecurity.escapeHtml(s);
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function safeUrl(u, fallback) {
+  if (window.VocaSecurity && window.VocaSecurity.safeUrl) return window.VocaSecurity.safeUrl(u, fallback);
+  return u || fallback || "#";
 }
 /* 音标净化(2026-10): 词库里有 628 个词存了多套音标变体（用 ; 分隔），
    直接渲染会显示成 /ə'gen; ə'geɪn/ 这种两个音标并排。这里只保留主音标：
@@ -431,13 +436,15 @@ function mountNav(active) {
   active = NAV_ALIAS[active] || active;
   let links = "";
   NAV_ITEMS.forEach((n) => {
-    links += '<a class="navlink' + (n.key === active ? " active" : "") + '" href="' + n.href + '">'
-      + icon(n.ic, 15) + "<span>" + n.label + "</span></a>";
+    links += '<a class="navlink' + (n.key === active ? " active" : "") + '"'
+      + (n.key === active ? ' aria-current="page"' : "") + ' href="' + esc(n.href) + '">'
+      + icon(n.ic, 15) + "<span>" + esc(n.label) + "</span></a>";
   });
   let mlinks = "";
   NAV_ITEMS.filter((n) => NAV_MOBILE.indexOf(n.key) >= 0).forEach((n) => {
-    mlinks += '<a href="' + n.href + '" class="' + (n.key === active ? "active" : "") + '">'
-      + icon(n.ic, 19) + "<span>" + n.label + "</span></a>";
+    mlinks += '<a href="' + esc(n.href) + '" class="' + (n.key === active ? "active" : "") + '"'
+      + (n.key === active ? ' aria-current="page"' : "") + '>'
+      + icon(n.ic, 19) + "<span>" + esc(n.label) + "</span></a>";
   });
   root.innerHTML =
     '<header class="topnav"><div class="topnav-in">'
