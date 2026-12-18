@@ -142,15 +142,11 @@ def create_app(db_path: str = DEFAULT_DB) -> FastAPI:
         def index_page():
             return FileResponse(str(FRONTEND_DIR / "index.html"))
 
-        for _p in ("study", "practice", "tutorials", "vocab", "wrongs", "pronounce", "essay", "history", "weekly"):
+        for _p in ("study", "practice", "tutorials", "vocab", "wrongs", "pronounce", "essay", "history", "ability", "weekly"):
             def _page(_p=_p):
                 return FileResponse(str(FRONTEND_DIR / (_p + ".html")))
             _page.__name__ = "page_" + _p
             app.get("/" + _p)(_page)
-
-        @app.get("/ability")
-        def ability_merged_page():
-            return RedirectResponse("/#ability", status_code=302)
 
         # 配图人工审核页
         @app.get("/image-review")

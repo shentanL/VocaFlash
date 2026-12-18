@@ -107,7 +107,7 @@ function optKeys(opts) {
 }
 
 function esc(s) {
-  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 /* 音标净化(2026-10): 词库里有 628 个词存了多套音标变体（用 ; 分隔），
    直接渲染会显示成 /ə'gen; ə'geɪn/ 这种两个音标并排。这里只保留主音标：
@@ -182,10 +182,20 @@ async function _req(method, path, body, isForm) {
   const opt = { method, headers: {} };
   if (body && !isForm) { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
   if (body && isForm) { opt.body = body; }
-  const r = await fetch(API + path, opt);
+  // 请求超时保护：避免后端/网络异常时页面无限 loading；不自动重试非幂等提交
+  const ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 30000) : null;
+  if (ctl) opt.signal = ctl.signal;
+  let r;
+  try { r = await fetch(API + path, opt); }
+  catch (e) {
+    if (e && e.name === "AbortError") throw new Error("请求超时，请检查网络后重试");
+    throw new Error("网络连接失败，请重试");
+  }
+  finally { if (timer) clearTimeout(timer); }
   let d = {};
-  try { d = await r.json(); } catch (e) {}
-  if (!r.ok) throw new Error(d.detail || ("请求失败 HTTP " + r.status));
+  try { d = await r.json(); } catch (e) { d = {}; }
+  if (!r.ok) throw new Error((d && d.detail) || ("请求失败 HTTP " + r.status));
   return d;
 }
 const apiGet = (p) => _req("GET", p);
@@ -383,6 +393,7 @@ try { if (window.speechSynthesis && window.speechSynthesis.getVoices) { window.s
 const NAV_ITEMS = [
   { key: "home", href: "/", label: "首页", ic: "home" },
   { key: "study", href: "/study", label: "背单词", ic: "layers" },
+  { key: "ability", href: "/ability", label: "能力", ic: "sparkles" },
   { key: "practice", href: "/practice", label: "练习", ic: "target" },
   { key: "weekly", href: "/weekly", label: "周测", ic: "check" },
   { key: "tutorials", href: "/tutorials", label: "教程", ic: "book" },

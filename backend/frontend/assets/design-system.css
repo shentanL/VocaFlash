@@ -1,0 +1,42 @@
+/* VocaFlash 共享设计系统 v1（2026-12）：首页/能力/周测等页面统一引用
+   令牌以既有 app.css 变量为基准，不覆盖页面既有配色；新增语义化别名与可访问性规则。 */
+:root {
+  --ds-bg: var(--bg, #0a0e14);
+  --ds-surface-1: var(--panel, #0f1620);
+  --ds-surface-2: var(--panel-2, #131c28);
+  --ds-surface-3: var(--panel-3, #18222f);
+  --ds-text: var(--text, #d5e1f2);
+  --ds-text-muted: var(--dim, #8b9bb4);
+  --ds-text-faint: var(--faint, #5c6b82);
+  --ds-accent: var(--accent, #e8a838);
+  --ds-accent-hover: var(--accent-hi, #f4c05a);
+  --ds-ok: var(--ok, #46a758);
+  --ds-danger: var(--red, #d9534f);
+  --ds-border: var(--border, #1e2937);
+  --ds-border-strong: var(--border-strong, #2a3a4e);
+  --ds-radius-sm: 8px;
+  --ds-radius-md: 12px;
+  --ds-radius-lg: 16px;
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 24px;
+  --ds-font-body: 14px;
+  --ds-font-small: 12px;
+  --ds-focus: 0 0 0 3px rgba(232, 168, 56, .35);
+}
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
+.hv-summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.hv-dim { padding: 10px 11px; border-radius: 10px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.055); }
+.hv-dim .k { font-size: 12px; color: var(--dim); margin-bottom: 5px; }
+.hv-dim .v { font-family: var(--mono); font-size: 18px; font-weight: 600; color: #eef3fa; }
+.hv-dim .s { font-size: 11px; color: var(--faint); margin-top: 3px; }
+.hv-mastery { margin-top: 10px; font-size: 12px; color: var(--dim); line-height: 1.7; }
+@media (max-width: 640px) { .hv-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

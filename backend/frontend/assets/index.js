@@ -74,10 +74,15 @@
       + renderPathPanel(diagDone, curStage, stagesList, pathState, pstat)
       + renderLinks()
       + '</div>'
+      + '<section class="hv-panel home-reveal" id="hvAbilitySummary" style="margin-bottom:14px">'
+      + '<div class="hv-panel-head"><div class="hv-panel-title">' + icon("sparkles", 15) + ' 能力概览</div>'
+      + '<a class="hv-pill" href="/ability">完整能力分析 ' + icon("chevR", 12) + '</a></div>'
+      + '<div class="fs12 dim">正在加载能力摘要…</div></section>'
       + renderHistory(hist)
       + '</div>';
     bindDeckChips(due);
     renderResume();
+    loadAbilitySummary();
     requestAnimationFrame(() => {
       document.querySelectorAll(".home-reveal").forEach((el, i) => { el.style.animationDelay = (0.04 * i) + "s"; el.classList.add("in"); });
     });
@@ -212,6 +217,28 @@
       + '<div class="hv-history-body"><div class="fs12 dim" style="margin-bottom:8px">新词 ' + h.total_new + ' + 复习 ' + h.total_review + ' · ' + h.days[0].date + ' → ' + h.days[h.days.length - 1].date + '</div>'
       + '<div class="hist-scroll" tabindex="0" role="group" aria-label="学习记录热力图"><div class="hist-grid">' + rows + '</div></div>'
       + '<div class="fs11 faint" style="margin-top:8px">浅 → 深 = 每天背卡数从少到多</div></div></details>';
+  }
+
+  function loadAbilitySummary() {
+    apiGet("/api/ability/summary").then((r) => {
+      const box = $("hvAbilitySummary");
+      if (!box) return;
+      const ab = r.abilities || {}, m = r.mastery || {}, t = m.tiers || {};
+      const dims = [["meaning", "词义识别"], ["recall", "主动提取"], ["spelling", "拼写"], ["context", "语境理解"]];
+      const pct = (x) => x == null ? "—" : Math.round(x * 100) + "%";
+      box.innerHTML = '<div class="hv-panel-head"><div class="hv-panel-title">' + icon("sparkles", 15) + ' 能力概览</div>'
+        + '<a class="hv-pill" href="/ability">完整能力分析 ' + icon("chevR", 12) + '</a></div>'
+        + '<div class="hv-summary-grid">' + dims.map(([k, label]) => {
+          const a = ab[k] || {};
+          return '<div class="hv-dim"><div class="k">' + label + '</div><div class="v">' + pct(a.accuracy)
+            + '</div><div class="s">' + (a.correct || 0) + " / " + (a.attempts || 0) + ' 次</div></div>';
+        }).join("") + '</div>'
+        + '<div class="hv-mastery">已学 ' + (m.learned || 0) + ' 词 · 稳固 ' + (t.durable || 0) + ' · 稳定 ' + (t.stable || 0)
+        + ' · 脆弱 ' + (t.fragile || 0) + ' · FSRS 期望保持率 <b>' + pct(m.expected_recall) + '</b> · 详细训练与延迟验证见能力页。</div>';
+    }).catch(() => {
+      const box = $("hvAbilitySummary");
+      if (box) box.innerHTML = '<div class="hv-panel-head"><div class="hv-panel-title">能力概览</div><a class="hv-pill" href="/ability">完整能力分析 →</a></div><div class="fs12 faint">能力摘要暂不可用，不影响今日学习；可进入能力页查看。</div>';
+    });
   }
 
   function bindDeckChips(due) {
