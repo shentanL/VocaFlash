@@ -30,6 +30,7 @@
       try {
         const d = await apiPost("/api/weekly/start", {});
         loadAssessment(d);
+        busy = false;
       } catch (e) { toast(e.message || "开始失败", "wrong"); busy = false; b.disabled = false; }
     };
   }
@@ -70,7 +71,7 @@
     app.innerHTML = html;
     if ($("startWeekly")) $("startWeekly").onclick = async () => {
       if (busy) return; busy = true;
-      try { const d = await apiPost("/api/weekly/start", {}); loadAssessment(d); }
+      try { const d = await apiPost("/api/weekly/start", {}); loadAssessment(d); busy = false; }
       catch (e) { toast(e.message || "开始失败", "wrong"); busy = false; }
     };
     if ($("resumeWeekly")) $("resumeWeekly").onclick = async () => {
@@ -154,7 +155,7 @@
     const directionTip = isVocab ? "看中文释义，输入英文单词"
       : (q.direction === "en_to_zh" ? "英译中：写出中文词义" : "中译英：写出英文单词");
     app.innerHTML = '<div class="session-bar">'
-      + '<button class="btn btn-ghost" id="backWeekly">' + icon("chevL", 15) + '退出测评</button>'
+      + '<button type="button" class="btn btn-ghost" id="backWeekly">' + icon("chevL", 15) + '退出测评</button>'
       + '<div class="pbar grow gold"><div id="wFill" style="width:' + (d.answered_count / total * 100) + '%"></div></div>'
       + '<span class="fs12 dim mono">' + (q.seq) + " / " + total + "</span></div>"
       + '<div class="fc-stage weekly-stage"><div class="weekly-card">'
@@ -168,12 +169,15 @@
       + '<div class="weekly-answer">' + (isVocab ? weeklyLetterBox(q)
         : '<input class="input weekly-input" id="wAnswer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'
           + (q.direction === "en_to_zh" ? "输入中文词义" : "输入英文单词") + '" aria-label="' + directionTip + '">') + '</div>'
-      + '<button class="btn btn-primary btn-block gate-check-btn" id="wSubmit">' + icon("check", 16) + (isVocab ? " 检查拼写" : " 提交答案") + '</button>'
+      + '<button type="button" class="btn btn-primary btn-block gate-check-btn" id="wSubmit">' + icon("check", 16) + (isVocab ? " 检查拼写" : " 提交答案") + '</button>'
       + '<div class="fs12 faint tac mt10" id="wHint">' + (isVocab ? "Enter 检查 · 计时以服务器截止时间为准" : "无时限 · Enter 提交") + '</div>'
       + '</div></div>';
     if ($("backWeekly")) $("backWeekly").onclick = () => { stopTimer(); refreshStatus(); };
     const inp = $("wAnswer");
-    const send = () => submitAnswer(q.id, weeklyEffective(q, inp ? inp.value : ""));
+    const send = () => {
+      try { submitAnswer(q.id, weeklyEffective(q, inp ? inp.value : "")); }
+      catch (err) { toast(err && err.message || "提交失败，请重试", "wrong"); }
+    };
     if (inp) { inp.focus(); }
     if (isVocab) bindWeeklyBox(q, send);
     else if (inp) inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); send(); } };
@@ -196,7 +200,7 @@
   async function submitAnswer(qid, val) {
     if (!assessment || busy) return;
     busy = true;
-    const b = $("wSubmit"); if (b) b.disabled = true;
+    const b = $("wSubmit"); if (b) { b.disabled = true; b.textContent = "提交中…"; }
     try {
       const r = await apiPost("/api/weekly/assessment/" + assessment.assessment_id + "/answer",
         { question_id: qid, response: val || "" });
@@ -228,7 +232,7 @@
       + '<div class="card card-pad mb14"><div class="card-title">薄弱词与复习优先级</div>' + ((r.weak_vocabulary || []).length
         ? r.weak_vocabulary.map((w) => '<div class="flex-between" style="padding:6px 0;border-bottom:1px solid var(--border)"><span><b>' + esc(w.word) + '</b> <span class="fs12 faint">' + esc(w.feedback || "") + '</span></span><span class="pill faint mini">' + esc(w.priority || "") + "</span></div>").join("")
         : '<div class="fs12 faint">本次没有薄弱词。</div>') + "</div>"
-      + '<button class="btn btn-ghost" id="backWeekly">返回每周测评</button>';
+      + '<button type="button" class="btn btn-ghost" id="backWeekly">返回每周测评</button>';
     if ($("backWeekly")) $("backWeekly").onclick = refreshStatus;
   }
   refreshStatus();

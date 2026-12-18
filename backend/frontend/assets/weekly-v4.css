@@ -14,3 +14,18 @@
   .weekly-card .gate-mean.weekly-prompt { font-size: 21px; padding: 18px 4px 14px; }
   .weekly-input { font-size: 19px; min-height: 48px; }
 }
+
+.weekly-card .weekly-answer { position: relative; z-index: 1; }
+.weekly-card .gate-check-btn { position: relative; z-index: 3; touch-action: manipulation; }
+.weekly-card .gate-check-btn:disabled { opacity: .55; cursor: wait; }
+.weekly-stage { padding-bottom: env(safe-area-inset-bottom, 0); }
+/* 短视口/小屏：压缩卡片高度，保证字母格和检查按钮在首屏可点 */
+@media (max-height: 760px) {
+  .weekly-card { padding: 16px 20px 14px; }
+  .weekly-card .gate-mean.weekly-prompt { font-size: 21px; padding: 10px 6px 8px; line-height: 1.45; }
+  .weekly-card .gate-head { gap: 5px; margin: 0; }
+  .weekly-card .weekly-answer { margin-top: 2px; }
+  .weekly-card .gate-check-btn { margin-top: 10px; min-height: 44px; }
+  .weekly-card .fs12.tac { margin-top: 7px; }
+}
+.weekly-stage { overflow-y: auto; scrollbar-width: thin; }
