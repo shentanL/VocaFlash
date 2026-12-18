@@ -1,0 +1,16 @@
+/* 每周测答题页：对齐背单词标准学习卡片布局（2026-12） */
+.weekly-stage { max-width: 760px; margin: 10px auto 0; padding: 0 4px; perspective: none; }
+.weekly-card { position: relative; inset: auto; padding: 28px 28px 24px; border-radius: 18px; background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid rgba(255,255,255,.10); box-shadow: 0 18px 50px rgba(0,0,0,.28); width: 100%; transform: none; backface-visibility: visible; }
+.weekly-card .gate-head { text-align: left; }
+.weekly-card .gate-mean.weekly-prompt { font-size: 26px; line-height: 1.55; font-weight: 700; color: #f1f5fb; text-align: center; padding: 26px 8px 20px; margin: 0; }
+.weekly-card .weekly-timer { min-width: 58px; text-align: center; font-size: 15px; padding: 5px 12px; }
+.weekly-answer { margin-top: 6px; }
+.weekly-input { width: 100%; min-height: 54px; font-family: var(--mono, monospace); font-size: 22px; text-align: center; letter-spacing: .04em; border-radius: 12px; }
+.weekly-card .gate-check-btn { min-height: 48px; margin-top: 16px; font-size: 15px; border-radius: 12px; }
+.weekly-card .fs12.tac { margin-top: 12px; }
+@media (max-width: 640px) {
+  .weekly-stage { margin-top: 4px; padding: 0; }
+  .weekly-card { padding: 18px 16px 18px; border-radius: 14px; }
+  .weekly-card .gate-mean.weekly-prompt { font-size: 21px; padding: 18px 4px 14px; }
+  .weekly-input { font-size: 19px; min-height: 48px; }
+}

@@ -98,24 +98,38 @@
     if (!q) { renderSubmit(d); return; }
     const isVocab = q.section === "vocab";
     const total = d.total_questions;
-    app.innerHTML = '<div class="session-bar"><button class="btn btn-ghost" id="backWeekly">' + icon("chevL", 15) + '返回</button>'
-      + '<div class="pbar grow gold"><div style="width:' + (d.answered_count / total * 100) + '%"></div></div>'
+    const directionTip = isVocab ? "看中文释义，输入英文单词"
+      : (q.direction === "en_to_zh" ? "英译中：写出中文词义" : "中译英：写出英文单词");
+    app.innerHTML = '<div class="session-bar">'
+      + '<button class="btn btn-ghost" id="backWeekly">' + icon("chevL", 15) + '退出测评</button>'
+      + '<div class="pbar grow gold"><div id="wFill" style="width:' + (d.answered_count / total * 100) + '%"></div></div>'
       + '<span class="fs12 dim mono">' + (q.seq) + " / " + total + "</span></div>"
-      + '<div class="card card-pad"><div class="flex-between"><span class="pill blue">' + sectionName(q) + "</span>"
-      + (isVocab ? '<span class="pill gold mono" id="wTimer">' + fmt(q.remaining_seconds == null ? 60 : q.remaining_seconds) + "</span>" : '<span class="pill faint">不限时</span>') + "</div>"
-      + '<div class="fs12 dim mt8">' + (isVocab ? "看中文释义，输入英文单词（拼写必须正确；60 秒到自动交卷，不得刷新延长时间）" : (q.direction === "en_to_zh" ? "英译中：写出中文词义（支持多义项）" : "中译英：写出英文单词（大小写不敏感）")) + "</div>"
-      + '<div class="q-stem mt14" style="font-size:20px;line-height:1.7">' + esc(q.prompt || "") + "</div>"
-      + '<div class="mt14"><input class="input" id="wAnswer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (isVocab ? "输入英文单词" : (q.direction === "en_to_zh" ? "输入中文词义" : "输入英文单词")) + '" style="width:100%;font-size:18px"></div>'
-      + '<div class="flex mt14" style="gap:10px"><button class="btn btn-primary" id="wSubmit">提交答案</button><span class="fs12 faint" id="wHint">' + (isVocab ? "Enter 提交" : "无时限，写完再提交") + "</span></div></div>";
+      + '<div class="fc-stage weekly-stage"><div class="weekly-card">'
+      + '<div class="gate-head">'
+      + '<div class="flex-between"><span class="pill blue">' + sectionName(q) + '</span>'
+      + (isVocab ? '<span class="pill gold mono weekly-timer" id="wTimer">' + fmt(q.remaining_seconds == null ? 60 : q.remaining_seconds) + "</span>"
+        : '<span class="pill faint">不限时</span>') + '</div>'
+      + '<div class="gate-mean weekly-prompt">' + esc(q.prompt || "") + '</div>'
+      + '<div class="fs12 dim mt8">' + directionTip + (isVocab ? " · 拼写必须正确 · 60 秒到自动交卷" : " · 支持多义项") + '</div>'
+      + '</div>'
+      + '<div class="weekly-answer"><input class="input weekly-input" id="wAnswer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'
+      + (isVocab ? "输入英文单词" : (q.direction === "en_to_zh" ? "输入中文词义" : "输入英文单词")) + '" aria-label="' + directionTip + '"></div>'
+      + '<button class="btn btn-primary btn-block gate-check-btn" id="wSubmit">' + icon("check", 16) + (isVocab ? " 检查拼写" : " 提交答案") + '</button>'
+      + '<div class="fs12 faint tac mt10" id="wHint">' + (isVocab ? "Enter 提交 · 计时以服务器截止时间为准" : "无时限 · Enter 提交") + '</div>'
+      + '</div></div>';
     if ($("backWeekly")) $("backWeekly").onclick = () => { stopTimer(); refreshStatus(); };
-    const inp = $("wAnswer"); if (inp) { inp.focus(); inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); submitAnswer(q.id, inp.value); } }; }
+    const inp = $("wAnswer");
+    if (inp) {
+      inp.focus();
+      inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); submitAnswer(q.id, inp.value); } };
+    }
     if ($("wSubmit")) $("wSubmit").onclick = () => submitAnswer(q.id, inp ? inp.value : "");
     if (isVocab) {
       const upd = () => {
         if (!q.deadline_ts || !$("wTimer")) return;
         const left = q.deadline_ts - serverNow();
-        $("wTimer").textContent = fmt(left);
-        if (left <= 0) { clearInterval(tick); tick = null; toast("时间到，自动提交未作答", "gold"); refreshState(); }
+        $("wTimer").textContent = fmt(Math.min(60, left));
+        if (left <= 0) { stopTimer(); toast("时间到，自动提交未作答", "gold"); refreshState(); }
       };
       tick = setInterval(upd, 250); upd();
     }
