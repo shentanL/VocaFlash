@@ -217,6 +217,11 @@ class TestLockingAndRecovery(WeeklyBase):
             self.assertEqual(r.status_code, 423)
             self.assertTrue(r.json().get("locked"))
             self.assertEqual(client.get("/api/weekly/status").status_code, 200)
+            # 练习页只读加载不被锁，开练写操作仍被锁
+            self.assertEqual(client.get("/api/practice/grammar/categories").status_code, 200)
+            self.assertEqual(client.get("/api/practice/grammar/status").status_code, 200)
+            r2 = client.post("/api/practice/grammar/session", json={"count": 3})
+            self.assertEqual(r2.status_code, 423)
 
     def test_api_lock_enforced_backend(self):
         from app.main import create_app

@@ -2,6 +2,9 @@
 (function () {
   const app = $("app");
   let stateData = null, assessment = null, serverOffset = 0, tick = null, busy = false;
+  function stopTimer() { if (tick) { clearInterval(tick); tick = null; } }
+  window.addEventListener("pagehide", stopTimer);
+  window.addEventListener("beforeunload", stopTimer);
 
   function serverNow() { return Date.now() / 1000 + serverOffset; }
   function fmt(sec) { sec = Math.max(0, Math.ceil(sec)); return sec + "s"; }
@@ -11,6 +14,7 @@
     return q.direction === "en_to_zh" ? "Section B · 英译中" : "Section B · 中译英";
   }
   async function refreshStatus() {
+    stopTimer();
     try { const s = await apiGet("/api/weekly/status"); renderStatus(s); }
     catch (e) { app.innerHTML = '<div class="card card-pad">加载失败：' + esc(e.message) + "</div>"; }
   }
@@ -81,6 +85,7 @@
     });
   }
   function loadAssessment(d) {
+    stopTimer();
     assessment = d;
     serverOffset = Date.parse(d.server_now) / 1000 - Date.now() / 1000;
     if (tick) clearInterval(tick);
@@ -102,7 +107,7 @@
       + '<div class="q-stem mt14" style="font-size:20px;line-height:1.7">' + esc(q.prompt || "") + "</div>"
       + '<div class="mt14"><input class="input" id="wAnswer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (isVocab ? "输入英文单词" : (q.direction === "en_to_zh" ? "输入中文词义" : "输入英文单词")) + '" style="width:100%;font-size:18px"></div>'
       + '<div class="flex mt14" style="gap:10px"><button class="btn btn-primary" id="wSubmit">提交答案</button><span class="fs12 faint" id="wHint">' + (isVocab ? "Enter 提交" : "无时限，写完再提交") + "</span></div></div>";
-    if ($("backWeekly")) $("backWeekly").onclick = () => { if (tick) clearInterval(tick); refreshStatus(); };
+    if ($("backWeekly")) $("backWeekly").onclick = () => { stopTimer(); refreshStatus(); };
     const inp = $("wAnswer"); if (inp) { inp.focus(); inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); submitAnswer(q.id, inp.value); } }; }
     if ($("wSubmit")) $("wSubmit").onclick = () => submitAnswer(q.id, inp ? inp.value : "");
     if (isVocab) {
@@ -136,12 +141,14 @@
     busy = false;
   }
   function renderSubmit(d) {
+    stopTimer();
     app.innerHTML = '<div class="card card-pad"><div class="card-title">全部题目已完成</div>'
       + '<div class="fs13 mb12">共 ' + d.total_questions + " 题，已答 " + d.answered_count + " 题。确认提交后生成本周报告并解锁正常学习。</div>"
       + '<button class="btn btn-primary" id="wFinalSubmit">确认提交</button></div>';
     if ($("wFinalSubmit")) $("wFinalSubmit").onclick = submitForce;
   }
   function renderReport(r) {
+    stopTimer();
     if (!r) { app.innerHTML = '<div class="card card-pad">暂无报告</div>'; return; }
     app.innerHTML = '<div class="page-head"><h1>测评报告</h1><div class="sub">' + esc(r.week_start || "") + " ~ " + esc(r.week_end || "") + '</div></div>'
       + '<div class="card card-pad mb14"><div class="fs12 dim">总分</div><div style="font-size:34px;font-weight:700">' + (r.score || 0) + " / " + (r.total_questions || 0) + "</div>"
