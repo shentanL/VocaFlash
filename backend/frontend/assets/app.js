@@ -385,6 +385,7 @@ const NAV_ITEMS = [
   { key: "study", href: "/study", label: "背单词", ic: "layers" },
   { key: "practice", href: "/practice", label: "练习", ic: "target" },
   { key: "ability", href: "/ability", label: "能力", ic: "sparkles" },
+  { key: "weekly", href: "/weekly", label: "周测", ic: "check" },
   { key: "tutorials", href: "/tutorials", label: "教程", ic: "book" },
   { key: "essay", href: "/essay", label: "写作翻译", ic: "pencil" },
   { key: "wrongs", href: "/wrongs", label: "错题本", ic: "rotate" },

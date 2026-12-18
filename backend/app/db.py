@@ -575,6 +575,48 @@ class VocabDB:
             self._conn.execute(
                 "UPDATE words SET image_retrieved_at=COALESCE(NULLIF(image_retrieved_at,''),"
                 " datetime('now','localtime')) WHERE COALESCE(image_url,'')<>''")
+        # 2026-12 每周测评（additive，可回滚）
+        self._conn.executescript("""
+        CREATE TABLE IF NOT EXISTS weekly_assessments (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_key TEXT NOT NULL DEFAULT 'local',
+          week_start TEXT NOT NULL,
+          week_end TEXT NOT NULL,
+          timezone TEXT NOT NULL DEFAULT 'Asia/Shanghai',
+          status TEXT NOT NULL DEFAULT 'in_progress',
+          created_at TEXT DEFAULT '',
+          started_at TEXT DEFAULT '',
+          submitted_at TEXT DEFAULT '',
+          total_questions INTEGER DEFAULT 0,
+          score INTEGER DEFAULT 0,
+          snapshot_json TEXT DEFAULT '',
+          report_json TEXT DEFAULT '',
+          UNIQUE(user_key, week_start)
+        );
+        CREATE TABLE IF NOT EXISTS weekly_questions (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          assessment_id INTEGER NOT NULL,
+          seq INTEGER NOT NULL,
+          section TEXT NOT NULL,
+          direction TEXT DEFAULT '',
+          word_id INTEGER,
+          prompt TEXT DEFAULT '',
+          answer_json TEXT DEFAULT '',
+          started_ts REAL,
+          deadline_ts REAL,
+          answered_ts REAL,
+          answered INTEGER DEFAULT 0,
+          response TEXT DEFAULT '',
+          status TEXT DEFAULT 'pending',
+          correct INTEGER DEFAULT -1,
+          score REAL DEFAULT 0,
+          feedback TEXT DEFAULT '',
+          UNIQUE(assessment_id, seq)
+        );
+        CREATE INDEX IF NOT EXISTS idx_weekly_q_asset ON weekly_questions(assessment_id, seq);
+        CREATE INDEX IF NOT EXISTS idx_weekly_answers_word_date
+          ON session_answers(word_id, answered_at);
+        """)
         # V3 迁移（2026-12-01）：掌握状态机（与 FSRS 调度分离）。
         # mastery_state: learning/consolidating/long_term/relearning
         # mastery_src:   fsrs(新状态机写入) / legacy(历史 mastered=1 回填，诚实标注)

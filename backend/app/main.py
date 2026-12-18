@@ -9,7 +9,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .db import VocabDB
@@ -21,7 +21,7 @@ from .core.wrongbank import WrongBankService
 from .routers import (ability, ai, decks, exams, image_review, path as path_router,
                      phonetics, practice, speech, stats, study, tutorials,
                      vocab_features, words, wrongs, wt, palace, synonyms, phrases,
-                     translate, today)
+                     translate, today, weekly)
 
 DEFAULT_DB = str(Path(__file__).resolve().parent.parent / "vocabflash.db")
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
@@ -109,6 +109,26 @@ def create_app(db_path: str = DEFAULT_DB) -> FastAPI:
     app.include_router(translate.router)
     app.include_router(ability.router)
     app.include_router(today.router)
+    app.include_router(weekly.router)
+
+    # 每周测评逾期锁：后端权威拦截正常学习 API（测评/历史/健康/统计仍可访问）
+    @app.middleware("http")
+    async def weekly_lock_guard(request, call_next):
+        path = request.url.path or ""
+        blocked = ("/api/sessions", "/api/study", "/api/practice", "/api/today",
+                   "/api/palace", "/api/translate")
+        if (request.method != "OPTIONS" and any(path.startswith(b) for b in blocked)
+                and not path.startswith("/api/weekly")):
+            try:
+                from .core.weekly import WeeklyAssessmentService
+                st = WeeklyAssessmentService(app.state.db).status()
+                if st.get("locked"):
+                    return JSONResponse(status_code=423, content={
+                        "detail": "每周测评已逾期，请先完成每周测评",
+                        "locked": True, "weekly": st})
+            except Exception:
+                pass
+        return await call_next(request)
 
     # 前端测试台（发音/会话/词库联调）
     if FRONTEND_DIR.exists():
@@ -122,7 +142,7 @@ def create_app(db_path: str = DEFAULT_DB) -> FastAPI:
         def index_page():
             return FileResponse(str(FRONTEND_DIR / "index.html"))
 
-        for _p in ("study", "practice", "tutorials", "vocab", "wrongs", "pronounce", "essay", "history", "ability"):
+        for _p in ("study", "practice", "tutorials", "vocab", "wrongs", "pronounce", "essay", "history", "ability", "weekly"):
             def _page(_p=_p):
                 return FileResponse(str(FRONTEND_DIR / (_p + ".html")))
             _page.__name__ = "page_" + _p
