@@ -106,7 +106,7 @@
     });
     return '<div class="gate-box" id="wGateBox"><div class="letter-box" data-len="' + n + '" style="--lbfs:' + fs + 'px">'
       + slots + '<input class="lb-input" id="wAnswer" maxlength="' + n + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="拼写单词"></div>'
-      + '<div class="gate-hint">半盲已给第 1/4/7… 个字母 · Enter 检查</div></div>';
+      + '<div class="gate-hint">全盲拼写 · 每个字母都要输入 · Enter 检查</div></div>';
   }
   function weeklyEffective(q, raw) {
     const pat = Array.isArray(q.letter_pattern) ? q.letter_pattern : null;
