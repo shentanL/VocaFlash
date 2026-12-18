@@ -276,7 +276,7 @@
       + '<div class="tc-hint">'
       + (diagDone ? '复习优先，新词按基础 → 核心 → 提高' : '先做起点诊断；想热身也可以先背几个')
       + (plan ? ' · 延迟 <b>' + (plan.delayed && plan.delayed.pending) + '</b> 项 · 薄弱 <b>' + (plan.weak && plan.weak.total) + '</b> 词' : '')
-      + (plan ? ' · <a href="/ability" style="color:var(--accent)">今日任务详情</a>' : '')
+      + (plan ? ' · <a href="/#ability" style="color:var(--accent)">今日任务详情</a>' : '')
       + '</div>'
       + '</section>';
   }

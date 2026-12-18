@@ -18,8 +18,11 @@
     context: [["", "例句语境"], ["cloze", "真题完形"]],
   };
 
+  let mountId = "app";
+  function _root() { return document.getElementById(mountId) || document.getElementById("app"); }
+
   function shell() {
-    $("app").innerHTML =
+    _root().innerHTML =
       '<section class="card card-pad mb14"><div class="card-title">今日任务</div>'
       + '<div class="fs12 dim mt8">只统计真实完成量；必做与可选分开，系统推荐理由写在每项里。</div>'
       + '<div id="todayGrid" class="grid grid-3 mt14"></div>'
@@ -300,6 +303,7 @@
   }
 
   async function init() {
+    if (!_root()) return;
     shell();
     $("dimBtns").innerHTML = DIM_ORDER.map((d) =>
       '<button class="chip" data-dim="' + d + '">' + esc({ meaning: "词义识别", recall: "主动提取", spelling: "拼写", context: "语境理解" }[d]) + "</button>").join("");
@@ -309,5 +313,8 @@
     await Promise.all([loadPlan(), loadSummary(), loadDelayed(), loadReading()]);
   }
 
-  init();
+  const _mount = document.getElementById("abilityMount");
+  if (_mount) { mountId = "abilityMount"; init(); }
+  else init();
+  window.VocaAbility = { mount: (id) => { mountId = id || "app"; return init(); } };
 })();
