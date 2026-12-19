@@ -200,6 +200,11 @@ class TestAssessmentFlow(WeeklyBase):
         self.assertFalse(ok)
         ok, _ = grade_answer("translation", "en_to_zh", "job", "工作", "没有工作")
         self.assertFalse(ok)
+        ok, _ = grade_answer("translation", "en_to_zh", "monitor",
+                             "n. 监视器；监听器；监控器；显示屏；班长；v. 监控", "显示器")
+        self.assertTrue(ok)
+        ok, _ = grade_answer("translation", "en_to_zh", "purple", "adj. 紫色的", "学生")
+        self.assertFalse(ok)
         self.assertIn("放弃", accepted_meanings("v. 放弃；抛弃"))
 
 

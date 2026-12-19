@@ -101,6 +101,16 @@ def grade_answer(section: str, direction: str, prompt_word: str,
                 if idx > 0 and re.search(r"(不|没|未|非|无|别|莫)(是|有|会|能|要)?$", ans[:idx]):
                     continue
                 return True, ""
+            # 同义近形词（如 显示器/显示屏）至少共享 2 个开头汉字，接受其中一个常见义项
+            if len(t) >= 2 and len(ans) >= 2:
+                common = 0
+                for ca, cb in zip(ans, t):
+                    if ca == cb:
+                        common += 1
+                    else:
+                        break
+                if common >= 2:
+                    return True, ""
         return False, "词义不匹配"
     if direction == "zh_to_en":
         ok = _norm_en(resp) == _norm_en(prompt_word)
