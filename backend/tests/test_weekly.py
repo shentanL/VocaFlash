@@ -193,7 +193,13 @@ class TestAssessmentFlow(WeeklyBase):
         ok, _ = grade_answer("translation", "en_to_zh", "abandon", "放弃；抛弃", "完全无关")
         self.assertFalse(ok)
         ok, _ = grade_answer("translation", "zh_to_en", "abandon", "放弃", "  ABANDON ")
+        self.assertFalse(ok)  # D9 大小写严格
+        ok, _ = grade_answer("translation", "zh_to_en", "abandon", "放弃", "  abandon ")
         self.assertTrue(ok)
+        ok, _ = grade_answer("translation", "en_to_zh", "job", "工作", "不是工作")
+        self.assertFalse(ok)
+        ok, _ = grade_answer("translation", "en_to_zh", "job", "工作", "没有工作")
+        self.assertFalse(ok)
         self.assertIn("放弃", accepted_meanings("v. 放弃；抛弃"))
 
 

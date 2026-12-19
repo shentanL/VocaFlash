@@ -46,7 +46,8 @@ def _tz(name):
 
 
 def _norm_en(s: str) -> str:
-    return re.sub(r"\s+", " ", (s or "").strip().lower())
+    # D9：拼写大小写严格，仅去首尾空白并压缩连续空格
+    return re.sub(r"\s+", " ", (s or "").strip())
 
 
 def _norm_zh(s: str) -> str:
@@ -96,6 +97,9 @@ def grade_answer(section: str, direction: str, prompt_word: str,
                 return True, ""
             # 允许短多义组合，不接受长句/列表里碰巧包含答案
             if len(t) >= 2 and t in ans and len(ans) <= max(len(t) + 4, int(len(t) * 1.8)):
+                idx = ans.find(t)
+                if idx > 0 and re.search(r"(不|没|未|非|无|别|莫)(是|有|会|能|要)?$", ans[:idx]):
+                    continue
                 return True, ""
         return False, "词义不匹配"
     if direction == "zh_to_en":
@@ -158,14 +162,16 @@ class WeeklyAssessmentService:
                 " AND substr(COALESCE(NULLIF(a.answered_at,''), s.started_at),1,10) BETWEEN ? AND ?"
                 " AND COALESCE(NULLIF(a.answered_at,''), s.started_at) > ?"
                 " ORDER BY ts ASC, a.id ASC", (prev_start, prev_end, cutoff))
+            carry = {}
             for wid, word, meaning, quality, ts, aid in carry_rows:
-                wid = int(wid)
-                if wid in latest:
-                    continue
-                latest[wid] = {"word_id": wid, "word": word or "",
-                               "meaning": meaning or "", "quality": int(quality or 0),
-                               "answered_at": ts or "", "answer_id": int(aid),
-                               "origin_week": prev_start, "carried_in": True}
+                # 同一词多次冻结后作答：取最后一条；不能拿到第一条就停
+                carry[int(wid)] = {"word_id": int(wid), "word": word or "",
+                                   "meaning": meaning or "", "quality": int(quality or 0),
+                                   "answered_at": ts or "", "answer_id": int(aid),
+                                   "origin_week": prev_start, "carried_in": True}
+            for wid, rec in carry.items():
+                if wid not in latest:
+                    latest[wid] = rec
         eligible = [v for v in latest.values() if 0 <= v["quality"] <= 4]
         # 难度优先（1→4） + 确定性散列，避免可预测但不改资格/总数
         for v in eligible:
@@ -215,13 +221,13 @@ class WeeklyAssessmentService:
         prev_monday = datetime.fromisoformat(cur_start).date() - timedelta(days=7)
         prev_start, prev_end = prev_monday.isoformat(), (prev_monday + timedelta(days=6)).isoformat()
         prev_a = self._get_assessment(prev_start)
-        prev_eligible = self.eligible_words(prev_start, prev_end)
+        prev_eligible = self._merge_remediation(self.eligible_words(prev_start, prev_end))
         prev_complete = bool(prev_a and prev_a["status"] == "completed")
         if not prev_complete and prev_eligible and len(prev_eligible) == 0:
             prev_a = self._create_empty_completed(prev_start, prev_end)
             prev_complete = True
         overdue = bool(prev_eligible) and not prev_complete
-        cur_eligible = self.eligible_words(cur_start, cur_end)
+        cur_eligible = self._merge_remediation(self.eligible_words(cur_start, cur_end))
         cur_a = self._get_assessment(cur_start)
         is_sunday = self._is_sunday()
         # 只读 status() 不再写入空 completed：周日打开首页冻结周测会导致当天后续学习词永久漏测
@@ -263,6 +269,18 @@ class WeeklyAssessmentService:
                         "remediation": True})
         return out
 
+    def _merge_remediation(self, eligible: list[dict]) -> list[dict]:
+        out = list(eligible)
+        seen = {e["word_id"] for e in out}
+        for rem in self._open_remediation():
+            if rem["word_id"] in seen:
+                for e in out:
+                    if e["word_id"] == rem["word_id"]:
+                        e["remediation"] = True
+                continue
+            out.append(rem); seen.add(rem["word_id"])
+        return out
+
     def remediation(self) -> list[dict]:
         rows = self.db._query(
             "SELECT r.word_id, w.word, w.meaning, r.state, r.first_failed_week,"
@@ -301,15 +319,7 @@ class WeeklyAssessmentService:
             if existing:
                 return self.state(existing["id"])
             week_end = (datetime.fromisoformat(week_start).date() + timedelta(days=6)).isoformat()
-            eligible = self.eligible_words(week_start, week_end)
-            seen = {e["word_id"] for e in eligible}
-            for rem in self._open_remediation():
-                if rem["word_id"] in seen:
-                    for e in eligible:
-                        if e["word_id"] == rem["word_id"]:
-                            e["remediation"] = True
-                    continue
-                eligible.append(rem); seen.add(rem["word_id"])
+            eligible = self._merge_remediation(self.eligible_words(week_start, week_end))
             if not eligible:
                 a = self._create_empty_completed(week_start, week_end)
                 return self.state(a["id"])
@@ -479,8 +489,13 @@ class WeeklyAssessmentService:
                     " score=0, feedback='超时未作答', answered_ts=?, response='' WHERE id=?",
                     (float(deadline), qid))
                 self.db._commit()
-                # 只判超时当前这一题；下一题从当前时刻开始计时，不连锁扣时
-                self._activate_next(aid, now_ts)
+                # N-4：若第 25/50… 题因超时结束，停在场外 checkpoint，不提前激活下一题
+                _c = self.db._query(
+                    "SELECT COUNT(*), SUM(answered) FROM weekly_questions WHERE assessment_id=?",
+                    (aid,))[0]
+                _total, _ansd = int(_c[0] or 0), int(_c[1] or 0)
+                if not (_ansd > 0 and _ansd % CHECKPOINT_EVERY == 0 and _ansd < _total):
+                    self._activate_next(aid, now_ts)
                 return
             return
 
@@ -748,6 +763,8 @@ class WeeklyAssessmentService:
                 (self.user_key, wid))
             if failed:
                 dirs = [r[3] for r in items if r[10] != 1]
+                if row and row[0][4] == week_start:
+                    continue
                 if row:
                     self.db._execute(
                         "UPDATE weekly_remediation SET state='open', last_failed_week=?,"
@@ -759,8 +776,14 @@ class WeeklyAssessmentService:
                         "INSERT INTO weekly_remediation(user_key, word_id, state, first_failed_week,"
                         " last_failed_week, fail_count, last_failed_direction) VALUES(?,?,?,?,?,?,?)",
                         (self.user_key, wid, "open", week_start, week_start, 1, dirs[0] if dirs else ""))
-            elif row and row[0] == "open":
-                passes = int(row[2] or 0) + 1
+            elif row and row[0][0] == "open":
+                # 幂等：同一周已结算过不再重复累加
+                row2 = self.db._query(
+                    "SELECT consecutive_passes, cleared_week FROM weekly_remediation"
+                    " WHERE user_key=? AND word_id=?", (self.user_key, wid))
+                if row2 and row2[0][1] == week_start:
+                    continue
+                passes = int(row[0][2] or 0) + 1
                 if passes >= 2:
                     self.db._execute(
                         "UPDATE weekly_remediation SET state='cleared', consecutive_passes=?,"

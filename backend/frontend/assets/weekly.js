@@ -28,6 +28,10 @@
     try { const h = await apiGet("/api/weekly/history?limit=12"); return h.history || []; }
     catch (e) { return []; }
   }
+  async function loadRemediation() {
+    try { const d = await apiGet("/api/weekly/remediation"); return (d && d.words) || []; }
+    catch (e) { return []; }
+  }
   function bindStart(id) {
     const b = $("startWeekly");
     if (b) b.onclick = async () => {
@@ -51,6 +55,7 @@
   async function renderStatus(s) {
     stateData = s;
     const hist = await loadHistory();
+    const rem = await loadRemediation();
     const av = s.available;
     let html = '<div class="page-head"><h1>每周测评</h1><div class="sub">周一至周日 · 周日开放 · 60 秒词汇输入 + 5 英译中 + 5 中译英 · 时区 ' + esc(s.timezone) + "</div></div>";
     if (s.locked) {
@@ -73,6 +78,14 @@
     html += '<div class="card card-pad mt14"><div class="card-title">历史测评</div>' + (hist.length
       ? hist.map((x) => '<div class="flex-between" style="padding:6px 0;border-bottom:1px solid var(--border)"><span>' + esc(x.week_start) + " ~ " + esc(x.week_end) + "</span><span>" + x.score + "/" + x.total_questions + ' <button class="btn btn-ghost btn-sm week-hist" data-id="' + x.week_start + '">结果</button></span></div>').join("")
       : '<div class="fs12 faint">暂无历史 completed 测评。</div>') + "</div>";
+    const remOpen = rem.filter((x) => x.state === "open");
+    if (remOpen.length) {
+      html += '<div class="card card-pad mt14"><div class="card-title">待补救词（' + remOpen.length + '）</div>'
+        + '<div class="fs12 dim" style="margin-bottom:8px">周测失败词会自动进入下周；连续 2 次全对后清除。</div>'
+        + remOpen.slice(0, 30).map((x) => '<div class="flex-between" style="padding:5px 0;border-bottom:1px solid var(--border)"><span><b>' + esc(x.word) + '</b> <span class="fs12 faint">' + esc(x.meaning || "") + '</span></span><span class="fs12 faint">失败 ' + (x.fail_count || 0) + ' 次</span></div>').join("")
+        + (remOpen.length > 30 ? '<div class="fs12 faint mt6">仅显示前 30 个，共 ' + remOpen.length + ' 个</div>' : '')
+        + '</div>';
+    }
     app.innerHTML = html;
     if ($("startWeekly")) $("startWeekly").onclick = async () => {
       if (busy) return; busy = true;

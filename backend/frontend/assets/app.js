@@ -200,6 +200,14 @@ async function _req(method, path, body, isForm) {
   finally { if (timer) clearTimeout(timer); }
   let d = {};
   try { d = await r.json(); } catch (e) { d = {}; }
+  if (r.status === 423) {
+    const msg = (d && d.detail) || "每周测评已逾期，请先完成每周测评";
+    if (window.toast) toast(msg, "gold");
+    if (!location.pathname.startsWith("/weekly") && path.indexOf("/weekly") !== 0) {
+      setTimeout(() => { location.href = "/weekly"; }, 600);
+    }
+    throw new Error(msg);
+  }
   if (!r.ok) throw new Error((d && d.detail) || ("请求失败 HTTP " + r.status));
   return d;
 }
