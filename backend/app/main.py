@@ -123,6 +123,7 @@ def create_app(db_path: str = DEFAULT_DB) -> FastAPI:
             path.startswith("/api/practice")
             and ("/session" in path or "/answer" in path or path.startswith("/api/practice/timing"))
         )
+        is_write = request.method not in ("GET", "HEAD", "OPTIONS")
         if (request.method != "OPTIONS" and (any(path.startswith(b) for b in blocked)
                 or practice_write) and not path.startswith("/api/weekly")):
             try:
@@ -133,7 +134,10 @@ def create_app(db_path: str = DEFAULT_DB) -> FastAPI:
                         "detail": "每周测评已逾期，请先完成每周测评",
                         "locked": True, "weekly": st})
             except Exception:
-                pass
+                # 锁状态无法计算时：学习写操作 fail-closed，读操作保持可用
+                if is_write:
+                    return JSONResponse(status_code=503, content={
+                        "detail": "每周测评锁定状态暂不可用，请稍后重试"})
         return await call_next(request)
 
     # 前端测试台（发音/会话/词库联调）

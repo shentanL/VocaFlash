@@ -88,7 +88,8 @@ class TestEligibility(WeeklyBase):
         self.assertFalse(st["locked"])
         self.assertIsNotNone(st["available"])
         self.assertEqual(st["available"]["eligible_count"], 0)
-        self.assertEqual(st["available"]["assessment"]["status"], "completed")
+        # 只读 status 不再写空 completed（review W-02：周日打开首页不应冻结本周）
+        self.assertIsNone(st["available"]["assessment"])
 
 
 class TestAssessmentFlow(WeeklyBase):

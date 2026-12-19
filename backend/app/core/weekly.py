@@ -18,6 +18,9 @@ import time
 from datetime import datetime, timedelta, timezone
 from typing import Callable
 
+# 全进程共享锁：router 每次请求都会创建新的 service 实例，实例级 RLock 互不共享
+_PROCESS_LOCK = threading.RLock()
+
 try:
     from zoneinfo import ZoneInfo
 except Exception:  # pragma: no cover
@@ -104,7 +107,7 @@ class WeeklyAssessmentService:
         self.tz = _tz(self.tz_name)
         self.user_key = user_key
         self._now_fn = now_fn or (lambda: datetime.now(self.tz))
-        self._lock = threading.RLock()
+        self._lock = _PROCESS_LOCK
 
     # ---------- 时间与周期 ----------
     def now(self) -> datetime:
@@ -140,7 +143,7 @@ class WeeklyAssessmentService:
             latest[int(wid)] = {"word_id": int(wid), "word": word or "",
                                 "meaning": meaning or "", "quality": int(quality or 0),
                                 "answered_at": ts or "", "answer_id": int(aid)}
-        eligible = [v for v in latest.values() if 1 <= v["quality"] <= 4]
+        eligible = [v for v in latest.values() if 0 <= v["quality"] <= 4]
         # 难度优先（1→4） + 确定性散列，避免可预测但不改资格/总数
         for v in eligible:
             v["order_key"] = hashlib.sha256(
@@ -198,8 +201,7 @@ class WeeklyAssessmentService:
         cur_eligible = self.eligible_words(cur_start, cur_end)
         cur_a = self._get_assessment(cur_start)
         is_sunday = self._is_sunday()
-        if is_sunday and not overdue and cur_a is None and not cur_eligible:
-            cur_a = self._create_empty_completed(cur_start, cur_end)
+        # 只读 status() 不再写入空 completed：周日打开首页冻结周测会导致当天后续学习词永久漏测
         available = None
         if overdue:
             available = {"week_start": prev_start, "week_end": prev_end,

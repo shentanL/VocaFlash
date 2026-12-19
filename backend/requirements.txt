@@ -10,3 +10,5 @@ pytest>=8.0
 rapidocr>=2.0
 onnxruntime>=1.17
 fsrs>=6.3
+
+tzdata>=2024.1
