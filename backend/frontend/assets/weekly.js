@@ -3,6 +3,13 @@
   const app = $("app");
   let stateData = null, assessment = null, serverOffset = 0, tick = null, busy = false;
   function stopTimer() { if (tick) { clearInterval(tick); tick = null; } }
+  function serverNow() { return Date.now() / 1000 + serverOffset; }
+  function fmt(sec) { sec = Math.max(0, Math.ceil(sec)); return sec + "s"; }
+  function sectionName(q) {
+    if (!q) return "";
+    if (q.section === "vocab") return "Section A · 词汇输入";
+    return q.direction === "en_to_zh" ? "Section B · 英译中" : "Section B · 中译英";
+  }
   window.addEventListener("pagehide", stopTimer);
   window.addEventListener("beforeunload", stopTimer);
   async function exitWeekly() {
