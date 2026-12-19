@@ -28,6 +28,7 @@ except Exception:  # pragma: no cover
 
 DEFAULT_TZ = None  # 默认跟随机器本地时区；VOCAFLASH_TZ 可显式覆盖
 VOCAB_LIMIT_SECONDS = 60
+CHECKPOINT_EVERY = 25
 USER_KEY = "local"
 QUALITY_LABEL = {1: "Completely Forgotten", 2: "Difficult", 3: "Some Difficulty",
                  4: "Normal Recall", 5: "Easy"}
@@ -133,21 +134,38 @@ class WeeklyAssessmentService:
 
     # ---------- 资格计算（纯确定 + 可测试） ----------
     def eligible_words(self, week_start: str, week_end: str) -> list[dict]:
-        rows = self.db._query(
-            "SELECT a.word_id, w.word, w.meaning, a.quality,"
-            " COALESCE(NULLIF(a.answered_at,''), s.started_at) AS ts, a.id"
-            " FROM session_answers a JOIN study_sessions s ON s.id=a.session_id"
-            " JOIN words w ON w.id=a.word_id"
-            " WHERE a.is_formal=1"
-            " AND a.event_type IN ('first_learn','formal_review','legacy')"
-            " AND substr(COALESCE(NULLIF(a.answered_at,''), s.started_at),1,10)"
-            " BETWEEN ? AND ?"
+        base_sql = ("SELECT a.word_id, w.word, w.meaning, a.quality,"
+                    " COALESCE(NULLIF(a.answered_at,''), s.started_at) AS ts, a.id"
+                    " FROM session_answers a JOIN study_sessions s ON s.id=a.session_id"
+                    " JOIN words w ON w.id=a.word_id"
+                    " WHERE a.is_formal=1"
+                    " AND a.event_type IN ('first_learn','formal_review','legacy')")
+        rows = self.db._query(base_sql +
+            " AND substr(COALESCE(NULLIF(a.answered_at,''), s.started_at),1,10) BETWEEN ? AND ?"
             " ORDER BY ts ASC, a.id ASC", (week_start, week_end))
         latest = {}
         for wid, word, meaning, quality, ts, aid in rows:
             latest[int(wid)] = {"word_id": int(wid), "word": word or "",
                                 "meaning": meaning or "", "quality": int(quality or 0),
                                 "answered_at": ts or "", "answer_id": int(aid)}
+        # D2 carry-in：上一周开测后新学的词顺延进本周池（本周 judgments 覆盖更旧的 carry 记录）
+        prev_monday = datetime.fromisoformat(week_start).date() - timedelta(days=7)
+        prev_start, prev_end = prev_monday.isoformat(), (prev_monday + timedelta(days=6)).isoformat()
+        prev_a = self._get_assessment(prev_start)
+        cutoff = (prev_a or {}).get("freeze_at") or ""
+        if cutoff:
+            carry_rows = self.db._query(base_sql +
+                " AND substr(COALESCE(NULLIF(a.answered_at,''), s.started_at),1,10) BETWEEN ? AND ?"
+                " AND COALESCE(NULLIF(a.answered_at,''), s.started_at) > ?"
+                " ORDER BY ts ASC, a.id ASC", (prev_start, prev_end, cutoff))
+            for wid, word, meaning, quality, ts, aid in carry_rows:
+                wid = int(wid)
+                if wid in latest:
+                    continue
+                latest[wid] = {"word_id": wid, "word": word or "",
+                               "meaning": meaning or "", "quality": int(quality or 0),
+                               "answered_at": ts or "", "answer_id": int(aid),
+                               "origin_week": prev_start, "carried_in": True}
         eligible = [v for v in latest.values() if 0 <= v["quality"] <= 4]
         # 难度优先（1→4） + 确定性散列，避免可预测但不改资格/总数
         for v in eligible:
@@ -160,7 +178,7 @@ class WeeklyAssessmentService:
     def _get_assessment(self, week_start: str) -> dict | None:
         rows = self.db._query(
             "SELECT id, user_key, week_start, week_end, timezone, status, created_at,"
-            " started_at, submitted_at, total_questions, score, snapshot_json, report_json"
+            " started_at, submitted_at, total_questions, score, snapshot_json, report_json, freeze_at"
             " FROM weekly_assessments WHERE user_key=? AND week_start=?",
             (self.user_key, week_start))
         if not rows:
@@ -170,7 +188,7 @@ class WeeklyAssessmentService:
                 "timezone": r[4], "status": r[5], "created_at": r[6],
                 "started_at": r[7], "submitted_at": r[8],
                 "total_questions": r[9], "score": r[10],
-                "snapshot_json": r[11], "report_json": r[12]}
+                "snapshot_json": r[11], "report_json": r[12], "freeze_at": r[13] if len(r) > 13 else ""}
 
     def _create_empty_completed(self, week_start: str, week_end: str):
         with self._lock:
@@ -297,16 +315,34 @@ class WeeklyAssessmentService:
                 return self.state(a["id"])
             now = self.now()
             now_iso = now.isoformat(timespec="seconds")
+            freeze_at = now.strftime("%Y-%m-%d %H:%M:%S")
+            n = len(eligible)
+            t = n if n % 2 == 0 else n + 1
+            start_c2e = (hashlib.sha256(week_start.encode()).digest()[0] % 2 == 0)
+            dirs = ["zh_to_en" if ((i % 2 == 0) == start_c2e) else "en_to_zh" for i in range(t)]
+            items = []
+            odd_extra = None
+            if n % 2 == 0:
+                for i, e in enumerate(eligible):
+                    items.append((e, dirs[i], 1.0))
+            else:
+                odd_extra = eligible[0]["word_id"]
+                items.append((eligible[0], dirs[0], 0.5))
+                items.append((eligible[0], dirs[1], 0.5))
+                for i in range(1, n):
+                    items.append((eligible[i], dirs[i + 1], 1.0))
             snapshot = {"week_start": week_start, "week_end": week_end,
                         "timezone": self.tz_name, "eligible": eligible,
-                        "generated_at": now_iso}
+                        "generated_at": now_iso, "format_version": 2,
+                        "freeze_at": freeze_at, "odd_extra_word_id": odd_extra,
+                        "words_total": n}
             cur = self.db._execute(
                 "INSERT OR IGNORE INTO weekly_assessments(user_key, week_start, week_end,"
                 " timezone, status, created_at, started_at, total_questions,"
-                " snapshot_json) VALUES(?,?,?,?,?,?,?,?,?)",
+                " snapshot_json, freeze_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
                 (self.user_key, week_start, week_end, self.tz_name, "in_progress",
-                 now_iso, now_iso, len(eligible) + 10,
-                 json.dumps(snapshot, ensure_ascii=False)))
+                 now_iso, now_iso, t,
+                 json.dumps(snapshot, ensure_ascii=False), freeze_at))
             self.db._commit()
             a = self._get_assessment(week_start)
             # 并发保护：如果另一个请求已经建好，直接用现有快照，不重建题目
@@ -315,33 +351,27 @@ class WeeklyAssessmentService:
             if qn:
                 return self.state(a["id"])
             seq = 0
-            for e in eligible:
+            for e, direction, weight in items:
                 seq += 1
-                self.db._execute(
-                    "INSERT INTO weekly_questions(assessment_id, seq, section, direction,"
-                    " word_id, prompt, answer_json) VALUES(?,?,?,?,?,?,?)",
-                    (a["id"], seq, "vocab", "zh_to_en", e["word_id"],
-                     e["meaning"],
-                     json.dumps({"word": e["word"], "accepted_en": [e["word"]],
-                                 "quality": e["quality"]}, ensure_ascii=False)))
-            en, zh = self._select_translation(eligible)
-            for e in en:
-                seq += 1
-                self.db._execute(
-                    "INSERT INTO weekly_questions(assessment_id, seq, section, direction,"
-                    " word_id, prompt, answer_json) VALUES(?,?,?,?,?,?,?)",
-                    (a["id"], seq, "translation", "en_to_zh", e["word_id"], e["word"],
-                     json.dumps({"word": e["word"],
-                                 "accepted_zh": accepted_meanings(e["meaning"]),
-                                 "quality": e["quality"]}, ensure_ascii=False)))
-            for e in zh:
-                seq += 1
-                self.db._execute(
-                    "INSERT INTO weekly_questions(assessment_id, seq, section, direction,"
-                    " word_id, prompt, answer_json) VALUES(?,?,?,?,?,?,?)",
-                    (a["id"], seq, "translation", "zh_to_en", e["word_id"], e["meaning"],
-                     json.dumps({"word": e["word"], "accepted_en": [e["word"]],
-                                 "quality": e["quality"]}, ensure_ascii=False)))
+                if direction == "zh_to_en":
+                    self.db._execute(
+                        "INSERT INTO weekly_questions(assessment_id, seq, section, direction,"
+                        " word_id, prompt, answer_json) VALUES(?,?,?,?,?,?,?)",
+                        (a["id"], seq, "vocab", "zh_to_en", e["word_id"], e["meaning"],
+                         json.dumps({"word": e["word"], "accepted_en": [e["word"]],
+                                     "quality": e["quality"], "weight": weight,
+                                     "remediation": bool(e.get("remediation")),
+                                     "carried_in": bool(e.get("carried_in"))}, ensure_ascii=False)))
+                else:
+                    self.db._execute(
+                        "INSERT INTO weekly_questions(assessment_id, seq, section, direction,"
+                        " word_id, prompt, answer_json) VALUES(?,?,?,?,?,?,?)",
+                        (a["id"], seq, "translation", "en_to_zh", e["word_id"], e["word"],
+                         json.dumps({"word": e["word"],
+                                     "accepted_zh": accepted_meanings(e["meaning"]),
+                                     "quality": e["quality"], "weight": weight,
+                                     "remediation": bool(e.get("remediation")),
+                                     "carried_in": bool(e.get("carried_in"))}, ensure_ascii=False)))
             self.db._commit()
             return self.state(a["id"])
 
@@ -462,15 +492,27 @@ class WeeklyAssessmentService:
         if not a:
             raise ValueError("测评不存在")
         aid, ws, we, tz, status, total, score, submitted, report_json = a[0]
+        checkpoint = False
         if status != "completed":
             self._resume_paused(aid)
-            self._expire_and_activate(aid)
+            _pre = self.db._query(
+                "SELECT COUNT(*), SUM(answered) FROM weekly_questions WHERE assessment_id=?", (aid,))[0]
+            _total, _answered = int(_pre[0] or 0), int(_pre[1] or 0)
+            _next = self.db._query(
+                "SELECT started_ts FROM weekly_questions WHERE assessment_id=? AND answered=0"
+                " ORDER BY seq LIMIT 1", (aid,))
+            if (_next and _next[0][0] is None and _answered > 0
+                    and _answered % CHECKPOINT_EVERY == 0 and _answered < _total):
+                checkpoint = True
+            else:
+                self._expire_and_activate(aid)
         rows = self._qrows(aid)
         cur = None
-        for r in rows:
-            if not r[6]:
-                cur = self._question_dict(r)
-                break
+        if not checkpoint:
+            for r in rows:
+                if not r[6]:
+                    cur = self._question_dict(r)
+                    break
         if status != "completed" and cur is None:
             # 所有题已答：等待用户确认提交
             pass
@@ -490,7 +532,8 @@ class WeeklyAssessmentService:
             "status": status, "total_questions": total, "score": score,
             "submitted_at": submitted,
             "answered_count": sum(1 for r in rows if r[6]), "sections": sections,
-            "current": cur, "all_done": cur is None if status != "completed" else True,
+            "current": cur, "all_done": (cur is None and not checkpoint) if status != "completed" else True,
+            "checkpoint": checkpoint, "checkpoint_every": CHECKPOINT_EVERY,
             "report": json.loads(report_json) if report_json else None,
             "server_now": self.now().isoformat(timespec="seconds"),
         }
@@ -561,9 +604,24 @@ class WeeklyAssessmentService:
                 ((response or "")[:500], 1 if ok else 0, 1.0 if ok else 0.0,
                  fb, now_ts, qid))
             self.db._commit()
-            self._activate_next(assessment_id, now_ts)
+            _cnt = self.db._query(
+                "SELECT COUNT(*), SUM(answered) FROM weekly_questions WHERE assessment_id=?",
+                (assessment_id,))[0]
+            _answered = int(_cnt[1] or 0)
+            _total = int(_cnt[0] or 0)
+            if not (_answered > 0 and _answered % CHECKPOINT_EVERY == 0 and _answered < _total):
+                self._activate_next(assessment_id, now_ts)
             return {"correct": ok, "feedback": fb, "question_id": qid,
                     "state": self.state(assessment_id)}
+
+    def continue_after_checkpoint(self, assessment_id: int) -> dict:
+        with self._lock:
+            a = self.db._query("SELECT status FROM weekly_assessments WHERE id=?", (assessment_id,))
+            if not a:
+                raise ValueError("测评不存在")
+            if a[0][0] != "completed":
+                self._activate_next(assessment_id, self.now().timestamp())
+            return self.state(assessment_id)
 
     # ---------- 报告 / 提交 ----------
     def _build_report(self, rows: list, week_start: str, week_end: str,
@@ -609,11 +667,37 @@ class WeeklyAssessmentService:
             w["priority"] = "P0" if w.get("quality") == 1 else (
                 "P1" if w.get("quality") == 2 else "P2")
         acc = lambda d: round(d["correct"] / d["total"], 4) if d["total"] else None
+        wsum, wpass, wcount = 0.0, 0, 0
+        wmap_score = {}
+        for r in rows:
+            wid = r[9]
+            if wid is None:
+                continue
+            meta = {}
+            try: meta = json.loads(r[13] or "{}")
+            except Exception: pass
+            wt = float(meta.get("weight", 1.0) or 1.0)
+            rec = wmap_score.setdefault(int(wid), {"got": 0.0, "tot": 0.0, "all": True})
+            rec["tot"] += wt
+            if r[10] == 1:
+                rec["got"] += wt
+            else:
+                rec["all"] = False
+        for wid, rec in wmap_score.items():
+            wcount += 1
+            sw = (rec["got"] / rec["tot"]) if rec["tot"] else 0.0
+            wsum += sw
+            if rec["all"]:
+                wpass += 1
+        score_pct = round((wsum / wcount * 100.0), 2) if wcount else 0.0
         return {
             "week_start": week_start, "week_end": week_end,
+            "format_version": 2,
             "empty": empty, "total_questions": total, "correct": correct,
             "incorrect": incorrect, "timed_out": timeout,
-            "score": correct, "accuracy": round(correct / total, 4) if total else None,
+            "score": correct, "score_pct": score_pct,
+            "words_total": wcount, "words_correct": wpass,
+            "accuracy": round(correct / total, 4) if total else None,
             "sections": sections,
             "accuracy_vocab": acc(sections["vocab"]),
             "accuracy_en_to_zh": acc(sections["en_to_zh"]),

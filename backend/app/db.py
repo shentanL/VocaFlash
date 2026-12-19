@@ -376,6 +376,9 @@ class VocabDB:
                     self._conn.execute("ALTER TABLE weekly_questions ADD COLUMN paused INTEGER DEFAULT 0")
                 if "remaining_ms" not in _wkcols:
                     self._conn.execute("ALTER TABLE weekly_questions ADD COLUMN remaining_ms REAL")
+            _wacols = {r[1] for r in self._conn.execute("PRAGMA table_info(weekly_assessments)").fetchall()}
+            if _wacols and "freeze_at" not in _wacols:
+                self._conn.execute("ALTER TABLE weekly_assessments ADD COLUMN freeze_at TEXT DEFAULT ''")
         except Exception:
             pass
         # 迁移：老库 words 表无 example_video 列 → ALTER 补列
@@ -601,6 +604,7 @@ class VocabDB:
           score INTEGER DEFAULT 0,
           snapshot_json TEXT DEFAULT '',
           report_json TEXT DEFAULT '',
+          freeze_at TEXT DEFAULT '',
           UNIQUE(user_key, week_start)
         );
         CREATE TABLE IF NOT EXISTS weekly_questions (

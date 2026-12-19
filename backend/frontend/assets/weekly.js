@@ -91,6 +91,7 @@
     serverOffset = Date.parse(d.server_now) / 1000 - Date.now() / 1000;
     if (tick) clearInterval(tick);
     if (d.status === "completed") { renderReport(d.report); return; }
+    if (d.checkpoint) { renderCheckpoint(d); return; }
     if (d.all_done) { renderSubmit(d); return; }
     renderQuestion(d);
   }
@@ -210,6 +211,20 @@
     } catch (e) { toast(e.message || "提交失败，可重试", "wrong"); if (b) b.disabled = false; }
     busy = false;
   }
+  function renderCheckpoint(d) {
+    stopTimer();
+    document.body.classList.remove("focus");
+    app.innerHTML = '<div class="card card-pad"><div class="card-title">阶段性休息点</div>'
+      + '<div class="fs13 mb12">已完成 ' + d.answered_count + ' / ' + d.total_questions
+      + ' 题。接下来不会计时，准备好再继续。</div>'
+      + '<button type="button" class="btn btn-primary" id="wContinue">继续答题</button></div>';
+    if ($("wContinue")) $("wContinue").onclick = async () => {
+      try {
+        const r = await apiPost("/api/weekly/assessment/" + d.assessment_id + "/continue", {});
+        loadAssessment(r);
+      } catch (e) { toast(e.message || "继续失败", "wrong"); }
+    };
+  }
   function renderSubmit(d) {
     stopTimer();
     document.body.classList.remove("focus");
@@ -223,7 +238,9 @@
     document.body.classList.remove("focus");
     if (!r) { app.innerHTML = '<div class="card card-pad">暂无报告</div>'; return; }
     app.innerHTML = '<div class="page-head"><h1>测评报告</h1><div class="sub">' + esc(r.week_start || "") + " ~ " + esc(r.week_end || "") + '</div></div>'
-      + '<div class="card card-pad mb14"><div class="fs12 dim">总分</div><div style="font-size:34px;font-weight:700">' + (r.score || 0) + " / " + (r.total_questions || 0) + "</div>"
+      + '<div class="card card-pad mb14"><div class="fs12 dim">得分</div><div style="font-size:34px;font-weight:700">'
+      + (r.score_pct != null ? (r.score_pct + "%") : ((r.score || 0) + " / " + (r.total_questions || 0))) + "</div>"
+      + (r.words_total != null ? '<div class="fs13 mt6">词级通过 ' + (r.words_correct || 0) + " / " + r.words_total + " 词（每题等权，奇数补题 0.5 权）</div>" : '')
       + '<div class="fs13 mt8">正确 ' + (r.correct || 0) + " · 错误 " + (r.incorrect || 0) + " · 超时 " + (r.timed_out || 0) + " · 准确率 " + (r.accuracy == null ? "—" : Math.round(r.accuracy * 100) + "%") + "</div>"
       + '<div class="fs13">词汇输入 ' + (r.sections && r.sections.vocab ? r.sections.vocab.correct + "/" + r.sections.vocab.total : "—") + " · 英译中 " + (r.sections && r.sections.en_to_zh ? r.sections.en_to_zh.correct + "/" + r.sections.en_to_zh.total : "—") + " · 中译英 " + (r.sections && r.sections.zh_to_en ? r.sections.zh_to_en.correct + "/" + r.sections.zh_to_en.total : "—") + "</div>"
       + '<div class="fs12 faint mt6">拼写错误 ' + (r.spelling_mistakes || 0) + " · 词义混淆 " + (r.meaning_confusion || 0) + "</div></div>"

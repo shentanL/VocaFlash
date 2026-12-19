@@ -97,11 +97,18 @@ class TestAssessmentFlow(WeeklyBase):
         ws = self.seed_week(n=6)  # 5 eligible (q5 excluded)
         self.clock[0] = SUNDAY
         a = self.svc.start()
-        self.assertEqual(a["total_questions"], 5 + 10)
-        self.assertEqual(a["sections"]["vocab"]["total"], 5)
-        self.assertEqual(a["sections"]["en_to_zh"]["total"], 5)
-        self.assertEqual(a["sections"]["zh_to_en"]["total"], 5)
+        # format v2：N=5 奇数 → 6 题，双向 3:3，首个词双向各 0.5 权
+        self.assertEqual(a["total_questions"], 6)
+        self.assertEqual(a["sections"]["vocab"]["total"], 3)
+        self.assertEqual(a["sections"]["en_to_zh"]["total"], 3)
+        self.assertEqual(a["sections"]["zh_to_en"]["total"], 0)
         q1 = a["current"]
+        pre_answered = 0
+        if q1["section"] != "vocab":
+            self.svc.answer(a["assessment_id"], q1["id"], "wrong")
+            pre_answered = 1
+            a = self.svc.state(a["assessment_id"])
+            q1 = a["current"]
         self.assertEqual(q1["section"], "vocab")
         self.assertIsNotNone(q1["deadline_ts"])
         q1_deadline = q1["deadline_ts"]
@@ -115,13 +122,17 @@ class TestAssessmentFlow(WeeklyBase):
         late = self.svc.answer(a["assessment_id"], q1["id"], "anything")
         self.assertTrue(late.get("timed_out"))
         a3 = self.svc.state(a["assessment_id"])
-        self.assertEqual(a3["answered_count"], 1)
-        self.assertEqual(a3["current"]["seq"], 2)
+        self.assertEqual(a3["answered_count"], pre_answered + 1)
+        self.assertEqual(a3["current"]["seq"], q1["seq"] + 1)
+        if a3["current"]["section"] != "vocab":
+            self.svc.answer(a["assessment_id"], a3["current"]["id"], "wrong")
+            a3 = self.svc.state(a["assessment_id"])
+        self.assertEqual(a3["current"]["section"], "vocab")
         self.assertAlmostEqual(a3["current"]["deadline_ts"], q1_deadline + 61, places=2)
         # snapshot doesn't change when new learning occurs
         self._answer(ws[5], 1, "2026-12-20 10:00:00")
         a4 = self.svc.state(a["assessment_id"])
-        self.assertEqual(a4["total_questions"], 15)
+        self.assertEqual(a4["total_questions"], 6)
 
     def test_start_idempotent_and_answer_duplicate_safe(self):
         self.seed_week(n=6)
@@ -133,7 +144,10 @@ class TestAssessmentFlow(WeeklyBase):
         qmeta = self.db._query("SELECT answer_json FROM weekly_questions WHERE id=?", (q["id"],))[0][0]
         import json
         word = json.loads(qmeta)["word"]
-        r = self.svc.answer(a["assessment_id"], q["id"], word.upper())
+        ans = word
+        if q["section"] == "translation" and q["direction"] == "en_to_zh":
+            ans = json.loads(qmeta).get("accepted_zh", [word])[0]
+        r = self.svc.answer(a["assessment_id"], q["id"], ans)
         self.assertTrue(r["correct"])
         r2 = self.svc.answer(a["assessment_id"], q["id"], "wrong")
         self.assertTrue(r2.get("duplicate"))
@@ -159,7 +173,7 @@ class TestAssessmentFlow(WeeklyBase):
         out = self.svc.submit(aid)
         self.assertEqual(out["status"], "completed")
         rep = out["report"]
-        self.assertEqual(rep["total_questions"], 15)
+        self.assertEqual(rep["total_questions"], 6)
         self.assertEqual(rep["correct"], 0)
         self.assertEqual(rep["timed_out"], 0)
         self.assertEqual(rep["accuracy"], 0.0)
