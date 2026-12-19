@@ -26,20 +26,22 @@ try:
 except Exception:  # pragma: no cover
     ZoneInfo = None
 
-DEFAULT_TZ = "Asia/Shanghai"
+DEFAULT_TZ = None  # 默认跟随机器本地时区；VOCAFLASH_TZ 可显式覆盖
 VOCAB_LIMIT_SECONDS = 60
 USER_KEY = "local"
 QUALITY_LABEL = {1: "Completely Forgotten", 2: "Difficult", 3: "Some Difficulty",
                  4: "Normal Recall", 5: "Easy"}
 
 
-def _tz(name: str):
-    if ZoneInfo is not None:
-        try:
-            return ZoneInfo(name)
-        except Exception:
-            pass
-    return timezone(timedelta(hours=8))
+def _tz(name):
+    if not name:
+        return datetime.now().astimezone().tzinfo
+    if ZoneInfo is None:
+        raise ValueError("当前 Python 缺少 zoneinfo，无法解析时区: " + str(name))
+    try:
+        return ZoneInfo(name)
+    except Exception as e:
+        raise ValueError("无法解析 VOCAFLASH_TZ 时区: " + str(name)) from e
 
 
 def _norm_en(s: str) -> str:
@@ -106,8 +108,8 @@ class WeeklyAssessmentService:
                  tz_name: str | None = None, user_key: str = USER_KEY):
         import os
         self.db = db
-        self.tz_name = tz_name or os.environ.get("VOCAFLASH_TZ", DEFAULT_TZ)
-        self.tz = _tz(self.tz_name)
+        self.tz_name = tz_name or os.environ.get("VOCAFLASH_TZ") or "local"
+        self.tz = _tz(None if self.tz_name == "local" else self.tz_name)
         self.user_key = user_key
         self._now_fn = now_fn or (lambda: datetime.now(self.tz))
         self._lock = _PROCESS_LOCK
@@ -231,6 +233,28 @@ class WeeklyAssessmentService:
     def is_locked(self) -> bool:
         return bool(self.status()["locked"])
 
+    def _open_remediation(self) -> list[dict]:
+        rows = self.db._query(
+            "SELECT r.word_id, w.word, w.meaning FROM weekly_remediation r"
+            " JOIN words w ON w.id=r.word_id WHERE r.user_key=? AND r.state='open'"
+            " ORDER BY r.last_failed_week ASC, r.word_id ASC", (self.user_key,))
+        out = []
+        for wid, word, meaning in rows:
+            out.append({"word_id": int(wid), "word": word or "", "meaning": meaning or "",
+                        "quality": 1, "answered_at": "", "answer_id": 0,
+                        "remediation": True})
+        return out
+
+    def remediation(self) -> list[dict]:
+        rows = self.db._query(
+            "SELECT r.word_id, w.word, w.meaning, r.state, r.first_failed_week,"
+            " r.last_failed_week, r.fail_count, r.consecutive_passes, r.cleared_week"
+            " FROM weekly_remediation r JOIN words w ON w.id=r.word_id"
+            " WHERE r.user_key=? ORDER BY r.state ASC, r.fail_count DESC, r.word_id", (self.user_key,))
+        keys = ("word_id", "word", "meaning", "state", "first_failed_week", "last_failed_week",
+                "fail_count", "consecutive_passes", "cleared_week")
+        return [dict(zip(keys, r)) for r in rows]
+
     # ---------- 启动 / 快照 ----------
     def _select_translation(self, eligible: list[dict]) -> tuple[list[dict], list[dict]]:
         n = len(eligible)
@@ -260,6 +284,14 @@ class WeeklyAssessmentService:
                 return self.state(existing["id"])
             week_end = (datetime.fromisoformat(week_start).date() + timedelta(days=6)).isoformat()
             eligible = self.eligible_words(week_start, week_end)
+            seen = {e["word_id"] for e in eligible}
+            for rem in self._open_remediation():
+                if rem["word_id"] in seen:
+                    for e in eligible:
+                        if e["word_id"] == rem["word_id"]:
+                            e["remediation"] = True
+                    continue
+                eligible.append(rem); seen.add(rem["word_id"])
             if not eligible:
                 a = self._create_empty_completed(week_start, week_end)
                 return self.state(a["id"])
@@ -607,6 +639,7 @@ class WeeklyAssessmentService:
             if any(not r[6] for r in rows):
                 raise ValueError("还有题目未完成，不能提交")
             report = self._build_report(rows, ws, we)
+            self._apply_remediation(rows, ws)
             now_iso = self.now().isoformat(timespec="seconds")
             self.db._execute(
                 "UPDATE weekly_assessments SET status='completed', submitted_at=?,"
@@ -614,6 +647,46 @@ class WeeklyAssessmentService:
                 (now_iso, report["score"], json.dumps(report, ensure_ascii=False), aid))
             self.db._commit()
             return self.state(aid)
+
+    def _apply_remediation(self, rows: list, week_start: str) -> None:
+        """提交后更新错词补救状态：全对=pass；错/超时=fail；连续 2 次 pass 清除。"""
+        by_word = {}
+        for r in rows:
+            wid = r[9]
+            if wid is None:
+                continue
+            by_word.setdefault(int(wid), []).append(r)
+        for wid, items in by_word.items():
+            failed = any(r[10] != 1 for r in items)
+            row = self.db._query(
+                "SELECT state, fail_count, consecutive_passes, first_failed_week, last_failed_week,"
+                " last_failed_direction FROM weekly_remediation WHERE user_key=? AND word_id=?",
+                (self.user_key, wid))
+            if failed:
+                dirs = [r[3] for r in items if r[10] != 1]
+                if row:
+                    self.db._execute(
+                        "UPDATE weekly_remediation SET state='open', last_failed_week=?,"
+                        " fail_count=fail_count+1, consecutive_passes=0, last_failed_direction=?,"
+                        " cleared_week='' WHERE user_key=? AND word_id=?",
+                        (week_start, dirs[0] if dirs else "", self.user_key, wid))
+                else:
+                    self.db._execute(
+                        "INSERT INTO weekly_remediation(user_key, word_id, state, first_failed_week,"
+                        " last_failed_week, fail_count, last_failed_direction) VALUES(?,?,?,?,?,?,?)",
+                        (self.user_key, wid, "open", week_start, week_start, 1, dirs[0] if dirs else ""))
+            elif row and row[0] == "open":
+                passes = int(row[2] or 0) + 1
+                if passes >= 2:
+                    self.db._execute(
+                        "UPDATE weekly_remediation SET state='cleared', consecutive_passes=?,"
+                        " cleared_week=?, last_failed_week=? WHERE user_key=? AND word_id=?",
+                        (passes, week_start, week_start, self.user_key, wid))
+                else:
+                    self.db._execute(
+                        "UPDATE weekly_remediation SET consecutive_passes=? WHERE user_key=? AND word_id=?",
+                        (passes, self.user_key, wid))
+        self.db._commit()
 
     def history(self, limit: int = 20) -> list[dict]:
         rows = self.db._query(

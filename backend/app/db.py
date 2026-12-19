@@ -625,6 +625,18 @@ class VocabDB:
           remaining_ms REAL,
           UNIQUE(assessment_id, seq)
         );
+        CREATE TABLE IF NOT EXISTS weekly_remediation (
+          user_key TEXT NOT NULL,
+          word_id INTEGER NOT NULL,
+          state TEXT DEFAULT 'open',
+          first_failed_week TEXT DEFAULT '',
+          last_failed_week TEXT DEFAULT '',
+          fail_count INTEGER DEFAULT 0,
+          last_failed_direction TEXT DEFAULT '',
+          consecutive_passes INTEGER DEFAULT 0,
+          cleared_week TEXT DEFAULT '',
+          PRIMARY KEY(user_key, word_id)
+        );
         CREATE INDEX IF NOT EXISTS idx_weekly_q_asset ON weekly_questions(assessment_id, seq);
         CREATE INDEX IF NOT EXISTS idx_weekly_answers_word_date
           ON session_answers(word_id, answered_at);

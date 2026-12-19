@@ -62,6 +62,11 @@ def weekly_submit(assessment_id: int, request: Request):
         raise HTTPException(409, str(e))
 
 
+@router.get("/remediation")
+def weekly_remediation(request: Request):
+    return {"words": _svc(request).remediation()}
+
+
 @router.get("/history")
 def weekly_history(limit: int = 20, request: Request = None):
     return {"history": _svc(request).history(limit)}
