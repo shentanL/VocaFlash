@@ -3,29 +3,12 @@
   const app = $("app");
   let stateData = null, assessment = null, serverOffset = 0, tick = null, busy = false;
   function stopTimer() { if (tick) { clearInterval(tick); tick = null; } }
-  async function pauseCurrent(beacon) {
-    if (!assessment || !assessment.current) return;
-    const q = assessment.current;
-    if (q.section !== "vocab") return;
-    const url = "/api/weekly/assessment/" + assessment.assessment_id + "/pause";
-    if (beacon && navigator.sendBeacon) { try { navigator.sendBeacon(url); } catch (e) {} return; }
-    try { await apiPost(url, {}); } catch (e) {}
-  }
-  window.addEventListener("pagehide", () => { stopTimer(); pauseCurrent(true); });
+  window.addEventListener("pagehide", stopTimer);
   window.addEventListener("beforeunload", stopTimer);
   async function exitWeekly() {
     stopTimer();
-    await pauseCurrent(false);
     assessment = null;
     refreshStatus();
-  }
-
-  function serverNow() { return Date.now() / 1000 + serverOffset; }
-  function fmt(sec) { sec = Math.max(0, Math.ceil(sec)); return sec + "s"; }
-  function sectionName(q) {
-    if (!q) return "";
-    if (q.section === "vocab") return "Section A · 词汇输入";
-    return q.direction === "en_to_zh" ? "Section B · 英译中" : "Section B · 中译英";
   }
   async function refreshStatus() {
     stopTimer();

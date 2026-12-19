@@ -89,7 +89,10 @@ def grade_answer(section: str, direction: str, prompt_word: str,
             t = _norm_zh(term)
             if not t:
                 continue
-            if ans == t or (len(t) >= 2 and t in ans):
+            if ans == t:
+                return True, ""
+            # 允许短多义组合，不接受长句/列表里碰巧包含答案
+            if len(t) >= 2 and t in ans and len(ans) <= max(len(t) + 4, int(len(t) * 1.8)):
                 return True, ""
         return False, "词义不匹配"
     if direction == "zh_to_en":
@@ -391,28 +394,8 @@ class WeeklyAssessmentService:
         self.db._commit()
 
     def pause(self, assessment_id: int) -> dict:
-        """退出测评：暂停当前词汇题的服务器倒计时并保存剩余时间。"""
-        with self._lock:
-            self._resume_paused(assessment_id)
-            a = self.db._query("SELECT status FROM weekly_assessments WHERE id=?", (assessment_id,))
-            if not a:
-                raise ValueError("测评不存在")
-            if a[0][0] == "completed":
-                return {"ok": True, "paused": False}
-            rows = self.db._query(
-                "SELECT id, section, started_ts, deadline_ts, paused FROM weekly_questions"
-                " WHERE assessment_id=? AND answered=0 ORDER BY seq LIMIT 1", (assessment_id,))
-            if not rows:
-                return {"ok": True, "paused": False}
-            qid, section, started, deadline, paused = rows[0]
-            if section != "vocab" or started is None or deadline is None or paused:
-                return {"ok": True, "paused": bool(paused)}
-            now_ts = self.now().timestamp()
-            rem = max(0.0, float(deadline) - now_ts) * 1000.0
-            self.db._execute(
-                "UPDATE weekly_questions SET paused=1, remaining_ms=? WHERE id=?", (rem, qid))
-            self.db._commit()
-            return {"ok": True, "paused": True, "remaining_seconds": round(rem / 1000.0, 1)}
+        """兼容旧前端：暂停已废弃。计时从发题开始，离开页面不会停表。"""
+        return {"ok": True, "paused": False, "deprecated": True}
 
     def _expire_and_activate(self, aid: int) -> None:
         now_ts = self.now().timestamp()
@@ -434,9 +417,9 @@ class WeeklyAssessmentService:
                     " score=0, feedback='超时未作答', answered_ts=?, response='' WHERE id=?",
                     (float(deadline), qid))
                 self.db._commit()
-                # 未暂停时保持原规则：下一题从上一题截止时刻开始计时
-                self._activate_next(aid, float(deadline))
-                continue
+                # 只判超时当前这一题；下一题从当前时刻开始计时，不连锁扣时
+                self._activate_next(aid, now_ts)
+                return
             return
 
     def state(self, assessment_id: int) -> dict:
@@ -518,7 +501,7 @@ class WeeklyAssessmentService:
                     " score=0, feedback='超时未作答', response='', answered_ts=? WHERE id=?",
                     (float(deadline), qid))
                 self.db._commit()
-                self._activate_next(assessment_id, float(deadline))
+                self._activate_next(assessment_id, now_ts)
                 return {"timed_out": True, "correct": False, "state": self.state(assessment_id)}
             self._expire_and_activate(assessment_id)
             # 超时自动推进后，只允许回答当前活动题

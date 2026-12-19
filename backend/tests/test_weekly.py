@@ -110,14 +110,14 @@ class TestAssessmentFlow(WeeklyBase):
         a2 = self.svc.state(a["assessment_id"])
         self.assertEqual(a2["current"]["id"], q1["id"])
         self.assertEqual(a2["current"]["deadline_ts"], q1_deadline)
-        # 61s total: submit to q1 is late -> timed out; q2 active deadline tied to q1 deadline
+        # 61s total: submit to q1 is late -> timed out; q2 clock starts at return time (no chaining)
         self.clock[0] = SUNDAY + timedelta(seconds=61)
         late = self.svc.answer(a["assessment_id"], q1["id"], "anything")
         self.assertTrue(late.get("timed_out"))
         a3 = self.svc.state(a["assessment_id"])
         self.assertEqual(a3["answered_count"], 1)
         self.assertEqual(a3["current"]["seq"], 2)
-        self.assertAlmostEqual(a3["current"]["deadline_ts"], q1_deadline + 60, places=2)
+        self.assertAlmostEqual(a3["current"]["deadline_ts"], q1_deadline + 61, places=2)
         # snapshot doesn't change when new learning occurs
         self._answer(ws[5], 1, "2026-12-20 10:00:00")
         a4 = self.svc.state(a["assessment_id"])

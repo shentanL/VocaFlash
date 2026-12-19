@@ -116,7 +116,11 @@ def create_app(db_path: str = DEFAULT_DB) -> FastAPI:
     async def weekly_lock_guard(request, call_next):
         path = request.url.path or ""
         blocked = ("/api/sessions", "/api/study", "/api/today",
-                   "/api/palace", "/api/translate")
+                   "/api/palace", "/api/translate", "/api/phrase/review",
+                   "/api/phrase/done", "/api/ability/train", "/api/ability/answer",
+                   "/api/ability/delayed/answer", "/api/reading/answer",
+                   "/api/synonym/done", "/api/rhythm/bedtime/done",
+                   "/api/rhythm/morning/done")
         # 练习只锁「开练/作答」写操作；分类、状态、试卷列表等只读接口必须可加载，
         # 否则周测锁定期练习页会整页显示“加载失败”。
         practice_write = (
@@ -124,8 +128,10 @@ def create_app(db_path: str = DEFAULT_DB) -> FastAPI:
             and ("/session" in path or "/answer" in path or path.startswith("/api/practice/timing"))
         )
         is_write = request.method not in ("GET", "HEAD", "OPTIONS")
+        wrong_answer_write = (path.startswith("/api/wrongs/") and path.endswith("/answer")
+                              and request.method not in ("GET", "HEAD", "OPTIONS"))
         if (request.method != "OPTIONS" and (any(path.startswith(b) for b in blocked)
-                or practice_write) and not path.startswith("/api/weekly")):
+                or practice_write or wrong_answer_write) and not path.startswith("/api/weekly")):
             try:
                 from .core.weekly import WeeklyAssessmentService
                 st = WeeklyAssessmentService(app.state.db).status()
