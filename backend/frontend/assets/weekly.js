@@ -3,8 +3,22 @@
   const app = $("app");
   let stateData = null, assessment = null, serverOffset = 0, tick = null, busy = false;
   function stopTimer() { if (tick) { clearInterval(tick); tick = null; } }
-  window.addEventListener("pagehide", stopTimer);
+  async function pauseCurrent(beacon) {
+    if (!assessment || !assessment.current) return;
+    const q = assessment.current;
+    if (q.section !== "vocab") return;
+    const url = "/api/weekly/assessment/" + assessment.assessment_id + "/pause";
+    if (beacon && navigator.sendBeacon) { try { navigator.sendBeacon(url); } catch (e) {} return; }
+    try { await apiPost(url, {}); } catch (e) {}
+  }
+  window.addEventListener("pagehide", () => { stopTimer(); pauseCurrent(true); });
   window.addEventListener("beforeunload", stopTimer);
+  async function exitWeekly() {
+    stopTimer();
+    await pauseCurrent(false);
+    assessment = null;
+    refreshStatus();
+  }
 
   function serverNow() { return Date.now() / 1000 + serverOffset; }
   function fmt(sec) { sec = Math.max(0, Math.ceil(sec)); return sec + "s"; }
@@ -15,6 +29,7 @@
   }
   async function refreshStatus() {
     stopTimer();
+    assessment = null;
     document.body.classList.remove("focus");
     try { const s = await apiGet("/api/weekly/status"); renderStatus(s); }
     catch (e) { app.innerHTML = '<div class="card card-pad">加载失败：' + esc(e.message) + "</div>"; }
@@ -172,7 +187,7 @@
       + '<button type="button" class="btn btn-primary btn-block gate-check-btn" id="wSubmit">' + icon("check", 16) + (isVocab ? " 检查拼写" : " 提交答案") + '</button>'
       + '<div class="fs12 faint tac mt10" id="wHint">' + (isVocab ? "Enter 检查 · 计时以服务器截止时间为准" : "无时限 · Enter 提交") + '</div>'
       + '</div></div>';
-    if ($("backWeekly")) $("backWeekly").onclick = () => { stopTimer(); refreshStatus(); };
+    if ($("backWeekly")) $("backWeekly").onclick = exitWeekly;
     const inp = $("wAnswer");
     const send = () => {
       try { submitAnswer(q.id, weeklyEffective(q, inp ? inp.value : "")); }

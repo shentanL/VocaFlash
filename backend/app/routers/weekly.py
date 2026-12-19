@@ -38,6 +38,14 @@ class WeeklyAnswerBody(BaseModel):
     response: str = Field(default="", max_length=500)
 
 
+@router.post("/assessment/{assessment_id}/pause")
+def weekly_pause(assessment_id: int, request: Request):
+    try:
+        return _svc(request).pause(assessment_id)
+    except ValueError as e:
+        raise HTTPException(404, str(e))
+
+
 @router.post("/assessment/{assessment_id}/answer")
 def weekly_answer(assessment_id: int, body: WeeklyAnswerBody, request: Request):
     try:

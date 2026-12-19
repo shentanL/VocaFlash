@@ -342,7 +342,8 @@ class WeeklyAssessmentService:
     def _qrows(self, aid: int) -> list[tuple]:
         return self.db._query(
             "SELECT id, seq, section, direction, prompt, started_ts, answered, status,"
-            " deadline_ts, word_id, correct, feedback, response, answer_json, score, answered_ts"
+            " deadline_ts, word_id, correct, feedback, response, answer_json, score, answered_ts,"
+            " paused, remaining_ms"
             " FROM weekly_questions WHERE assessment_id=? ORDER BY seq", (aid,))
 
     def _activate_next(self, aid: int, now_ts: float):
@@ -356,20 +357,72 @@ class WeeklyAssessmentService:
             started = now_ts
             deadline = now_ts + VOCAB_LIMIT_SECONDS if section == "vocab" else None
             self.db._execute(
-                "UPDATE weekly_questions SET started_ts=?, deadline_ts=? WHERE id=?",
+                "UPDATE weekly_questions SET started_ts=?, deadline_ts=?, paused=0, remaining_ms=NULL WHERE id=?",
                 (started, deadline, qid))
             self.db._commit()
         return qid
+
+    def _resume_paused(self, aid: int) -> None:
+        """用户重新进入测评：从上次退出时保存的剩余时间继续，而不是重新给 60 秒。"""
+        rows = self.db._query(
+            "SELECT id, section, remaining_ms FROM weekly_questions"
+            " WHERE assessment_id=? AND answered=0 AND paused=1 ORDER BY seq LIMIT 1", (aid,))
+        if not rows:
+            return
+        qid, section, rem_ms = rows[0]
+        now_ts = self.now().timestamp()
+        rem = max(0.0, float(rem_ms or 0))
+        if section == "vocab":
+            if rem <= 0:
+                self.db._execute(
+                    "UPDATE weekly_questions SET answered=1, status='timeout', correct=0,"
+                    " score=0, feedback='超时未作答', answered_ts=?, response='', paused=0, remaining_ms=NULL WHERE id=?",
+                    (now_ts, qid))
+                self.db._commit()
+                self._activate_next(aid, now_ts)
+                return
+            self.db._execute(
+                "UPDATE weekly_questions SET paused=0, started_ts=?, deadline_ts=?, remaining_ms=NULL WHERE id=?",
+                (now_ts, now_ts + rem / 1000.0, qid))
+        else:
+            self.db._execute("UPDATE weekly_questions SET paused=0, remaining_ms=NULL WHERE id=?", (qid,))
+        self.db._commit()
+
+    def pause(self, assessment_id: int) -> dict:
+        """退出测评：暂停当前词汇题的服务器倒计时并保存剩余时间。"""
+        with self._lock:
+            self._resume_paused(assessment_id)
+            a = self.db._query("SELECT status FROM weekly_assessments WHERE id=?", (assessment_id,))
+            if not a:
+                raise ValueError("测评不存在")
+            if a[0][0] == "completed":
+                return {"ok": True, "paused": False}
+            rows = self.db._query(
+                "SELECT id, section, started_ts, deadline_ts, paused FROM weekly_questions"
+                " WHERE assessment_id=? AND answered=0 ORDER BY seq LIMIT 1", (assessment_id,))
+            if not rows:
+                return {"ok": True, "paused": False}
+            qid, section, started, deadline, paused = rows[0]
+            if section != "vocab" or started is None or deadline is None or paused:
+                return {"ok": True, "paused": bool(paused)}
+            now_ts = self.now().timestamp()
+            rem = max(0.0, float(deadline) - now_ts) * 1000.0
+            self.db._execute(
+                "UPDATE weekly_questions SET paused=1, remaining_ms=? WHERE id=?", (rem, qid))
+            self.db._commit()
+            return {"ok": True, "paused": True, "remaining_seconds": round(rem / 1000.0, 1)}
 
     def _expire_and_activate(self, aid: int) -> None:
         now_ts = self.now().timestamp()
         while True:
             rows = self.db._query(
-                "SELECT id, section, started_ts, deadline_ts FROM weekly_questions"
+                "SELECT id, section, started_ts, deadline_ts, paused FROM weekly_questions"
                 " WHERE assessment_id=? AND answered=0 ORDER BY seq LIMIT 1", (aid,))
             if not rows:
                 return
-            qid, section, started, deadline = rows[0]
+            qid, section, started, deadline, paused = rows[0]
+            if paused:
+                return
             if started is None:
                 self._activate_next(aid, now_ts)
                 return
@@ -379,7 +432,7 @@ class WeeklyAssessmentService:
                     " score=0, feedback='超时未作答', answered_ts=?, response='' WHERE id=?",
                     (float(deadline), qid))
                 self.db._commit()
-                # 下一题从上一题截止时刻开始计时（离开页面也不能白赚时间）
+                # 未暂停时保持原规则：下一题从上一题截止时刻开始计时
                 self._activate_next(aid, float(deadline))
                 continue
             return
@@ -393,6 +446,7 @@ class WeeklyAssessmentService:
             raise ValueError("测评不存在")
         aid, ws, we, tz, status, total, score, submitted, report_json = a[0]
         if status != "completed":
+            self._resume_paused(aid)
             self._expire_and_activate(aid)
         rows = self._qrows(aid)
         cur = None
@@ -508,7 +562,7 @@ class WeeklyAssessmentService:
         spelling_mistakes = 0
         meaning_confusion = 0
         for r in rows:
-            qid, seq, section, direction, prompt, started, answered, status, deadline, wid, cor, fb, resp, aj, score, ats = r
+            qid, seq, section, direction, prompt, started, answered, status, deadline, wid, cor, fb, resp, aj, score, ats, _paused, _rem = r
             key = "vocab" if section == "vocab" else direction
             if key in sections:
                 sections[key]["total"] += 1

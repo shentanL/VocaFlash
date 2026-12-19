@@ -368,6 +368,16 @@ class VocabDB:
         self._conn.execute("PRAGMA busy_timeout=5000")
         self._conn.executescript(_SCHEMA)
         self._conn.executescript(_SCHEMA_V2)   # 2026-11-25: 教程进度上云 + 作文批改历史
+        # 周测暂停列（2026-12-19）：退出测评时保存剩余秒数，回来续拼
+        try:
+            _wkcols = {r[1] for r in self._conn.execute("PRAGMA table_info(weekly_questions)").fetchall()}
+            if _wkcols:
+                if "paused" not in _wkcols:
+                    self._conn.execute("ALTER TABLE weekly_questions ADD COLUMN paused INTEGER DEFAULT 0")
+                if "remaining_ms" not in _wkcols:
+                    self._conn.execute("ALTER TABLE weekly_questions ADD COLUMN remaining_ms REAL")
+        except Exception:
+            pass
         # 迁移：老库 words 表无 example_video 列 → ALTER 补列
         cols = {r[1] for r in self._conn.execute("PRAGMA table_info(words)").fetchall()}
         if "example_video" not in cols:
@@ -611,6 +621,8 @@ class VocabDB:
           correct INTEGER DEFAULT -1,
           score REAL DEFAULT 0,
           feedback TEXT DEFAULT '',
+          paused INTEGER DEFAULT 0,
+          remaining_ms REAL,
           UNIQUE(assessment_id, seq)
         );
         CREATE INDEX IF NOT EXISTS idx_weekly_q_asset ON weekly_questions(assessment_id, seq);
