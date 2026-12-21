@@ -61,6 +61,15 @@ def why_not_selected(deck_key: str, word: str, request: Request):
 
 
 _DECK_WORDS_CACHE: dict[tuple[str, str], tuple[float, list[dict], dict]] = {}
+
+
+def warm_deck_cache(db) -> None:
+    """启动后台预热：首次打开词库不再等全量取词+分层。"""
+    try:
+        for d in db.list_decks():
+            _deck_words_cached(db, d["key"])
+    except Exception:
+        pass
 _DECK_WORDS_TTL = 300.0  # 5 分钟；词库数据变更后重启或过期自动刷新
 
 

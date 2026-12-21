@@ -67,9 +67,18 @@ def create_app(db_path: str = DEFAULT_DB) -> FastAPI:
         except Exception:
             app.state.vision_ocr = None
         app.state.ai_tutor = AITutorService()
-        # 背景预热 OCR 引擎：首次拍照不等模型加载（并行线程，不阻塞启动）
+        # 背景预热 OCR 引擎 + 词库缓存：首次拍照/首次打开词库不再等待
         import threading as _th
         _th.Thread(target=app.state.ocr.warm, daemon=True).start()
+        def _warm_vocab():
+            try:
+                from .routers.decks import warm_deck_cache
+                from .routers.words import _collected_all_cached
+                warm_deck_cache(db)
+                _collected_all_cached(db)
+            except Exception:
+                pass
+        _th.Thread(target=_warm_vocab, daemon=True).start()
         # 真题考频惰性预热：首次调用查词/生词 API 时后台算一次（见 routers/words._ensure_exam_freq），
         # 不在此处预热，避免与测试临时库的写锁竞争拖慢测试。
         yield

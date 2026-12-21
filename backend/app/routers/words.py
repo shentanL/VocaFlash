@@ -2,6 +2,7 @@
 """题目生词 API：查词 / 收藏 / 生词本 / 真题考频 / 套题生词提取。"""
 import logging
 import threading
+import time
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
@@ -108,7 +109,9 @@ def word_collect(body: CollectBody, request: Request):
     db = _db(request)
     _ensure_exam_freq(db)
     try:
-        return db.collect_word(body.word, body.sentence, body.source)
+        res = db.collect_word(body.word, body.sentence, body.source)
+        _invalidate_collected(db)
+        return res
     except ValueError as e:
         raise HTTPException(400, str(e))
 
@@ -137,12 +140,36 @@ def word_extract(body: ExtractBody, request: Request):
     return res
 
 
+_COLLECTED_CACHE: dict[str, tuple[float, list[dict]]] = {}
+_COLLECTED_TTL = 15.0
+
+
+def _invalidate_collected(db) -> None:
+    _COLLECTED_CACHE.pop(str(getattr(db, "db_path", id(db))), None)
+
+
+def _collected_all_cached(db) -> list[dict]:
+    """生词本全量缓存（15s）：避免每次只取 1 条也重查/重排 2600+ 行。"""
+    key = str(getattr(db, "db_path", id(db)))
+    now = time.monotonic()
+    ent = _COLLECTED_CACHE.get(key)
+    if ent and now - ent[0] < _COLLECTED_TTL:
+        return ent[1]
+    items, _ = db.collected_words(limit=100000, offset=0, q="")
+    _COLLECTED_CACHE[key] = (now, items)
+    return items
+
+
 @router.get("/collected")
 def words_collected(request: Request, limit: int = 20, offset: int = 0, q: str = ""):
     """生词本（词库内复习队列 + 词库外收藏合并），供词库浏览页展示。"""
     limit = max(1, min(limit, 100))
     offset = max(0, offset)
-    words, total = _db(request).collected_words(limit=limit, offset=offset, q=q)
+    if not q:
+        all_items = _collected_all_cached(_db(request))
+        words, total = all_items[offset:offset + limit], len(all_items)
+    else:
+        words, total = _db(request).collected_words(limit=limit, offset=offset, q=q)
     from ..core.multiclass import multiclass
     from ..core.countability import countability
     from ..core.plurals import plural
@@ -157,8 +184,10 @@ def words_collected(request: Request, limit: int = 20, offset: int = 0, q: str =
 @router.delete("/collected/{word}")
 def words_collected_delete(word: str, request: Request):
     """移出生词本：复习队列 + 生词本同时移除。"""
-    if not _db(request).delete_collected(word):
+    db = _db(request)
+    if not db.delete_collected(word):
         raise HTTPException(404, f"生词不存在: {word}")
+    _invalidate_collected(db)
     return {"deleted": True, "word": word}
 
 
