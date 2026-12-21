@@ -16,6 +16,11 @@ from ..core.speech import (DEFAULT_RATE, DEFAULT_VOICE, SLOW_RATE, VOICES,
 router = APIRouter(prefix="/api/speech", tags=["speech"])
 
 
+def _check_word(word: str):
+    if not word or len(word) > 80:
+        raise HTTPException(400, "单词长度必须在 1-80 个字符之间")
+
+
 def _check_voice(voice: str):
     if voice not in VOICES:
         raise HTTPException(400, f"未知音色: {voice}")
@@ -38,6 +43,7 @@ def tts_audio(word: str, voice: str = DEFAULT_VOICE, rate: str = DEFAULT_RATE):
     """合成单词发音（缓存），直接返回 mp3。rate 支持慢速（如 -30%）。"""
     _check_voice(voice)
     _check_rate(rate)
+    _check_word(word)
     try:
         path = tts_cache.get(word, voice, rate)
     except Exception as e:
@@ -65,6 +71,7 @@ def warm(body: WarmBody):
 def tts(body: TtsBody):
     _check_voice(body.voice)
     _check_rate(body.rate)
+    _check_word(body.word)
     try:
         path = tts_cache.get(body.word, body.voice, body.rate)
     except Exception as e:
@@ -83,9 +90,12 @@ def score_audio(request: Request, word: str = Form(""), text: str = Form(""),
         raise HTTPException(400, f"未知音色: {voice}")
     if not (word.strip() or text.strip()):
         raise HTTPException(400, "word 或 text 至少提供一个")
+    from ..core.upload_guard import read_stream_limited
+    if len(word) > 80 or len(text) > 500:
+        raise HTTPException(400, "word 最多 80 字符，text 最多 500 字符")
     suffix = Path(file.filename or "upload.wav").suffix or ".wav"
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
-        tmp.write(file.file.read())
+        tmp.write(read_stream_limited(file.file, 15 * 1024 * 1024))
         tmp_path = tmp.name
     try:
         result = score_pronunciation(tmp_path, word, text, voice)

@@ -320,7 +320,8 @@ async def ocr_photo(request: Request, file: UploadFile = File(...)):
     ext = "." + (file.filename or "jpg").rsplit(".", 1)[-1].lower()
     if ext not in (".jpg", ".jpeg", ".png", ".webp"):
         ext = ".jpg"
-    data = await file.read()
+    from ..core.upload_guard import read_upload_limited
+    data = await read_upload_limited(file)
     if not data:
         raise HTTPException(400, "图片为空")
     img_path = _svc(request).save_photo(data, ext)
@@ -426,7 +427,8 @@ async def add_photo(request: Request, file: UploadFile = File(...),
     ext = "." + (file.filename or "jpg").rsplit(".", 1)[-1].lower()
     if ext not in (".jpg", ".jpeg", ".png", ".webp"):
         ext = ".jpg"
-    data = await file.read()
+    from ..core.upload_guard import read_upload_limited
+    data = await read_upload_limited(file)
     if not data:
         raise HTTPException(400, "图片为空")
     img_path = _svc(request).save_photo(data, ext)

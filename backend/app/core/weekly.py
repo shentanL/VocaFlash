@@ -767,6 +767,16 @@ class WeeklyAssessmentService:
             by_word.setdefault(int(wid), []).append(r)
         for wid, items in by_word.items():
             failed = any(r[10] != 1 for r in items)
+            # D-07：同一 (word, week) 只结算一次，重复提交/重试不重复累加
+            seen = self.db._query(
+                "SELECT 1 FROM weekly_remediation_applied WHERE user_key=? AND word_id=? AND week_start=?",
+                (self.user_key, wid, week_start))
+            if seen:
+                continue
+            self.db._execute(
+                "INSERT OR IGNORE INTO weekly_remediation_applied(user_key, word_id, week_start, outcome)"
+                " VALUES(?,?,?,?)",
+                (self.user_key, wid, week_start, "fail" if failed else "pass"))
             row = self.db._query(
                 "SELECT state, fail_count, consecutive_passes, first_failed_week, last_failed_week,"
                 " last_failed_direction FROM weekly_remediation WHERE user_key=? AND word_id=?",

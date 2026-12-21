@@ -90,6 +90,7 @@ class TtsCache:
                 pass
         self._synth = synth_fn or self._default_synth
         self._lock = threading.Lock()  # 防并发请求同时合成同一词双写文件
+        self.max_bytes = 500 * 1024 * 1024  # D-03：缓存总量上限 500MB
 
     def _default_synth(self, word: str, voice: str, rate: str, out_path: str):
         asyncio.run(_edge_synth(word, voice, rate, out_path))
@@ -138,7 +139,29 @@ class TtsCache:
                     if path.exists() and path.stat().st_size == 0:
                         path.unlink(missing_ok=True)
                         raise RuntimeError(f"TTS 合成结果为空: {word}")
+        self._evict_if_needed()
         return str(path)
+
+    def _evict_if_needed(self) -> None:
+        """D-03：缓存超过上限时按最近访问时间淘汰最旧文件。"""
+        try:
+            files = [f for f in self.dir.glob("*.mp3") if f.is_file()]
+            total = sum(f.stat().st_size for f in files)
+            if total <= self.max_bytes:
+                return
+            files.sort(key=lambda f: f.stat().st_atime)
+            with self._lock:
+                for f in files:
+                    if total <= self.max_bytes * 0.8:
+                        break
+                    try:
+                        sz = f.stat().st_size
+                        f.unlink()
+                        total -= sz
+                    except OSError:
+                        pass
+        except Exception:
+            pass
 
 
 tts_cache = TtsCache()

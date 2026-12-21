@@ -11,6 +11,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .db import VocabDB
 from .core.countdown import ExamCountdownService
@@ -47,6 +48,11 @@ def create_app(db_path: str = DEFAULT_DB) -> FastAPI:
     async def lifespan(app: FastAPI):
         _load_env()  # backend/.env（DEEPSEEK_API_KEY 等）
         db = VocabDB(db_path)
+        # D-05：启动时自动做一致性备份（大库才触发，保留最近 5 份），失败不阻塞启动
+        try:
+            db.backup_database(db_path, tag="auto")
+        except Exception:
+            pass
         db.import_all_levels()
         app.state.db = db
         app.state.upload_dir = UPLOAD_DIR
@@ -70,12 +76,26 @@ def create_app(db_path: str = DEFAULT_DB) -> FastAPI:
         db.close()
 
     app = FastAPI(title="VocaFlash API", version="0.1.0", lifespan=lifespan)
+    ALLOWED_ORIGINS = ["http://127.0.0.1:8301", "http://localhost:8301"]
+    app.add_middleware(
+        TrustedHostMiddleware,
+        allowed_hosts=["127.0.0.1", "localhost", "testserver"],
+    )
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=ALLOWED_ORIGINS,
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.middleware("http")
+    async def origin_guard(request, call_next):
+        # D-02：拒绝来自未知 Origin 的写请求（配合 CORS 白名单和 Host 校验）
+        if request.method not in ("GET", "HEAD", "OPTIONS"):
+            origin = request.headers.get("origin")
+            if origin and origin not in ALLOWED_ORIGINS:
+                return JSONResponse({"detail": "Origin not allowed"}, status_code=403)
+        return await call_next(request)
 
     # 前端静态资源禁用缓存：保证 JS/CSS 修改后刷新即可生效（避免旧代码 BUG）
     @app.middleware("http")

@@ -3,9 +3,11 @@
 单连接 + threading.Lock（FastAPI 线程池安全），写失败静默降级。
 """
 import json
+import os
 import re
 import sqlite3
 import threading
+from pathlib import Path
 from datetime import date, datetime, timedelta
 from typing import Optional
 
@@ -359,6 +361,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_speak_stats_date ON speak_stats(date);
 
 class VocabDB:
     def __init__(self, db_path: str):
+        self.db_path = db_path
         self._conn = sqlite3.connect(db_path, check_same_thread=False, timeout=10)
         self._lock = threading.RLock()
         self._lib_words: set | None = None  # 词库全部小写词集合（变形还原用）
@@ -641,6 +644,13 @@ class VocabDB:
           cleared_week TEXT DEFAULT '',
           PRIMARY KEY(user_key, word_id)
         );
+        CREATE TABLE IF NOT EXISTS weekly_remediation_applied (
+          user_key TEXT NOT NULL,
+          word_id INTEGER NOT NULL,
+          week_start TEXT NOT NULL,
+          outcome TEXT DEFAULT '',
+          PRIMARY KEY(user_key, word_id, week_start)
+        );
         CREATE INDEX IF NOT EXISTS idx_weekly_q_asset ON weekly_questions(assessment_id, seq);
         CREATE INDEX IF NOT EXISTS idx_weekly_answers_word_date
           ON session_answers(word_id, answered_at);
@@ -756,6 +766,16 @@ class VocabDB:
                 needs_rebuild = True
                 break
         if needs_rebuild:
+            # D-01：禁止静默清空学习数据。默认直接阻塞启动并给出明确提示；
+            # 只有显式设置 VOCAFLASH_ALLOW_DECK_REBUILD=1 才允许重建，且重建前强制备份。
+            if os.environ.get("VOCAFLASH_ALLOW_DECK_REBUILD") != "1":
+                raise RuntimeError(
+                    "词库词数与数据库不一致，已阻止自动重建以避免清空学习记录。"
+                    "请备份后设置环境变量 VOCAFLASH_ALLOW_DECK_REBUILD=1 再启动，"
+                    "或修复词库数据文件使其词数恢复一致。")
+            backup_path = self.backup_database(self.db_path, tag="pre_rebuild")
+            if not backup_path:
+                raise RuntimeError("重建前备份失败，已中止重建。")
             self._reset_all()
 
         for key, meta in LEVEL_META.items():
@@ -811,6 +831,38 @@ class VocabDB:
                 self._conn.execute(
                     f"UPDATE words SET in_zsb_syllabus=1 WHERE lower(word) IN ({q})", batch)
             self._conn.commit()
+
+    def backup_database(self, db_path: str | None = None, tag: str = "auto") -> str:
+        """D-05：用 SQLite backup API 做一致性备份，校验后保留最近 5 份。"""
+        src = str(db_path or getattr(self, "db_path", ""))
+        if not src or src == ":memory:" or not os.path.exists(src):
+            return ""
+        try:
+            if os.path.getsize(src) < 200_000:
+                return ""
+            bdir = Path(src).parent / "backups"
+            bdir.mkdir(parents=True, exist_ok=True)
+            ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+            dst = bdir / f"vocabflash_{tag}_{ts}.db"
+            tmp = dst.with_suffix(".db.tmp")
+            sconn = sqlite3.connect(src)
+            dconn = sqlite3.connect(str(tmp))
+            try:
+                sconn.backup(dconn)
+                chk = dconn.execute("PRAGMA quick_check").fetchone()
+            finally:
+                dconn.close(); sconn.close()
+            if not chk or chk[0] != "ok":
+                tmp.unlink(missing_ok=True)
+                return ""
+            tmp.replace(dst)
+            olds = sorted(bdir.glob(f"vocabflash_{tag}_*.db"), key=lambda x: x.stat().st_mtime, reverse=True)
+            for old in olds[5:]:
+                try: old.unlink()
+                except OSError: pass
+            return str(dst)
+        except Exception:
+            return ""
 
     def _reset_all(self):
         """清空全部业务数据与词表（词库升级时调用）。"""
@@ -1022,7 +1074,7 @@ class VocabDB:
 
     @staticmethod
     def _like_escape(q: str) -> str:
-        """F/B1：LIKE 参数转义，%、_、\ 按字面匹配。"""
+        r"""F/B1：LIKE 参数转义，%、_、\ 按字面匹配。"""
         return (q or "").replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
     def search_words_page(self, deck_key: str, q: str, limit: int = 60,

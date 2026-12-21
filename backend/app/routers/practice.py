@@ -98,7 +98,8 @@ def grammar_answer(session_id: int, body: AnswerBody, request: Request):
 async def custom_parse_doc(request: Request, file: UploadFile = File(...)):
     """文档内容识别：上传 docx/pdf/txt，提取文本并拆分为题目，返回供前端勾选加入自建题库。"""
     from ..core import doc_reader, question_parser
-    data = await file.read()
+    from ..core.upload_guard import read_upload_limited
+    data = await read_upload_limited(file)
     if not data:
         raise HTTPException(400, "文件为空")
     name = file.filename or "doc"
@@ -165,7 +166,8 @@ def custom_batch_delete(body: CustomBatchDelete, request: Request):
 async def custom_apply_answers(request: Request, file: UploadFile = File(...), source: str = Form("")):
     """答案导入：上传答案解析文档，按顺序把答案/解析填入对应套的题目。"""
     from ..core import answer_parser, doc_reader
-    data = await file.read()
+    from ..core.upload_guard import read_upload_limited
+    data = await read_upload_limited(file)
     if not data:
         raise HTTPException(400, "文件为空")
     src = (source or "").strip()
