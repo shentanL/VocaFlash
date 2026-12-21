@@ -62,7 +62,7 @@ class TestZsbFeatures(unittest.TestCase):
         self.assertTrue(any("break" in it["phrase"] for it in d["items"]))
 
     def test_phrases_category_filter(self):
-        """高频词组按分类筛选（动词/介词/be+形+介词/关联/数量）。"""
+        """高频词组按统一分类筛选（动词短语/介词短语/形容词副词短语/固定句式/数量短语）。"""
         import json
         from pathlib import Path
         data = json.loads(Path("app/data/zsb_phrases.json").read_text(encoding="utf-8"))
@@ -70,7 +70,7 @@ class TestZsbFeatures(unittest.TestCase):
         cats = {x.get("cat") for x in data}
         self.assertIn("动词短语", cats)
         self.assertIn("介词短语", cats)
-        self.assertIn("be+形+介词", cats)
+        self.assertIn("形容词/副词短语", cats)
         # 接口按分类过滤
         r = self.client.get("/api/zsb/phrases?limit=50&cat=介词短语")
         self.assertEqual(r.status_code, 200)

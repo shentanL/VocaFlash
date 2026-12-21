@@ -7,14 +7,13 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   let deck = store.get("deck", "zhuanshengben");
   let tab = qs.get("tab") || "words";
   let words = [], offset = 0, totalCount = 0, searching = "", tier = "all", phraseCat = "all", PAGE = 24, searchReq = 0;
-  const PHRASE_CATS = [["all", "全部"], ["动词短语", "动词短语"], ["动词+sb+to do", "动词+sb+to do"], ["只接 to do", "只接 to do"], ["只接 doing", "只接 doing"], ["to doing 易混", "to doing 易混"], ["使役/感官动词", "使役/感官动词"], ["固定句式", "固定句式"], ["介词短语", "介词短语"], ["复杂介词", "复杂介词"], ["副词短语", "副词短语"], ["be+形+介词", "be+形+介词"], ["关联短语", "关联短语"], ["数量短语", "数量短语"]];
+  const PHRASE_CATS = [["all", "全部"], ["动词短语", "动词短语"], ["介词短语", "介词短语"], ["形容词/副词短语", "形容词/副词短语"], ["固定句式", "固定句式"], ["数量短语", "数量短语"]];
   const PHRASE_TIPS = {
-    "动词+sb+to do": "🧩 动词+某人+去做某事：tell / ask / want / allow / encourage / force / remind / persuade / teach… + sb + to do。卡片上“真题×N”=浙江真题里真实出现过，数字越大越优先背。",
-    "只接 to do": "口诀：决心学会想希望，拒绝设法愿假装；主动答应选计划，同意请求帮一帮。这些动词后面只能接 to do（不能接 doing）。",
-    "只接 doing": "口诀：考虑建议盼原谅，承认成功要推迟；避免错过继续练，否认完成就欣赏；禁止想象才冒险，不禁介意准逃亡。这些后面只能接 doing。",
-    "to doing 易混": "⚠️ 这里的 to 是介词，不是不定式标志！介词后接 doing：be used to / look forward to / object to / devote oneself to / get down to…“到底接 to do 还是 to doing，看 to 是不是介词”这一句就够。",
-    "使役/感官动词": "👀 五看(see / look at / watch / notice / observe) 三使役(make / let / have) 二听(hear / listen to) 一感(feel) 半帮助(help)：主动省掉 to，被动加回 to（be made to do）。还分“做过”do 与“正在做”doing。",
-    "固定句式": "🧱 高频固定句式：整块记住直接用，写作翻译都能套。注意 remember/forget/regret/try/stop/mean/go on 接 to do 与 doing 意思不同！"
+    "动词短语": "🧩 动词短语：动词 + 介词/副词/宾语构成的整体搭配，也包括动词后接 to do / doing 的固定用法（如 account for、look forward to doing、make sb do）。",
+    "介词短语": "📍 介词短语：介词 + 名词/动名词构成的固定搭配，包括简单介词短语和复合介词（如 in advance、because of、according to）。",
+    "形容词/副词短语": "🎯 形容词/副词短语：be + 形容词 + 介词，以及副词性固定搭配（如 be good at、be interested in、all over、at once）。",
+    "固定句式": "🧱 固定句式：整句套用的高频句型与关联搭配（如 It takes sb some time to do sth、not only...but also...、as soon as...）。",
+    "数量短语": "🔢 数量短语：表示数量、容器、单位的固定说法（如 a bag of、a piece of、a large number of）。"
   };
 
 

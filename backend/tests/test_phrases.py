@@ -51,7 +51,7 @@ class TestPhraseData(unittest.TestCase):
 
     def test_categories(self):
         cats = phrases.categories()
-        self.assertGreaterEqual(len(cats), 8)
+        self.assertEqual(len(cats), 4)  # 核心 496 条覆盖 5 类中的 4 类
         self.assertEqual(sum(c["count"] for c in cats), 496)
 
     def test_unified_taxonomy_across_all_phrase_sources(self):

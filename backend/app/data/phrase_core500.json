@@ -9,12 +9,12 @@
  {
   "phrase": "all the time",
   "meaning": "一直；始终",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "at the same time",
   "meaning": "同时",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "by the time",
@@ -24,29 +24,29 @@
  {
   "phrase": "for a long time",
   "meaning": "长时间",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "for the first time",
   "meaning": "第一次",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "for the last time",
   "meaning": "最后一次",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "for the time being",
   "meaning": "暂时",
   "example": "You can stay here for the time being.",
   "example_cn": "你可以暂时住在这里。",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "from time to time",
   "meaning": "不时；偶尔",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "have a good time",
@@ -58,19 +58,19 @@
   "meaning": "及时；迟早",
   "example": "We arrived just in time for the show.",
   "example_cn": "我们正好及时赶到看演出。",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "on time",
   "meaning": "准时",
   "example": "The train arrived on time.",
   "example_cn": "火车准时到达。",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "once upon a time",
   "meaning": "从前",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "spend time (in) doing sth",
@@ -250,7 +250,7 @@
   "meaning": "使某人做某事(省to)",
   "example": "The movie made me cry.",
   "example_cn": "这部电影让我哭了。",
-  "cat": "使役/感官动词"
+  "cat": "动词短语"
  },
  {
   "phrase": "make sense",
@@ -334,7 +334,7 @@
   "meaning": "开始认真做某事",
   "example": "Let's get down to business.",
   "example_cn": "让我们开始谈正事。",
-  "cat": "to doing 易混"
+  "cat": "动词短语"
  },
  {
   "phrase": "get full marks",
@@ -405,14 +405,14 @@
   "meaning": "让/使某人做某事",
   "example": "I got him to fix the car.",
   "example_cn": "我让他修车。",
-  "cat": "动词+sb+to do"
+  "cat": "动词短语"
  },
  {
   "phrase": "get sth done",
   "meaning": "把某事做完/让别人做",
   "example": "I must get the work done today.",
   "example_cn": "我必须今天把工作做完。",
-  "cat": "使役/感官动词"
+  "cat": "动词短语"
  },
  {
   "phrase": "get the better of",
@@ -566,12 +566,12 @@
  {
   "phrase": "on the other hand",
   "meaning": "另一方面",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "all the way",
   "meaning": "一路上；一直",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "ask the way",
@@ -583,7 +583,7 @@
   "meaning": "顺便说",
   "example": "By the way, have you seen Tom?",
   "example_cn": "顺便问一下，你见过汤姆吗？",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "give way to",
@@ -598,12 +598,12 @@
  {
   "phrase": "in a way",
   "meaning": "在某种程度上",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "in no way",
   "meaning": "决不",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "in the way",
@@ -633,19 +633,19 @@
  {
   "phrase": "from day to day",
   "meaning": "日复一日",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "according to",
   "meaning": "根据；按照",
   "example": "According to the report, prices will rise.",
   "example_cn": "根据报道，物价将会上涨。",
-  "cat": "复杂介词"
+  "cat": "介词短语"
  },
  {
   "phrase": "at first sight",
   "meaning": "乍一看",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "come first",
@@ -667,7 +667,7 @@
  {
   "phrase": "be good at",
   "meaning": "擅长",
-  "cat": "be+形+介词"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "be good at doing sth",
@@ -679,12 +679,12 @@
  {
   "phrase": "be good for",
   "meaning": "对…有益",
-  "cat": "be+形+介词"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "be good to",
   "meaning": "对…友好",
-  "cat": "be+形+介词"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "do good to",
@@ -694,12 +694,12 @@
  {
   "phrase": "for good",
   "meaning": "永远",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "for good and all",
   "meaning": "永远",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "for the good of",
@@ -734,7 +734,7 @@
  {
   "phrase": "all over the world",
   "meaning": "全世界",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "in bad health",
@@ -756,14 +756,14 @@
   "meaning": "忍不住做某事",
   "example": "I can't help laughing.",
   "example_cn": "我忍不住笑。",
-  "cat": "只接 doing"
+  "cat": "动词短语"
  },
  {
   "phrase": "help (to) do sth",
   "meaning": "帮助做某事",
   "example": "I helped (to) clean the room.",
   "example_cn": "我帮忙打扫房间。",
-  "cat": "只接 to do"
+  "cat": "动词短语"
  },
  {
   "phrase": "help sb (to) do sth",
@@ -771,7 +771,7 @@
   "example": "Can you help me (to) carry the box?",
   "example_cn": "你能帮我搬箱子吗？",
   "freq": 15,
-  "cat": "动词+sb+to do"
+  "cat": "动词短语"
  },
  {
   "phrase": "turn to sb for help",
@@ -781,12 +781,12 @@
  {
   "phrase": "with one's help",
   "meaning": "在某人的帮助下",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "with the help of",
   "meaning": "在…的帮助下",
-  "cat": "复杂介词"
+  "cat": "介词短语"
  },
  {
   "phrase": "It's no use doing sth",
@@ -854,21 +854,21 @@
   "meaning": "毕生致力于做某事",
   "example": "She gave her life to saving children.",
   "example_cn": "她毕生致力于救助儿童。",
-  "cat": "to doing 易混"
+  "cat": "动词短语"
  },
  {
   "phrase": "be used to",
   "meaning": "习惯于",
   "example": "He is used to getting up early.",
   "example_cn": "他习惯了早起。",
-  "cat": "be+形+介词"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "be used to doing sth",
   "meaning": "习惯于做某事",
   "example": "I'm used to getting up early.",
   "example_cn": "我习惯早起。",
-  "cat": "to doing 易混"
+  "cat": "动词短语"
  },
  {
   "phrase": "used to do sth",
@@ -882,58 +882,58 @@
   "meaning": "亲自；本人",
   "example": "You'd better sign the paper in person.",
   "example_cn": "你最好亲自签署这份文件。",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "by now",
   "meaning": "到现在为止",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "from now on",
   "meaning": "从现在起",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "now and then",
   "meaning": "不时；偶尔",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "up to now",
   "meaning": "到目前为止",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "be different from",
   "meaning": "与…不同",
-  "cat": "be+形+介词"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "be important to",
   "meaning": "对…重要",
-  "cat": "be+形+介词"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "feel like doing sth",
   "meaning": "想要做某事",
   "example": "I feel like going for a walk.",
   "example_cn": "我想去散步。",
-  "cat": "只接 doing"
+  "cat": "动词短语"
  },
  {
   "phrase": "feel sb do sth",
   "meaning": "感觉某人做了某事",
   "example": "I felt something touch my shoulder.",
   "example_cn": "我感觉有东西碰我的肩膀。",
-  "cat": "使役/感官动词"
+  "cat": "动词短语"
  },
  {
   "phrase": "feel sb doing sth",
   "meaning": "感觉某人正在做某事",
   "example": "I felt my heart beating fast.",
   "example_cn": "我感觉心跳加速。",
-  "cat": "使役/感官动词"
+  "cat": "动词短语"
  },
  {
   "phrase": "find it + adj + to do sth",
@@ -954,7 +954,7 @@
   "meaning": "发现某人正在做某事",
   "example": "I found him reading in the library.",
   "example_cn": "我发现他在图书馆看书。",
-  "cat": "使役/感官动词"
+  "cat": "动词短语"
  },
  {
   "phrase": "do research on",
@@ -964,7 +964,7 @@
  {
   "phrase": "all the best",
   "meaning": "一切顺利",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "do one's best",
@@ -974,7 +974,7 @@
  {
   "phrase": "to the best of one's ability",
   "meaning": "尽某人最大努力",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "spend money on",
@@ -1275,7 +1275,7 @@
   "meaning": "开始喜欢做某事",
   "example": "He took to playing chess.",
   "example_cn": "他开始喜欢上下棋。",
-  "cat": "to doing 易混"
+  "cat": "动词短语"
  },
  {
   "phrase": "take turns",
@@ -1299,35 +1299,35 @@
   "meaning": "看见某人做了某事",
   "example": "I saw him enter the room.",
   "example_cn": "我看见他进了房间。",
-  "cat": "使役/感官动词"
+  "cat": "动词短语"
  },
  {
   "phrase": "see sb doing sth",
   "meaning": "看见某人正在做某事",
   "example": "I saw him playing basketball.",
   "example_cn": "我看见他在打篮球。",
-  "cat": "使役/感官动词"
+  "cat": "动词短语"
  },
  {
   "phrase": "see to doing sth",
   "meaning": "负责/处理做某事",
   "example": "I'll see to booking the tickets.",
   "example_cn": "我来负责订票。",
-  "cat": "to doing 易混"
+  "cat": "动词短语"
  },
  {
   "phrase": "as well",
   "meaning": "也；同样地",
   "example": "She speaks English and French as well.",
   "example_cn": "她会说英语，也会说法语。",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "as well as",
   "meaning": "以及；和",
   "example": "He is kind as well as smart.",
   "example_cn": "他既善良又聪明。",
-  "cat": "复杂介词"
+  "cat": "介词短语"
  },
  {
   "phrase": "do well in",
@@ -1342,7 +1342,7 @@
  {
   "phrase": "by name",
   "meaning": "名叫；凭名字",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "in the name of",
@@ -1364,7 +1364,7 @@
   "meaning": "公开地；当众",
   "example": "He seldom speaks in public.",
   "example_cn": "他很少在公共场合讲话。",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "keep one's word",
@@ -1396,7 +1396,7 @@
   "meaning": "一直做某事",
   "example": "Keep trying and you'll succeed.",
   "example_cn": "不断尝试你就会成功。",
-  "cat": "只接 doing"
+  "cat": "动词短语"
  },
  {
   "phrase": "keep down",
@@ -1436,7 +1436,7 @@
   "meaning": "坚持做某事",
   "example": "Keep on working until you finish.",
   "example_cn": "坚持干到完成。",
-  "cat": "只接 doing"
+  "cat": "动词短语"
  },
  {
   "phrase": "keep one's balance",
@@ -1465,7 +1465,7 @@
   "meaning": "使某人一直做某事",
   "example": "Sorry to keep you waiting.",
   "example_cn": "抱歉让你久等。",
-  "cat": "使役/感官动词"
+  "cat": "动词短语"
  },
  {
   "phrase": "keep silence",
@@ -1501,12 +1501,12 @@
   "meaning": "从长远来看",
   "example": "Reading benefits you in the long run.",
   "example_cn": "从长远来看，阅读对你有益。",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "in the long term",
   "meaning": "从长远看",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "long for",
@@ -1594,7 +1594,7 @@
   "meaning": "放弃做某事",
   "example": "Never give up learning English.",
   "example_cn": "永远别放弃学英语。",
-  "cat": "只接 doing"
+  "cat": "动词短语"
  },
  {
   "phrase": "have a look",
@@ -1613,7 +1613,7 @@
   "meaning": "看着某人做某事",
   "example": "Look at the birds flying.",
   "example_cn": "看那些鸟在飞。",
-  "cat": "使役/感官动词"
+  "cat": "动词短语"
  },
  {
   "phrase": "look back",
@@ -1651,7 +1651,7 @@
   "meaning": "期待做某事",
   "example": "I look forward to hearing from you.",
   "example_cn": "我期待你的来信。",
-  "cat": "to doing 易混"
+  "cat": "动词短语"
  },
  {
   "phrase": "look in",
@@ -1770,14 +1770,14 @@
   "example": "I want you to finish it today.",
   "example_cn": "我要你今天完成它。",
   "freq": 4,
-  "cat": "动词+sb+to do"
+  "cat": "动词短语"
  },
  {
   "phrase": "want to do sth",
   "meaning": "想要做某事",
   "example": "I want to travel around China.",
   "example_cn": "我想环游中国。",
-  "cat": "只接 to do"
+  "cat": "动词短语"
  },
  {
   "phrase": "say goodbye to",
@@ -1822,7 +1822,7 @@
  {
   "phrase": "in part",
   "meaning": "部分地；在某种程度上",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "play a part in",
@@ -1865,21 +1865,21 @@
   "example": "He asked me to help him.",
   "example_cn": "他请求我帮他。",
   "freq": 9,
-  "cat": "动词+sb+to do"
+  "cat": "动词短语"
  },
  {
   "phrase": "ask to do sth",
   "meaning": "请求做某事",
   "example": "She asked to see the manager.",
   "example_cn": "她要求见经理。",
-  "cat": "只接 to do"
+  "cat": "动词短语"
  },
  {
   "phrase": "by means of",
   "meaning": "借助；通过…方式",
   "example": "He explained the idea by means of a diagram.",
   "example_cn": "他借助图表解释了这个想法。",
-  "cat": "复杂介词"
+  "cat": "介词短语"
  },
  {
   "phrase": "catch fire",
@@ -1930,7 +1930,7 @@
   "meaning": "差点做某事",
   "example": "He came close to winning.",
   "example_cn": "他差点就赢了。",
-  "cat": "to doing 易混"
+  "cat": "动词短语"
  },
  {
   "phrase": "come down",
@@ -2126,7 +2126,7 @@
   "meaning": "学会做某事",
   "example": "You must learn to say no.",
   "example_cn": "你必须学会拒绝。",
-  "cat": "只接 to do"
+  "cat": "动词短语"
  },
  {
   "phrase": "live on",
@@ -2200,7 +2200,7 @@
   "meaning": "推迟做某事",
   "example": "Never put off what you can do today.",
   "example_cn": "今日事今日毕。",
-  "cat": "只接 doing"
+  "cat": "动词短语"
  },
  {
   "phrase": "put on",
@@ -2248,7 +2248,7 @@
  {
   "phrase": "be short of",
   "meaning": "缺乏；短缺",
-  "cat": "be+形+介词"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "cut short",
@@ -2260,31 +2260,31 @@
   "meaning": "简言之；总之",
   "example": "In short, we must act now.",
   "example_cn": "简言之，我们必须立即行动。",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "in the short run",
   "meaning": "从短期看",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "in the short term",
   "meaning": "从短期看",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "reduce sb to doing sth",
   "meaning": "使某人沦落到做某事",
   "example": "Poverty reduced him to begging.",
   "example_cn": "贫穷使他沦为乞丐。",
-  "cat": "to doing 易混"
+  "cat": "动词短语"
  },
  {
   "phrase": "be able to do sth",
   "meaning": "能够做某事",
   "example": "He is able to speak three languages.",
   "example_cn": "他会说三种语言。",
-  "cat": "只接 to do"
+  "cat": "动词短语"
  },
  {
   "phrase": "by bus/train/air",
@@ -2294,7 +2294,7 @@
  {
   "phrase": "in the open air",
   "meaning": "在户外",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "in place",
@@ -2304,7 +2304,7 @@
  {
   "phrase": "in place of",
   "meaning": "代替",
-  "cat": "复杂介词"
+  "cat": "介词短语"
  },
  {
   "phrase": "out of place",
@@ -2349,7 +2349,7 @@
   "meaning": "面对面",
   "example": "Let's discuss it face to face.",
   "example_cn": "我们面对面地谈谈吧。",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "face up to",
@@ -2361,14 +2361,14 @@
  {
   "phrase": "in face of",
   "meaning": "面对",
-  "cat": "复杂介词"
+  "cat": "介词短语"
  },
  {
   "phrase": "in the course of",
   "meaning": "在…过程中",
   "example": "In the course of the discussion, new ideas came up.",
   "example_cn": "在讨论过程中出现了新想法。",
-  "cat": "复杂介词"
+  "cat": "介词短语"
  },
  {
   "phrase": "in the face of",
@@ -2380,7 +2380,7 @@
   "meaning": "计划做某事",
   "example": "They plan to open a shop.",
   "example_cn": "他们计划开一家店。",
-  "cat": "只接 to do"
+  "cat": "动词短语"
  },
  {
   "phrase": "answer a letter",
@@ -2412,12 +2412,12 @@
   "meaning": "受…欢迎",
   "example": "The song is popular with young people.",
   "example_cn": "这首歌很受年轻人欢迎。",
-  "cat": "be+形+介词"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "in answer to",
   "meaning": "作为对…的回答",
-  "cat": "复杂介词"
+  "cat": "介词短语"
  },
  {
   "phrase": "be likely to do sth",
@@ -2429,12 +2429,12 @@
  {
   "phrase": "be sure about",
   "meaning": "对…有把握",
-  "cat": "be+形+介词"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "be sure of",
   "meaning": "确信",
-  "cat": "be+形+介词"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "be sure to do sth",
@@ -2473,7 +2473,7 @@
   "example": "The news caused her to cry.",
   "example_cn": "这个消息使她哭了。",
   "freq": 6,
-  "cat": "动词+sb+to do"
+  "cat": "动词短语"
  },
  {
   "phrase": "lead to",
@@ -2487,14 +2487,14 @@
   "meaning": "导致做某事",
   "example": "Smoking leads to getting cancer.",
   "example_cn": "吸烟导致患癌。",
-  "cat": "to doing 易混"
+  "cat": "动词短语"
  },
  {
   "phrase": "mean sb to do sth",
   "meaning": "打算让某人做某事",
   "example": "I meant you to read it.",
   "example_cn": "我本打算让你读它。",
-  "cat": "动词+sb+to do"
+  "cat": "动词短语"
  },
  {
   "phrase": "mean to do sth",
@@ -2515,7 +2515,7 @@
   "meaning": "准备做某事",
   "example": "I'm preparing to leave.",
   "example_cn": "我正准备离开。",
-  "cat": "只接 to do"
+  "cat": "动词短语"
  },
  {
   "phrase": "go on holiday",
@@ -2547,17 +2547,17 @@
  {
   "phrase": "be famous as",
   "meaning": "作为…而著名",
-  "cat": "be+形+介词"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "be famous for",
   "meaning": "因…而著名",
-  "cat": "be+形+介词"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "behind one's back",
   "meaning": "背着某人(说坏话)",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "break the record",
@@ -2587,7 +2587,7 @@
  {
   "phrase": "with the development of",
   "meaning": "随着…的发展",
-  "cat": "复杂介词"
+  "cat": "介词短语"
  },
  {
   "phrase": "would rather do A than do B",
@@ -2608,7 +2608,7 @@
   "meaning": "事实上",
   "example": "As a matter of fact, I don't like it.",
   "example_cn": "事实上，我不喜欢它。",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "at the thought of",
@@ -2618,12 +2618,12 @@
  {
   "phrase": "be late for",
   "meaning": "迟到",
-  "cat": "be+形+介词"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "be true of",
   "meaning": "适用于",
-  "cat": "be+形+介词"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "call at",
@@ -2765,12 +2765,12 @@
   "meaning": "事实上",
   "example": "In fact, he knew nothing about it.",
   "example_cn": "事实上，他对此一无所知。",
-  "cat": "副词短语"
+  "cat": "形容词/副词短语"
  },
  {
   "phrase": "in the care of",
   "meaning": "由…照顾",
-  "cat": "复杂介词"
+  "cat": "介词短语"
  },
  {
   "phrase": "in the center of",
@@ -2823,7 +2823,7 @@
   "example": "She told me to wait for her.",
   "example_cn": "她叫我等她。",
   "freq": 3,
-  "cat": "动词+sb+to do"
+  "cat": "动词短语"
  },
  {
   "phrase": "tell the difference",

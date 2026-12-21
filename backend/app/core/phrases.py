@@ -98,7 +98,7 @@ def _difficulty(phrase: str, cat: str = "") -> int:
         score += 1
     if cat == "固定句式":
         score += 2
-    elif cat in ("动词+sb+to do", "to doing 易混", "只接 to do", "只接 doing"):
+    elif cat == "动词短语":
         score += 1
     return score
 

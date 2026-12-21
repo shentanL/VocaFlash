@@ -23,7 +23,7 @@
  },
  "all the time": {
   "meaning": "一直；始终",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "We can't be together all the time.",
@@ -48,7 +48,7 @@
  },
  "at the same time": {
   "meaning": "同时",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "At the same time she felt a prick on her neck.",
@@ -95,7 +95,7 @@
  },
  "for a long time": {
   "meaning": "长时间",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "They have been missing for a long time now.",
@@ -120,7 +120,7 @@
  },
  "for the first time": {
   "meaning": "第一次",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "Streams had run dry for the first time in memory.",
@@ -142,7 +142,7 @@
  },
  "for the last time": {
   "meaning": "最后一次",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "He died in 1641, soon after returning to his hometown for the last time.",
@@ -164,7 +164,7 @@
  },
  "for the time being": {
   "meaning": "暂时",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "You can leave your suitcase here for the time being.",
@@ -191,7 +191,7 @@
  },
  "from time to time": {
   "meaning": "不时；偶尔",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "From time to time he passed on confidential information to him.",
@@ -241,7 +241,7 @@
  },
  "in time": {
   "meaning": "及时；迟早",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "The ambulance arrived in time to save the injured driver.",
@@ -266,7 +266,7 @@
  },
  "on time": {
   "meaning": "准时",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "You're bang on time, as usual.",
@@ -288,7 +288,7 @@
  },
  "once upon a time": {
   "meaning": "从前",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "Once upon a time there was a princess...",
@@ -1115,7 +1115,7 @@
  },
  "make sb do sth": {
   "meaning": "使某人做某事(省to)",
-  "cat": "使役/感官动词",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "The teacher made the noisy students stay after class.",
@@ -1494,7 +1494,7 @@
  },
  "get down to doing sth": {
   "meaning": "开始认真做某事",
-  "cat": "to doing 易混",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "After the coffee break, the team got down to reviewing the budget cuts.",
@@ -1854,7 +1854,7 @@
  },
  "get sb to do sth": {
   "meaning": "让/使某人做某事",
-  "cat": "动词+sb+to do",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "The teacher got the noisy students to settle down before the exam.",
@@ -1879,7 +1879,7 @@
  },
  "get sth done": {
   "meaning": "把某事做完/让别人做",
-  "cat": "使役/感官动词",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "I need to get my hair cut before the interview.",
@@ -2592,7 +2592,7 @@
  },
  "on the other hand": {
   "meaning": "另一方面",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "On the other hand, the idea appealed to him.",
@@ -2616,7 +2616,7 @@
  },
  "all the way": {
   "meaning": "一路上；一直",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "She walked all the way home in the pouring rain.",
@@ -2664,7 +2664,7 @@
  },
  "by the way": {
   "meaning": "顺便说",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "What's the time, by the way?",
@@ -2737,7 +2737,7 @@
  },
  "in a way": {
   "meaning": "在某种程度上",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "Well, that's good news in a way.",
@@ -2762,7 +2762,7 @@
  },
  "in no way": {
   "meaning": "决不",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "This magazine in no way glorifies gangs.",
@@ -2907,7 +2907,7 @@
  },
  "from day to day": {
   "meaning": "日复一日",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "Your needs can differ from day to day.",
@@ -2931,7 +2931,7 @@
  },
  "according to": {
   "meaning": "根据；按照",
-  "cat": "复杂介词",
+  "cat": "介词短语",
   "examples": [
    {
     "en": "Everything went according to plan.",
@@ -2956,7 +2956,7 @@
  },
  "at first sight": {
   "meaning": "乍一看",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "At first sight, the old house looked abandoned and empty.",
@@ -3051,7 +3051,7 @@
  },
  "be good at": {
   "meaning": "擅长",
-  "cat": "be+形+介词",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "You need manual dexterity to be good at video games.",
@@ -3095,7 +3095,7 @@
  },
  "be good for": {
   "meaning": "对…有益",
-  "cat": "be+形+介词",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "Regular exercise is good for your heart and lungs.",
@@ -3120,7 +3120,7 @@
  },
  "be good to": {
   "meaning": "对…友好",
-  "cat": "be+形+介词",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "My grandmother is always good to the neighborhood children.",
@@ -3168,7 +3168,7 @@
  },
  "for good": {
   "meaning": "永远",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "She left the city for good after the divorce.",
@@ -3190,7 +3190,7 @@
  },
  "for good and all": {
   "meaning": "永远",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "She left the small town for good and all.",
@@ -3350,7 +3350,7 @@
  },
  "all over the world": {
   "meaning": "全世界",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "They've travelled all over the world.",
@@ -3451,7 +3451,7 @@
  },
  "can't help doing sth": {
   "meaning": "忍不住做某事",
-  "cat": "只接 doing",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "Mia can't help laughing whenever her cat chases its own tail.",
@@ -3473,7 +3473,7 @@
  },
  "help (to) do sth": {
   "meaning": "帮助做某事",
-  "cat": "只接 to do",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "My roommate helped me move the sofa into the living room.",
@@ -3495,7 +3495,7 @@
  },
  "help sb (to) do sth": {
   "meaning": "帮助某人做某事",
-  "cat": "动词+sb+to do",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "My roommate helped me move the sofa into the new apartment.",
@@ -3544,7 +3544,7 @@
  },
  "with one's help": {
   "meaning": "在某人的帮助下",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "With my sister's help, I finished the puzzle in ten minutes.",
@@ -3566,7 +3566,7 @@
  },
  "with the help of": {
   "meaning": "在…的帮助下",
-  "cat": "复杂介词",
+  "cat": "介词短语",
   "examples": [
    {
     "en": "We've grown up with the help of our teachers.",
@@ -3879,7 +3879,7 @@
  },
  "give one's life to doing sth": {
   "meaning": "毕生致力于做某事",
-  "cat": "to doing 易混",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "She gave her life to teaching children in poor villages.",
@@ -3901,7 +3901,7 @@
  },
  "be used to": {
   "meaning": "习惯于",
-  "cat": "be+形+介词",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "My grandmother is used to waking up before sunrise.",
@@ -3926,7 +3926,7 @@
  },
  "be used to doing sth": {
   "meaning": "习惯于做某事",
-  "cat": "to doing 易混",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "My grandmother is used to getting up at five every morning.",
@@ -3970,7 +3970,7 @@
  },
  "in person": {
   "meaning": "亲自；本人",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "You can vote either in person or by proxy.",
@@ -3995,7 +3995,7 @@
  },
  "by now": {
   "meaning": "到现在为止",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "She'll have had the results by now.",
@@ -4019,7 +4019,7 @@
  },
  "from now on": {
   "meaning": "从现在起",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "You should look out for yourself from now on.",
@@ -4041,7 +4041,7 @@
  },
  "now and then": {
   "meaning": "不时；偶尔",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "Every now and then he regretted his decision.",
@@ -4066,7 +4066,7 @@
  },
  "up to now": {
   "meaning": "到目前为止",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "Up to now he's been very quiet.",
@@ -4088,7 +4088,7 @@
  },
  "be different from": {
   "meaning": "与…不同",
-  "cat": "be+形+介词",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "The criteria will be different from those that pertain elsewhere.",
@@ -4113,7 +4113,7 @@
  },
  "be important to": {
   "meaning": "对…重要",
-  "cat": "be+形+介词",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "This will be important to try and understand the French revolution, \"La Revolution Francaise\", that there's a difference between absolutism and despotism.",
@@ -4135,7 +4135,7 @@
  },
  "feel like doing sth": {
   "meaning": "想要做某事",
-  "cat": "只接 doing",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "After the long hike, I feel like taking a hot bath.",
@@ -4157,7 +4157,7 @@
  },
  "feel sb do sth": {
   "meaning": "感觉某人做了某事",
-  "cat": "使役/感官动词",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "I felt the cat brush against my leg under the table.",
@@ -4179,7 +4179,7 @@
  },
  "feel sb doing sth": {
   "meaning": "感觉某人正在做某事",
-  "cat": "使役/感官动词",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "I felt my phone vibrating in my pocket during the meeting.",
@@ -4253,7 +4253,7 @@
  },
  "find sb doing sth": {
   "meaning": "发现某人正在做某事",
-  "cat": "使役/感官动词",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "The teacher found two students cheating during the math exam.",
@@ -4297,7 +4297,7 @@
  },
  "all the best": {
   "meaning": "一切顺利",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "Good luck with your new job — all the best!",
@@ -4348,7 +4348,7 @@
  },
  "to the best of one's ability": {
   "meaning": "尽某人最大努力",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "The injured player finished the race to the best of his ability.",
@@ -5713,7 +5713,7 @@
  },
  "take to doing sth": {
   "meaning": "开始喜欢做某事",
-  "cat": "to doing 易混",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "My brother has taken to jogging every morning before work.",
@@ -5817,7 +5817,7 @@
  },
  "see sb do sth": {
   "meaning": "看见某人做了某事",
-  "cat": "使役/感官动词",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "I saw the waiter drop a glass on the floor.",
@@ -5839,7 +5839,7 @@
  },
  "see sb doing sth": {
   "meaning": "看见某人正在做某事",
-  "cat": "使役/感官动词",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "I saw her crying in the parking lot after work.",
@@ -5861,7 +5861,7 @@
  },
  "see to doing sth": {
   "meaning": "负责/处理做某事",
-  "cat": "to doing 易混",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "The manager will see to hiring new staff next week.",
@@ -5888,7 +5888,7 @@
  },
  "as well": {
   "meaning": "也；同样地",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "She speaks French, and she knows some Italian as well.",
@@ -5913,7 +5913,7 @@
  },
  "as well as": {
   "meaning": "以及；和",
-  "cat": "复杂介词",
+  "cat": "介词短语",
   "examples": [
    {
     "en": "She teaches math as well as physics at our school.",
@@ -5985,7 +5985,7 @@
  },
  "by name": {
   "meaning": "名叫；凭名字",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "The victims were not referred to by name.",
@@ -6079,7 +6079,7 @@
  },
  "in public": {
   "meaning": "公开地；当众",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "I do not chew gum in public.",
@@ -6223,7 +6223,7 @@
  },
  "keep doing sth": {
   "meaning": "一直做某事",
-  "cat": "只接 doing",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "To keep doing sth until you have been successful.",
@@ -6386,7 +6386,7 @@
  },
  "keep on doing sth": {
   "meaning": "坚持做某事",
-  "cat": "只接 doing",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "She kept on practicing the piano even after her fingers ached.",
@@ -6503,7 +6503,7 @@
  },
  "keep sb doing sth": {
   "meaning": "使某人一直做某事",
-  "cat": "使役/感官动词",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "The teacher kept the students reading for an hour.",
@@ -6664,7 +6664,7 @@
  },
  "in the long run": {
   "meaning": "从长远来看",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "This measure inevitably means higher taxes in the long run.",
@@ -6688,7 +6688,7 @@
  },
  "in the long term": {
   "meaning": "从长远看",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "Organic fertilizers will have very positive results in the long term.",
@@ -7064,7 +7064,7 @@
  },
  "give up doing sth": {
   "meaning": "放弃做某事",
-  "cat": "只接 doing",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "Tom gave up playing video games to focus on his exams.",
@@ -7148,7 +7148,7 @@
  },
  "look at sb doing sth": {
   "meaning": "看着某人做某事",
-  "cat": "使役/感官动词",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "She looked at her son playing happily in the sand.",
@@ -7314,7 +7314,7 @@
  },
  "look forward to doing sth": {
   "meaning": "期待做某事",
-  "cat": "to doing 易混",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "My little sister is looking forward to seeing the pandas at the zoo.",
@@ -7887,7 +7887,7 @@
  },
  "want sb to do sth": {
   "meaning": "想要某人做某事",
-  "cat": "动词+sb+to do",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "My parents want me to become a doctor.",
@@ -7909,7 +7909,7 @@
  },
  "want to do sth": {
   "meaning": "想要做某事",
-  "cat": "只接 to do",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "I want to learn Spanish before my trip to Madrid.",
@@ -8118,7 +8118,7 @@
  },
  "in part": {
   "meaning": "部分地；在某种程度上",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "Her success is due in part to her excellent communication skills.",
@@ -8334,7 +8334,7 @@
  },
  "ask sb to do sth": {
   "meaning": "请求/叫某人做某事",
-  "cat": "动词+sb+to do",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "The teacher asked the students to hand in their essays by Friday.",
@@ -8359,7 +8359,7 @@
  },
  "ask to do sth": {
   "meaning": "请求做某事",
-  "cat": "只接 to do",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "The student asked to leave the classroom early.",
@@ -8381,7 +8381,7 @@
  },
  "by means of": {
   "meaning": "借助；通过…方式",
-  "cat": "复杂介词",
+  "cat": "介词短语",
   "examples": [
    {
     "en": "The load was lifted by means of a crane.",
@@ -8632,7 +8632,7 @@
  },
  "come close to doing sth": {
   "meaning": "差点做某事",
-  "cat": "to doing 易混",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "I came close to failing math last semester.",
@@ -9680,7 +9680,7 @@
  },
  "learn to do sth": {
   "meaning": "学会做某事",
-  "cat": "只接 to do",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "My little brother learned to ride a bike last summer.",
@@ -10013,7 +10013,7 @@
  },
  "put off doing sth": {
   "meaning": "推迟做某事",
-  "cat": "只接 doing",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "I keep putting off calling the dentist because I'm scared.",
@@ -10236,7 +10236,7 @@
  },
  "be short of": {
   "meaning": "缺乏；短缺",
-  "cat": "be+形+介词",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "This is a shock task. It'll be no good to be short of hands.",
@@ -10283,7 +10283,7 @@
  },
  "in short": {
   "meaning": "简言之；总之",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "The plan is expensive, risky, and slow; in short, it won't work.",
@@ -10310,7 +10310,7 @@
  },
  "in the short run": {
   "meaning": "从短期看",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "In the short run, unemployment may fall.",
@@ -10334,7 +10334,7 @@
  },
  "in the short term": {
   "meaning": "从短期看",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "In the short term, perhaps they are right.",
@@ -10356,7 +10356,7 @@
  },
  "reduce sb to doing sth": {
   "meaning": "使某人沦落到做某事",
-  "cat": "to doing 易混",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "The economic crisis reduced many families to begging on the streets.",
@@ -10383,7 +10383,7 @@
  },
  "be able to do sth": {
   "meaning": "能够做某事",
-  "cat": "只接 to do",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "After months of practice, my sister is able to swim across the pool.",
@@ -10419,7 +10419,7 @@
  },
  "in the open air": {
   "meaning": "在户外",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "We sleep out under the stars, and eat our meals in the open air.",
@@ -10465,7 +10465,7 @@
  },
  "in place of": {
   "meaning": "代替",
-  "cat": "复杂介词",
+  "cat": "介词短语",
   "examples": [
    {
     "en": "She used honey in place of sugar in the cake recipe.",
@@ -10648,7 +10648,7 @@
  },
  "face to face": {
   "meaning": "面对面",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "Her eyes flicked from face to face.",
@@ -10701,7 +10701,7 @@
  },
  "in face of": {
   "meaning": "面对",
-  "cat": "复杂介词",
+  "cat": "介词短语",
   "examples": [
    {
     "en": "In face of failure, it is the most important to keep up a good state of mind.",
@@ -10723,7 +10723,7 @@
  },
  "in the course of": {
   "meaning": "在…过程中",
-  "cat": "复杂介词",
+  "cat": "介词短语",
   "examples": [
    {
     "en": "Our humanness arises out of these relationships in the course of social interaction.",
@@ -10770,7 +10770,7 @@
  },
  "plan to do sth": {
   "meaning": "计划做某事",
-  "cat": "只接 to do",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "My sister plans to study abroad next fall.",
@@ -10919,7 +10919,7 @@
  },
  "be popular with": {
   "meaning": "受…欢迎",
-  "cat": "be+形+介词",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "In China, Beijing Opera used to be popular with old people while young people didn't like it very much.",
@@ -10941,7 +10941,7 @@
  },
  "in answer to": {
   "meaning": "作为对…的回答",
-  "cat": "复杂介词",
+  "cat": "介词短语",
   "examples": [
    {
     "en": "\"See,\" said Hook in answer to Smee's question, \"that is a mother.\"",
@@ -10988,7 +10988,7 @@
  },
  "be sure about": {
   "meaning": "对…有把握",
-  "cat": "be+形+介词",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "You should be sure about how much time you have until the ferry docks.",
@@ -11013,7 +11013,7 @@
  },
  "be sure of": {
   "meaning": "确信",
-  "cat": "be+形+介词",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "England must win this game to be sure of qualifying.",
@@ -11167,7 +11167,7 @@
  },
  "cause sb to do sth": {
   "meaning": "导致/使某人做某事",
-  "cat": "动词+sb+to do",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "The loud noise caused the baby to wake up crying.",
@@ -11219,7 +11219,7 @@
  },
  "lead to doing sth": {
   "meaning": "导致做某事",
-  "cat": "to doing 易混",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "Constant stress at work can lead to developing serious health problems.",
@@ -11246,7 +11246,7 @@
  },
  "mean sb to do sth": {
   "meaning": "打算让某人做某事",
-  "cat": "动词+sb+to do",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "My parents meant me to become a doctor, but I chose music.",
@@ -11312,7 +11312,7 @@
  },
  "prepare to do sth": {
   "meaning": "准备做某事",
-  "cat": "只接 to do",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "The students are preparing to take their final exams next week.",
@@ -11458,7 +11458,7 @@
  },
  "be famous as": {
   "meaning": "作为…而著名",
-  "cat": "be+形+介词",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "She is famous as a heart surgeon in Boston.",
@@ -11480,7 +11480,7 @@
  },
  "be famous for": {
   "meaning": "因…而著名",
-  "cat": "be+形+介词",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "The British are supposed to be famous for laughing at themselves, but even their sense of humour has a limit, as the British retailer Gerald Ratner found out to his cost.",
@@ -11502,7 +11502,7 @@
  },
  "behind one's back": {
   "meaning": "背着某人(说坏话)",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "Mia spread rumors about her roommate behind her back.",
@@ -11641,7 +11641,7 @@
  },
  "with the development of": {
   "meaning": "随着…的发展",
-  "cat": "复杂介词",
+  "cat": "介词短语",
   "examples": [
    {
     "en": "With the development of the Internet, online education has caught on.",
@@ -11707,7 +11707,7 @@
  },
  "as a matter of fact": {
   "meaning": "事实上",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "As a matter of fact, I'm walking down to the zoo right now.",
@@ -11757,7 +11757,7 @@
  },
  "be late for": {
   "meaning": "迟到",
-  "cat": "be+形+介词",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "Don't dawdle over your makeup, we don't want to be late for the concert.",
@@ -11779,7 +11779,7 @@
  },
  "be true of": {
   "meaning": "适用于",
-  "cat": "be+形+介词",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "The same will surely be true of 5G.",
@@ -12473,7 +12473,7 @@
  },
  "in fact": {
   "meaning": "事实上",
-  "cat": "副词短语",
+  "cat": "形容词/副词短语",
   "examples": [
    {
     "en": "But was it, in fact, a hideous goof?",
@@ -12501,7 +12501,7 @@
  },
  "in the care of": {
   "meaning": "由…照顾",
-  "cat": "复杂介词",
+  "cat": "介词短语",
   "examples": [
    {
     "en": "She was placed in the care of an uncle.",
@@ -12752,7 +12752,7 @@
  },
  "tell sb to do sth": {
   "meaning": "告诉某人做某事",
-  "cat": "动词+sb+to do",
+  "cat": "动词短语",
   "examples": [
    {
     "en": "The doctor told my father to quit smoking immediately.",
