@@ -184,20 +184,39 @@ const store = {
 
 /* ---------------- HTTP ---------------- */
 async function _req(method, path, body, isForm) {
-  const opt = { method, headers: {} };
-  if (body && !isForm) { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
-  if (body && isForm) { opt.body = body; }
-  // 请求超时保护：避免后端/网络异常时页面无限 loading；不自动重试非幂等提交
-  const ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-  const timer = ctl ? setTimeout(() => ctl.abort(), 30000) : null;
-  if (ctl) opt.signal = ctl.signal;
+  // 请求超时 + GET 自动重试：服务重启/浏览器复用失效的 keep-alive 连接时，
+  // 旧实现要挂 30 秒才报“请求超时”；现在 8 秒超时并换新连接重试 2 次。
+  const isGet = method === "GET" || method === "HEAD";
+  const timeoutMs = isGet ? 8000 : 30000;
   let r;
-  try { r = await fetch(API + path, opt); }
-  catch (e) {
-    if (e && e.name === "AbortError") throw new Error("请求超时，请检查网络后重试");
+  let lastErr;
+  for (let attempt = 0; attempt < (isGet ? 3 : 1); attempt++) {
+    const opt = { method, headers: {}, cache: "no-store" };
+    if (body && !isForm) { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
+    if (body && isForm) { opt.body = body; }
+    const ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), timeoutMs) : null;
+    if (ctl) opt.signal = ctl.signal;
+    try {
+      r = await fetch(API + path, opt);
+      lastErr = null;
+      break;
+    } catch (e) {
+      lastErr = e;
+      if (attempt < (isGet ? 2 : 0)) {
+        await new Promise((res) => setTimeout(res, 350 * (attempt + 1)));
+        continue;
+      }
+      if (e && e.name === "AbortError") throw new Error("请求超时，请重试");
+      throw new Error("网络连接失败，请重试");
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+  if (!r) {
+    if (lastErr && lastErr.name === "AbortError") throw new Error("请求超时，请重试");
     throw new Error("网络连接失败，请重试");
   }
-  finally { if (timer) clearTimeout(timer); }
   let d = {};
   try { d = await r.json(); } catch (e) { d = {}; }
   if (r.status === 423) {

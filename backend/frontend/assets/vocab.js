@@ -5,7 +5,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   const app = $("app");
   const qs = new URLSearchParams(location.search);
   let deck = store.get("deck", "zhuanshengben");
-  let tab = qs.get("tab") || "words";
+  let tab = qs.get("tab") || store.get("vocabTab") || "words";
+  if (!["words", "polysemy", "phrases", "irregular"].includes(tab)) tab = "words";
   let words = [], offset = 0, totalCount = 0, searching = "", tier = "all", phraseCat = "all", PAGE = 24, searchReq = 0;
   const PHRASE_CATS = [["all", "全部"], ["动词短语", "动词短语"], ["介词短语", "介词短语"], ["形容词/副词短语", "形容词/副词短语"], ["固定句式", "固定句式"], ["数量短语", "数量短语"]];
   const PHRASE_TIPS = {
@@ -130,7 +131,21 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       offset = words.length;
       if (tab !== "words" && $("featTotal")) $("featTotal").textContent = d.total;
       render();
-    } catch (e) { if (reqId === searchReq) $("wordZone").innerHTML = emptyState("alert", "加载失败", e.message); }
+    } catch (e) {
+      if (reqId !== searchReq) return;
+      // 保留已有列表时只提示重试；没有列表则给出重试按钮，避免整页只剩“加载失败”
+      if (words.length) {
+        $("moreZone").innerHTML = '<button class="btn btn-ghost" id="vocabRetry">' + icon("refresh", 14) + " 加载失败，点击重试</button>";
+        const rb = document.getElementById("vocabRetry");
+        if (rb) rb.onclick = () => load(false);
+        if (window.toast) toast("加载失败，请重试", "err");
+      } else {
+        $("wordZone").innerHTML = emptyState("alert", "加载失败", e.message)
+          + '<div class="tac mt14"><button class="btn btn-primary" id="vocabRetry2">' + icon("refresh", 14) + " 重新加载</button></div>";
+        const rb = document.getElementById("vocabRetry2");
+        if (rb) rb.onclick = () => load(true);
+      }
+    }
   }
 
   function render() {
