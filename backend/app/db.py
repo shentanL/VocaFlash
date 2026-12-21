@@ -3179,8 +3179,8 @@ class VocabDB:
         rows = self._query(
             "SELECT phrase, due_date, interval_days, reps, correct, wrong, stability, difficulty,"
             " fsrs_state, fsrs_step, lapses FROM phrase_review"
-            " WHERE stability IS NOT NULL AND due_date IS NOT NULL AND due_date <= ?"
-            " ORDER BY due_date ASC, COALESCE(stability, 0) ASC", (today,))
+            " WHERE due_date IS NOT NULL AND due_date <= ?"
+            " ORDER BY COALESCE(stability, 0) ASC, due_date ASC", (today,))
         keys = ("phrase", "due_date", "interval_days", "reps", "correct", "wrong",
                 "stability", "difficulty", "fsrs_state", "fsrs_step", "lapses")
         return [dict(zip(keys, r)) for r in rows]
@@ -3206,8 +3206,8 @@ class VocabDB:
         return {
             "learned": one("SELECT COUNT(*) FROM phrase_review"),
             "long_term": one("SELECT COUNT(*) FROM phrase_review WHERE fsrs_state=2 AND interval_days>=30"),
-            "due": one("SELECT COUNT(*) FROM phrase_review WHERE stability IS NOT NULL"
-                       " AND due_date IS NOT NULL AND due_date<=?", __import__("datetime").date.today().isoformat()),
+            "due": one("SELECT COUNT(*) FROM phrase_review WHERE due_date IS NOT NULL"
+                       " AND due_date<=?", __import__("datetime").date.today().isoformat()),
             "again": one("SELECT COUNT(*) FROM phrase_review r JOIN (SELECT phrase, MAX(id) mid FROM phrase_event"
                          " GROUP BY phrase) m ON m.phrase=r.phrase JOIN phrase_event e ON e.id=m.mid WHERE e.rating=1"),
         }

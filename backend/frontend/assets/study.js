@@ -51,7 +51,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<span class="q-t">句子翻译 · 英汉互译</span><span class="q-s">英译汉 / 汉译英可选，句子用词全在专升本词库内，AI 逐点精判</span></div>'
       + '<div class="card card-pad quick-card" id="modePhrase" role="button" tabindex="0">'
       + '<span class="q-ic tone-gold">' + icon("link", 19) + '</span>'
-      + '<span class="q-t">固定搭配 · 每日一组</span><span class="q-s">专升本高频固定搭配，卡片背面详解（释义 / 双语例句 / 用法 / 辨析），5 组起步每周 +1 至 8 组封顶</span></div>'
+      + '<span class="q-t">固定搭配 · 每日动态配额</span><span class="q-s">专升本高频固定搭配，卡片背面详解（释义 / 双语例句 / 用法 / 辨析）；按考期动态安排复习 + 新学</span><span id="phrMini" class="fs11 dim" style="display:block;margin-top:6px"></span></div>'
       + "</div>"
       + '<div class="card card-pad mt14"><div class="flex-between flex-wrap" style="gap:8px">'
       + '<span style="font-weight:800">' + icon("eye", 15) + " 拼写训练难度</span>"
@@ -123,6 +123,14 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       });
       checkPending();
     }).catch(() => { $("deckChips").innerHTML = '<span class="dim fs13">后端未连接</span>'; });
+    apiGet("/api/phrase/stats").then((ps) => {
+      const el = $("phrMini");
+      if (!el || !ps) return;
+      const total = ps.total_phrases || 496, learned = ps.learned || 0;
+      const pct = Math.round(learned / Math.max(1, total) * 100);
+      el.innerHTML = '<div class="pbar gold" style="height:6px;margin:4px 0"><div style="width:' + pct + '%"></div></div>'
+        + '已学 ' + learned + ' / ' + total + ' · ' + pct + '% · 今日配额 ' + (ps.per_day || 20) + '（到期 ' + (ps.due || 0) + '）';
+    }).catch(() => {});
     $("modeNormal").onclick = () => guardStart("normal");
     $("modeBattle").onclick = async () => { if (await guardCheck()) battleSetup(); };
     $("modePhrase").onclick = () => renderPhrase();
@@ -1675,6 +1683,16 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       const render = () => {
         if (i >= cards.length) { finishPhrase(d, cards.length); return; }
         const c = cards[i];
+        const totalPhr = d.total_phrases || 496;
+        const learnedPhr = d.learned || 0;
+        const overallPct = Math.max(0, Math.min(100, Math.round(learnedPhr / Math.max(1, totalPhr) * 100)));
+        const todayPct = cards.length ? Math.min(100, Math.round(i / cards.length * 100)) : 0;
+        const progressHtml = '<div class="card card-pad mt14" id="phrProgress">'
+          + '<div class="flex-between fs12"><span>固定搭配总进度 <b>' + learnedPhr + ' / ' + totalPhr + '</b></span><span>' + overallPct + '% · 剩余 ' + (d.unlearned || 0) + '</span></div>'
+          + '<div class="pbar gold mt8"><div style="width:' + overallPct + '%"></div></div>'
+          + '<div class="flex-between fs12 mt10"><span>今日计划：复习 ' + (d.review_quota || 0) + ' + 新学 ' + (d.new_quota || 0) + ' = ' + (d.per_day || cards.length) + ' 组</span><span>距考试 ' + (d.days_to_exam || 0) + ' 天</span></div>'
+          + '<div class="flex-between fs12 mt8"><span>今日进度 ' + i + ' / ' + cards.length + '</span><span>' + todayPct + '%</span></div>'
+          + '<div class="pbar mt6"><div style="width:' + todayPct + '%"></div></div></div>';
         const catBadge = c.cat ? '<span class="pill blue">' + esc(c.cat) + "</span>" : "";
         const isRev = c.event_type === "review";
         const evTag = isRev
@@ -1687,12 +1705,13 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         const diff = c.diff ? '<div class="phr-row"><b>辨析</b><span class="grow">' + esc(c.diff) + "</span></div>" : "";
         const enEx = (c.en_examples || []).length ? '<div class="phr-sec"><div class="phr-sec-t">' + icon("type", 13) + " 英文例句</div>"
           + c.en_examples.map((e) => '<div class="ex-line"><span class="ex-en">' + esc(e) + "</span></div>").join("") + "</div>" : "";
-        const meta = (isRev && c.due_date) ? " · 上次到期 " + esc(c.due_date) : "";
+        const meta = (isRev && c.due_date) ? " · 上次到期 " + esc(String(c.due_date).slice(0, 10)) : "";
         app.innerHTML = '<div class="page-head"><div class="flex-between"><h1>' + icon("link", 20) + " 固定搭配</h1>"
           + '<button class="btn btn-ghost" id="phrExit">' + icon("x", 14) + " 退出</button></div>"
           + '<div class="sub">第 ' + (i + 1) + " / " + cards.length + " 组 · 复习 " + (d.due_in_plan || 0)
           + " · 新学 " + (d.new_in_plan || 0)
-          + (d.remaining_due ? " · 另有 " + d.remaining_due + " 条到期未排入" : "") + meta + "</div></div>"
+          + (d.remaining_due ? " · 另有 " + d.remaining_due + " 条到期未排入（明日继续）" : "") + meta + "</div></div>"
+          + progressHtml
           + '<div class="card card-pad phrase-card mt14" id="phrCard">'
           + '<div class="flex-between" style="gap:6px;flex-wrap:wrap">' + evTag + stTag + catBadge + "</div>"
           + '<div id="phrFront"><div class="phr-word">' + esc(c.phrase) + '</div>'
@@ -1736,7 +1755,11 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
           progressClear("phrase");
         }).catch(() => {});
         const rev = (d.due_in_plan || 0), nw = (d.new_in_plan || 0);
+        const totalP = d.total_phrases || 496;
+        const doneP = Math.min(totalP, (d.learned || 0) + nw);
+        const pctP = Math.round(doneP / Math.max(1, totalP) * 100);
         app.innerHTML = '<div class="page-head"><h1>' + icon("link", 20) + " 固定搭配</h1></div>"
+          + '<div class="card card-pad mt14"><div class="flex-between fs12"><span>固定搭配总进度 <b>' + doneP + ' / ' + totalP + '</b></span><span>' + pctP + '%</span></div><div class="pbar gold mt8"><div style="width:' + pctP + '%"></div></div></div>'
           + '<div class="card card-pad mt14"><div class="ta-c">'
           + '<div class="q-ic tone-gold" style="margin:0 auto">' + icon("check", 24) + "</div>"
           + '<div class="q-t mt8">本批固定搭配完成</div>'
@@ -1756,7 +1779,11 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   }
 
   function renderPhraseEmpty(d) {
+    const totalP = d.total_phrases || 496;
+    const learnedP = d.learned || 0;
+    const pctP = Math.round(learnedP / Math.max(1, totalP) * 100);
     app.innerHTML = '<div class="page-head"><h1>' + icon("link", 20) + " 固定搭配</h1></div>"
+      + '<div class="card card-pad mt14"><div class="flex-between fs12"><span>固定搭配总进度 <b>' + learnedP + ' / ' + totalP + '</b></span><span>' + pctP + '% · 距考试 ' + (d.days_to_exam || 0) + ' 天</span></div><div class="pbar gold mt8"><div style="width:' + pctP + '%"></div></div></div>'
       + '<div class="card card-pad mt14"><div class="ta-c">'
       + '<div class="q-ic tone-blue" style="margin:0 auto">' + icon("clock", 24) + "</div>"
       + '<div class="q-t mt8">今天暂无到期复习</div>'

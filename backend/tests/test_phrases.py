@@ -91,11 +91,16 @@ class PhraseCase(unittest.TestCase):
 class TestTodayPlan(PhraseCase):
     def test_plan_first_learn_cards(self):
         plan = today_plan(self.db, D0)
-        self.assertEqual(plan["per_day"], 5)
-        self.assertEqual(len(plan["cards"]), 5)
+        self.assertEqual(plan["per_day"], 10)   # 动态配额：新学最低 10（原来 5 太慢）
+        self.assertEqual(len(plan["cards"]), 10)
         self.assertEqual(plan["due_in_plan"], 0)
-        self.assertEqual(plan["new_in_plan"], 5)
+        self.assertEqual(plan["new_in_plan"], 10)
         self.assertEqual(plan["remaining_due"], 0)
+        self.assertEqual(plan["total_phrases"], 496)
+        self.assertEqual(plan["learned"], 0)
+        self.assertEqual(plan["unlearned"], 496)
+        self.assertEqual(plan["progress_pct"], 0)
+        self.assertGreater(plan["days_to_exam"], 0)
         for c in plan["cards"]:
             self.assertEqual(c["event_type"], "first_learn")
             self.assertTrue(c["is_formal"])
@@ -106,30 +111,58 @@ class TestTodayPlan(PhraseCase):
         plan = today_plan(self.db, "2026-11-24")
         self.assertEqual(plan["due_count"], 1)
         self.assertEqual(plan["due_in_plan"], 1)
-        self.assertEqual(plan["new_in_plan"], 4)
+        self.assertEqual(plan["new_in_plan"], 10)   # 复习不占新学配额
+        self.assertEqual(len(plan["cards"]), 11)
         self.assertEqual(plan["cards"][0]["phrase"], "make up for")
         self.assertEqual(plan["cards"][0]["event_type"], "review")
 
     def test_due_exceeds_quota(self):
-        """到期数超过配额时只排配额内，剩余到期可见。"""
-        for i, ph in enumerate(["make up for", "all the time", "at the same time",
-                                "look forward to", "be used to doing sth", "feel like doing sth"]):
+        """到期数超过每日复习上限时只排上限内，剩余到期可见；新学照常。"""
+        phs = list(load_detail().keys())[:15]
+        for i, ph in enumerate(phs):
             review(self.db, ph, 1, D0, request_id="d%d" % i)
         plan = today_plan(self.db, "2026-11-24")
-        self.assertEqual(plan["per_day"], 5)
-        self.assertEqual(plan["due_in_plan"], 5)
-        self.assertEqual(plan["remaining_due"], 1)
-        self.assertEqual(plan["new_in_plan"], 0)
+        self.assertEqual(plan["review_quota"], 10)
+        self.assertEqual(plan["new_quota"], 10)
+        self.assertEqual(plan["per_day"], 20)
+        self.assertEqual(plan["due_count"], 15)
+        self.assertEqual(plan["due_in_plan"], 10)
+        self.assertEqual(plan["remaining_due"], 5)
+        self.assertEqual(plan["new_in_plan"], 10)
 
     def test_backlog_quota_is_capped(self):
-        """WP6 A：到期 backlog 超过基础配额 4 倍时提高配额，但封顶 10。"""
+        """到期积压每日复习上限 20 以内；复习与新学分开配额。"""
         phs = list(load_detail().keys())[:35]
         for i, ph in enumerate(phs):
             review(self.db, ph, 1, D0, request_id="bq%d" % i)
         plan = today_plan(self.db, "2026-11-24")
-        self.assertGreaterEqual(plan["per_day"], 6)
-        self.assertLessEqual(plan["per_day"], 10)
-        self.assertEqual(plan["due_in_plan"], plan["per_day"])
+        self.assertEqual(plan["review_quota"], 10)
+        self.assertEqual(plan["new_quota"], 10)
+        self.assertEqual(plan["per_day"], 20)
+        self.assertEqual(plan["due_in_plan"], 10)
+        self.assertEqual(plan["remaining_due"], 25)
+
+    def test_legacy_phrase_without_stability_enters_review(self):
+        """旧数据 281 条无 stability 不应被永久跳过，应进入到期复习队列。"""
+        ph = "make up for"
+        self.db._execute(
+            "INSERT INTO phrase_review(phrase, due_date, interval_days, reps, last_review,"
+            " correct, wrong, fsrs_state, fsrs_step, lapses) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (ph, "2026-09-21T00:00:00", 2, 1, "2026-09-19", 1, 0, 1, 0, 0))
+        self.db._commit()
+        plan = today_plan(self.db, D0)
+        self.assertGreaterEqual(plan["due_count"], 1)
+        self.assertEqual(plan["cards"][0]["phrase"], ph)
+        self.assertEqual(plan["cards"][0]["event_type"], "review")
+        self.assertTrue(plan["cards"][0]["is_formal"])
+
+    def test_quota_accelerates_near_exam_target(self):
+        """临近目标完成日自动加速到上限 20/天。"""
+        plan = today_plan(self.db, "2027-03-10")   # 目标日 2027-03-11，剩 1 天
+        self.assertEqual(plan["new_quota"], 20)
+        self.assertEqual(plan["per_day"], 20)
+        self.assertEqual(plan["new_in_plan"], 20)
+        self.assertLessEqual(plan["days_to_exam"], 30)
 
     def test_answered_today_not_repeated(self):
         """当天已正式评级的短语不再出现在计划里。"""

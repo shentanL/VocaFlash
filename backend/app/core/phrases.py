@@ -12,6 +12,8 @@
 """
 import datetime
 import json
+import math
+import os
 import re
 from pathlib import Path
 
@@ -26,6 +28,12 @@ _DETAIL = None
 _ORDER = None
 
 LONG_TERM_DAYS = 30          # 长期保持阈值（单一常量，不得另设）
+DEFAULT_EXAM_DATE = "2027-04-01"   # 浙江省统招专升本文化课考试（可用 VOCAFLASH_PHRASE_EXAM_DATE 覆盖）
+TARGET_BUFFER_DAYS = 21            # 新学/积压至少考前 3 周完成，留复习冲刺
+MIN_NEW_PER_DAY = 10
+MAX_NEW_PER_DAY = 20
+MIN_REVIEW_PER_DAY = 10
+MAX_REVIEW_PER_DAY = 20
 RATING_MAP = {"again": 1, "hard": 2, "good": 3, "easy": 4}
 RATING_NAMES = {1: "again", 2: "hard", 3: "good", 4: "easy"}
 
@@ -164,19 +172,42 @@ def _fsrs_review(st, rating: int, today: datetime.date) -> dict:
     }
 
 
+def exam_schedule(today: str) -> dict:
+    """考试日期 / 目标完成日 / 剩余天数（默认 2027-04-01，考前 21 天完成新学）。"""
+    exam_s = os.environ.get("VOCAFLASH_PHRASE_EXAM_DATE", DEFAULT_EXAM_DATE)
+    try:
+        exam_d = datetime.date.fromisoformat(exam_s)
+    except ValueError:
+        exam_d = datetime.date.fromisoformat(DEFAULT_EXAM_DATE)
+    today_d = datetime.date.fromisoformat(today)
+    target_d = exam_d - datetime.timedelta(days=TARGET_BUFFER_DAYS)
+    return {
+        "exam_date": exam_d.isoformat(),
+        "target_date": target_d.isoformat(),
+        "days_to_exam": max(0, (exam_d - today_d).days),
+        "days_to_target": max(1, (target_d - today_d).days),
+    }
+
+
+def _daily_quota(remaining: int, days_to_target: int, lo: int, hi: int) -> int:
+    """按剩余量/剩余天数动态计算每日量，至少 lo、封顶 hi；已清空返回 0。"""
+    if remaining <= 0:
+        return 0
+    need = math.ceil(remaining / max(1, days_to_target))
+    return max(lo, min(hi, need))
+
+
 def today_plan(db, today: str) -> dict:
-    """今日计划：到期复习优先，新短语补足配额；剩余到期量显式返回。"""
+    """今日计划：复习与新学分开配额；到期优先、新学补足；按考试日动态加速。"""
     detail = load_detail()
     order = core_order()
     states = db.phrase_all_states()
     done_days = db.phrase_done_count()
     answered = db.phrase_formal_today(today)
     due_rows = [r for r in db.phrase_due_rows(today) if r["phrase"] not in answered]
-    quota = quota_for(done_days, len(due_rows))
-    due_plan = due_rows[:quota]
-    remaining_due = max(0, len(due_rows) - len(due_plan))
+    sched = exam_schedule(today)
+    days_to_target = sched["days_to_target"]
 
-    slots = quota - len(due_plan)
     review_words, new_words = _today_words(db, today)
 
     def hit_rank(ph):
@@ -195,7 +226,12 @@ def today_plan(db, today: str) -> dict:
     else:
         new_cand.sort(key=lambda ph: (hit_rank(ph), _difficulty(ph, detail[ph].get("cat", "")),
                                       order.get(ph, 9999)))
-    new_plan = new_cand[:slots] if slots > 0 else []
+    # 按现状动态配额：剩余未学 / 到期积压 / 距目标日天数
+    new_quota = _daily_quota(len(new_cand), days_to_target, MIN_NEW_PER_DAY, MAX_NEW_PER_DAY)
+    review_quota = _daily_quota(len(due_rows), days_to_target, MIN_REVIEW_PER_DAY, MAX_REVIEW_PER_DAY)
+    due_plan = due_rows[:review_quota]
+    remaining_due = max(0, len(due_rows) - len(due_plan))
+    new_plan = new_cand[:new_quota]
 
     cards = []
     for r in due_plan:
@@ -207,8 +243,12 @@ def today_plan(db, today: str) -> dict:
         c.update({"is_formal": True, "event_type": "first_learn"})
         cards.append(c)
 
+    total = len(detail)
+    learned_n = len(states)
     return {
-        "per_day": quota,
+        "per_day": review_quota + new_quota,
+        "review_quota": review_quota,
+        "new_quota": new_quota,
         "done_days": done_days,
         "done_today": db.phrase_done_today(today),
         "due_count": len(due_rows),
@@ -217,6 +257,14 @@ def today_plan(db, today: str) -> dict:
         "remaining_due": remaining_due,
         "new_remaining": max(0, len(new_cand) - len(new_plan)),
         "in_plan": len(cards),
+        "total_phrases": total,
+        "learned": learned_n,
+        "unlearned": max(0, total - learned_n),
+        "progress_pct": round(learned_n / total * 100) if total else 0,
+        "exam_date": sched["exam_date"],
+        "target_date": sched["target_date"],
+        "days_to_exam": sched["days_to_exam"],
+        "days_to_target": days_to_target,
         "cards": cards,
     }
 
@@ -299,17 +347,28 @@ def stats(db) -> dict:
     rows = db.phrase_stats_rows()
     learned = rows["learned"]
     long_term = rows["long_term"]
+    today = datetime.date.today().isoformat()
+    sched = exam_schedule(today)
+    review_quota = _daily_quota(rows["due"], sched["days_to_target"],
+                               MIN_REVIEW_PER_DAY, MAX_REVIEW_PER_DAY)
+    new_quota = _daily_quota(max(0, total - learned), sched["days_to_target"],
+                             MIN_NEW_PER_DAY, MAX_NEW_PER_DAY)
     return {
         "total_phrases": total,
         "learned": learned,
         "unlearned": max(0, total - learned),
+        "progress_pct": round(learned / total * 100) if total else 0,
         "learning": max(0, learned - long_term),
         "long_term": long_term,
         "due": rows["due"],
         "again_count": rows["again"],
         "done_days": db.phrase_done_count(),
-        "per_day": per_day(db.phrase_done_count()),
-        "done_today": db.phrase_done_today(datetime.date.today().isoformat()),
+        "review_quota": review_quota,
+        "new_quota": new_quota,
+        "per_day": review_quota + new_quota,
+        "done_today": db.phrase_done_today(today),
+        "exam_date": sched["exam_date"],
+        "days_to_exam": sched["days_to_exam"],
         "long_term_threshold_days": LONG_TERM_DAYS,
     }
 
