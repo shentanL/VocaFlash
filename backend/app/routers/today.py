@@ -33,8 +33,6 @@ def today_plan(deck: str = "zhuanshengben", request: Request = None):
         " WHERE w.deck_id=? AND substr(a.answered_at,1,10)=? AND a.event_type='formal_review'",
         (did, today))[0][0]
     due = db.due_words(did, today, 500)
-    delayed = db.delayed_summary()
-    ab_sum = db.ability_summary()
 
     weak = []
     for dim, label in ab.DIMS.items():

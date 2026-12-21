@@ -1,28 +1,30 @@
 @echo off
-title VocaFlash Ñ§Ï°·şÎñ£¨¿É¼ûÄ£Ê½£©
+chcp 65001 >nul
+title VocaFlash å­¦ä¹ æœåŠ¡ï¼ˆå¯è§æ¨¡å¼ï¼‰
 setlocal
 set "APP_DIR=%~dp0backend"
 set "URL=http://127.0.0.1:8301/"
 
 cd /d "%APP_DIR%"
 
-REM 8301 ÒÑ±»Õ¼ÓÃ: ÏÈÉ±¾É·şÎñÔÙÆôĞÂ(±£Ö¤ÅÜ×îĞÂ´úÂë, ·À¾É½ø³Ì²ĞÁôµ¼ÖÂ¹¦ÄÜÈ±Ê§)
+REM 8301 å·²è¢«å ç”¨ï¼šåªç»ˆæ­¢ç¡®è®¤æ˜¯ VocaFlash çš„è¿›ç¨‹ï¼Œé¿å…è¯¯æ€å…¶ä»–æœåŠ¡
 netstat -ano | findstr ":8301" | findstr "LISTENING" >nul
 if %errorlevel%==0 (
-  for /f "tokens=5" %%p in ('netstat -ano ^| findstr ":8301" ^| findstr "LISTENING"') do taskkill /F /PID %%p >nul 2>&1
+  for /f "tokens=5" %%p in ('netstat -ano ^| findstr ":8301" ^| findstr "LISTENING"') do (
+    powershell -NoProfile -Command "$c=(Get-CimInstance Win32_Process -Filter 'ProcessId=%%p').CommandLine; if($c -match 'app.main:app'){Stop-Process -Id %%p -Force}" >nul 2>&1
+  )
   timeout /t 1 /nobreak >nul
 )
 
 echo.
 echo  ================================================
-echo     VocaFlash ÕıÔÚÆô¶¯...
-echo     ·şÎñµØÖ·: %URL%
-echo     µÈ¶Ë¿Ú¾ÍĞ÷ºó»á×Ô¶¯´ò¿ªä¯ÀÀÆ÷
-echo     ÏëÍ£Ö¹·şÎñ: ¹Ø±ÕÄÇ¸ö×îĞ¡»¯µÄ VocaFlashServer ´°¿Ú
+echo     VocaFlash æ­£åœ¨å¯åŠ¨...
+echo     è®¿é—®åœ°å€: %URL%
+echo     ç­‰ç«¯å£å°±ç»ªåä¼šè‡ªåŠ¨æ‰“å¼€æµè§ˆå™¨
+echo     è¦åœæ­¢æœåŠ¡: å…³é—­é‚£ä¸ªæœ€å°åŒ–çš„ VocaFlashServer çª—å£
 echo  ================================================
 echo.
 
-REM ×îĞ¡»¯Æô¶¯·şÎñ£¨¿É¼ûÄ£Ê½£»Òş²ØÄ£Ê½ÇëÓÃ×ÀÃæ¿ì½İ·½Ê½£©
 start "VocaFlashServer" /min "%APP_DIR%\.venv\Scripts\python.exe" -m uvicorn app.main:app --host 127.0.0.1 --port 8301 --log-level warning
 
 set /a tries=0
@@ -32,7 +34,7 @@ netstat -ano | findstr ":8301" | findstr "LISTENING" >nul
 if %errorlevel%==0 goto open
 set /a tries+=1
 if %tries% lss 30 goto wait
-echo Æô¶¯³¬Ê±£¬Çë¼ì²é VocaFlashServer ´°¿ÚÀïµÄ±¨´íÈÕÖ¾¡£
+echo å¯åŠ¨è¶…æ—¶ï¼Œè¯·æŸ¥çœ‹ VocaFlashServer çª—å£çš„æŠ¥é”™æ—¥å¿—ã€‚
 pause
 exit /b 1
 

@@ -248,6 +248,12 @@ class TestLockingAndRecovery(WeeklyBase):
             self.assertEqual(client.get("/api/practice/grammar/status").status_code, 200)
             r2 = client.post("/api/practice/grammar/session", json={"count": 3})
             self.assertEqual(r2.status_code, 423)
+            # D5：教程进度写入、路径诊断结果写入同样被锁；GET 进度保持可读
+            self.assertEqual(client.get("/api/grammar/tutorials/progress/all").status_code, 200)
+            r3 = client.post("/api/grammar/tutorials/progress/set", json={"tutorial_id": 1, "done": True})
+            self.assertEqual(r3.status_code, 423)
+            r4 = client.post("/api/path/diagnostic/result", json={})
+            self.assertEqual(r4.status_code, 423)
 
     def test_api_lock_enforced_backend(self):
         from app.main import create_app
@@ -261,6 +267,69 @@ class TestLockingAndRecovery(WeeklyBase):
             self.assertIn("locked", r.json())
             r2 = client.get("/api/weekly/history")
             self.assertEqual(r2.status_code, 200)
+
+
+class TestRegressionHardening(WeeklyBase):
+    def test_carry_in_uses_latest_post_freeze_judgement(self):
+        """N-2：冻结后同一词多次作答，取最后一条，不应被第一条锁死。"""
+        self.db._execute(
+            "INSERT INTO weekly_assessments(user_key, week_start, week_end, status, freeze_at)"
+            " VALUES('local','2026-12-07','2026-12-13','completed','2026-12-12 09:00:00')")
+        self.db._commit()
+        w0, w1 = self.words[0], self.words[1]
+        # w0: 先 q1，后 Easy(q5) → 本周最新是 Easy，不应 carry
+        self._answer(w0, 1, "2026-12-12 18:00:00")
+        self._answer(w0, 5, "2026-12-12 20:30:00")
+        # w1: 先 q1，后 q4 → carry 的应是 q4
+        self._answer(w1, 1, "2026-12-12 18:00:00")
+        self._answer(w1, 4, "2026-12-12 20:30:00")
+        got = {x["word_id"]: x for x in self.svc.eligible_words("2026-12-14", "2026-12-20")}
+        self.assertNotIn(w0[0], got)
+        self.assertIn(w1[0], got)
+        self.assertEqual(got[w1[0]]["quality"], 4)
+        self.assertTrue(got[w1[0]].get("carried_in"))
+
+    def test_remediation_clears_after_two_passes_and_is_idempotent(self):
+        w = self.words[0]
+        self.db._execute(
+            "INSERT INTO weekly_remediation(user_key, word_id, state, fail_count,"
+            " consecutive_passes) VALUES('local', ?, 'open', 1, 1)", (w[0],))
+        self.db._commit()
+        rows = [(0, 0, 0, "zh_to_en", "", "", "", "", "", w[0], 1),
+                (0, 0, 0, "en_to_zh", "", "", "", "", "", w[0], 1)]
+        self.svc._apply_remediation(rows, "2026-12-21")
+        self.svc._apply_remediation(rows, "2026-12-21")  # 重试不应再次累加
+        row = self.db._query(
+            "SELECT state, consecutive_passes FROM weekly_remediation WHERE user_key='local' AND word_id=?",
+            (w[0],))[0]
+        self.assertEqual(row[0], "cleared")
+        self.assertEqual(int(row[1]), 2)
+
+    def test_odd_word_weight_sum_and_even_balanced(self):
+        # 5 个合格词（seed_week 6 条含 1 个 Easy）
+        self.seed_week(n=6)
+        a = self.svc.start()
+        self.assertEqual(a["total_questions"], 6)
+        ws = self.db._query(
+            "SELECT section, direction, answer_json FROM weekly_questions WHERE assessment_id=?",
+            (a["assessment_id"],))
+        import json
+        weights = []
+        for section, direction, aj in ws:
+            weights.append(float(json.loads(aj).get("weight", 1.0)))
+        self.assertAlmostEqual(sum(weights), 5.0, places=4)
+        self.assertEqual(sum(1 for x in ws if x[0] == "vocab"), 3)
+        self.assertEqual(sum(1 for x in ws if x[0] == "translation"), 3)
+
+    def test_deck_count_change_never_wipes_learning(self):
+        w = self.words[0]
+        self._answer(w, 4, "2026-12-15 10:00:00")
+        before = self.db._query("SELECT COUNT(*) FROM session_answers")[0][0]
+        self.db._execute("UPDATE decks SET total_words=total_words+1 WHERE id=1")
+        with self.assertRaises(RuntimeError):
+            self.db.import_all_levels()
+        after = self.db._query("SELECT COUNT(*) FROM session_answers")[0][0]
+        self.assertEqual(before, after)
 
 
 if __name__ == "__main__":

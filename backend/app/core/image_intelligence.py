@@ -40,7 +40,7 @@ LOGICAL_WORDS = {
 SPATIAL_WORDS = {"above", "below", "under", "over", "between", "behind", "beside",
                  "near", "next", "inside", "outside", "front", "back", "around",
                  "across", "through", "along", "against", "among", "beneath", "on",
-                 "in", "at", "on", "under", "onto", "off"}
+                 "in", "at", "on", "onto", "off"}
 PEOPLE_SUFFIXES = ("ist", "ian", "er", "or", "ee", "ant", "ent")
 ABSTRACT_NOUN_SUFFIXES = ("tion", "sion", "ment", "ness", "ity", "ance", "ence",
                           "ship", "ism", "hood", "dom", "ure", "age", "cy", "al")
@@ -379,7 +379,8 @@ def file_metadata(path: str | Path) -> dict:
         with Image.open(p) as im:
             meta["width"], meta["height"] = im.size
             g = im.convert("L").resize((8, 8))
-            px = list(g.getdata())
+            # Pillow 14 移除 getdata()，优先使用新版 get_flattened_data()
+            px = list(g.get_flattened_data()) if hasattr(g, "get_flattened_data") else list(g.getdata())
             avg = sum(px) / len(px)
             bits = "".join("1" if v >= avg else "0" for v in px)
             meta["phash"] = "%016x" % int(bits, 2)

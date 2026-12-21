@@ -1,0 +1,4 @@
+# 开发/测试依赖（运行环境可选）：安装方式
+#   backend\.venv\Scripts\pip install -r backendequirements.lock -r backendequirements-dev.txt
+-r requirements.lock
+pytest>=8.0

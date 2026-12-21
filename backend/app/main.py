@@ -150,8 +150,11 @@ def create_app(db_path: str = DEFAULT_DB) -> FastAPI:
         is_write = request.method not in ("GET", "HEAD", "OPTIONS")
         wrong_answer_write = (path.startswith("/api/wrongs/") and path.endswith("/answer")
                               and request.method not in ("GET", "HEAD", "OPTIONS"))
+        grammar_write = path.startswith("/api/grammar/tutorials") and is_write
+        path_diag_write = path.startswith("/api/path/diagnostic/result") and is_write
         if (request.method != "OPTIONS" and (any(path.startswith(b) for b in blocked)
-                or practice_write or wrong_answer_write) and not path.startswith("/api/weekly")):
+                or practice_write or wrong_answer_write or grammar_write or path_diag_write)
+                and not path.startswith("/api/weekly")):
             try:
                 from .core.weekly import WeeklyAssessmentService
                 st = WeeklyAssessmentService(app.state.db).status()

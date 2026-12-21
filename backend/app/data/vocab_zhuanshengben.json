@@ -12666,7 +12666,7 @@
  {
   "word": "hotspot",
   "phonetic": "ˈhɑːtspɑːt",
-  "meaning": "n. 热点，热门地点（活动、兴趣或现象集中的地方）；无线热点，Wi-Fi 热点（提供无线上网接入的地点或共享上网功能）；冲突热点，动乱地区（政治动荡或潜在暴力集中的地区）；（生态学）生物多样性热点（物种丰富且受威胁程度高的地区）；（地质学）热点（火山活动集中的地点）；（物理/工程）热区（局部热量或辐射集中的点或区域）",
+  "meaning": "n. 热点，热门地点；无线热点，Wi-Fi 热点；冲突热点，动乱地区；（生态学）生物多样性热点；（地质学）热点；热区",
   "example": "The Chelsea neighborhood has at least 318 art galleries, many more than SoHo, a previous hotspot, had in its heyday.",
   "example_cn": "切尔西一带至少驻有318家艺术画廊，比早些年火热的 SoHo 在全盛时期有的还多出许多。"
  },
@@ -25135,7 +25135,7 @@
   "phonetic": "'steɪnlɪs",
   "meaning": "adj. 不锈的；纯洁的，未被玷污的；无瑕疵的",
   "example": "stainless steel",
-  "example_cn": ""
+  "example_cn": "该材料不生锈，适合户外使用。"
  },
  {
   "word": "stair",
@@ -25253,7 +25253,7 @@
   "phonetic": "stə'tɪstɪks",
   "meaning": "n. 统计；统计学；[统计] 统计资料",
   "example": "statistics for earnings by different age groups",
-  "example_cn": ""
+  "example_cn": "这些统计数据来自不同年龄段的人群。"
  },
  {
   "word": "statue",

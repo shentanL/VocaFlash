@@ -418,26 +418,7 @@ const NAV_ALIAS = { vocab: "study", pronounce: "tutorials", history: "study" };
 const NAV_MOBILE = NAV_ITEMS.map((n) => n.key);   // 手机端与桌面完全一致（6 项）
 
 /* 每个功能页顶部的「秒懂导语」（ADHD：先告诉你为什么 + 要多久） */
-  function mountGuide(key) {
-    return;   // 砍掉导航下的引导卡（用户要求：提示卡通通消除）
-
-    const g = {"study":{"ic":"layers","tone":"tone-blue","t":"背单词","why":"阅读 60 分全靠词汇撑——词都不认识，再多技巧也白搭。","how":"点卡片翻面看释义，按「认识/模糊/不认识」自评，系统自动安排复习。","min":"5 分钟一轮"},"practice":{"ic":"target","tone":"tone-gold","t":"练习","why":"真题是唯一标尺：练一题，就离 146 分近一步。","how":"语法先易后难建立信心；真题一题一屏，答错自动进错题本。","min":"2~10 分钟一组"},"vocab":{"ic":"library","tone":"tone-blue","t":"词库","why":"专升本最爱考熟词僻义和固定搭配——这就是送分题。","how":"核心词先背，再翻「熟词僻义」「固定搭配」两个标签。","min":"随缘翻 3 分钟也行"},"pronounce":{"ic":"mic","tone":"tone-red","t":"发音挑战","why":"音标是地基：读不对 → 听不出 → 记不住。","how":"跟着读，麦克风 5 级评分，读到 3 级以上算过。","min":"3 分钟 10 个词"},"wrongs":{"ic":"rotate","tone":"tone-gold","t":"错题本","why":"错题才是你的提分弹药：把错的弄对，分数就上去了。","how":"连对 2 次自动标记掌握；可以拍照/粘贴截图自动识别题目。","min":"5 分钟清一批"},"tutorials":{"ic":"book","tone":"tone-green","t":"语法教程","why":"时态/从句/虚拟是完形和翻译的命根子。","how":"一篇一个口诀，约 5 分钟；看完立刻去练对应考点。","min":"5 分钟一篇"},"essay":{"ic":"pencil","tone":"tone-gold","t":"写作翻译","why":"翻译 30 分 + 写作 30 分 = 60 分，是拉开差距的大头。","how":"先背模板框架，再学翻译技巧，最后直接上真题练手。","min":"5 分钟一篇"}}[key];
-    if (!g) return;
-    const app = document.getElementById("app");
-    if (!app) return;
-    const tipKey = "vf_guide_" + key;
-    if (store.get(tipKey, "1") !== "1") return;
-    const el = document.createElement("div");
-    el.className = "guide-banner card";
-    el.innerHTML = '<div class="q-ic ' + g.tone + '">' + icon(g.ic, 18) + '</div>'
-      + '<div class="grow"><div class="g-t">' + esc(g.t) + " · " + esc(g.min) + "</div>"
-      + '<div class="g-why">' + esc(g.why) + "</div>"
-      + '<div class="g-how">' + esc(g.how) + "</div></div>"
-      + '<button class="icon-btn" id="guideX" title="知道了，以后不提醒">' + icon("x", 14) + "</button>";
-    app.parentNode.insertBefore(el, app);
-    el.querySelector("#guideX").onclick = () => { store.set(tipKey, "0"); el.remove(); };
-    setTimeout(() => { el.classList.add("show"); }, 60);
-  }
+  function mountGuide(key) { return; }
 function mountNav(active) {
   const root = $("navRoot");
   if (!root) return;
