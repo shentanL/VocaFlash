@@ -1,5 +1,7 @@
 ﻿# -*- coding: utf-8 -*-
 """词库 API：三档词库列表 / 单词分页 / 搜索（词条含音素拆分 + 专升本分层）。"""
+import time
+
 from fastapi import APIRouter, HTTPException, Request
 
 from .. import vocab_features
@@ -58,6 +60,26 @@ def why_not_selected(deck_key: str, word: str, request: Request):
     return db.explain_candidate(did, word)
 
 
+_DECK_WORDS_CACHE: dict[tuple[str, str], tuple[float, list[dict], dict]] = {}
+_DECK_WORDS_TTL = 300.0  # 5 分钟；词库数据变更后重启或过期自动刷新
+
+
+def _deck_words_cached(db, deck_key: str) -> tuple[list[dict], dict]:
+    """按词库缓存全量词 + 分层统计，避免每次请求重查 4000+ 行并重排。"""
+    now = time.monotonic()
+    cache_key = (str(getattr(db, "db_path", id(db))), deck_key)
+    ent = _DECK_WORDS_CACHE.get(cache_key)
+    if ent and now - ent[0] < _DECK_WORDS_TTL:
+        return ent[1], ent[2]
+    words = vocab_features.with_tier(db.query_words(deck_key, limit=100000, offset=0))
+    counts = {"all": len(words), "core": 0, "advanced": 0, "basic": 0}
+    for w in words:
+        counts[w["tier_key"]] = counts.get(w["tier_key"], 0) + 1
+    words.sort(key=lambda w: (TIER_ORDER.get(w["tier_key"], 9), w["word"].lower()))
+    _DECK_WORDS_CACHE[cache_key] = (now, words, counts)
+    return words, counts
+
+
 @router.get("/words/{deck_key}")
 def get_words(deck_key: str, limit: int = 20, offset: int = 0,
               tier: str = "all", sort: str = "tier", request: Request = None):
@@ -73,17 +95,14 @@ def get_words(deck_key: str, limit: int = 20, offset: int = 0,
     if deck_key not in {d["key"] for d in db.list_decks()}:
         raise HTTPException(404, f"未知词库: {deck_key}")
 
-    # 全量取词做分层统计（本地 SQLite，量级小），再筛选/排序/分页
-    words = vocab_features.with_tier(db.query_words(deck_key, limit=100000, offset=0))
-    tier_counts = {"all": len(words), "core": 0, "advanced": 0, "basic": 0}
-    for w in words:
-        tier_counts[w["tier_key"]] = tier_counts.get(w["tier_key"], 0) + 1
-    if tier != "all":
-        words = [w for w in words if w["tier_key"] == tier]
-    if sort == "tier":
-        words.sort(key=lambda w: (TIER_ORDER.get(w["tier_key"], 9), w["word"].lower()))
+    # 全量取词做分层统计并缓存（原实现每个请求都重查全库+重排，切词库/翻页明显变慢）
+    words_all, tier_counts = _deck_words_cached(db, deck_key)
+    if tier == "all":
+        words = words_all
     else:
-        words.sort(key=lambda w: w["word"].lower())
+        words = [w for w in words_all if w["tier_key"] == tier]
+    if sort != "tier":
+        words = sorted(words, key=lambda w: w["word"].lower())
     total = len(words)
     page = words[offset:offset + limit]
     page = _with_phonemes(page)
