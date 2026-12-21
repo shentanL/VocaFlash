@@ -3451,7 +3451,7 @@
  },
  "can't help doing sth": {
   "meaning": "忍不住做某事",
-  "cat": "固定句式",
+  "cat": "只接 doing",
   "examples": [
    {
     "en": "Mia can't help laughing whenever her cat chases its own tail.",
@@ -3495,7 +3495,7 @@
  },
  "help sb (to) do sth": {
   "meaning": "帮助某人做某事",
-  "cat": "使役/感官动词",
+  "cat": "动词+sb+to do",
   "examples": [
    {
     "en": "My roommate helped me move the sofa into the new apartment.",
@@ -3926,7 +3926,7 @@
  },
  "be used to doing sth": {
   "meaning": "习惯于做某事",
-  "cat": "固定句式",
+  "cat": "to doing 易混",
   "examples": [
    {
     "en": "My grandmother is used to getting up at five every morning.",
@@ -4135,7 +4135,7 @@
  },
  "feel like doing sth": {
   "meaning": "想要做某事",
-  "cat": "固定句式",
+  "cat": "只接 doing",
   "examples": [
    {
     "en": "After the long hike, I feel like taking a hot bath.",

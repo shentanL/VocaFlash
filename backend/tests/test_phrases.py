@@ -54,6 +54,27 @@ class TestPhraseData(unittest.TestCase):
         self.assertGreaterEqual(len(cats), 8)
         self.assertEqual(sum(c["count"] for c in cats), 496)
 
+    def test_unified_taxonomy_across_all_phrase_sources(self):
+        """固定搭配全库统一分类：一条短语唯一分类，三数据源分类一致。"""
+        import json
+        from pathlib import Path
+        from app.core.phrase_taxonomy import PHRASE_CATEGORY_SET
+        base = Path(__file__).resolve().parent.parent / "app" / "data"
+        z = json.loads((base / "zsb_phrases.json").read_text(encoding="utf-8"))
+        d = load_detail()
+        core = json.loads((base / "phrase_core500.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(z), len({x["phrase"].lower() for x in z}))  # 无重复短语
+        zmap = {x["phrase"]: x.get("cat") for x in z}
+        cmap = {x["phrase"]: x.get("cat") for x in core}
+        self.assertTrue(set(zmap.values()) <= PHRASE_CATEGORY_SET)
+        self.assertTrue(all(v.get("cat") in PHRASE_CATEGORY_SET for v in d.values()))
+        for ph, rec in d.items():
+            cat = rec.get("cat")
+            if ph in zmap:
+                self.assertEqual(cat, zmap[ph], f"detail/zsb 分类不一致: {ph}")
+            if ph in cmap:
+                self.assertEqual(cat, cmap[ph], f"detail/core 分类不一致: {ph}")
+
 
 class PhraseCase(unittest.TestCase):
     def setUp(self):

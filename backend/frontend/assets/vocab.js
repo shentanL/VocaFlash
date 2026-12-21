@@ -7,7 +7,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   let deck = store.get("deck", "zhuanshengben");
   let tab = qs.get("tab") || "words";
   let words = [], offset = 0, totalCount = 0, searching = "", tier = "all", phraseCat = "all", PAGE = 24, searchReq = 0;
-  const PHRASE_CATS = [["all", "全部"], ["动词+sb+to do", "动词+sb+to do"], ["只接 to do", "只接 to do"], ["只接 doing", "只接 doing"], ["to doing 易混", "to doing 易混"], ["使役/感官动词", "使役/感官动词"], ["固定句式", "固定句式"], ["动词短语", "动词短语"], ["介词短语", "介词短语"], ["复杂介词", "复杂介词"], ["副词短语", "副词短语"], ["be+形+介词", "be+形+介词"], ["关联短语", "关联短语"], ["数量短语", "数量短语"]];
+  const PHRASE_CATS = [["all", "全部"], ["动词短语", "动词短语"], ["动词+sb+to do", "动词+sb+to do"], ["只接 to do", "只接 to do"], ["只接 doing", "只接 doing"], ["to doing 易混", "to doing 易混"], ["使役/感官动词", "使役/感官动词"], ["固定句式", "固定句式"], ["介词短语", "介词短语"], ["复杂介词", "复杂介词"], ["副词短语", "副词短语"], ["be+形+介词", "be+形+介词"], ["关联短语", "关联短语"], ["数量短语", "数量短语"]];
   const PHRASE_TIPS = {
     "动词+sb+to do": "🧩 动词+某人+去做某事：tell / ask / want / allow / encourage / force / remind / persuade / teach… + sb + to do。卡片上“真题×N”=浙江真题里真实出现过，数字越大越优先背。",
     "只接 to do": "口诀：决心学会想希望，拒绝设法愿假装；主动答应选计划，同意请求帮一帮。这些动词后面只能接 to do（不能接 doing）。",

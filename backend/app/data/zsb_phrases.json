@@ -7520,13 +7520,6 @@
   "cat": "使役/感官动词"
  },
  {
-  "phrase": "help sb (to) do sth",
-  "meaning": "帮助某人做某事",
-  "example": "She helped me (to) carry the bag.",
-  "example_cn": "她帮我拿包。",
-  "cat": "使役/感官动词"
- },
- {
   "phrase": "be made to do sth",
   "meaning": "被迫做某事(被动加to)",
   "example": "He was made to work overtime.",
@@ -7590,13 +7583,6 @@
   "cat": "固定句式"
  },
  {
-  "phrase": "can't help doing sth",
-  "meaning": "忍不住做某事",
-  "example": "I can't help worrying about you.",
-  "example_cn": "我忍不住担心你。",
-  "cat": "固定句式"
- },
- {
   "phrase": "be worth doing sth",
   "meaning": "值得做某事",
   "example": "This book is worth reading twice.",
@@ -7650,13 +7636,6 @@
   "meaning": "过去常常做某事",
   "example": "I used to get up late.",
   "example_cn": "我过去常常晚起。",
-  "cat": "固定句式"
- },
- {
-  "phrase": "be used to doing sth",
-  "meaning": "习惯于做某事",
-  "example": "He is used to living alone.",
-  "example_cn": "他习惯独居。",
   "cat": "固定句式"
  },
  {
@@ -7741,13 +7720,6 @@
   "meaning": "打算/将要做某事",
   "example": "I'm going to visit my grandma.",
   "example_cn": "我打算去看奶奶。",
-  "cat": "固定句式"
- },
- {
-  "phrase": "feel like doing sth",
-  "meaning": "想要做某事",
-  "example": "I don't feel like eating now.",
-  "example_cn": "我现在不想吃。",
   "cat": "固定句式"
  },
  {

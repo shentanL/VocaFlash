@@ -333,8 +333,10 @@ def all_cards(db, cat: str = "", limit: int = 0) -> dict:
 
 
 def categories() -> list:
+    from .phrase_taxonomy import category_order
     cats = {}
     for d in load_detail().values():
         c = d.get("cat") or "未分类"
         cats[c] = cats.get(c, 0) + 1
-    return [{"cat": k, "count": v} for k, v in sorted(cats.items(), key=lambda x: -x[1])]
+    return [{"cat": k, "count": v}
+            for k, v in sorted(cats.items(), key=lambda x: (category_order(x[0]), -x[1]))]
