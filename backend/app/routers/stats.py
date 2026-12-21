@@ -30,12 +30,20 @@ def streak(request: Request):
     return {"streak_days": svc.calc_streak()}
 
 
-@router.get("/due")
-def due_overview(request: Request):
-    """今日到期复习 + 可学新词（按词库分组）—— 首页'今天该学什么'的真实数据源。"""
+_DUE_CACHE: dict[tuple[str, str], tuple[float, dict]] = {}
+_DUE_TTL = 10.0
+
+
+def due_overview_data(db) -> dict:
+    """计算 /api/stats/due 数据（带 10s 缓存：首页/背单词入口都依赖它）。"""
     import datetime
-    db = request.app.state.db
+    import time as _t
     today = datetime.date.today().isoformat()
+    key = (str(getattr(db, "db_path", id(db))), today)
+    now = _t.monotonic()
+    ent = _DUE_CACHE.get(key)
+    if ent and now - ent[0] < _DUE_TTL:
+        return ent[1]
     decks = []
     from ..vocab import VISIBLE_DECKS
     all_decks = db.list_decks()
@@ -65,9 +73,17 @@ def due_overview(request: Request):
                       "learned_pool_local": db.pool_learned_count(deck_id),
                       "cross_deck_learned": cross_n,
                       "new_daily": _nd, "review_daily": _rd})
-    return {"today": today, "decks": decks,
+    data = {"today": today, "decks": decks,
             "total_due": sum(x["due"] for x in decks),
             "total_new": sum(x["new"] for x in decks)}
+    _DUE_CACHE[key] = (now, data)
+    return data
+
+
+@router.get("/due")
+def due_overview(request: Request):
+    """今日到期复习 + 可学新词（按词库分组）—— 首页'今天该学什么'的真实数据源。"""
+    return due_overview_data(request.app.state.db)
 
 
 @router.get("/level")

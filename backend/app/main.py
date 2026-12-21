@@ -74,8 +74,10 @@ def create_app(db_path: str = DEFAULT_DB) -> FastAPI:
             try:
                 from .routers.decks import warm_deck_cache
                 from .routers.words import _collected_all_cached
+                from .routers.stats import due_overview_data
                 warm_deck_cache(db)
                 _collected_all_cached(db)
+                due_overview_data(db)
             except Exception:
                 pass
         _th.Thread(target=_warm_vocab, daemon=True).start()
