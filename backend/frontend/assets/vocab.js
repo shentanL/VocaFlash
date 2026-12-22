@@ -313,8 +313,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<div class="tac mt14"><div style="font-size:36px;font-weight:800;font-family:var(--mono)">' + esc(w.word || w.phrase || "") + "</div>"
       + '<div class="dim mono mt8">' + esc(mainPhonetic(w.phonetic) || (tab === "polysemy" ? (w.common || "") : "")) + "</div>"
       + '<div class="btn-row mt14" style="justify-content:center">'
-      + '<button class="btn btn-ghost" id="mPlay">' + icon("volume", 15) + "常速</button>"
-      + '<button class="btn btn-ghost" id="mPlaySlow">' + icon("headphones", 15) + "慢速 -30%</button>"
+      + '<button class="btn btn-ghost" id="mPlay">' + icon("volume", 15) + "发音</button>"
       + "</div></div>"
       + (tab === "polysemy"
         ? '<div class="fb-panel mt14"><div class="dim">常见义：' + esc(w.common || "") + "</div>"
@@ -337,7 +336,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     mask.onclick = (e) => { if (e.target === mask) mask.remove(); };
     mask.querySelector("#mClose").onclick = () => mask.remove();
     mask.querySelector("#mPlay").onclick = () => speak(w.word || w.phrase);
-    mask.querySelector("#mPlaySlow").onclick = () => speak(w.word || w.phrase, { rate: "-30%" });
+    // 打开详情即预拉音频，点“发音”时直接命中缓存，不再等合成
+    try { preloadAudio(w.word || w.phrase || ""); } catch (e) {}
     const exBtn = mask.querySelector("#mPlayEx");
     if (exBtn) exBtn.onclick = () => speak(w.example);
     apiGet("/api/vocab/detail?word=" + encodeURIComponent(w.word || w.phrase || "")).then((dd) => {

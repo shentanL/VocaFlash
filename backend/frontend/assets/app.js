@@ -291,6 +291,7 @@ function fallbackSpeak(text, opts) {
   // 网络 TTS 失败/离线时的兜底：浏览器自带英文语音（一定能读）
   opts = opts || {};
   try {
+    if (__audio) { try { __audio.pause(); } catch (e) {} }
     if (!window.speechSynthesis) { toast("音频加载失败，请稍后再试", "err"); return; }
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "en-US";
@@ -317,12 +318,24 @@ function speak(text, opts) {
     __audio.onended = () => { try { opts.onEnd(); } catch (e) {} };
   }
   let _fell = false;
-  const doFallback = () => { if (!_fell) { _fell = true; fallbackSpeak(text, opts); } };
+  const doFallback = () => {
+    if (_fell) return;
+    _fell = true;
+    // 只保留一个声音：切到浏览器语音前，彻底停掉/中止服务端音频，避免两路声音重叠
+    try {
+      if (__audio) {
+        __audio.onended = null; __audio.onerror = null; __audio.onplaying = null;
+        __audio.pause(); __audio.removeAttribute("src"); __audio.load();
+      }
+    } catch (e) {}
+    fallbackSpeak(text, opts);
+  };
   __audio.onerror = () => { doFallback(); };   // 502/网络失败 → 立即本地语音（不再干等）
-  // 3 秒内还没出声（后端合成慢/网络抖动）→ 立刻切浏览器语音, 不让用户干等
+  __audio.onplaying = () => { clearTimeout(_guard); };
+  // 1.2 秒内还没出声（缓存未命中/网络抖动）→ 立刻切浏览器语音，只响一个声音
   const _guard = setTimeout(() => {
     if (!_fell && (!__audio || __audio.currentTime === 0.0)) doFallback();
-  }, 3000);
+  }, 1200);
   const tryPlay = (attempt) => {
     if (!__audio) return;
     __audio.play().then(() => { clearTimeout(_guard); }).catch(() => {

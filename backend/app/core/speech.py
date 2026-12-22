@@ -91,6 +91,8 @@ class TtsCache:
         self._synth = synth_fn or self._default_synth
         self._lock = threading.Lock()  # 防并发请求同时合成同一词双写文件
         self.max_bytes = 500 * 1024 * 1024  # D-03：缓存总量上限 500MB
+        self._last_evict = 0.0
+        self._evicting = False
 
     def _default_synth(self, word: str, voice: str, rate: str, out_path: str):
         asyncio.run(_edge_synth(word, voice, rate, out_path))
@@ -104,6 +106,7 @@ class TtsCache:
                 path.unlink()
             except OSError:  # 清理尽力而为, 失败无害
                 pass
+        need_evict = False
         if not path.exists():
             # 加锁：两个并发请求命中同一未缓存词时避免重复合成/半成品文件
             with self._lock:
@@ -139,24 +142,38 @@ class TtsCache:
                     if path.exists() and path.stat().st_size == 0:
                         path.unlink(missing_ok=True)
                         raise RuntimeError(f"TTS 合成结果为空: {word}")
-        self._evict_if_needed()
+                    need_evict = True
+        # 缓存命中必须零额外磁盘扫描；只有新合成文件才在后台节流淘汰
+        if need_evict:
+            now = time.monotonic()
+            if now - self._last_evict > 300 and not self._evicting:
+                self._last_evict = now
+                self._evicting = True
+                def _bg():
+                    try: self._evict_if_needed()
+                    finally: self._evicting = False
+                threading.Thread(target=_bg, daemon=True).start()
         return str(path)
 
     def _evict_if_needed(self) -> None:
         """D-03：缓存超过上限时按最近访问时间淘汰最旧文件。"""
         try:
-            files = [f for f in self.dir.glob("*.mp3") if f.is_file()]
-            total = sum(f.stat().st_size for f in files)
+            files = []
+            total = 0
+            for ent in os.scandir(self.dir):
+                if ent.name.endswith(".mp3") and ent.is_file():
+                    st = ent.stat()
+                    files.append((st.st_atime, ent.path, st.st_size))
+                    total += st.st_size
             if total <= self.max_bytes:
                 return
-            files.sort(key=lambda f: f.stat().st_atime)
+            files.sort(key=lambda x: x[0])
             with self._lock:
-                for f in files:
+                for _at, fp, sz in files:
                     if total <= self.max_bytes * 0.8:
                         break
                     try:
-                        sz = f.stat().st_size
-                        f.unlink()
+                        os.unlink(fp)
                         total -= sz
                     except OSError:
                         pass
