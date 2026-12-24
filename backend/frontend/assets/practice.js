@@ -804,22 +804,56 @@
   }
 
 /* ================= 作答页（一题一屏 · 完形整篇显示 · 选项池作答） ================= */
-  function renderPassageHTML(passage, curNo) {
+  function renderPassageHTML(passage, curNo, qnos) {
     if (!passage) return "";
-    // 高亮空格：匹配 "21. ______"、" 26 "、" 36 " 等题号占位
-    let out = esc(passage);
-    out = out.replace(/(\d{1,2})\.\s*_{3,}/g, (m, no) => {
-      const n = parseInt(no, 10);
-      return '<span class="passage-blank' + (n === curNo ? " cur" : "") + '" data-no="' + n + '">' + no + '.</span>';
-    });
-    out = out.replace(/([^A-Za-z0-9>]|^)(\d{1,2})(\s*)(?=[,.;:!?)\u201d\u2019\u3002\uff0c\uff1b\uff1a\uff01\uff1f]|\s|$)/g, (m, pre, no, sp) => {
-      const n = parseInt(no, 10);
-      if (n < 1 || n > 99) return m;
-      // 完形/选词填空的空格题号：21-71 区间、前后非字母数字
-      if (n >= 21 && n <= 71 && !/[A-Za-z0-9]/.test(pre)) {
-        return pre + '<span class="passage-blank' + (n === curNo ? " cur" : "") + '" data-no="' + n + '">' + no + '</span>' + sp;
+    // 统一清洗：换行、OCR 分页符 ===== PAGE 7 =====、不换行空格
+    let raw = String(passage).replace(/\r\n?/g, "\n")
+      .replace(/={3,}\s*PAGE\s*\d+\s*={3,}/gi, "\n")
+      .replace(/\u00a0/g, " ");
+    const uniq = Array.from(new Set((Array.isArray(qnos) ? qnos : [])
+      .map((n) => parseInt(n, 10)).filter((n) => Number.isFinite(n))));
+    const tok = (n) => "@@VFB" + n + "@@";
+    uniq.forEach((n) => {
+      const s = String(n);
+      let hit = false;
+      // 1) 21. ______ / 21..The / 21 .  （数字 + 点 + 可选下划线）
+      const dotRe = new RegExp("(?<![0-9A-Za-z])" + s + "\\s*\\.+\\s*_*", "g");
+      raw = raw.replace(dotRe, () => { hit = true; return tok(n); });
+      // 2) _21_ / __1__ / _26______ / _ _30_ / _____2_____
+      if (!hit) {
+        const usRe = new RegExp("_+[ \\t_]*" + s + "[ \\t_]*_+", "g");
+        raw = raw.replace(usRe, () => { hit = true; return tok(n); });
       }
-      return m;
+      // 3) 裸题号（选词填空/完形中 " 26 " 这类）：只认本区间真实题号
+      if (!hit) {
+        const bareRe = new RegExp("(?<![0-9A-Za-z])" + s + "(?![0-9A-Za-z%:])", "g");
+        const hits = [];
+        let bm;
+        while ((bm = bareRe.exec(raw)) !== null) hits.push({ idx: bm.index, len: bm[0].length });
+        if (hits.length) {
+          // 同一题号在正文里也可能出现（如 "within 24 hours"）；优先选独占一行的空格
+          const pick = hits.find((x) => {
+            const ls = raw.lastIndexOf("\n", x.idx - 1) + 1;
+            let le = raw.indexOf("\n", x.idx + x.len);
+            if (le === -1) le = raw.length;
+            return raw.slice(ls, x.idx).trim() === "" && raw.slice(x.idx + x.len, le).trim() === "";
+          }) || hits[0];
+          raw = raw.slice(0, pick.idx) + tok(n) + raw.slice(pick.idx + pick.len);
+          hit = true;
+        }
+      }
+    });
+    let out = esc(raw);
+    // 兜底：未传题号时仅识别 "21. ____" 显式空，避免误伤正文数字
+    if (!uniq.length) {
+      out = out.replace(/(\d{1,2})\.\s*_{3,}/g, (m, no) => {
+        const n = parseInt(no, 10);
+        return '<span class="passage-blank' + (n === curNo ? " cur" : "") + '" data-no="' + n + '">' + no + '.</span>';
+      });
+    }
+    out = out.replace(/@@VFB(\d+)@@/g, (m, no) => {
+      const n = parseInt(no, 10);
+      return '<span class="passage-blank' + (n === curNo ? " cur" : "") + '" data-no="' + no + '">' + no + '</span>';
     });
     return linkWords(out, true);
   }
@@ -847,6 +881,37 @@
       };
     });
   }
+  const OBS_VAULT = "学无止境";
+  function obsNoteUri(file, heading) {
+    let p = "专升本英语/" + String(file || "").replace(/\.md$/, "");
+    if (heading) p += "#" + heading;
+    return "obsidian://open?vault=" + encodeURIComponent(OBS_VAULT)
+      + "&file=" + encodeURIComponent(p);
+  }
+  function noteHeadingShort(h) {
+    return String(h || "").replace(/^([一二三四五六七八九十]+、|\d+\.(?!\d)\s*)/, "").trim();
+  }
+  /* 语法练习：题目对应的 Obsidian 笔记（精确到小节） */
+  function practiceNoteTagsHtml(q) {
+    const targets = (q && q.note_targets) || [];
+    if (!targets.length) return "";
+    const seen = new Set();
+    let tags = "";
+    targets.forEach((t) => {
+      const f = t && (t.file || t.title || "");
+      const h = t && (t.heading || "");
+      if (!f) return;
+      const shortH = noteHeadingShort(h);
+      const label = f + (shortH ? " · " + shortH : "");
+      if (seen.has(label)) return;
+      seen.add(label);
+      tags += '<a class="tr-tag alt tr-note-link" style="text-decoration:none" href="'
+        + esc(obsNoteUri(f, h)) + '" title="在 Obsidian 打开：' + esc(f + (h ? "#" + h : "")) + '">'
+        + icon("book", 12) + " " + esc(label) + "</a>";
+    });
+    return tags ? '<div class="tr-tags tr-grammar-tags mt8">' + tags + "</div>" : "";
+  }
+
   function renderQuestion(meta) {
     locked = false;
     focusMode(true);
@@ -898,7 +963,7 @@
         + icon("book", 15) + (isBanked ? "短文（空格处作答）" : "阅读原文")
         + '<span class="fs11 faint" style="font-weight:500;margin-left:8px">点词即查 · 不认识的顺手收进生词本</span>'
         + "</div><div class='q-passage'>"
-        + renderPassageHTML(examPassage, q.no) + "</div></div>" : "")
+        + renderPassageHTML(examPassage, q.no, questions.map((x) => x.no)) + "</div></div>" : "")
       + ((kind === "exam" && examSuggestions.length) ? '<div class="card mb14"><div class="card-title card-pad" style="padding-bottom:0;margin-bottom:6px">'
         + icon("sparkles", 15) + "原文生词建议（未自动收录）</div><div class=\"fs12 dim\" style=\"padding:0 16px 12px\">"
         + examSuggestions.map((x) => '<b>' + esc(x.word) + "</b> " + esc(x.meaning || "")).join(" · ")
@@ -909,7 +974,9 @@
       + ((kind === "grammar" || kind === "custom") ? '<span class="fs12 faint">难度' + dots + "</span>" : "")
       + "</div>"
       + customCtx
-      + '<div class="q-stem">' + linkWords(stem) + "</div></div>"
+      + '<div class="q-stem">' + linkWords(stem) + "</div>"
+      + practiceNoteTagsHtml(q)
+      + "</div>"
       + (q.hint ? '<button class="btn btn-ghost mt14" id="hintBtn">' + icon("bulb", 15) + "卡住了？看提示</button>"
         + '<div class="fb-panel hidden" id="hintPanel">' + icon("bulb", 15) + " " + esc(q.hint) + "</div>" : "")
       + optsHTML

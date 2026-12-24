@@ -34,6 +34,18 @@ def translate_check(body: CheckBody, request: Request):
                                        request_id=(body.request_id or "").strip()[:64])
 
 
+@router.get("/meta")
+def translate_meta(ids: str = ""):
+    """补全旧翻译存档的语法点/笔记目标（只读，不写库）。"""
+    parsed = []
+    for part in (ids or "").split(",")[:20]:
+        try:
+            parsed.append(int(part.strip()))
+        except ValueError:
+            continue
+    return {"items": translate.meta_for_ids(parsed)}
+
+
 @router.get("/stats")
 def translate_stats(request: Request):
     return translate.stats(request.app.state.db)

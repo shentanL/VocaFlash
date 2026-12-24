@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Optional
 
 from . import flags
+from .practice_notes import practice_meta
 
 logger = logging.getLogger(__name__)
 
@@ -250,11 +251,17 @@ class PracticeService:
         candidates.sort(key=_sort_key)
         pool = candidates[:count]
         new_count = sum(1 for q in pool if q["no"] not in seen_map)
-        questions = [{"no": q["no"], "question": q["question"], "options": q["options"],
-                      "hint": q.get("hint", ""), "difficulty": q.get("difficulty", 2),
-                      "is_new": q["no"] not in seen_map,
-                      "is_due": q["no"] in due_set}
-                     for q in pool]
+        questions = []
+        for q in pool:
+            item = {"no": q["no"], "question": q["question"], "options": q["options"],
+                    "hint": q.get("hint", ""), "difficulty": q.get("difficulty", 2),
+                    "category": q.get("category", ""),
+                    "is_new": q["no"] not in seen_map,
+                    "is_due": q["no"] in due_set}
+            if q.get("tutorial_id"):
+                item["tutorial_id"] = q["tutorial_id"]
+            item.update(practice_meta(q))
+            questions.append(item)
         sid = self._new_session_id()
         self._sessions[sid] = {
             "kind": "grammar", "questions": pool,
@@ -637,6 +644,7 @@ class PracticeService:
                         "is_new": q.get("is_new", True), "category": q.get("category", "")}
                 if q.get("tutorial_id"):
                     item["tutorial_id"] = q["tutorial_id"]
+                item.update(practice_meta(q))
             questions.append(item)
             if first_no is None and str(no) not in ans_set:
                 first_no = no

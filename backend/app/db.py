@@ -2530,6 +2530,13 @@ class VocabDB:
             (session_id, word_id))
         return bool(rows and rows[0][0])
 
+    def session_is_merged_round2(self, session_id: int) -> bool:
+        """该会话是否为二轮合并复习（中考池 + 专升本核心池）。"""
+        rows = self._query(
+            "SELECT 1 FROM session_cards WHERE session_id=? AND reason LIKE '%MERGED_ROUND2%' LIMIT 1",
+            (session_id,))
+        return bool(rows)
+
     def stale_words(self, deck_id: int, cutoff: str, limit: int,
                     exclude_ids: set[int] | None = None) -> list[dict]:
         """最久没复习过的词（含已掌握），用于每轮的老词抽查回访。
@@ -3080,6 +3087,22 @@ class VocabDB:
                            " analysis, tense, pattern, comment FROM translate_log WHERE id = ?", (log_id,))
         keys = ("id", "sid", "mode", "answer", "verdict", "cause", "ts",
                 "analysis", "tense", "pattern", "comment")
+        return dict(zip(keys, rows[0])) if rows else None
+
+    def translate_log_latest_for(self, sid: int, mode: str, answer: Optional[str] = None) -> Optional[dict]:
+        """错题本用：取该句最近一次（优先同答案）的 AI 解析记录。"""
+        keys = ("id", "sid", "mode", "answer", "verdict", "cause", "ts",
+                "analysis", "tense", "pattern", "comment")
+        if answer:
+            rows = self._query("SELECT id, sid, mode, answer, verdict, cause, ts,"
+                               " analysis, tense, pattern, comment FROM translate_log"
+                               " WHERE sid=? AND mode=? AND answer=? ORDER BY id DESC LIMIT 1",
+                               (sid, mode, answer))
+            if rows:
+                return dict(zip(keys, rows[0]))
+        rows = self._query("SELECT id, sid, mode, answer, verdict, cause, ts,"
+                           " analysis, tense, pattern, comment FROM translate_log"
+                           " WHERE sid=? AND mode=? ORDER BY id DESC LIMIT 1", (sid, mode))
         return dict(zip(keys, rows[0])) if rows else None
 
     def translate_log_set_analysis(self, log_id: int, analysis: str, tense: str,

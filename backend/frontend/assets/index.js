@@ -26,6 +26,8 @@
     let k = store.get("deck", "zhuanshengben");
     const decks = due ? due.decks.filter((d) => d.key !== "cartoon") : [];
     if (decks.length && !decks.some((d) => d.key === k)) k = decks[0].key;
+    const mg = due && due.merged_round2 && due.merged_round2.active ? due.merged_round2 : null;
+    if (mg && (mg.decks || []).includes(k)) k = "zhuanshengben";
     return k;
   }
 
@@ -33,11 +35,22 @@
     if (!ov) { app.innerHTML = emptyState("alert", "后端未连接", "请先启动 VocaFlash 后端（start.bat）"); return; }
     const dk = due ? deckKey(due) : "zhuanshengben";
     const ddeck = due ? due.decks.find((d) => d.key === dk) : null;
+    const merged = due && due.merged_round2 && due.merged_round2.active ? due.merged_round2 : null;
+    const mergedActive = !!(merged && (merged.decks || []).includes(dk));
     let chips = "";
-    if (due) due.decks.filter((d) => d.key !== "cartoon").forEach((d) => {
-      DECK_NAMES[d.key] = d.name;
-      chips += '<button class="chip' + (d.key === dk ? " active" : "") + '" data-deck="' + d.key + '">' + esc(d.name) + '</button>';
-    });
+    if (due) {
+      let mergedChipDone = false;
+      due.decks.filter((d) => d.key !== "cartoon").forEach((d) => {
+        DECK_NAMES[d.key] = d.name;
+        if (merged && (merged.decks || []).includes(d.key)) {
+          if (mergedChipDone) return;
+          mergedChipDone = true;
+          chips += '<button class="chip' + (mergedActive ? " active" : "") + '" data-deck="zhuanshengben">中考 + 专升本核心</button>';
+          return;
+        }
+        chips += '<button class="chip' + (d.key === dk ? " active" : "") + '" data-deck="' + d.key + '">' + esc(d.name) + '</button>';
+      });
+    }
     const dueN = ddeck ? ddeck.due : 0, newN = ddeck ? ddeck.new : 0;
     const pathState = (window.Path && Path.get()) || {};
     const diagDone = !!pathState.diagnostic_done;
@@ -58,12 +71,13 @@
     app.innerHTML =
       '<div class="hv-page">'
       + '<header class="hv-head">'
-      + '<div><div class="hv-date">' + today + ' · ' + esc(DECK_NAMES[dk] || "") + '</div><h1 class="hv-greet">' + greet + '</h1></div>'
+      + '<div><div class="hv-date">' + today + ' · ' + esc(mergedActive ? "中考 + 专升本核心" : (DECK_NAMES[dk] || "")) + '</div><h1 class="hv-greet">' + greet + '</h1></div>'
       + '<div class="hv-head-right">'
       + (weekly ? '<a class="hv-pill' + (locked ? " warn" : "") + '" href="/weekly">' + icon("calendar", 13)
         + (locked ? "周测逾期 · 去完成" : (weekly.available && weekly.available.eligible_count ? "本周周测 · " + weekly.available.eligible_count + " 词" : "每周测评")) + '</a>' : '')
       + '</div></header>'
       + '<div id="resumeZone"></div>'
+      + (merged ? '<div class="hv-lock" style="margin-bottom:12px;background:rgba(79,140,255,.06);border-color:rgba(79,140,255,.22);color:#b8cbe8"><span>' + icon("layers", 14) + ' 二轮合并：中考池 + 专升本核心池已合并，点「开始学习」一轮一起复习</span></div>' : '')
       + (locked ? '<div class="hv-lock"><span>' + icon("alert", 14) + ' 上周每周测评逾期未完成，正常学习已锁定。完成测评后立即解锁（分数不影响解锁）。</span><a class="btn btn-ghost btn-sm" href="/weekly">去完成周测</a></div>' : '')
       + '<div class="hv-hero">'
       + renderHero(hasWords, totalTarget, revN, newWordN, wordMin, dk, chips, lv, plan, locked, ov)

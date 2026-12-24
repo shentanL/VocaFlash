@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from app.core.practice import PracticeService
+from app.core.practice_notes import practice_note_targets
 
 
 class TestPracticeService(unittest.TestCase):
@@ -27,6 +28,27 @@ class TestPracticeService(unittest.TestCase):
             self.assertNotIn("answer", q)
             self.assertIn("options", q)
             self.assertEqual(len(q["options"]), 4)
+
+    def test_grammar_questions_expose_obsidian_note_targets(self):
+        sess = self.svc.start_grammar(count=10)
+        for q in sess["questions"]:
+            self.assertTrue(q.get("note_targets"), f"题 {q['no']} 缺笔记目标")
+            for t in q["note_targets"]:
+                self.assertTrue(t.get("file"))
+                self.assertTrue(t.get("heading"))
+        real = next(x for x in self.svc._bank["questions"]
+                    if x["question"].strip() == "I ____ TV last night.")
+        targets = practice_note_targets(real)
+        self.assertEqual(targets[0]["file"], "12-动词时态")
+        self.assertEqual(targets[0]["heading"], "三、一般过去时")
+
+    def test_all_bank_questions_have_precise_note_heading(self):
+        for q in self.svc._bank["questions"]:
+            targets = practice_note_targets(q)
+            self.assertTrue(targets, f"题 {q['no']} 无笔记目标")
+            for t in targets:
+                self.assertTrue(t["file"])
+                self.assertTrue(t["heading"])
 
     def test_grammar_answer_correct(self):
         sess = self.svc.start_grammar(count=5)
@@ -340,8 +362,8 @@ class TestPracticeService(unittest.TestCase):
         """状态接口：未做/待复习/总数正确。"""
         db, svc = self._db_svc()
         st = svc.grammar_status()
-        self.assertEqual(st["total"]["total"], 1173)  # 2026-12-05 补齐：111 道教程配套题并入 + 9 道完全重复题删除
-        self.assertEqual(st["total"]["unseen"], 1173)
+        self.assertEqual(st["total"]["total"], len(svc._bank["questions"]))  # 2026-12-24 扩充语法/词法题库后与题库总数一致
+        self.assertEqual(st["total"]["unseen"], len(svc._bank["questions"]))
         # 答错一题 → 计入待复习
         sess = svc.start_grammar(count=3)
         q = sess["questions"][0]
@@ -349,7 +371,7 @@ class TestPracticeService(unittest.TestCase):
         wrong = next(k for k in q["options"] if k != bank[q["no"]]["answer"])
         svc.answer_grammar(sess["session_id"], q["no"], wrong)
         st2 = svc.grammar_status()
-        self.assertEqual(st2["total"]["unseen"], 1172)
+        self.assertEqual(st2["total"]["unseen"], len(svc._bank["questions"]) - 1)
         self.assertGreaterEqual(st2["total"]["review"], 1)
 
     def test_grammar_new_review_flags(self):

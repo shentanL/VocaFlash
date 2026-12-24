@@ -1161,6 +1161,89 @@ class TestRoundTwoSpellGate(unittest.TestCase):
         self.assertEqual(s["plan"]["round"], 2)
         self.assertEqual(s["plan"]["total_cards"], 100)
 
+    def _seed_full_pool_deck(self, deck_key: str, due: str = "2026-01-01",
+                             last_review: str = "") -> int:
+        """给指定词库的背单词池全部造复习记录 → 该池进入二轮。"""
+        did = self.db._deck_id(deck_key)
+        rows = self.db._query(
+            "SELECT w.id FROM words w WHERE w.deck_id=?"
+            + self.db._learn_cond(did, "w"), (did,))
+        lr = last_review or due
+        for (wid,) in rows:
+            self.db.upsert_review_state(
+                wid, 3, 5, 2.5, due, 0, 0, 0, stability=5.0, difficulty=5.0,
+                fsrs_state=2, last_review=lr, reps=3, commit=False)
+        self.db._commit()
+        return len(rows)
+
+    def _mark_due(self, deck_key: str, n: int) -> list[int]:
+        did = self.db._deck_id(deck_key)
+        ids = [r[0] for r in self.db._query(
+            "SELECT w.id FROM words w JOIN review_state r ON r.word_id=w.id"
+            " WHERE w.deck_id=? AND COALESCE(r.mastered,0)=0"
+            " AND (r.reps>0 OR r.n>0 OR r.interval_days>0) LIMIT ?", (did, n))]
+        for wid in ids:
+            self.db._execute("UPDATE review_state SET due_date='2026-01-01',"
+                             " last_review='2026-08-01' WHERE word_id=?", (wid,))
+        self.db._commit()
+        return ids
+
+    def test_merged_round_two_combines_both_pools_and_sources(self):
+        """中考池 + 专升本核心池都二轮 → 标准学习一轮合并两池到期卡。"""
+        self._seed_full_pool_deck("zhongkao", due="2099-01-01", last_review="2026-08-12")
+        self._seed_full_pool_deck("zhuanshengben", due="2099-01-01", last_review="2026-08-12")
+        zk_due = self._mark_due("zhongkao", 2)
+        zsb_due = self._mark_due("zhuanshengben", 3)
+        s = self.svc.start_session("zhongkao", SessionType.NORMAL)
+        self.assertTrue(s["plan"].get("merged_round2"))
+        self.assertEqual(s["plan"]["round"], 2)
+        self.assertEqual(s["plan"]["new_words"], 0)
+        self.assertEqual(s["plan"]["merge_decks"], ["zhongkao", "zhuanshengben"])
+        got = {c["word_id"] for c in s["cards"]}
+        self.assertTrue(set(zk_due).issubset(got))
+        self.assertTrue(set(zsb_due).issubset(got))
+        self.assertEqual(len(got), 5)
+        self.assertEqual(s["plan"]["review_words"], 5)
+        self.assertEqual(s["plan"]["total_cards"], 5)
+        self.assertEqual({c.get("deck_key") for c in s["cards"]},
+                         {"zhongkao", "zhuanshengben"})
+        self.assertTrue(self.db.session_is_merged_round2(s["session_id"]))
+        # 从另一入口开标准学习也必须得到同一份合并（并收尾上一份）
+        s2 = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        self.assertTrue(s2["plan"].get("merged_round2"))
+        self.assertEqual({c["word_id"] for c in s2["cards"]}, got)
+
+    def test_merged_round_two_pending_and_resume_visible_from_both_decks(self):
+        self._seed_full_pool_deck("zhongkao", due="2099-01-01", last_review="2026-08-12")
+        self._seed_full_pool_deck("zhuanshengben", due="2099-01-01", last_review="2026-08-12")
+        self._mark_due("zhongkao", 1)
+        self._mark_due("zhuanshengben", 1)
+        s = self.svc.start_session("zhongkao", SessionType.NORMAL)
+        self.assertEqual(len(s["cards"]), 2)
+        self.svc.answer(s["session_id"], s["cards"][0]["word_id"], 4)
+        p1 = self.svc.pending_session("zhongkao")
+        p2 = self.svc.pending_session("zhuanshengben")
+        self.assertIsNotNone(p1)
+        self.assertIsNotNone(p2)
+        self.assertEqual(p1["session_id"], p2["session_id"])
+        self.assertEqual(p1["label"], "二轮合并复习")
+        r = self.svc.resume_session(s["session_id"])
+        self.assertTrue(r["plan"].get("merged_round2"))
+        self.assertTrue(r.get("merged_round2"))
+        self.assertEqual(len(r["cards"]), 1)
+
+    def test_merge_flag_off_keeps_single_deck_round_two(self):
+        """回滚开关关闭时，标准学习仍按当前所选词库单独二轮。"""
+        self._seed_full_pool_deck("zhongkao", due="2099-01-01", last_review="2026-08-12")
+        self._seed_full_pool_deck("zhuanshengben", due="2099-01-01", last_review="2026-08-12")
+        zk_due = self._mark_due("zhongkao", 1)
+        self._mark_due("zhuanshengben", 1)
+        with patch.dict(os.environ, {"VOCAFLASH_ROUND_TWO_MERGE": "0"}):
+            s = self.svc.start_session("zhongkao", SessionType.NORMAL)
+        self.assertEqual(s["plan"]["round"], 2)
+        self.assertFalse(s["plan"].get("merged_round2"))
+        self.assertEqual({c["word_id"] for c in s["cards"]}, set(zk_due))
+
     def test_round_one_new_cards_not_gated(self):
         s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
         self.assertEqual(s["plan"]["round"], 1)

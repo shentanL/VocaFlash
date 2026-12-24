@@ -73,9 +73,15 @@ def due_overview_data(db) -> dict:
                       "learned_pool_local": db.pool_learned_count(deck_id),
                       "cross_deck_learned": cross_n,
                       "new_daily": _nd, "review_daily": _rd})
+    merged_info = None
+    try:
+        merged_info = StudyService(db).merged_round_two_info()
+    except Exception:
+        merged_info = None
     data = {"today": today, "decks": decks,
             "total_due": sum(x["due"] for x in decks),
-            "total_new": sum(x["new"] for x in decks)}
+            "total_new": sum(x["new"] for x in decks),
+            "merged_round2": merged_info}
     _DUE_CACHE[key] = (now, data)
     return data
 

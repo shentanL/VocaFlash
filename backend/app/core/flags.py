@@ -4,6 +4,7 @@
 用法：VOCAFLASH_ROUND_TWO_FLOAT=0 关闭二轮 float；
 VOCAFLASH_REVIEW_SPELLING_DECOUPLED=0 恢复拼写错误强制 Again；
 VOCAFLASH_ROUND_TWO_MODALITIES=0 关闭二轮题型自适应（全部门禁）；
+VOCAFLASH_ROUND_TWO_MERGE=0 关闭标准学习的「中考池 + 专升本核心」二轮合并；
 VOCAFLASH_ACTIVE_RECALL_SHARE=0.25 调整二轮主动提取比例。
 """
 import os

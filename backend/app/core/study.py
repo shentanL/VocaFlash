@@ -10,6 +10,7 @@
 import datetime
 
 from . import flags
+import json
 import random
 import re
 from functools import lru_cache
@@ -369,6 +370,241 @@ class StudyService:
             "card_count": len(card_list),
         }
 
+    MERGE_ROUND_TWO_DECKS = ("zhongkao", "zhuanshengben")
+    MERGE_LABELS = {"zhongkao": "中考池", "zhuanshengben": "专升本核心"}
+
+    def merged_round_two_info(self) -> dict | None:
+        """标准学习二轮合并：中考池 + 专升本核心池都已进入二轮时返回合并信息。"""
+        if not flags.enabled("round_two_merge", True):
+            return None
+        deck_ids = {k: self.db._deck_id(k) for k in self.MERGE_ROUND_TWO_DECKS}
+        if any(v is None for v in deck_ids.values()):
+            return None
+        counts: dict[str, dict] = {}
+        for k, did in deck_ids.items():
+            pool = self.db.pool_count(did)
+            covered = self.db.pool_covered_count(did)
+            if pool <= 0 or covered < pool:
+                return None
+            counts[k] = {"pool": pool, "covered": covered}
+        from .level import learned_count
+        from .plans import round_total
+        learned = learned_count(self.db)
+        targets = {k: round_total(k, learned) for k in self.MERGE_ROUND_TWO_DECKS}
+        return {
+            "active": True,
+            "decks": list(self.MERGE_ROUND_TWO_DECKS),
+            "labels": {k: self.MERGE_LABELS[k] for k in self.MERGE_ROUND_TWO_DECKS},
+            "targets": targets,
+            "target": sum(targets.values()),
+            "counts": counts,
+        }
+
+    def _start_merged_round_two(self, info: dict, session_type: SessionType) -> dict:
+        """二轮合并标准学习：把中考池与专升本核心池的到期/回访/薄弱复习合为一轮。
+
+        仍遵守二轮 float：到期不足不拿未到期词硬凑；新词恒为 0。
+        """
+        today = self._today()
+        flow = self._flow_state()
+        deck_ids = {k: self.db._deck_id(k) for k in info["decks"]}
+        total_target = int(info["target"])
+        recall_quota = max(3, int(round(total_target * 0.15))) if total_target >= 10 else 0
+
+        # 到期卡：两库分别取，再按统一风险口径合并（跨库去重靠 word id）。
+        due_cards: list[dict] = []
+        per_limit = max(0, total_target - recall_quota) + 20
+        for key in info["decks"]:
+            for c in self.db.due_words(deck_ids[key], today, per_limit):
+                c["_deck_key"] = key
+                due_cards.append(c)
+
+        # 老词回访槽：两库候选合并，已掌握词仍受 ≤50% 限制。
+        recall_cards: list[dict] = []
+        if recall_quota:
+            cutoff = (self.today_fn() - datetime.timedelta(days=21)).isoformat()
+            candidates: list[dict] = []
+            for key in info["decks"]:
+                for c in self.db.stale_words(deck_ids[key], cutoff, recall_quota * 3):
+                    c["_deck_key"] = key
+                    candidates.append(c)
+            candidates.sort(key=lambda c: (
+                self.db._risk_band(c.get("_risk", 1.0)),
+                -int(c.get("_freq") or 0),
+                c.get("last_review") or "",
+            ))
+            mastered_cap = max(1, (recall_quota + 1) // 2)
+            mastered_taken = 0
+            for c in candidates:
+                if len(recall_cards) >= recall_quota:
+                    break
+                if c.get("mastered"):
+                    if mastered_taken >= mastered_cap:
+                        continue
+                    mastered_taken += 1
+                recall_cards.append(c)
+        _recall_ids = {c["id"] for c in recall_cards}
+        due_cards = [c for c in due_cards if c["id"] not in _recall_ids]
+
+        # 昨日强化练习凑数的词今天不再进队列。
+        _y = (self.today_fn() - datetime.timedelta(days=1)).isoformat()
+        _extra_y = self.db.extra_practice_ids_on(_y)
+        if _extra_y:
+            due_cards = [c for c in due_cards if c["id"] not in _extra_y]
+        due_cards.sort(key=lambda c: (
+            self.db._risk_band(c.get("_risk", 1.0)),
+            -int(c.get("_freq") or 0),
+            -int(c.get("_days") or 0),
+            c.get("word") or "",
+        ))
+        due_cards = due_cards[:max(0, total_target - len(recall_cards))]
+        review_cards = recall_cards + due_cards
+        _due_ids = {c["id"] for c in due_cards}
+        review_ids = {c["id"] for c in review_cards}
+
+        # 薄弱词回灌：最多 2 张，只从合并的两个池里取。
+        _weak_ids: set[int] = set()
+        extra_weak: list[dict] = []
+        merged_dids = set(deck_ids.values())
+        if len(review_cards) >= 10:
+            cands = self.db.ability_weak("recall", 8) + self.db.ability_weak("meaning", 8)
+            for w in cands:
+                if len(_weak_ids) >= 2:
+                    break
+                wid = int(w["word_id"])
+                if wid in review_ids:
+                    continue
+                row = self.db._query(
+                    "SELECT w.id, w.word, w.phonetic, w.meaning, w.example, w.example_cn,"
+                    " w.example_video, w.mnemonic, r.due_date, r.interval_days,"
+                    " COALESCE(r.stability,0), COALESCE(r.last_review,''),"
+                    " COALESCE(w.exam_freq,0), w.deck_id"
+                    " FROM words w JOIN review_state r ON r.word_id=w.id"
+                    " WHERE w.id=? AND COALESCE(r.mastered,0)=0", (wid,))
+                if not row:
+                    continue
+                r = row[0]
+                did = int(r[13])
+                if did not in merged_dids:
+                    continue
+                d = self.db._word_dict(r[:8])
+                d["due_date"] = r[8]
+                d["interval_days"] = r[9]
+                d["_freq"] = int(r[12] or 0)
+                d["_days"] = 0
+                d["_risk"] = 1.0
+                d["_deck_key"] = next(k for k, v in deck_ids.items() if v == did)
+                _weak_ids.add(wid)
+                review_ids.add(wid)
+                extra_weak.append(d)
+
+        combined = self._order_review_cards(review_cards, today) + extra_weak
+        modalities = flags.enabled("round_two_modalities", True)
+        _round2_active = (self._pick_active_recall_ids(combined, set())
+                          if modalities else set())
+
+        reason_map: dict[int, list[str]] = {}
+        for c in combined:
+            wid = c["id"]
+            rs: list[str] = []
+            if wid in _recall_ids:
+                rs.append("STALE_RECALL")
+            elif wid in _due_ids:
+                rs.append("FORMAL_DUE")
+            elif wid in _weak_ids:
+                rs.append("WEAK_BOOST")
+            rs.append("MERGED_ROUND2")
+            if c.get("_deck_key"):
+                rs.append("MERGE_SRC_" + str(c["_deck_key"]).upper())
+            try:
+                if self.db._risk_band(c.get("_risk", 1.0)) == 0:
+                    rs.append("HIGH_FORGETTING_RISK")
+            except Exception:
+                pass
+            if int(c.get("_freq") or 0) >= 50:
+                rs.append("HIGH_EXAM_FREQUENCY")
+            if modalities:
+                rs.append("ACTIVE_RECALL" if wid in _round2_active else "RECOGNITION")
+            reason_map[wid] = rs
+
+        is_spell = False
+        if modalities:
+            card_list = [self._card_item(c, is_spell, set(),
+                                         c["id"] in _round2_active) for c in combined]
+        else:
+            card_list = [self._card_item(c, is_spell, set(), True) for c in combined]
+        for it in card_list:
+            wid = it.get("word_id")
+            if wid in _recall_ids:
+                it["is_recall"] = True
+            if wid in _weak_ids:
+                it["is_weak"] = True
+            if wid in reason_map:
+                it["selection_reason"] = reason_map[wid]
+            # 每张卡带来源池，前端/审计可区分中考与专升本核心
+            for c in combined:
+                if c["id"] == wid:
+                    it["deck_key"] = c.get("_deck_key", "")
+                    break
+
+        plan = {
+            "new_words": 0,
+            "review_words": len(review_cards),
+            "total_cards": len(combined),
+            "suggest_break": flow == FlowState.COOLDOWN,
+            "round": 2,
+            "pool": sum(x["pool"] for x in info["counts"].values()),
+            "pool_learned": sum(x["covered"] for x in info["counts"].values()),
+            "merged_round2": True,
+            "merge_decks": list(info["decks"]),
+            "merge_labels": dict(info["labels"]),
+            "merge_targets": dict(info["targets"]),
+            "merge_target": total_target,
+            "merge_due": len(due_cards),
+            "recall_target": recall_quota,
+            "recall_words": len(recall_cards),
+            "weak_boost": len(_weak_ids),
+            "rule_version": "2.1",
+        }
+        if modalities:
+            plan["active_recall"] = len(_round2_active)
+            plan["recognition"] = sum(1 for c in combined if c["id"] not in _round2_active)
+        plan["quota"] = {
+            "daily_new_target": 0,
+            "daily_review_target": total_target,
+            "session_new_quota": 0,
+            "session_review_quota": len(review_cards),
+            "round_total": total_target,
+            "quota_policy": "merged_round2",
+        }
+
+        # 合并会话归属专升本词库（固定 canonical），开新会话前把两库旧会话都收尾。
+        canonical_id = deck_ids["zhuanshengben"]
+        for did in set(deck_ids.values()):
+            self._reset_open_sessions(did)
+        sid = self.db.create_session(
+            canonical_id, session_type.value, 0, len(review_cards),
+            self.today_fn().isoformat() + " " +
+            datetime.datetime.now().strftime("%H:%M:%S"))
+        cards = []
+        for pos, c in enumerate(combined):
+            cards.append((c["id"], 0, pos, 1 if c["id"] in _recall_ids else 0,
+                          json.dumps(reason_map.get(c["id"], []),
+                                     ensure_ascii=False)))
+        self.db.add_session_cards(sid, cards)
+        self.db.set_session_rule_version(sid, "2.1")
+        return {
+            "session_id": sid,
+            "deck_key": "zhuanshengben",
+            "session_type": session_type.value,
+            "plan": plan,
+            "flow_state": flow.value,
+            "cards": card_list,
+            "card_count": len(card_list),
+            "carryover_count": 0,
+            "merged_round2": True,
+        }
+
     def start_session(self, deck_key: str, session_type: SessionType,
                       campaign_level: int | None = None,
                       endless_wave: int | None = None,
@@ -383,6 +619,14 @@ class StudyService:
         deck_id = self.db._deck_id(deck_key)
         if deck_id is None:
             raise ValueError(f"未知词库: {deck_key}")
+        # 二轮合并标准学习：仅标准学习、且两池都已进入二轮时启用。
+        if (session_type == SessionType.NORMAL
+                and campaign_level is None and endless_wave is None
+                and new_words is None
+                and deck_key in self.MERGE_ROUND_TWO_DECKS):
+            _merge_info = self.merged_round_two_info()
+            if _merge_info:
+                return self._start_merged_round_two(_merge_info, session_type)
 
         flow = self._flow_state()
         today = self._today()
@@ -1173,19 +1417,28 @@ class StudyService:
         all_cards = [self._card_item(r, is_spell, all_new) for r in all_rows]
         _pool = self.db.pool_count(session["deck_id"])
         _learned = self.db.pool_covered_count(session["deck_id"])
+        _merged = self.db.session_is_merged_round2(session_id)
+        _plan = {"new_words": 0, "review_words": 0,
+                 "total_cards": len(card_list), "suggest_break": False,
+                 "due_remaining": 0,
+                 "round": 2 if (_merged or (_pool > 0 and _learned >= _pool)) else 1}
+        if _merged:
+            _plan.update({
+                "merged_round2": True,
+                "merge_decks": list(self.MERGE_ROUND_TWO_DECKS),
+                "merge_labels": dict(self.MERGE_LABELS),
+            })
         return {
             "session_id": session_id,
             "deck_key": deck_key,
             "session_type": session["session_type"],
-            "plan": {"new_words": 0, "review_words": 0,
-                     "total_cards": len(card_list), "suggest_break": False,
-                     "due_remaining": 0,
-                     "round": 2 if (_pool > 0 and _learned >= _pool) else 1},
+            "plan": _plan,
             "flow_state": "normal",
             "cards": card_list,
             "all_cards": all_cards,
             "card_count": len(card_list),
             "resumed": True,
+            "merged_round2": _merged,
         }
 
     _TYPE_LABEL = {
@@ -1206,11 +1459,23 @@ class StudyService:
         if deck_id is None:
             return None
         today = self._today()
-        for sid in self.db.open_sessions(deck_id):
-            sess = self.db.get_session(sid) or {}
-            if (sess.get("started_at") or "")[:10] != today:
-                self._settle_and_close(sid)   # 隔天旧会话：收尾结算
-        sid = self.db.unfinished_session(deck_id, today)
+        # 二轮合并会话固定归属专升本词库：从任一合并入口都要能找到同一份续学进度。
+        deck_ids = [deck_id]
+        if deck_key in self.MERGE_ROUND_TWO_DECKS and self.merged_round_two_info():
+            for _k in self.MERGE_ROUND_TWO_DECKS:
+                _did = self.db._deck_id(_k)
+                if _did is not None and _did not in deck_ids:
+                    deck_ids.append(_did)
+        for _did in deck_ids:
+            for sid in self.db.open_sessions(_did):
+                sess = self.db.get_session(sid) or {}
+                if (sess.get("started_at") or "")[:10] != today:
+                    self._settle_and_close(sid)   # 隔天旧会话：收尾结算
+        sid = None
+        for _did in deck_ids:
+            _sid = self.db.unfinished_session(_did, today)
+            if _sid is not None and (sid is None or _sid > sid):
+                sid = _sid
         if sid is None:
             return None
         remaining = [r for r in self.db.session_remaining_cards(sid)
@@ -1220,9 +1485,11 @@ class StudyService:
             return None
         session = self.db.get_session(sid) or {}
         stype = session.get("session_type") or "normal"
+        _merged = self.db.session_is_merged_round2(sid)
         return {"session_id": sid, "remaining": len(remaining),
                 "session_type": stype,
-                "label": self._TYPE_LABEL.get(stype, "学习")}
+                "label": "二轮合并复习" if _merged else self._TYPE_LABEL.get(stype, "学习"),
+                "merged_round2": _merged}
 
     def abandon_session(self, session_id: int) -> dict:
         """用户主动放弃未完成会话：收尾结算（已答题计入历史），不再提供续学。"""

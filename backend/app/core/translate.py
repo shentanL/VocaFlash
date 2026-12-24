@@ -16,6 +16,8 @@ from pathlib import Path
 
 import httpx
 
+from .grammar_notes import notes_for_sentence, note_targets_for_sentence
+
 logger = logging.getLogger(__name__)
 
 _DATA = Path(__file__).resolve().parent.parent / "data"
@@ -140,6 +142,8 @@ def load_sentences() -> list[dict]:
             diag.append(entry)
         for i, s in enumerate(items):
             s["id"] = i + 1
+            s["notes"] = notes_for_sentence(s)
+            s["note_targets"] = note_targets_for_sentence(s)
         _SENT = items
         _SENT_DIAG = diag
     return _SENT
@@ -285,6 +289,8 @@ def pick_session(db, mode: str, n: int = 5) -> dict:
                 "phrase": s.get("phrase", ""), "review": s["id"] in due_ids,
                 "tense": s.get("tense", ""), "grammar": s.get("grammar", ""),
                 "point": s.get("point", ""),
+                "notes": s.get("notes") or notes_for_sentence(s),
+                "note_targets": s.get("note_targets") or note_targets_for_sentence(s),
                 "phrase_cn": phrase_cn().get((s.get("phrase") or "").strip().lower(), "")}
         if mode == "en2zh":
             item["prompt"], item["hint"], item["skeleton"] = s["en"], "", ""
@@ -500,12 +506,19 @@ def check_translation(db, sid: int, mode: str, answer: str, today=None, log: boo
         hit = db.translate_request_get(request_id)
         if hit and (hit.get("result") or {}).get("verdict"):
             cached = dict(hit["result"])
+            cached["notes"] = s.get("notes") or notes_for_sentence(s)
+            cached["note_targets"] = s.get("note_targets") or note_targets_for_sentence(s)
             cached["cached"] = True
             return cached
     ref = s["en"] if mode == "zh2en" else s["zh"]
     prompt = _prompt_zh2en(s, answer) if mode == "zh2en" else _prompt_en2zh(s, answer)
     text = _chat(prompt)
     result = _parse(text)
+    if result is None and text:
+        # 模型偶发返回空 JSON / 漏 analysis / 自相矛盾（如 wrong 但要点全对）：
+        # 这是可恢复的暂时失败；重试一次，避免直接落到「AI 暂时判不了」。
+        logger.warning("translate model output unparsable (len=%d); retrying once", len(text))
+        result = _parse(_chat(prompt))
     verdict_ok = result is not None
     if not verdict_ok:
         result = {"verdict": "unknown", "points": [], "analysis": [], "tense": "", "pattern": "",
@@ -524,6 +537,8 @@ def check_translation(db, sid: int, mode: str, answer: str, today=None, log: boo
     result["reference"] = ref
     result["source"] = "ai" if verdict_ok else "offline"
     result["sid"] = sid
+    result["notes"] = s.get("notes") or notes_for_sentence(s)
+    result["note_targets"] = s.get("note_targets") or note_targets_for_sentence(s)
     # ③ 只对真实判定落库：unknown 不写历史、不改排期
     if verdict_ok and log:
         ts = datetime.datetime.now().isoformat(timespec="seconds")
@@ -568,6 +583,22 @@ def fill_analysis(db, log_id: int) -> dict:
             "comment": r.get("comment", ""), "reference": r.get("reference", ""), "cached": False}
 
 
+def meta_for_ids(ids: list[int]) -> dict:
+    """按句子 id 返回语法标签/笔记目标（给旧翻译存档补标注，不改任何学习记录）。"""
+    out = {}
+    for sid in ids:
+        s = _find(sid)
+        if not s:
+            continue
+        out[str(sid)] = {
+            "grammar": s.get("grammar", ""), "tense": s.get("tense", ""),
+            "point": s.get("point", ""),
+            "notes": s.get("notes") or notes_for_sentence(s),
+            "note_targets": s.get("note_targets") or note_targets_for_sentence(s),
+        }
+    return out
+
+
 def history(db, limit: int = 100) -> dict:
     """答题记录(每次作答一条, 倒序, 带原句/参考)。"""
     out = []
@@ -580,23 +611,39 @@ def history(db, limit: int = 100) -> dict:
                     "level": s.get("level", ""),
                     "reference": (s.get("zh", "") if md == "en2zh" else s.get("en", "")),
                     "analysis": _jlist(h.get("analysis")), "tense": h.get("tense", ""),
-                    "pattern": h.get("pattern", ""), "comment": h.get("comment", "")})
+                    "pattern": h.get("pattern", ""), "comment": h.get("comment", ""),
+                    "grammar": s.get("grammar", ""), "point": s.get("point", ""),
+                    "notes": s.get("notes") or notes_for_sentence(s),
+                    "note_targets": s.get("note_targets") or note_targets_for_sentence(s)})
     st = db.translate_log_stats()
     st["mistakes"] = db.translate_stats().get("mistakes", 0)
     return {"count": st["total"], "items": out, "stats": st}
 
 
 def mistakes(db) -> dict:
-    """错题本: 待重练句(带原句/参考/错因/下次复习日)。"""
+    """错题本: 待重练句(带原句/参考/错因/下次复习日 + 最近一次 AI 解析)。"""
     out = []
     for m in db.translate_mistakes():
         s = _find(m["sid"])
         if not s:
             continue
+        st = db.translate_get(m["sid"]) or {}
+        log = db.translate_log_latest_for(m["sid"], m["mode"], st.get("answer", "")) or {}
         out.append({"sid": m["sid"], "mode": m["mode"], "verdict": m["verdict"],
                     "cause": m.get("cause", ""), "due_date": m.get("due_date", ""),
                     "step": m.get("step", 0), "en": s["en"], "zh": s["zh"],
-                    "phrase": s.get("phrase", "")})
+                    "phrase": s.get("phrase", ""),
+                    "answer": st.get("answer", ""), "ts": st.get("ts", ""),
+                    "log_id": log.get("id", 0),
+                    "analysis": _jlist(log.get("analysis")),
+                    "tense": log.get("tense", ""), "pattern": log.get("pattern", ""),
+                    "comment": log.get("comment", ""),
+                    "log_verdict": log.get("verdict", ""),
+                    "log_answer": log.get("answer", ""),
+                    "log_ts": log.get("ts", ""),
+                    "grammar": s.get("grammar", ""), "point": s.get("point", ""),
+                    "notes": s.get("notes") or notes_for_sentence(s),
+                    "note_targets": s.get("note_targets") or note_targets_for_sentence(s)})
     return {"count": len(out), "items": out}
 
 

@@ -30,7 +30,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<div id="pendingZone"></div>'
       + '<div id="rhythmCard"></div>'
       + '<div class="card card-pad" id="day21Card">' + day21Skeleton() + "</div>"
-      + '<div class="card card-pad mt14"><div class="card-title">' + icon("library", 17) + '选择词库 <span class="pill gold" id="deckHint" style="display:none"></span></div>'
+      + '<div class="card card-pad mt14"><div class="card-title">' + icon("library", 17) + '<span id="deckTitle">选择词库</span> <span class="pill gold" id="deckHint" style="display:none"></span></div>'
       + '<div id="deckLine"></div>'
       + '<div class="chips" id="deckChips">' + skeletonChips() + "</div></div>"
       + '<div class="grid grid-2 mt14">'
@@ -69,6 +69,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       apiGet("/api/stats/level").catch(() => null),
     ]).then(([_due, lv]) => {
       const d = _due;
+      const merged = d && d.merged_round2 && d.merged_round2.active ? d.merged_round2 : null;
       // 本次量按各词库配额（专升本一轮 50，其它等级递进；stats/due 已带）
       const planOf = (x) => {
         const nNew = Math.min(x.new, x.new_daily || 5);
@@ -78,6 +79,19 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       };
       const decks = d.decks.filter((x) => x.key !== "cartoon");   // 美漫生词不进背单词/拼写训练
       if (!decks.some((x) => x.key === deck)) deck = decks[0].key;
+      const mergedKeys = merged ? (merged.decks || []) : [];
+      const isMergedKey = (k) => mergedKeys.includes(k);
+      const mergedDeckObjs = decks.filter((x) => isMergedKey(x.key));
+      const mergedPool = mergedDeckObjs.reduce((s, x) => s + (x.pool || 0), 0);
+      const mergedCovered = mergedDeckObjs.reduce((s, x) => s + (x.learned_pool || 0), 0);
+      const mergedDue = mergedDeckObjs.reduce((s, x) => s + (x.due || 0), 0);
+      const mergedSelected = !!(merged && isMergedKey(deck));
+      const _deckTitle = $("deckTitle"), _deckHint = $("deckHint");
+      if (_deckTitle) _deckTitle.textContent = merged ? "学习池 · 二轮合并" : "选择词库";
+      if (_deckHint) {
+        _deckHint.style.display = merged ? "inline-block" : "none";
+        _deckHint.textContent = merged ? "中考 + 专升本核心" : "";
+      }
       // P2-1 词书闯关线: 按 中考→专升本→四级 顺序给进度, 推荐打当前最薄的一本(不硬锁)
       const ORDER = ["zhongkao", "zhuanshengben", "cet4"];
       const line = decks.filter((x) => ORDER.indexOf(x.key) >= 0)
@@ -85,14 +99,33 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       // 进度按背单词池(核心)计: 池内已学 / 池大小(2026-09 用户拍板)
       const pct = (x) => Math.round(((x.learned_pool || 0) / Math.max(1, x.pool || x.total || 1)) * 100);
       const curWeak = line.find((x) => pct(x) < 60);
-      if (line.length > 1) {
-        let segs = line.map((x) => {
-          const p = pct(x);
-          return '<div class="deck-step' + (x.key === deck ? " on" : "") + (p >= 60 ? " done" : "") + '" style="flex:1;min-width:0">'
-            + '<div class="fs12" style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.name) + (p >= 60 ? " " + icon("check", 12) : "") + "</div>"
-            + '<div class="deck-pbar"><i style="width:' + Math.min(100, p) + '%"></i></div>'
-            + '<div class="fs11 dim mono" title="背单词池内已学 / 池大小（含跨库已学）">' + (x.learned_pool || 0) + "/" + (x.pool || 0) + " · " + p + "%</div></div>";
-        }).join("");
+      const stepHtml = (x) => {
+        const p = pct(x);
+        return '<div class="deck-step' + (x.key === deck ? " on" : "") + (p >= 60 ? " done" : "") + '" style="flex:1;min-width:0">'
+          + '<div class="fs12" style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.name) + (p >= 60 ? " " + icon("check", 12) : "") + "</div>"
+          + '<div class="deck-pbar"><i style="width:' + Math.min(100, p) + '%"></i></div>'
+          + '<div class="fs11 dim mono" title="背单词池内已学 / 池大小（含跨库已学）">' + (x.learned_pool || 0) + "/" + (x.pool || 0) + " · " + p + "%</div></div>";
+      };
+      if (merged) {
+        const mergeSeg = '<div class="deck-step' + (mergedSelected ? " on" : "") + '" style="flex:1.5;min-width:0">'
+          + '<div class="fs12" style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + icon("layers", 12) + " 中考 + 专升本核心</div>"
+          + '<div class="deck-pbar"><i style="width:' + Math.min(100, Math.round(mergedCovered / Math.max(1, mergedPool) * 100)) + '%"></i></div>'
+          + '<div class="fs11 dim mono" title="首轮已学覆盖 / 合并池大小（不是第二轮复习进度）">首轮已学 ' + mergedCovered + "/" + mergedPool + "</div></div>";
+        const otherSegs = line.filter((x) => !isMergedKey(x.key)).map(stepHtml).join("");
+        const parts = mergedDeckObjs.map((x) => esc(x.name) + " " + (x.pool || 0)).join(" + ");
+        let hint = "";
+        if (!mergedSelected && curWeak && curWeak.key !== deck) {
+          hint = '<div class="fs12 mt8" style="color:var(--accent)">' + icon("compass", 12)
+            + " 翻身路线推荐：先把 <b>" + esc(curWeak.name) + "</b> 学到 60%（现在 " + pct(curWeak) + "%），再开下一本，别跳级</div>";
+        }
+        const mergeNote = '<div class="fs12 mt8" style="color:var(--accent)">' + icon("layers", 12)
+          + " 二轮合并：中考池 + 专升本核心池已合并；二轮复习进行中（今日两池到期 " + mergedDue + " 词）</div>";
+        const poolNote = '<div class="fs12 dim mt8">合并池：' + parts + " = " + mergedPool + " 词；首轮已学覆盖 "
+          + mergedCovered + " / " + mergedPool + "；" + (mergedSelected ? "标准学习一轮同时复习两池；" : "")
+          + "词库全量可在词库页浏览/搜索</div>";
+        $("deckLine").innerHTML = '<div class="deck-line mb8">' + mergeSeg + otherSegs + "</div>" + hint + mergeNote + poolNote;
+      } else if (line.length > 1) {
+        let segs = line.map(stepHtml).join("");
         let hint = "";
         if (curWeak && curWeak.key !== deck) {
           hint = '<div class="fs12 mt8" style="color:var(--accent)">' + icon("compass", 12)
@@ -107,7 +140,13 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         $("deckLine").innerHTML = '<div class="deck-line mb8">' + segs + "</div>" + hint + poolNote;
       }
       let chips = "";
+      if (merged) {
+        chips += '<button class="chip' + (mergedSelected ? " active" : "") + '" data-k="zhuanshengben"'
+          + ' title="标准学习将合并：中考池 + 专升本核心池">' + icon("layers", 12)
+          + " 中考 + 专升本核心 · 合并复习</button>";
+      }
       decks.forEach((x) => {
+        if (merged && isMergedKey(x.key)) return;
         const p = planOf(x);
         chips += '<button class="chip' + (x.key === deck ? " active" : "") + '" data-k="' + x.key + '"'
           + ' title="本次：复习 ' + p.r + ' 张 + 新词 ' + p.n + ' 张 = 共 ' + (p.r + p.n) + ' 张">'
@@ -489,7 +528,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         + '<div class="trh-src">' + esc(src) + "</div>"
         + '<div class="trh-ans' + (bad ? " bad" : "") + '"><b>你译</b><span>' + (esc(h.answer) || "—") + "</span></div>"
         + (bad && ref ? '<div class="trh-ref"><b>参考</b><span>' + esc(ref) + "</span></div>" : "")
-        + tags + anaBox
+        + grammarTagsHtml(h) + tags + anaBox
         + (h.comment ? '<div class="trh-cmt">' + esc(h.comment) + "</div>" : "")
         + "</div>";
     }).join("");
@@ -561,26 +600,115 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     apiGet("/api/translate/mistakes").then((d) => {
       const items = (d && d.items) || [];
       if (!items.length) { toast("错题本是空的，继续保持", "ok"); renderTranslate(); return; }
-      const rows = items.map((m) => {
+      const rows = items.map((m, i) => {
         const dir = m.mode === "zh2en" ? "汉译英" : "英译汉";
         const src = m.mode === "zh2en" ? m.zh : m.en;
         const refLabel = m.mode === "zh2en" ? "参考英文" : "参考译文";
         const ref = m.mode === "zh2en" ? m.en : m.zh;
-        return '<div class="card card-pad mt12">'
+        const hasAna = Array.isArray(m.analysis) && m.analysis.length > 0;
+        return '<div class="card card-pad mt12 mk-item" role="button" tabindex="0" data-idx="' + i + '" style="cursor:pointer">'
           + '<div class="flex-between wrap" style="gap:6px">'
           + '<span class="pill">' + dir + "</span>"
           + (m.phrase ? '<span class="pill gold">' + esc(m.phrase) + "</span>" : "")
           + (m.cause ? '<span class="pill red">错因·' + esc(m.cause) + "</span>" : "")
           + '<span class="fs11 dim">复习 ' + (m.step + 1) + "/4 · 下次 " + esc(m.due_date || "") + "</span></div>"
           + '<div class="tr-prompt mt10">' + esc(src) + "</div>"
-          + '<div class="tr-ref mt10"><b>' + refLabel + "</b><span>" + esc(ref) + "</span></div></div>";
+          + '<div class="tr-ref mt10"><b>' + refLabel + "</b><span>" + esc(ref) + "</span></div>"
+          + '<div class="flex-between mt10" style="gap:8px;align-items:center">'
+          + '<span class="fs12 dim">' + icon("sparkles", 13) + (hasAna ? " 查看之前的 AI 解析" : " 点击查看 / 补生成 AI 解析") + "</span>"
+          + '<span class="fs12" style="color:var(--accent);font-weight:700">点击查看 ' + icon("arrowR", 13) + "</span></div></div>";
       }).join("");
       app.innerHTML = '<div class="page-head"><div class="flex-between"><h1>'
         + icon("alert", 20) + " 翻译错题本</h1>"
         + '<button class="btn btn-ghost" id="mkBack">' + icon("chevL", 14) + " 返回</button></div>"
-        + '<div class="sub">待重练 ' + items.length + " 句 · 翻对自动升级，4 次巩固后移出</div></div>" + rows;
+        + '<div class="sub">待重练 ' + items.length + " 句 · 点击任意错题查看之前的 AI 解析</div></div>"
+        + '<div id="mkList">' + rows + "</div>";
       $("mkBack").onclick = () => renderTranslate();
+      const listEl = $("mkList");
+      if (listEl) {
+        listEl.onclick = (ev) => {
+          const c = ev.target.closest(".mk-item");
+          if (!c) return;
+          const m = items[parseInt(c.getAttribute("data-idx"), 10)];
+          if (m) showMistakeDetail(m);
+        };
+        listEl.onkeydown = (ev) => {
+          if (ev.key !== "Enter" && ev.key !== " ") return;
+          const c = ev.target.closest(".mk-item");
+          if (!c) return;
+          ev.preventDefault();
+          const m = items[parseInt(c.getAttribute("data-idx"), 10)];
+          if (m) showMistakeDetail(m);
+        };
+      }
     }).catch((e) => toast(e.message, "err"));
+  }
+
+  function showMistakeDetail(m) {
+    mode = "translate"; focusMode(true);
+    const dir = m.mode === "zh2en" ? "汉译英" : "英译汉";
+    const src = m.mode === "zh2en" ? m.zh : m.en;
+    const refLabel = m.mode === "zh2en" ? "参考英文" : "参考译文";
+    const ref = m.mode === "zh2en" ? m.en : m.zh;
+    const verdict = m.log_verdict || m.verdict || "unknown";
+    const v = _TRH_V[verdict] || _TRH_V.unknown;
+    const bad = verdict === "wrong";
+    const ana = Array.isArray(m.analysis) ? m.analysis : [];
+    const myAns = m.log_answer || m.answer || "";
+    const when = m.log_ts || m.ts || "";
+    const anaBox = ana.length
+      ? '<div class="tr-analysis"><div class="tr-ana-t">' + icon("book", 14) + " 之前的 AI 解析"
+        + (when ? ' <span class="fs11 faint" style="font-weight:500">· ' + esc(_trHW(when)) + "</span>" : "")
+        + "</div>" + ana.map(function (a) {
+          return '<div class="tr-ana-row"><b>' + esc(a.h) + "</b><span>" + esc(a.b) + "</span></div>";
+        }).join("") + "</div>"
+      : (m.log_id
+        ? '<div class="card mt12" style="padding:14px"><div class="fs13 dim">这条错题还没有保存 AI 解析，可以现场补生成（不会改动复习进度）。</div>'
+          + '<button class="btn btn-ghost mt10" id="mkGen">' + icon("sparkles", 14) + " 生成详细解析</button></div>"
+        : '<div class="card mt12" style="padding:14px"><div class="fs13 dim">这条旧错题没有对应的 AI 解析记录。</div></div>');
+    app.innerHTML = '<div class="page-head"><div class="flex-between"><h1>'
+      + icon("clipboard", 20) + " 错题解析详情</h1>"
+      + '<button class="btn btn-ghost" id="mkDetailBack">' + icon("chevL", 14) + " 返回错题本</button></div>"
+      + '<div class="sub">' + dir + " · 复习 " + (m.step + 1) + "/4 · 下次 " + esc(m.due_date || "") + "</div></div>"
+      + '<div class="card card-pad">'
+      + '<div class="flex-between wrap" style="gap:6px">'
+      + '<span class="pill ' + v[1] + '">' + icon(bad ? "x" : "check", 12) + v[0] + "</span>"
+      + (m.phrase ? '<span class="pill gold">' + esc(m.phrase) + "</span>" : "")
+      + (m.cause ? '<span class="pill red">错因·' + esc(m.cause) + "</span>" : "")
+      + "</div>"
+      + '<div class="tr-prompt mt10">' + esc(src) + "</div>"
+      + '<div class="trh-ans' + (bad ? " bad" : "") + ' mt10"><b>你译</b><span>' + (esc(myAns) || "—") + "</span></div>"
+      + '<div class="tr-ref mt10"><b>' + refLabel + "</b><span>" + esc(ref) + "</span></div>"
+      + grammarTagsHtml(m)
+      + ((m.pattern) ? '<div class="tr-tags">'
+        + '<span class="tr-tag alt">句型 · ' + esc(m.pattern) + "</span>"
+        + "</div>" : "")
+      + anaBox
+      + (m.comment ? '<div class="trh-cmt mt12">' + esc(m.comment) + "</div>" : "")
+      + '<div class="btn-row mt14"><button class="btn btn-ghost" id="mkDetailBack2">' + icon("chevL", 14) + " 返回错题本</button></div>"
+      + "</div>";
+    const back = () => showMistakes();
+    $("mkDetailBack").onclick = back;
+    $("mkDetailBack2").onclick = back;
+    const gen = $("mkGen");
+    if (gen) gen.onclick = function () {
+      if (gen.disabled) return;
+      gen.disabled = true;
+      gen.innerHTML = icon("refresh", 14) + " 生成中…";
+      apiPost("/api/translate/analysis", { log_id: m.log_id }).then(function (r) {
+        if (r && r.error) { toast(r.error, "err"); gen.disabled = false; gen.innerHTML = icon("sparkles", 14) + " 生成详细解析"; return; }
+        m.analysis = (r && r.analysis) || [];
+        m.tense = (r && r.tense) || m.tense || "";
+        m.pattern = (r && r.pattern) || m.pattern || "";
+        m.comment = (r && r.comment) || m.comment || "";
+        showMistakeDetail(m);
+        toast((r && r.analysis && r.analysis.length) ? "解析生成完成" : "AI 暂时连不上，稍后再试", "ok");
+      }).catch(function (e) {
+        gen.disabled = false;
+        gen.innerHTML = icon("sparkles", 14) + " 生成详细解析";
+        toast((e && e.message) || "生成失败", "err");
+      });
+    };
   }
 
   /* ---- 翻译进度存档（2026-11-25 用户要求：退出后进度不丢，24h 内可续） ----
@@ -608,6 +736,26 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     } catch (e) { return null; }
   }
   function trClearBatch() { store.set(TR_SAVE, ""); }
+  function trHydrateCards(then) {
+    /* 旧存档没有 note_targets：实时补全语法标签和 Obsidian 精确知识点目标 */
+    const need = (trCards || []).filter((c) => c && c.id != null
+      && (!Array.isArray(c.note_targets) || !c.note_targets.length)).map((c) => c.id);
+    if (!need.length) { then(); return; }
+    apiGet("/api/translate/meta?ids=" + need.join(",")).then((d) => {
+      const items = (d && d.items) || {};
+      (trCards || []).forEach((c) => {
+        const x = items[String(c.id)];
+        if (!x) return;
+        if (!c.grammar) c.grammar = x.grammar || "";
+        if (!c.tense) c.tense = x.tense || "";
+        if (!c.point) c.point = x.point || "";
+        c.notes = x.notes || c.notes;
+        c.note_targets = x.note_targets || c.note_targets;
+      });
+      trSaveBatch();
+      then();
+    }).catch(() => then());
+  }
   function trResume() {
     var s = trLoadBatch();
     if (!s) { renderTranslate(); return; }
@@ -617,7 +765,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     trResults = s.results || [];
     trReqId = ""; trLastAns = "";
     mode = "translate"; focusMode(true);
-    renderTrCard();
+    trHydrateCards(renderTrCard);
   }
 
   /* 点「英译汉 / 汉译英」：上次同模式还有没做完的句子 → 先问一句，避免误清进度 */
@@ -647,6 +795,50 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     }).catch((e) => { toast(e.message, "err"); renderEntry(); });
   }
 
+  const OBS_VAULT = "学无止境";
+
+  function obsNoteUri(file, heading) {
+    let p = "专升本英语/" + String(file || "").replace(/\.md$/, "");
+    if (heading) p += "#" + heading;
+    return "obsidian://open?vault=" + encodeURIComponent(OBS_VAULT)
+      + "&file=" + encodeURIComponent(p);
+  }
+
+  function noteHeadingShort(h) {
+    return String(h || "").replace(/^([一二三四五六七八九十]+、|\d+\.(?!\d)\s*)/, "").trim();
+  }
+
+  /* 句子翻译：把本题语法点拆成标签，并给出对应 Obsidian 笔记（点击直接打开到具体知识点） */
+  function grammarTagsHtml(c) {
+    c = c || {};
+    const parts = String(c.point || "").split(/[，,；;、]+/).map((s) => s.trim()).filter(Boolean);
+    const seen = new Set();
+    let tags = "";
+    const addTag = (label, txt) => {
+      const k = label + "|" + txt;
+      if (!txt || seen.has(k)) return;
+      seen.add(k);
+      tags += '<span class="tr-tag">' + esc(label) + " · " + esc(txt) + "</span>";
+    };
+    addTag("句型", c.grammar || "");
+    addTag("时态", c.tense || "");
+    parts.forEach((p) => addTag("语法点", p));
+    const targets = (c.note_targets && c.note_targets.length)
+      ? c.note_targets
+      : (c.notes || []).map((n) => (typeof n === "string" ? { file: n, heading: "" } : n));
+    targets.forEach((t) => {
+      const f = t && typeof t === "object" ? (t.file || t.title || "") : String(t || "");
+      const h = t && typeof t === "object" ? (t.heading || "") : "";
+      if (!f) return;
+      const shortH = noteHeadingShort(h);
+      const label = f + (shortH ? " · " + shortH : "");
+      tags += '<a class="tr-tag alt tr-note-link" style="text-decoration:none" href="'
+        + esc(obsNoteUri(f, h)) + '" title="在 Obsidian 打开：' + esc(f + (h ? "#" + h : "")) + '">'
+        + icon("book", 12) + " " + esc(label) + "</a>";
+    });
+    return tags ? '<div class="tr-tags tr-grammar-tags">' + tags + "</div>" : "";
+  }
+
   function renderTrCard() {
     if (trIdx >= trCards.length) { finishTranslate(); return; }
     const c = trCards[trIdx];
@@ -657,15 +849,10 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     app.innerHTML = '<div class="page-head"><h1>' + icon("type", 20) + " " + (isEn ? "英译汉" : "汉译英")
         + " · " + (trIdx + 1) + " / " + trCards.length + "</h1>"
       + '<div class="sub">' + (lvMap[c.level] || "") + " 难度 · " + (isEn ? "把英文译成中文" : "把中文译成英文")
-      + (c.grammar ? " · 语法点 " + esc(c.grammar) + (c.point ? "（" + esc(c.point) + "）" : "") : "")
       + (c.review ? ' · <b style="color:var(--warn)">错句重练</b>' : "") + "</div></div>"
       + '<div class="card card-pad">'
       + '<div class="tr-prompt">' + esc(c.prompt) + "</div>"
-      + (!isEn && (c.hint || c.grammar)
-        ? '<div class="tr-hint">' + icon("bulb", 13) + " 语法："
-          + esc(c.hint || "") + (c.grammar ? " · " + esc(c.grammar) : "")
-          + (c.tense ? " · " + esc(c.tense) : "") + "</div>"
-        : "")
+      + grammarTagsHtml(c)
       + (!isEn && c.skeleton
         ? '<button class="btn btn-ghost mini mt8" id="skelToggle">' + icon("eye", 13)
           + " 卡住了？看首字母提示</button>"
@@ -828,6 +1015,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     const isEn = trMode === "en2zh";
     app.innerHTML = '<div class="page-head"><h1>' + icon("type", 20) + " " + (trIdx + 1) + " / " + trCards.length + " · 自己对照</h1></div>"
       + '<div class="card card-pad">'
+      + grammarTagsHtml(c)
       + '<div class="ta-c"><div class="q-ic tone-blue" style="margin:0 auto">' + icon("bulb", 24) + "</div>"
       + '<div class="q-t mt8">AI 暂时判不了这道题</div>'
       + '<div class="q-s dim">先自己对照参考译文；这次不会计入成绩，也不会影响复习排期。</div></div>'
@@ -871,6 +1059,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + esc(p.point) + (p.why ? '<span class="tr-why">' + esc(p.why) + "</span>" : "") + "</div>").join("");
     app.innerHTML = '<div class="page-head"><h1>' + icon("type", 20) + " " + (trIdx + 1) + " / " + trCards.length + " · 判定</h1></div>"
       + '<div class="card card-pad">'
+      + grammarTagsHtml(c)
       + '<div class="tr-verdict ' + M.cls + '">' + icon(M.ic, 22) + " " + M.t + "</div>"
       + ((r.tense || r.pattern || r.cause) ? '<div class="tr-tags">'
           + (r.tense ? '<span class="tr-tag">时态 · ' + esc(r.tense) + '</span>' : "")
@@ -937,6 +1126,9 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     if (mode === "battle") { renderBattle(); return; }
     if (session.session_type === "spelling") { renderSpellSession(); return; }
     focusMode(true);
+    const _mergedSess = session.plan && session.plan.merged_round2;
+    const _roundTxt = _mergedSess ? "二轮合并 · 中考 + 专升本核心"
+      : (session.plan && session.plan.round === 2 ? "二轮巩固 · 先拼后翻" : "");
     app.innerHTML =
       '<div class="session-bar">'
       + '<button class="btn btn-ghost" id="quitBtn">' + icon("chevL", 15) + "退出</button>"
@@ -955,8 +1147,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
 
       + ((session.plan && (session.plan.round === 2 || session.plan.due_remaining > 0))
         ? '<div class="fs12 dim mb10 tac" style="max-width:620px;margin:0 auto">'
-          + (session.plan.round === 2 ? icon("layers", 13) + " 二轮巩固 · 先拼后翻" : "")
-          + (session.plan.round === 2 && session.plan.due_remaining > 0 ? " · " : "")
+          + (_roundTxt ? icon("layers", 13) + " " + _roundTxt : "")
+          + (_roundTxt && session.plan.due_remaining > 0 ? " · " : "")
           + (session.plan.due_remaining > 0 ? "还有 " + session.plan.due_remaining + " 个到期" : "")
           + "</div>"
         : "")

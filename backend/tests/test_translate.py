@@ -50,6 +50,33 @@ class TestTranslate(unittest.TestCase):
             self.assertTrue(s.get("en"))
             self.assertTrue(s.get("zh"))
             self.assertIsInstance(s.get("id"), int)
+            self.assertTrue(s.get("notes"), "每题都应映射到 Obsidian 语法笔记")
+
+    def test_grammar_notes_mapping(self):
+        """句子翻译考点 → Obsidian 笔记文件名（供卡片标签/直链使用）。"""
+        sents = translate.load_sentences()
+        it_obj = next(s for s in sents
+                      if "it 作形式宾语" in (s.get("point") or ""))
+        notes = it_obj["notes"]
+        self.assertNotIn("06-简单句构成", notes, "简单句不再默认挂泛泛的 06")
+        self.assertIn("04-代词", notes)
+        self.assertIn("19-非谓语动词", notes)
+        passive = next(s for s in sents
+                       if (s.get("point") or "") == "be+过去分词")
+        self.assertIn("07-被动语态", passive["notes"])
+        self.assertIn("01-过去式和过去分词的区别", passive["notes"])
+        inverted = next(s for s in sents
+                        if (s.get("tense") or "") == "倒装强调句")
+        self.assertIn("13-倒装句", inverted["notes"])
+        self.assertIn("20-强调句与省略", inverted["notes"])
+        # 每个笔记目标都带具体知识点标题（可跳转到 file#Heading）
+        for s in sents[:50]:
+            for t in s.get("note_targets") or []:
+                self.assertTrue(t.get("file"))
+                self.assertTrue(t.get("heading"), f"缺少标题: {t}")
+        it_targets = {t["file"]: t["heading"] for t in it_obj["note_targets"]}
+        self.assertEqual(it_targets["19-非谓语动词"], "三、作宾语")
+        self.assertEqual(it_targets["04-代词"], "4. 形式主语和形式宾语")
 
     def test_has_phrase_sentences(self):
         """句库含固定搭配句(用户要求, 短句固定搭配)。"""
@@ -66,6 +93,10 @@ class TestTranslate(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))          # 不重复
         for s in d["sentences"]:
             self.assertTrue(s["prompt"])
+            self.assertTrue(s.get("notes"))
+            self.assertTrue(s.get("note_targets"))
+            self.assertTrue(all(t.get("heading") for t in s["note_targets"]))
+            self.assertTrue(s.get("grammar") and s.get("point"))
 
     def test_session_zh2en(self):
         d = self.client.get("/api/translate/session?mode=zh2en").json()
@@ -118,6 +149,23 @@ class TestTranslate(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertIn("count", r.json())
         self.assertIn("items", r.json())
+
+    def test_mistake_includes_previous_ai_analysis(self):
+        """错题本条目要带最近一次 AI 解析，供前端点击查看。"""
+        db = self.client.app.state.db
+        sid = translate.load_sentences()[-1]["id"]
+        ans = "我的错译"
+        db.translate_log_add(sid, "zh2en", ans, "wrong", "时态", "2026-10-01T09:00:00",
+                             analysis=json.dumps([{"h": "句子结构", "b": "先找主干"}], ensure_ascii=False),
+                             tense="一般过去时", pattern="主谓宾", comment="注意时态")
+        translate._schedule(db, sid, "zh2en", {"verdict": "wrong", "cause": "时态"}, ans,
+                            today=datetime.date(2026, 10, 1))
+        d = self.client.get("/api/translate/mistakes").json()
+        item = next(x for x in d["items"] if x["sid"] == sid and x["mode"] == "zh2en")
+        self.assertGreater(item.get("log_id") or 0, 0)
+        self.assertEqual(item.get("analysis")[0]["h"], "句子结构")
+        self.assertEqual(item.get("tense"), "一般过去时")
+        self.assertEqual(item.get("comment"), "注意时态")
 
     def test_schedule_wrong_then_promote(self):
         """翻错入错题本 → 重练翻对按 1/3/7/15 逐级 → 走完四级移出(掌握)。"""
@@ -421,6 +469,22 @@ class TestGradingWithStubChat(unittest.TestCase):
         self.assertEqual(r["verdict"], "unknown")
         self.assertEqual(r["source"], "offline")
         self.assertEqual(self.db.translate_log_count(), n0, "不可判输出不得落历史/排期")
+
+    def test_unparsable_output_retries_once_and_recovers(self):
+        """偶发坏 JSON 重试一次即可恢复，不直接判 unknown。"""
+        sid = self._sid()
+        calls = {"n": 0}
+
+        def fake(prompt, max_tokens=1200):
+            calls["n"] += 1
+            return "不是 JSON" if calls["n"] == 1 else GOOD_JSON
+
+        translate._chat = fake
+        r = self.client.post("/api/translate/check",
+                             json={"sid": sid, "mode": "en2zh", "answer": "测试译文",
+                                   "request_id": "stub-retry-parse"}).json()
+        self.assertEqual(r["verdict"], "correct")
+        self.assertEqual(calls["n"], 2)
 
     def test_all_ok_but_wrong_is_unknown_and_not_persisted(self):
         sid = self._sid()
