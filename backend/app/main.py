@@ -22,7 +22,7 @@ from .core.wrongbank import WrongBankService
 from .routers import (ability, ai, decks, exams, image_review, path as path_router,
                      phonetics, practice, speech, stats, study, tutorials,
                      vocab_features, words, wrongs, wt, palace, synonyms, phrases,
-                     translate, today, weekly)
+                     translate, today, weekly, pins)
 
 DEFAULT_DB = str(Path(__file__).resolve().parent.parent / "vocabflash.db")
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
@@ -141,6 +141,7 @@ def create_app(db_path: str = DEFAULT_DB) -> FastAPI:
     app.include_router(ability.router)
     app.include_router(today.router)
     app.include_router(weekly.router)
+    app.include_router(pins.router)
 
     # 每周测评逾期锁：后端权威拦截正常学习 API（测评/历史/健康/统计仍可访问）
     @app.middleware("http")

@@ -237,15 +237,28 @@ const apiPatch = (p, b) => _req("PATCH", p, b || {});
 const apiUpload = (p, fd) => _req("POST", p, fd, true);
 
 /* ---------------- Toast（即时反馈） ---------------- */
-function toast(msg, type, ms) {
+function toast(msg, type, ms, action) {
   let root = $("toastRoot");
   if (!root) { root = document.createElement("div"); root.id = "toastRoot"; document.body.appendChild(root); }
   const t = document.createElement("div");
   t.className = "toast " + (type || "");
   const ic = type === "ok" ? "check" : type === "err" ? "alert" : type === "gold" ? "flame" : "bulb";
   t.innerHTML = icon(ic, 16) + "<span>" + esc(msg) + "</span>";
+  if (action && action.label) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "toast-act";
+    b.textContent = action.label;
+    b.onclick = (ev) => {
+      ev.stopPropagation();
+      try { if (typeof action.onClick === "function") action.onClick(); } catch (e) {}
+      t.classList.add("out"); setTimeout(() => t.remove(), 320);
+    };
+    t.appendChild(b);
+  }
   root.appendChild(t);
-  setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 320); }, ms || 2400);
+  const life = ms || (action && action.label ? 5000 : 2400);
+  setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 320); }, life);
 }
 
 /* ---------------- 音效（WebAudio 合成，默认关，可开关） ---------------- */

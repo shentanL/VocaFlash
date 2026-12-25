@@ -215,6 +215,8 @@ label.f-label { font-size: 12px; color: var(--dim); display: block; margin: 12px
 .toast.err { border-color: var(--danger-edge); color: var(--danger); }
 .toast.gold { border-color: var(--accent-edge); color: var(--accent); }
 .toast.out { animation: toastOut .3s var(--ease) forwards; }
+.toast-act { margin-left: 4px; padding: 2px 9px; border-radius: 7px; border: 1px solid currentColor;
+  background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
 /* ---------- 骨架屏 / 空状态 ---------- */
 .sk { border-radius: var(--r-sm);

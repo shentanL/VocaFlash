@@ -18,6 +18,86 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   };
 
 
+  const PIN_DECK_NAME = { zhuanshengben: "专升本", cet4: "四级", zhongkao: "中考" };
+
+  function refreshPinChip() {
+    apiGet("/api/learning/pins").then((d) => {
+      const box = $("deckChips");
+      if (!box) return;
+      const old = document.getElementById("pinChip");
+      if (old) old.remove();
+      const pins = (d && d.pins) || [];
+      if (!pins.length) return;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.id = "pinChip";
+      b.innerHTML = icon("flag", 12) + " 待学队列 " + pins.length;
+      b.onclick = () => showPinsModal(pins);
+      box.appendChild(b);
+    }).catch(() => {});
+  }
+
+  function showPinsModal(pins) {
+    const mask = document.createElement("div");
+    mask.className = "modal-mask";
+    const rows = pins.map((p) => '<div class="flex-between" style="gap:8px;padding:10px 0;border-bottom:1px solid var(--border)">'
+      + '<div><b>' + esc(p.word) + '</b><div class="fs12 dim">'
+      + esc(PIN_DECK_NAME[p.deck_key] || p.deck_key || "") + " · "
+      + (p.state === "pending" ? "待学" : "到期复习") + "</div></div>"
+      + '<button class="btn btn-ghost" data-pin="' + p.pin_id + '" type="button">' + icon("trash", 12) + " 移出</button></div>").join("");
+    mask.innerHTML = '<div class="modal"><div class="flex-between"><div class="card-title">'
+      + icon("flag", 15) + " 待学队列（" + pins.length + '）</div><button class="icon-btn" id="pinClose">' + icon("x", 17) + "</button></div>"
+      + '<div class="fs12 dim" style="margin:6px 0 8px">搜索点击的单词会优先进入下一轮标准学习。</div>'
+      + rows + "</div>";
+    document.body.appendChild(mask);
+    mask.onclick = (e) => { if (e.target === mask) mask.remove(); };
+    mask.querySelector("#pinClose").onclick = () => mask.remove();
+    mask.querySelectorAll("[data-pin]").forEach((b) => {
+      b.onclick = async () => {
+        const id = parseInt(b.dataset.pin, 10);
+        if (!id) return;
+        b.disabled = true;
+        try {
+          await apiDel("/api/learning/pins/" + id);
+          mask.remove(); refreshPinChip(); toast("已移出待学队列", "", 1600);
+        } catch (e) { b.disabled = false; toast(e.message || "移出失败", "err"); }
+      };
+    });
+  }
+
+  const pinLast = {};
+  const pinBusy = {};
+  async function rememberWord(w) {
+    if (!w || !w.word || !w.id) return;
+    const key = String(w.word).toLowerCase();
+    const now = Date.now();
+    if (pinBusy[key] || (pinLast[key] && now - pinLast[key] < 600)) return;
+    pinLast[key] = now; pinBusy[key] = true;
+    try {
+      const r = await apiPost("/api/learning/pins", { word_id: w.id, word: w.word, source: "search" });
+      if (r && r.status === "created") {
+        toast("已加入标准学习队列", "ok", 5000, { label: "撤销", onClick: () => undoPin(r) });
+        refreshPinChip();
+      } else if (r && r.status === "exists") {
+        toast("已在标准学习队列", "", 1800);
+        refreshPinChip();
+      } else if (r && r.status === "rejected") {
+        toast(r.reason || "无法加入学习队列", "err", 2600);
+      }
+    } catch (e) { /* 隐藏功能不阻塞详情弹层 */ }
+    finally { setTimeout(() => { delete pinBusy[key]; }, 600); }
+  }
+
+  async function undoPin(r) {
+    if (!r || !r.pin_id) return;
+    try {
+      await apiDel("/api/learning/pins/" + r.pin_id);
+      refreshPinChip();
+      toast("已撤销加入", "", 1500);
+    } catch (e) { toast(e.message || "撤销失败", "err"); }
+  }
+
   function tabBtn(key, label, ic, badge) {
     return '<button class="tab-btn' + (tab === key ? " active" : "") + '" data-t="' + key + '">'
       + icon(ic, 15) + esc(label) + (badge ? '<span class="tab-badge">' + badge + "</span>" : "") + "</button>";
@@ -54,7 +134,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     apiGet("/api/decks").then((d) => {
       if (deck !== "collected" && !d.decks.some((x) => x.key === deck)) deck = d.decks[0].key;
       let chips = '<button class="chip' + (deck === "collected" ? " active" : "") + '" data-k="collected">'
-        + icon("bookmark", 12) + " 生词本</button>";
+        + icon("flag", 12) + " 生词本</button>";
       d.decks.forEach((x) => {
         chips += '<button class="chip' + (x.key === deck ? " active" : "") + '" data-k="' + x.key + '">'
           + esc(x.name) + " · 核心</button>";
@@ -64,6 +144,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         c.onclick = () => { deck = c.dataset.k; store.set("deck", deck);
           document.querySelectorAll("#deckChips .chip").forEach((y) => y.classList.toggle("active", y === c));          sfx.play("tap"); load(true); };
       });
+      refreshPinChip();
       apiGet("/api/words/collected?limit=1").then((c) => {
         const el = document.querySelector('#deckChips [data-k="collected"]');
         if (el) el.textContent = "生词本 " + (c.total || 0);
@@ -184,7 +265,11 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       : '<span class="faint fs12">' + (searching ? "共匹配 " + totalCount + " 条（全量词库）" : "共 " + totalCount + " 词（全量词库；背单词只从核心池取词）") + "</span>";
     if ($("moreBtn")) $("moreBtn").onclick = () => load(false);
     document.querySelectorAll(".word-card[data-i]").forEach((el) => {
-      el.onclick = () => openWord(words[parseInt(el.dataset.i, 10)]);
+      el.onclick = () => {
+        const w = words[parseInt(el.dataset.i, 10)];
+        if (tab === "words" && searching.trim() && w && w.word && w.id) rememberWord(w);
+        openWord(w);
+      };
     });
     document.querySelectorAll(".word-card .word-del").forEach((b) => {
       b.onclick = (e) => { e.stopPropagation(); delCollected(parseInt(b.dataset.i, 10), b); };
@@ -214,7 +299,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<span class="' + mcWordClass(w.multiclass) + '">' + esc(w.word) + '</span>' + tierBadge(w.tier_key)
       + (deck === "collected"
         ? '<button class="word-del" data-i="' + i + '" title="移出生词本" style="margin-left:auto">' + icon("trash", 13) + "</button>"
-        : '<button class="word-col" data-i="' + i + '" title="加入生词本" style="margin-left:auto">' + icon("bookmark", 13) + "</button>")
+        : '<button class="word-col" data-i="' + i + '" title="加入生词本" style="margin-left:auto">' + icon("flag", 13) + "</button>")
       + "</div>"
       + '<div class="w-ph">/' + esc(mainPhonetic(w.phonetic)) + '/</div>'
       + '<div class="w-mean">' + esc(w.meaning || "") + countBadge(w.countability) + pluralBadge(w.plural) + multiclassBadge(w.multiclass) + "</div></div>";
@@ -223,7 +308,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   function polyCard(w, i) {
     return '<div class="card word-card" data-i="' + i + '" role="button" tabindex="0">'
       + '<div class="w-word">' + icon("eye", 14) + '<span class="' + mcWordClass(w.multiclass) + '">' + esc(w.word) + '</span>'
-      + (deck === "collected" ? "" : '<button class="word-col" data-i="' + i + '" title="加入生词本" style="margin-left:auto">' + icon("bookmark", 13) + "</button>") + "</div>"
+      + (deck === "collected" ? "" : '<button class="word-col" data-i="' + i + '" title="加入生词本" style="margin-left:auto">' + icon("flag", 13) + "</button>") + "</div>"
       + '<div class="w-ph">常见义：<s class="dim">' + esc(w.common || "") + "</s></div>"
       + '<div class="w-mean" style="color:var(--gold,#e8a838)">考点义：' + esc(w.uncommon || "") + "</div>"
       + '<div class="w-ex">' + coloredWords(w.example || "", w.example_roles) + "</div>"
@@ -269,7 +354,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       const r = await apiPost("/api/words/collect", { word: wordKey, source: "词库" });
       btn.innerHTML = icon("check", 13);
       if (r && r.collected === false) { toast("已在生词本/复习队列", "", 1800); }
-      else { btn.classList.add("on"); toast("已加入生词本", "ok", 1800); }
+      else { btn.classList.add("on"); toast("已加入生词本", "ok", 1800); refreshPinChip(); }
       apiGet("/api/words/collected?limit=1").then((cc) => {
         const el = document.querySelector('#deckChips [data-k="collected"]');
         if (el) el.textContent = "生词本 " + (cc.total || 0);
@@ -298,6 +383,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         if (el) el.textContent = "生词本 " + (cc.total || 0);
       }).catch(() => {});
       toast("已移出生词本", "");
+      refreshPinChip();
       sfx.play("tap");
     } catch (e) { toast(e.message, "err"); }
   }
@@ -330,7 +416,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<a class="btn btn-blue" href="/pronounce?word=' + encodeURIComponent(w.word || w.phrase || "") + '">' + icon("mic", 14) + "练发音</a>"
       + (deck === "collected"
         ? '<button class="btn btn-ghost" id="mDelCol">' + icon("trash", 14) + "移出生词本</button>"
-        : '<button class="btn btn-ghost" id="mAddCol">' + icon("bookmark", 14) + "加入生词本</button>")
+        : '<button class="btn btn-ghost" id="mAddCol">' + icon("flag", 14) + "加入生词本</button>")
       + "</div></div>";
     document.body.appendChild(mask);
     mask.onclick = (e) => { if (e.target === mask) mask.remove(); };

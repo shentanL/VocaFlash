@@ -53,12 +53,19 @@ def level_info(learned: int) -> LevelInfo:
 
 
 def learned_count(db) -> int:
-    """累计学过的词数(有复习记录的词, 全库去重)。"""
+    """累计学过的词数(有复习记录的词, 全库去重；搜索加入 pin 不参与配额爬坡)。"""
     try:
-        rows = db._query("SELECT COUNT(DISTINCT word_id) FROM review_state")
+        rows = db._query(
+            "SELECT COUNT(DISTINCT r.word_id) FROM review_state r"
+            " WHERE r.word_id NOT IN (SELECT word_id FROM learning_pins"
+            " WHERE state IN ('pending','active') AND source IN ('search','collect'))")
         return rows[0][0] if rows else 0
     except Exception:
-        return 0
+        try:
+            rows = db._query("SELECT COUNT(DISTINCT word_id) FROM review_state")
+            return rows[0][0] if rows else 0
+        except Exception:
+            return 0
 
 
 def deck_quota(deck_key: str, learned: int, today=None):

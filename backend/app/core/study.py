@@ -400,6 +400,33 @@ class StudyService:
             "counts": counts,
         }
 
+    PIN_MAX_PER_SESSION = 3
+
+    def _pin_marks(self, combined: list[dict]) -> tuple[set[int], set[int]]:
+        """会话内所有命中 pin 的词（含本来就是补足/到期卡而无需追加的）。"""
+        if not flags.enabled("search_pin", True):
+            return set(), set()
+        try:
+            info = self.db.pinned_word_info()
+        except Exception:
+            return set(), set()
+        present = {int(c["id"]) for c in combined if c.get("id") is not None}
+        pin_ids = {wid for wid in info if wid in present}
+        pin_new = {wid for wid in pin_ids if info[wid].get("new")}
+        return pin_ids, pin_new
+
+    def _pin_cards_for_session(self, today: str, existing: list[dict]) -> list[dict]:
+        """标准学习 pin 注入：未服务 pending 优先，其次到期 active；去重后最多 3 张。"""
+        if not flags.enabled("search_pin", True):
+            return []
+        ids = {int(c["id"]) for c in existing if c.get("id") is not None}
+        words = {(c.get("word") or "").strip().lower() for c in existing if c.get("word")}
+        try:
+            return self.db.pinned_cards(today, limit=self.PIN_MAX_PER_SESSION,
+                                        exclude_ids=ids, exclude_words=words)
+        except Exception:
+            return []
+
     def _start_merged_round_two(self, info: dict, session_type: SessionType) -> dict:
         """二轮合并标准学习：把中考池与专升本核心池的到期/回访/薄弱复习合为一轮。
 
@@ -499,6 +526,10 @@ class StudyService:
                 extra_weak.append(d)
 
         combined = self._order_review_cards(review_cards, today) + extra_weak
+        pin_cards = self._pin_cards_for_session(today, combined)
+        if pin_cards:
+            combined = pin_cards + combined
+        pin_ids, pin_new_ids = self._pin_marks(combined)
         modalities = flags.enabled("round_two_modalities", True)
         _round2_active = (self._pick_active_recall_ids(combined, set())
                           if modalities else set())
@@ -507,7 +538,11 @@ class StudyService:
         for c in combined:
             wid = c["id"]
             rs: list[str] = []
-            if wid in _recall_ids:
+            if wid in pin_ids:
+                rs.append("SEARCH_PIN")
+                if wid in pin_new_ids:
+                    rs.append("NEW_WORD")
+            elif wid in _recall_ids:
                 rs.append("STALE_RECALL")
             elif wid in _due_ids:
                 rs.append("FORMAL_DUE")
@@ -529,10 +564,10 @@ class StudyService:
 
         is_spell = False
         if modalities:
-            card_list = [self._card_item(c, is_spell, set(),
+            card_list = [self._card_item(c, is_spell, pin_new_ids,
                                          c["id"] in _round2_active) for c in combined]
         else:
-            card_list = [self._card_item(c, is_spell, set(), True) for c in combined]
+            card_list = [self._card_item(c, is_spell, pin_new_ids, True) for c in combined]
         for it in card_list:
             wid = it.get("word_id")
             if wid in _recall_ids:
@@ -564,6 +599,7 @@ class StudyService:
             "recall_target": recall_quota,
             "recall_words": len(recall_cards),
             "weak_boost": len(_weak_ids),
+            "pinned_words": len(pin_cards),
             "rule_version": "2.1",
         }
         if modalities:
@@ -588,7 +624,8 @@ class StudyService:
             datetime.datetime.now().strftime("%H:%M:%S"))
         cards = []
         for pos, c in enumerate(combined):
-            cards.append((c["id"], 0, pos, 1 if c["id"] in _recall_ids else 0,
+            cards.append((c["id"], 1 if c["id"] in pin_new_ids else 0, pos,
+                          1 if c["id"] in _recall_ids else 0,
                           json.dumps(reason_map.get(c["id"], []),
                                      ensure_ascii=False)))
         self.db.add_session_cards(sid, cards)
@@ -875,6 +912,45 @@ class StudyService:
                     _set = set(carry_ids)
                     combined = ([c for c in combined if c["id"] in _set]
                                 + [c for c in combined if c["id"] not in _set])
+        # 搜索加入 pin：标准学习注入（最多 3 张；新词按首学计，复习卡不改配额）
+        pin_cards: list[dict] = []
+        pin_ids: set[int] = set()
+        pin_new_ids: set[int] = set()
+        if (session_type == SessionType.NORMAL and campaign_level is None
+                and endless_wave is None):
+            pin_cards = self._pin_cards_for_session(today, combined)
+            if pin_cards:
+                pin_rev = [c for c in pin_cards if not c.get("_pin_new")]
+                pin_new = [c for c in pin_cards if c.get("_pin_new")]
+                if pin_rev:
+                    combined = pin_rev + combined
+                if pin_new:
+                    _old_new_ids = set(new_ids)
+                    _idx = next((i for i, c in enumerate(combined)
+                                 if c["id"] in _old_new_ids), None)
+                    if _idx is None:
+                        combined = pin_new + combined
+                    else:
+                        combined = combined[:_idx] + pin_new + combined[_idx:]
+                    for c in pin_new:
+                        new_ids.add(c["id"])
+                    # 一轮：pin 新词占当天新词配额的一个名额，不额外膨胀新词总数
+                    if (plan.get("round") != 2 and int(plan.get("new_words") or 0) > 0
+                            and len(new_ids) > int(plan.get("new_words") or 0)):
+                        _added_new = {c["id"] for c in pin_new}
+                        _to_drop: set[int] = set()
+                        for c in reversed(combined):
+                            if c["id"] in new_ids and c["id"] not in _added_new:
+                                _to_drop.add(c["id"])
+                                if len(_to_drop) >= len(new_ids) - int(plan["new_words"]):
+                                    break
+                        if _to_drop:
+                            combined = [c for c in combined if c["id"] not in _to_drop]
+                            new_ids -= _to_drop
+                plan["pinned_words"] = len(pin_cards)
+                plan["total_cards"] = len(combined)
+        pin_ids, pin_new_ids = self._pin_marks(combined)
+        plan.setdefault("pinned_words", 0)
         _recall_ids = {c["id"] for c in _recall_cards}
 
         # V3.1 薄弱词回灌（自适应闭环）：能力维度连续答错的已学词，以小配额插进本轮，
@@ -928,7 +1004,11 @@ class StudyService:
         _reason_map: dict[int, list[str]] = {}
         for c in combined:
             wid = c["id"]
-            if wid in new_ids:
+            if wid in pin_ids:
+                rs = ["SEARCH_PIN"]
+                if wid in pin_new_ids:
+                    rs.append("NEW_WORD")
+            elif wid in new_ids:
                 rs = ["NEW_WORD"]
             elif wid in _recall_ids:
                 rs = ["STALE_RECALL"]
@@ -969,7 +1049,7 @@ class StudyService:
                 and session_type in (SessionType.NORMAL, SessionType.MICRO))
         if (gate and plan.get("round") == 2
                 and flags.enabled("round_two_modalities", True)):
-            card_list = [self._card_item(c, is_spell, new_ids,
+            card_list = [self._card_item(c, is_spell, new_ids | pin_new_ids,
                                          c["id"] in _round2_active) for c in combined]
         else:
             card_list = [self._card_item(c, is_spell, new_ids, gate) for c in combined]
@@ -1612,7 +1692,8 @@ class StudyService:
         # 否则等于把未来几天的到期日提前改写，污染真实排程（2026-11 审计 P0）。
         _today_iso = self.today_fn().isoformat()
         _is_formal = (rs is None or str(rs.get("due_date") or "") <= _today_iso
-                      or self.db.card_is_recall(session_id, word_id))
+                      or self.db.card_is_recall(session_id, word_id)
+                      or self.db.card_is_pin(session_id, word_id))
         if _is_formal:
             result = srs_review(rs, quality, self.today_fn())
             due_date = result["due_date"]
@@ -1797,6 +1878,12 @@ class StudyService:
         except Exception:
             self.db._rollback()
             raise
+
+        # 搜索加入 pin：答过即从 pending 转 active；长期掌握则 released
+        try:
+            self.db.activate_pin(word_id, mastered)
+        except Exception:
+            pass
 
         done = next_card is None
         if next_card is not None:
