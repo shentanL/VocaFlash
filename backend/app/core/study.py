@@ -1982,7 +1982,8 @@ class StudyService:
                     _why = "首次答错"
                 else:
                     _why = "模糊"
-                _r = self.db.collect_word_by_id(word_id, source=f"{_mode}自动收录·{_why}")
+                _r = self.db.collect_word_by_id(word_id, source=f"{_mode}自动收录·{_why}",
+                                                auto=True)
                 collected = bool(_r.get("collected"))
             except Exception:
                 collected = False

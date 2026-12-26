@@ -371,7 +371,7 @@ def collect_question_words(db, question: str = "", options: dict | None = None,
             already += 1
             continue
         try:
-            res = db.collect_word(w, source=source)
+            res = db.collect_word(w, source=source, auto=True)
             if res.get("collected"):
                 collected += 1
                 words.append(res.get("word", w))
