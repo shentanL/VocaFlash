@@ -242,25 +242,44 @@ class TestSearchPin(unittest.TestCase):
                 break
         self.assertGreaterEqual(len(picks), 61)
         for _wid, word in picks[:60]:
-            r = self.db.collect_word(word, source="真题错题·语法")
+            r = self.db.collect_word(word, source="真题错题·语法", auto=True)
             self.assertTrue(r.get("collected"), (word, r))
         r = self.db.pin_word(word=picks[60][1], source="search")
         self.assertEqual(r["status"], "created")
         auto = self.db._query(
-            "SELECT COUNT(*) FROM learning_pins WHERE source='auto' AND state='pending'")[0][0]
-        self.assertGreaterEqual(auto, 50)
+            "SELECT COUNT(*) FROM learning_pins WHERE state='pending' AND source='auto'")[0][0]
+        self.assertEqual(auto, 0)
+        nb = self.db._query(
+            "SELECT COUNT(*) FROM learning_pins WHERE source='notebook'"
+            " AND state='released' AND collected=1")[0][0]
+        self.assertGreaterEqual(nb, 50)
+        self.assertEqual(
+            self.db.pin_word(word=picks[60][1], source="auto")["code"], "invalid_source")
 
     def test_f2_collect_question_words_does_not_count_rejected_as_already(self):
         from unittest import mock
         from app.core import word_tools
+        m = mock.Mock(return_value={"word": "zzzz", "collected": False,
+                                    "code": "blocked", "reason": "x"})
         with mock.patch.object(word_tools, "extract_unknown_full",
                                return_value={"words": [{"word": "zzzz"}]}), \
-             mock.patch.object(self.db, "collect_word",
-                               return_value={"word": "zzzz", "collected": False,
-                                             "code": "blocked", "reason": "x"}):
+             mock.patch.object(self.db, "collect_word", m):
             out = word_tools.collect_question_words(self.db, "zzzz", {}, "真题错题·测试")
         self.assertEqual(out["already"], 0)
         self.assertEqual(out["rejected"], 1)
+        m.assert_called_once_with("zzzz", source="真题错题·测试", auto=True)
+
+    def test_f9_auto_collect_by_id_is_notebook_only(self):
+        wid, word = find_words(self.db, "zhuanshengben", 1, learned=False)[0]
+        r = self.db.collect_word_by_id(wid, source="背单词自动收录·首次答错", auto=True)
+        self.assertTrue(r.get("collected"))
+        self.assertEqual(r.get("code"), "added_notebook")
+        self.assertIsNone(self.db.get_review_state(wid))
+        self.assertEqual([p for p in self.db.list_pins() if p["word"].lower() == word.lower()], [])
+        pin = self.db._query(
+            "SELECT state, source, collected FROM learning_pins WHERE word_key=?",
+            (word.lower(),))[0]
+        self.assertEqual((pin[0], pin[1], int(pin[2])), ("released", "notebook", 1))
 
     def test_f3_flag_off_collect_falls_back_to_notebook_only(self):
         import os

@@ -1239,16 +1239,13 @@ class VocabDB:
                         "in_library": False, "word_id": None}
         return info
 
-    @staticmethod
-    def _is_auto_collect_source(source: str) -> bool:
-        s = str(source or "")
-        return ("自动收录" in s) or ("错题" in s)
-
-    def collect_word(self, word: str, sentence: str = "", source: str = "") -> dict:
+    def collect_word(self, word: str, sentence: str = "", source: str = "",
+                     auto: bool = False) -> dict:
         """收藏生词：词库内→进生词本/学习队列；词库外→进 vocab_notes。
 
         F3：搜索队列关闭时退化为纯生词本（notebook-only pin），不再假成功；
-        F6：基础功能词/不合法词直接拒绝并带 reason。
+        F6：基础功能词/不合法词直接拒绝并带 reason；
+        U1/F9：错题自动收录（auto=True）只进生词本，不占学习队列。
         """
         w = (word or "").strip()
         if not w:
@@ -1284,6 +1281,15 @@ class VocabDB:
                 self.mark_collected(wid, source)
                 return {"word": target["word"], "in_library": True, "collected": True,
                         "code": "added", "status": "已加入生词本（保留原复习进度）"}
+            if auto:
+                nb = self._pin_notebook_only(lw, target)
+                if nb.get("status") == "rejected":
+                    return {"word": target["word"], "in_library": True,
+                            "collected": False, "reason": nb.get("reason", "加入失败"),
+                            "code": nb.get("code", "rejected"), "status": nb.get("reason", "加入失败")}
+                return {"word": target["word"], "in_library": True, "collected": True,
+                        "pin_id": nb.get("pin_id"), "pin_status": nb.get("status"),
+                        "code": "added_notebook", "status": "已加入生词本"}
             if not flags.enabled("search_pin", True):
                 pin = self._pin_notebook_only(lw, target)
                 if pin.get("status") == "rejected":
@@ -1294,8 +1300,7 @@ class VocabDB:
                         "pin_id": pin.get("pin_id"), "pin_status": pin.get("status"),
                         "code": "added_notebook",
                         "status": "已加入生词本（学习队列已关闭）"}
-            pin_src = "auto" if self._is_auto_collect_source(source) else "collect"
-            pin = self.pin_word(word_id=wid, word=target["word"], source=pin_src, collected=1)
+            pin = self.pin_word(word_id=wid, word=target["word"], source="collect", collected=1)
             if pin.get("status") == "rejected":
                 if pin.get("code") == "queue_full":
                     nb = self._pin_notebook_only(lw, target)
@@ -1441,6 +1446,9 @@ class VocabDB:
             word_key = str(word).strip().lower()
         if not word_key:
             return {"status": "rejected", "reason": "单词不存在", "code": "not_found"}
+        if source not in ("search", "collect"):
+            return {"status": "rejected", "reason": "不支持的加入来源",
+                    "code": "invalid_source"}
         if word_key in BLOCKED_WORDS:
             return {"status": "rejected", "reason": "该词不在学习范围（基础功能词）",
                     "code": "blocked"}
@@ -1634,7 +1642,8 @@ class VocabDB:
             (session_id, int(word_id)))
         return bool(rows)
 
-    def collect_word_by_id(self, word_id: int, source: str = "") -> dict:
+    def collect_word_by_id(self, word_id: int, source: str = "",
+                           auto: bool = False) -> dict:
         """按 word_id 收藏生词（自动收录用）：词库内标记 collected，保留 SM-2 进度。"""
         w = (self.get_word_by_id(word_id) or {}).get("word", "")
         if not w:
@@ -1661,6 +1670,14 @@ class VocabDB:
             self.mark_collected(wid, source)
             return {"word": w, "collected": True, "code": "added",
                     "status": "已加入生词本"}
+        if auto:
+            nb = self._pin_notebook_only(lw, target)
+            if nb.get("status") == "rejected":
+                return {"word": w, "collected": False, "code": nb.get("code", "rejected"),
+                        "reason": nb.get("reason", "加入失败"),
+                        "status": nb.get("reason", "加入失败")}
+            return {"word": w, "collected": True, "pin_id": nb.get("pin_id"),
+                    "code": "added_notebook", "status": "已加入生词本"}
         if not flags.enabled("search_pin", True):
             nb = self._pin_notebook_only(lw, target)
             if nb.get("status") == "rejected":
@@ -1669,9 +1686,8 @@ class VocabDB:
                         "status": nb.get("reason", "加入失败")}
             return {"word": w, "collected": True, "pin_id": nb.get("pin_id"),
                     "code": "added_notebook", "status": "已加入生词本（学习队列已关闭）"}
-        pin_src = "auto" if self._is_auto_collect_source(source) else "collect"
         pin = self.pin_word(word_id=wid, word=target.get("word") or w,
-                            source=pin_src, collected=1)
+                            source="collect", collected=1)
         if pin.get("status") == "rejected":
             if pin.get("code") == "queue_full":
                 nb = self._pin_notebook_only(lw, target)
