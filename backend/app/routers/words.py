@@ -80,11 +80,12 @@ def word_lookup(request: Request, word: str = ""):
         return {"word": w, "phonetic": "", "meaning": "", "example": "",
                 "example_cn": "", "exam_freq": 0, "in_library": False,
                 "collected": False, "found": False}
-    # 是否已在复习/已学
+    # 是否在生词本（复习队列/待学队列/vocab_notes；F7 不再用「有状态」冒充已收藏）
     collected = False
     if info.get("in_library") and info.get("word_id"):
-        rs = db.get_review_state(info["word_id"])
-        collected = rs is not None
+        collected = db.is_notebook_word(info.get("word") or w)
+    elif not info.get("in_library"):
+        collected = db.is_notebook_word(info.get("word") or w)
     info["collected"] = collected
     info["found"] = True
     # 常考搭配(2026-09): 真题词组 + 常用搭配

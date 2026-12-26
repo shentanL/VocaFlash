@@ -85,7 +85,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       } else if (r && r.status === "rejected") {
         toast(r.reason || "无法加入学习队列", "err", 2600);
       }
-    } catch (e) { /* 隐藏功能不阻塞详情弹层 */ }
+    } catch (e) { toast(e.message || "加入失败", "err", 2600); }
     finally { setTimeout(() => { delete pinBusy[key]; }, 600); }
   }
 
@@ -265,11 +265,20 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       : '<span class="faint fs12">' + (searching ? "共匹配 " + totalCount + " 条（全量词库）" : "共 " + totalCount + " 词（全量词库；背单词只从核心池取词）") + "</span>";
     if ($("moreBtn")) $("moreBtn").onclick = () => load(false);
     document.querySelectorAll(".word-card[data-i]").forEach((el) => {
-      el.onclick = () => {
-        const w = words[parseInt(el.dataset.i, 10)];
-        if (tab === "words" && searching.trim() && w && w.word && w.id) rememberWord(w);
-        openWord(w);
-      };
+      const w = words[parseInt(el.dataset.i, 10)];
+      el.onclick = () => { openWord(w); };
+      // Decision A：仅搜索态点击「词头行」入队（不打开详情）；卡片正文仍只开详情
+      const head = el.querySelector(".w-word");
+      if (tab === "words" && searching.trim() && deck !== "collected" && head) {
+        el.classList.add("pin-search");
+        head.onclick = (e) => {
+          if (e.target && e.target.closest && e.target.closest(".word-col,.word-del")) return;
+          e.stopPropagation();
+          const sel = window.getSelection ? String(window.getSelection() || "") : "";
+          if (sel.trim()) return;                  // 划词时不误加
+          if (w && w.word && w.id) rememberWord(w);
+        };
+      }
     });
     document.querySelectorAll(".word-card .word-del").forEach((b) => {
       b.onclick = (e) => { e.stopPropagation(); delCollected(parseInt(b.dataset.i, 10), b); };
@@ -352,9 +361,16 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     btn.disabled = true;
     try {
       const r = await apiPost("/api/words/collect", { word: wordKey, source: "词库" });
+      if (r && r.collected === false) {
+        btn.disabled = false;
+        if (r.already) toast(r.status || "已在生词本/复习中", "", 1800);
+        else toast(r.reason || r.status || "加入失败", "err", 2600);
+        return;
+      }
       btn.innerHTML = icon("check", 13);
-      if (r && r.collected === false) { toast("已在生词本/复习队列", "", 1800); }
-      else { btn.classList.add("on"); toast("已加入生词本", "ok", 1800); refreshPinChip(); }
+      btn.classList.add("on");
+      toast((r && r.status) || "已加入生词本", "ok", 1800);
+      refreshPinChip();
       apiGet("/api/words/collected?limit=1").then((cc) => {
         const el = document.querySelector('#deckChips [data-k="collected"]');
         if (el) el.textContent = "生词本 " + (cc.total || 0);
@@ -491,16 +507,23 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     };
     const mAddCol = mask.querySelector("#mAddCol");
     if (mAddCol) mAddCol.onclick = async () => {
+      mAddCol.disabled = true;
       try {
         const r = await apiPost("/api/words/collect", { word: w.word || w.phrase || "", source: "词库" });
+        if (r && r.collected === false) {
+          mAddCol.disabled = false;
+          if (r.already) toast(r.status || "已在生词本/复习中", "", 1800);
+          else toast(r.reason || r.status || "加入失败", "err", 2600);
+          return;
+        }
         mAddCol.innerHTML = icon("check", 14) + " 已加入生词本";
-        mAddCol.disabled = true;
-        toast(r && r.collected === false ? "已在生词本/复习队列" : "已加入生词本", "ok", 1800);
+        toast((r && r.status) || "已加入生词本", "ok", 1800);
+        refreshPinChip();
         apiGet("/api/words/collected?limit=1").then((cc) => {
           const el = document.querySelector('#deckChips [data-k="collected"]');
           if (el) el.textContent = "生词本 " + (cc.total || 0);
         }).catch(() => {});
-      } catch (e) { toast(e.message || "加入失败", "err"); }
+      } catch (e) { mAddCol.disabled = false; toast(e.message || "加入失败", "err"); }
     };
     mask.querySelector("#mAiBtn").onclick = async () => {
       const z = mask.querySelector("#mAi");

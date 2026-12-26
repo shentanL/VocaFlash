@@ -360,7 +360,12 @@ def collect_question_words(db, question: str = "", options: dict | None = None,
             learned.add(r[0])
     except Exception:
         logger.debug("vocab_notes 读取失败(生词提取降级)", exc_info=True)
-    collected, already, words = 0, 0, []
+    try:
+        for r in db._query("SELECT word_key FROM learning_pins"):
+            learned.add(r[0])
+    except Exception:
+        logger.debug("learning_pins 读取失败(生词提取降级)", exc_info=True)
+    collected, already, rejected, words = 0, 0, 0, []
     for w, _c in cnt.most_common():
         if w in learned:
             already += 1
@@ -370,9 +375,13 @@ def collect_question_words(db, question: str = "", options: dict | None = None,
             if res.get("collected"):
                 collected += 1
                 words.append(res.get("word", w))
-            else:
+            elif res.get("already"):
                 already += 1
+            else:
+                rejected += 1
             learned.add(w)
         except Exception:
             logger.debug("生词收集失败", exc_info=True)
-    return {"collected": collected, "already": already, "words": words[:20]}
+            rejected += 1
+    return {"collected": collected, "already": already,
+            "rejected": rejected, "words": words[:20]}

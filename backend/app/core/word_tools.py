@@ -327,7 +327,7 @@ def collect_question_words(db, question: str = "", options: dict | None = None,
         return word_legacy.collect_question_words(db, question, options, source)
     texts = [(question or "").strip()] + [str(v) for v in (options or {}).values() if v]
     res = extract_unknown_full(db, texts, limit=10 ** 6)
-    collected, already, words = 0, 0, []
+    collected, already, rejected, words = 0, 0, 0, []
     for rec in res["words"]:
         w = rec["word"]
         try:
@@ -335,8 +335,12 @@ def collect_question_words(db, question: str = "", options: dict | None = None,
             if r.get("collected"):
                 collected += 1
                 words.append(r.get("word", w))
-            else:
+            elif r.get("already"):
                 already += 1
+            else:
+                rejected += 1
         except Exception:
             logger.debug("生词收集失败 word=%s", w, exc_info=True)
-    return {"collected": collected, "already": already, "words": words[:20]}
+            rejected += 1
+    return {"collected": collected, "already": already,
+            "rejected": rejected, "words": words[:20]}

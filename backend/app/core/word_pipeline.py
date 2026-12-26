@@ -174,6 +174,8 @@ def load_learned(db) -> set[str]:
     learned = {(w or "").strip().lower() for (w,) in db._query(
         "SELECT w.word FROM review_state r JOIN words w ON w.id=r.word_id")}
     learned |= {(w or "").strip().lower() for (w,) in db._query("SELECT word FROM vocab_notes")}
+    learned |= {(w or "").strip().lower() for (w,) in db._query(
+        "SELECT word_key FROM learning_pins")}
     learned.discard("")
     return learned
 

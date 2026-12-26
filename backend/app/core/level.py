@@ -58,7 +58,8 @@ def learned_count(db) -> int:
         rows = db._query(
             "SELECT COUNT(DISTINCT r.word_id) FROM review_state r"
             " WHERE r.word_id NOT IN (SELECT word_id FROM learning_pins"
-            " WHERE state IN ('pending','active') AND source IN ('search','collect'))")
+            " WHERE state IN ('pending','active') AND source IN ('search','collect')"
+            " AND COALESCE(new_word,0)=1)")
         return rows[0][0] if rows else 0
     except Exception:
         try:
