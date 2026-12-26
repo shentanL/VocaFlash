@@ -124,6 +124,7 @@ CREATE TABLE IF NOT EXISTS learning_pins (
   word_id INTEGER NOT NULL DEFAULT 0,
   source TEXT DEFAULT 'search',
   collected INTEGER DEFAULT 0,
+  new_word INTEGER DEFAULT 0,
   state TEXT DEFAULT 'pending',
   created_at TEXT DEFAULT '',
   updated_at TEXT DEFAULT '',
@@ -723,6 +724,9 @@ class VocabDB:
         ):
             if _acol not in _acols:
                 self._conn.execute(f"ALTER TABLE session_answers ADD COLUMN {_acol} {_addl}")
+        _pincols = {r[1] for r in self._conn.execute("PRAGMA table_info(learning_pins)").fetchall()}
+        if _pincols and "new_word" not in _pincols:
+            self._conn.execute("ALTER TABLE learning_pins ADD COLUMN new_word INTEGER DEFAULT 0")
         self._conn.commit()
 
     def close(self):
@@ -950,7 +954,8 @@ class VocabDB:
         base = self._learn_cond(deck_id, alias)
         if not flags.enabled("search_pin", True):
             return base
-        pin = "%s.id IN (SELECT word_id FROM learning_pins WHERE state IN ('pending','active'))" % alias
+        pin = ("LOWER(%s.word) IN (SELECT word_key FROM learning_pins"
+               " WHERE state IN ('pending','active'))" % alias)
         core = base.strip()
         if core.upper().startswith("AND "):
             core = core[3:].strip()
@@ -1234,30 +1239,77 @@ class VocabDB:
                         "in_library": False, "word_id": None}
         return info
 
+    @staticmethod
+    def _is_auto_collect_source(source: str) -> bool:
+        s = str(source or "")
+        return ("自动收录" in s) or ("错题" in s)
+
     def collect_word(self, word: str, sentence: str = "", source: str = "") -> dict:
-        """收藏生词：词库内→立即进复习队列；词库外→进生词本。"""
+        """收藏生词：词库内→进生词本/学习队列；词库外→进 vocab_notes。
+
+        F3：搜索队列关闭时退化为纯生词本（notebook-only pin），不再假成功；
+        F6：基础功能词/不合法词直接拒绝并带 reason。
+        """
         w = (word or "").strip()
         if not w:
             raise ValueError("单词为空")
+        if w.lower() in BLOCKED_WORDS:
+            return {"word": w, "in_library": True, "collected": False,
+                    "reason": "该词不在学习范围（基础功能词）", "code": "blocked",
+                    "status": "该词不在学习范围（基础功能词）"}
         lookup = self.word_lookup(w)
-        today = date.today().isoformat()
         if lookup and lookup.get("in_library"):
-            wid = lookup["word_id"]
+            target = self._resolve_pin_word(lookup.get("word") or w)
+            if not target:
+                return {"word": lookup.get("word") or w, "in_library": True,
+                        "collected": False, "reason": "词库中未找到该单词",
+                        "code": "not_found", "status": "词库中未找到该单词"}
+            lw = (target.get("word") or "").strip().lower()
+            if lw in BLOCKED_WORDS:
+                return {"word": target["word"], "in_library": True, "collected": False,
+                        "reason": "该词不在学习范围（基础功能词）", "code": "blocked",
+                        "status": "该词不在学习范围（基础功能词）"}
+            ok, code = eligibility.classify(target["word"], target.get("exam_freq") or 0)
+            if not ok:
+                reason = "该词不在学习范围（缩写/专有名词/过短词）"
+                return {"word": target["word"], "in_library": True, "collected": False,
+                        "reason": reason, "code": code, "status": reason}
+            wid = target["id"]
             rs = self.get_review_state(wid)
-            if rs is None:
-                pin = self.pin_word(word_id=wid, word=lookup["word"], source="collect", collected=1)
+            if self._rs_has_state(rs):
+                if (rs or {}).get("collected"):
+                    return {"word": target["word"], "in_library": True,
+                            "collected": False, "already": True, "code": "exists",
+                            "status": "已在生词本/复习中"}
+                self.mark_collected(wid, source)
+                return {"word": target["word"], "in_library": True, "collected": True,
+                        "code": "added", "status": "已加入生词本（保留原复习进度）"}
+            if not flags.enabled("search_pin", True):
+                pin = self._pin_notebook_only(lw, target)
                 if pin.get("status") == "rejected":
-                    return {"word": lookup["word"], "in_library": True, "collected": False,
-                            "status": pin.get("reason") or "无法加入学习队列"}
-                return {"word": lookup["word"], "in_library": True, "collected": True,
+                    return {"word": target["word"], "in_library": True,
+                            "collected": False, "reason": pin.get("reason", "加入失败"),
+                            "code": pin.get("code", "rejected"), "status": pin.get("reason", "加入失败")}
+                return {"word": target["word"], "in_library": True, "collected": True,
                         "pin_id": pin.get("pin_id"), "pin_status": pin.get("status"),
-                        "status": "已加入生词本与标准学习队列"}
-            if rs.get("collected"):
-                return {"word": lookup["word"], "in_library": True, "collected": False,
-                        "status": "已在生词本/复习中"}
-            self.mark_collected(wid, source)
-            return {"word": lookup["word"], "in_library": True, "collected": True,
-                    "status": "已加入生词本（保留原复习进度）"}
+                        "code": "added_notebook",
+                        "status": "已加入生词本（学习队列已关闭）"}
+            pin_src = "auto" if self._is_auto_collect_source(source) else "collect"
+            pin = self.pin_word(word_id=wid, word=target["word"], source=pin_src, collected=1)
+            if pin.get("status") == "rejected":
+                if pin.get("code") == "queue_full":
+                    nb = self._pin_notebook_only(lw, target)
+                    return {"word": target["word"], "in_library": True,
+                            "collected": True, "pin_id": nb.get("pin_id"),
+                            "code": "added_notebook",
+                            "status": "已加入生词本（待学队列已满，未加入队列）"}
+                reason = pin.get("reason") or "无法加入学习队列"
+                return {"word": target["word"], "in_library": True, "collected": False,
+                        "reason": reason, "code": pin.get("code", "rejected"), "status": reason}
+            return {"word": target["word"], "in_library": True, "collected": True,
+                    "pin_id": pin.get("pin_id"), "pin_status": pin.get("status"),
+                    "code": "added",
+                    "status": "已加入生词本与标准学习队列"}
         # 词库外 → vocab_notes upsert（统一小写键，避免 Apple/apple 两条）
         note = w.lower()
         with self._lock:
@@ -1280,18 +1332,39 @@ class VocabDB:
             "UPDATE review_state SET collected=0 WHERE word_id=? AND collected=1", (word_id,))
         return cur.rowcount > 0
 
+    @staticmethod
+    def _rs_has_state(rs) -> bool:
+        """真实学习状态：空壳(limbo) reps=n=interval=0 不算已学。"""
+        if not rs:
+            return False
+        return (int(rs.get("reps") or 0) > 0
+                or int(rs.get("n") or 0) > 0
+                or int(rs.get("interval_days") or 0) > 0)
+
     def _resolve_pin_word(self, word_key: str) -> Optional[dict]:
-        """按 headword 解析 pin 的目标词条：专升本 → 四级 → 中考 → 其它。"""
+        """按 headword 解析 pin 目标词条。
+
+        F1：已有真实学习状态的行优先（最低 deck_id，同跨库复习归属规则）；
+        没有任何真实状态时才按 专升本 → 四级 → 中考 → 其它 的偏好。
+        limbo 空壳不算真实状态（F4）。
+        """
         key = (word_key or "").strip().lower()
         if not key:
             return None
-        rows = self._query(
+        base_sql = (
             "SELECT w.id, w.word, w.phonetic, w.meaning, w.example, w.example_cn,"
             " w.example_video, w.mnemonic, w.exam_freq, w.deck_id, d.key"
             " FROM words w JOIN decks d ON d.id=w.deck_id"
-            " WHERE LOWER(w.word)=?"
-            " ORDER BY CASE d.key WHEN 'zhuanshengben' THEN 0 WHEN 'cet4' THEN 1"
-            " WHEN 'zhongkao' THEN 2 ELSE 3 END, w.id LIMIT 1", (key,))
+            " LEFT JOIN review_state r ON r.word_id=w.id"
+            " WHERE LOWER(w.word)=?")
+        real_cond = (" AND (COALESCE(r.reps,0)>0 OR COALESCE(r.n,0)>0"
+                     " OR COALESCE(r.interval_days,0)>0)")
+        rows = self._query(base_sql + real_cond + " ORDER BY w.deck_id ASC, w.id LIMIT 1", (key,))
+        if not rows:
+            rows = self._query(
+                base_sql + " ORDER BY CASE d.key WHEN 'zhuanshengben' THEN 0"
+                " WHEN 'cet4' THEN 1 WHEN 'zhongkao' THEN 2 ELSE 3 END, w.id LIMIT 1",
+                (key,))
         if not rows:
             return None
         r = rows[0]
@@ -1301,7 +1374,7 @@ class VocabDB:
 
     def _pin_word_state(self, word_id: int) -> str:
         rs = self.get_review_state(word_id)
-        if rs is None:
+        if not rs or not self._rs_has_state(rs):
             return "new"
         return "mastered" if int(rs.get("mastered") or 0) else "learned"
 
@@ -1319,14 +1392,46 @@ class VocabDB:
                 continue
             rs = self.get_review_state(target["id"])
             out[int(target["id"])] = {"pin_id": int(pid), "state": state,
-                                      "new": rs is None}
+                                      "new": not self._rs_has_state(rs)}
         return out
+
+    def _pin_notebook_only(self, word_key: str, target: Optional[dict] = None) -> dict:
+        """只进生词本、不进学习队列（flag 关闭时的收藏兜底 / 纯生词本项）。"""
+        wk = (word_key or "").strip().lower()
+        target = target or self._resolve_pin_word(wk)
+        if not target:
+            return {"status": "rejected", "reason": "词库中未找到该单词", "code": "not_found"}
+        now = datetime.now().isoformat(timespec="seconds")
+        rows = self._query(
+            "SELECT id, state, collected FROM learning_pins WHERE word_key=?", (wk,))
+        if rows:
+            pid, state, col = int(rows[0][0]), rows[0][1], int(rows[0][2] or 0)
+            self._execute(
+                "UPDATE learning_pins SET collected=1, word_id=?, updated_at=? WHERE id=?",
+                (target["id"], now, pid))
+            self._commit()
+            return {"status": "exists", "already": bool(col), "pin_id": pid,
+                    "word": target["word"], "word_id": target["id"],
+                    "deck_key": target["deck_key"],
+                    "word_state": self._pin_word_state(target["id"])}
+        with self._lock:
+            cur = self._conn.execute(
+                "INSERT INTO learning_pins(word_key, word_id, source, collected, new_word,"
+                " state, created_at, updated_at) VALUES(?,?,?,?,0,'released',?,?)",
+                (wk, target["id"], "notebook", 1, now, now))
+            self._conn.commit()
+            pid = int(cur.lastrowid or 0)
+        return {"status": "created", "already": False, "pin_id": pid,
+                "word": target["word"], "word_id": target["id"],
+                "deck_key": target["deck_key"],
+                "word_state": self._pin_word_state(target["id"])}
 
     def pin_word(self, word_id: int = 0, word: str = "", source: str = "search",
                  collected: int = 0) -> dict:
         """把查词点击的单词加入标准学习队列（幂等；不创建 review_state）。"""
         if not flags.enabled("search_pin", True):
-            return {"status": "rejected", "reason": "搜索加入功能已关闭"}
+            return {"status": "rejected", "reason": "搜索加入功能已关闭",
+                    "code": "flag_off"}
         word_key = ""
         if word_id:
             rows = self._query("SELECT LOWER(word) FROM words WHERE id=?", (int(word_id),))
@@ -1335,25 +1440,32 @@ class VocabDB:
         if not word_key and word:
             word_key = str(word).strip().lower()
         if not word_key:
-            return {"status": "rejected", "reason": "单词不存在"}
+            return {"status": "rejected", "reason": "单词不存在", "code": "not_found"}
+        if word_key in BLOCKED_WORDS:
+            return {"status": "rejected", "reason": "该词不在学习范围（基础功能词）",
+                    "code": "blocked"}
         target = self._resolve_pin_word(word_key)
         if not target:
-            return {"status": "rejected", "reason": "词库中未找到该单词"}
+            return {"status": "rejected", "reason": "词库中未找到该单词", "code": "not_found"}
         ok, code = eligibility.classify(target["word"], target.get("exam_freq") or 0)
         if not ok:
             return {"status": "rejected", "reason": "该词不在学习范围（缩写/专有名词/过短词）",
                     "code": code}
+        needs_new = not self._rs_has_state(self.get_review_state(target["id"]))
         now = datetime.now().isoformat(timespec="seconds")
         rows = self._query(
-            "SELECT id, state, collected, source FROM learning_pins WHERE word_key=?", (word_key,))
+            "SELECT id, state, collected, source, new_word FROM learning_pins WHERE word_key=?",
+            (word_key,))
         if rows:
-            pid, state, col, old_src = int(rows[0][0]), rows[0][1], int(rows[0][2] or 0), rows[0][3] or ""
+            pid, state = int(rows[0][0]), rows[0][1]
+            col, old_src, old_nw = int(rows[0][2] or 0), rows[0][3] or "", int(rows[0][4] or 0)
             if state == "released":
                 self._execute(
                     "UPDATE learning_pins SET state='pending', word_id=?, source=?,"
-                    " collected=?, created_at=?, updated_at=?, released_at='' WHERE id=?",
+                    " collected=?, new_word=?, created_at=?, updated_at=?, released_at=''"
+                    " WHERE id=?",
                     (target["id"], source or "search", 1 if (collected or col) else 0,
-                     now, now, pid))
+                     1 if needs_new else 0, now, now, pid))
                 self._commit()
                 return {"status": "created", "already": False, "pin_id": pid,
                         "word": target["word"], "word_id": target["id"],
@@ -1366,11 +1478,12 @@ class VocabDB:
                     new_src = "search"
                 elif source == "collect" and old_src not in ("search", "collect"):
                     new_src = "collect"
-            if (collected and not col) or new_src != old_src:
+            new_nw = (1 if needs_new else 0) if state == "pending" else old_nw
+            if (collected and not col) or new_src != old_src or new_nw != old_nw:
                 self._execute(
-                    "UPDATE learning_pins SET collected=?, source=?, word_id=?, updated_at=?"
-                    " WHERE id=?",
-                    (1 if (collected or col) else 0, new_src, target["id"], now, pid))
+                    "UPDATE learning_pins SET collected=?, source=?, word_id=?, new_word=?,"
+                    " updated_at=? WHERE id=?",
+                    (1 if (collected or col) else 0, new_src, target["id"], new_nw, now, pid))
                 self._commit()
             return {"status": "exists", "already": True, "pin_id": pid,
                     "word": target["word"], "word_id": target["id"],
@@ -1380,23 +1493,27 @@ class VocabDB:
             "SELECT COUNT(*) FROM learning_pins WHERE state='pending'"
             " AND source IN ('search','collect')")[0][0]
         if n_pending >= 50:
-            return {"status": "rejected", "reason": "待学队列已满（50 个），先完成标准学习再添加"}
+            return {"status": "rejected",
+                    "reason": "待学队列已满（50 个），先完成标准学习再添加",
+                    "code": "queue_full"}
         with self._lock:
             cur = self._conn.execute(
-                "INSERT INTO learning_pins(word_key, word_id, source, collected, state,"
-                " created_at, updated_at) VALUES(?,?,?,?, 'pending', ?, ?)",
-                (word_key, target["id"], source or "search", 1 if collected else 0, now, now))
+                "INSERT INTO learning_pins(word_key, word_id, source, collected, new_word,"
+                " state, created_at, updated_at) VALUES(?,?,?,?,?, 'pending', ?, ?)",
+                (word_key, target["id"], source or "search", 1 if collected else 0,
+                 1 if needs_new else 0, now, now))
             self._conn.commit()
-            pid = int(cur.lastrowid)
+            pid = int(cur.lastrowid or 0)
         return {"status": "created", "already": False, "pin_id": pid,
                 "word": target["word"], "word_id": target["id"],
                 "deck_key": target["deck_key"],
                 "word_state": self._pin_word_state(target["id"])}
 
     def unpin(self, pin_id: int) -> bool:
+        """移出学习队列：只改队列状态，保留生词本收录（U2/F5）。"""
         now = datetime.now().isoformat(timespec="seconds")
         cur = self._exec(
-            "UPDATE learning_pins SET state='released', collected=0, updated_at=?, released_at=?"
+            "UPDATE learning_pins SET state='released', updated_at=?, released_at=?"
             " WHERE id=? AND state != 'released'", (now, now, int(pin_id)))
         self._commit()
         return cur.rowcount > 0
@@ -1404,7 +1521,7 @@ class VocabDB:
     def unpin_word(self, word_key: str) -> bool:
         now = datetime.now().isoformat(timespec="seconds")
         cur = self._exec(
-            "UPDATE learning_pins SET state='released', collected=0, updated_at=?, released_at=?"
+            "UPDATE learning_pins SET state='released', updated_at=?, released_at=?"
             " WHERE word_key=? AND state != 'released'",
             (now, now, (word_key or "").strip().lower()))
         self._commit()
@@ -1460,14 +1577,13 @@ class VocabDB:
                 continue
             rs = self.get_review_state(target["id"])
             if state == "active":
-                if rs is None:
+                if not self._rs_has_state(rs):
                     continue
-                if int(rs.get("mastered") or 0):
+                if int((rs or {}).get("mastered") or 0):
                     continue
-                if str(rs.get("due_date") or "") > str(today or ""):
+                if str((rs or {}).get("due_date") or "") > str(today or ""):
                     continue
-                if not (int(rs.get("reps") or 0) > 0 or int(rs.get("n") or 0) > 0
-                        or int(rs.get("interval_days") or 0) > 0):
+                if not self._rs_has_state(rs):
                     continue
             d = dict(target)
             d["due_date"] = (rs or {}).get("due_date", "") or ""
@@ -1479,21 +1595,31 @@ class VocabDB:
             d["_pin"] = True
             d["_pin_id"] = int(pid)
             d["_pin_state"] = state
-            d["_pin_new"] = rs is None
+            d["_pin_new"] = not self._rs_has_state(rs)
             out.append(d)
         return out
 
     def activate_pin(self, word_id: int, mastered: int = 0) -> None:
-        """pin 卡被正式答过后：pending → active；长期掌握则 released。"""
+        """pin 卡被正式答过后：pending → active；长期掌握则 released。
+
+        F1：按 headword (word_key) 匹配，避免用户先在别的词库学了这个词时
+        pin 仍挂在旧 word_id 上永远不激活。
+        """
+        wk_rows = self._query("SELECT LOWER(word) FROM words WHERE id=?", (int(word_id),))
+        if not wk_rows:
+            return
+        wk = wk_rows[0][0] or ""
+        if not wk:
+            return
         rows = self._query(
-            "SELECT id, word_key FROM learning_pins WHERE word_id=? AND state IN ('pending','active')",
-            (int(word_id),))
+            "SELECT id FROM learning_pins WHERE word_key=? AND state IN ('pending','active')",
+            (wk,))
         if not rows:
             return
+        target = self._resolve_pin_word(wk)
+        wid = target["id"] if target else int(word_id)
         now = datetime.now().isoformat(timespec="seconds")
-        for pid, wk in rows:
-            target = self._resolve_pin_word(wk)
-            wid = target["id"] if target else int(word_id)
+        for (pid,) in rows:
             state = "released" if mastered else "active"
             self._execute(
                 "UPDATE learning_pins SET state=?, word_id=?, updated_at=?,"
@@ -1512,18 +1638,67 @@ class VocabDB:
         """按 word_id 收藏生词（自动收录用）：词库内标记 collected，保留 SM-2 进度。"""
         w = (self.get_word_by_id(word_id) or {}).get("word", "")
         if not w:
-            return {"word": "", "collected": False, "status": "单词不存在"}
-        rs = self.get_review_state(word_id)
-        if rs is None:
-            pin = self.pin_word(word_id=word_id, word=w, source="collect", collected=1)
-            if pin.get("status") == "rejected":
-                return {"word": w, "collected": False, "status": pin.get("reason") or "加入失败"}
-            return {"word": w, "collected": True, "pin_id": pin.get("pin_id"),
-                    "status": "已加入生词本与标准学习队列"}
-        if rs and rs.get("collected"):
-            return {"word": w, "collected": False, "status": "已在生词本/复习中"}
-        self.mark_collected(word_id, source)
-        return {"word": w, "collected": True, "status": "已加入生词本"}
+            return {"word": "", "collected": False, "status": "单词不存在",
+                    "reason": "单词不存在", "code": "not_found"}
+        target = self._resolve_pin_word(w) or {"id": int(word_id), "word": w,
+                                               "deck_key": "", "exam_freq": 0}
+        lw = (target.get("word") or w).strip().lower()
+        if lw in BLOCKED_WORDS:
+            return {"word": w, "collected": False, "code": "blocked",
+                    "reason": "该词不在学习范围（基础功能词）",
+                    "status": "该词不在学习范围（基础功能词）"}
+        ok, code = eligibility.classify(target.get("word") or w, target.get("exam_freq") or 0)
+        if not ok:
+            reason = "该词不在学习范围（缩写/专有名词/过短词）"
+            return {"word": w, "collected": False, "code": code,
+                    "reason": reason, "status": reason}
+        wid = int(target["id"])
+        rs = self.get_review_state(wid)
+        if self._rs_has_state(rs):
+            if (rs or {}).get("collected"):
+                return {"word": w, "collected": False, "already": True,
+                        "code": "exists", "status": "已在生词本/复习中"}
+            self.mark_collected(wid, source)
+            return {"word": w, "collected": True, "code": "added",
+                    "status": "已加入生词本"}
+        if not flags.enabled("search_pin", True):
+            nb = self._pin_notebook_only(lw, target)
+            if nb.get("status") == "rejected":
+                return {"word": w, "collected": False, "code": nb.get("code", "rejected"),
+                        "reason": nb.get("reason", "加入失败"),
+                        "status": nb.get("reason", "加入失败")}
+            return {"word": w, "collected": True, "pin_id": nb.get("pin_id"),
+                    "code": "added_notebook", "status": "已加入生词本（学习队列已关闭）"}
+        pin_src = "auto" if self._is_auto_collect_source(source) else "collect"
+        pin = self.pin_word(word_id=wid, word=target.get("word") or w,
+                            source=pin_src, collected=1)
+        if pin.get("status") == "rejected":
+            if pin.get("code") == "queue_full":
+                nb = self._pin_notebook_only(lw, target)
+                return {"word": w, "collected": True, "pin_id": nb.get("pin_id"),
+                        "code": "added_notebook",
+                        "status": "已加入生词本（待学队列已满，未加入队列）"}
+            reason = pin.get("reason") or "加入失败"
+            return {"word": w, "collected": False, "code": pin.get("code", "rejected"),
+                    "reason": reason, "status": reason}
+        return {"word": w, "collected": True, "pin_id": pin.get("pin_id"),
+                "code": "added", "status": "已加入生词本与标准学习队列"}
+
+    def is_notebook_word(self, word: str) -> bool:
+        """是否在生词本（review_state.collected / pin.collected / vocab_notes）。"""
+        w = (word or "").strip().lower()
+        if not w:
+            return False
+        if self._query(
+                "SELECT 1 FROM review_state r JOIN words w ON w.id=r.word_id"
+                " WHERE r.collected=1 AND LOWER(w.word)=? LIMIT 1", (w,)):
+            return True
+        if self._query(
+                "SELECT 1 FROM learning_pins WHERE collected=1 AND word_key=? LIMIT 1", (w,)):
+            return True
+        if self._query("SELECT 1 FROM vocab_notes WHERE LOWER(word)=? LIMIT 1", (w,)):
+            return True
+        return False
 
     def mark_collected(self, word_id: int, source: str = "") -> None:
         """把词库内的词标记为「已收藏进生词本」（不动 SM-2 学习进度）。"""
@@ -1564,11 +1739,12 @@ class VocabDB:
                                    "mnemonic": r[5] or "", "exam_freq": r[6] or 0,
                                    "mastered": r[7] or 0, "due_date": r[8] or "",
                                    "in_library": True, "source": "复习队列"}
-        # ①b 新机制：未学词以 pin 收藏（没有 review_state）
+        # ①b 未学词以 pin 收藏（没有 review_state）；F5：移出队列不清生词本，
+        # 所以只要 collected=1 就属于生词本，不受 state 限制。
         rows = self._query(
             "SELECT w.word, w.phonetic, w.meaning, w.example, w.example_cn, w.mnemonic,"
-            " w.exam_freq, p.id FROM learning_pins p JOIN words w ON w.id=p.word_id"
-            " WHERE p.collected=1 AND p.state IN ('pending','active')"
+            " w.exam_freq, p.id, p.state FROM learning_pins p JOIN words w ON w.id=p.word_id"
+            " WHERE p.collected=1"
             " AND (LOWER(w.word) LIKE ? ESCAPE '\\'"
             " OR COALESCE(w.meaning,'') LIKE ? ESCAPE '\\'"
             " OR COALESCE(w.phonetic,'') LIKE ? ESCAPE '\\')",
@@ -1580,7 +1756,8 @@ class VocabDB:
                               "example": r[3] or "", "example_cn": r[4] or "",
                               "mnemonic": r[5] or "", "exam_freq": r[6] or 0,
                               "mastered": 0, "due_date": "", "in_library": True,
-                              "source": "待学队列", "pin_id": int(r[7])}
+                              "source": "待学队列" if r[8] in ("pending", "active") else "生词本",
+                              "pin_id": int(r[7])}
         # ② 词库外：vocab_notes
         rows = self._query(
             "SELECT word, phonetic, meaning, example, context_sentence, source_desc"
@@ -1610,6 +1787,17 @@ class VocabDB:
             " FROM review_state r JOIN words w ON w.id=r.word_id"
             " WHERE r.collected=1"
             + self._blocked_cond("w"))
+        # F7：pin-only 的生词本词也进拼写训练池（没有 review_state 的按新词字段）
+        pin_rows = self._query(
+            "SELECT w.id, w.word, w.phonetic, w.meaning, w.example, w.example_cn,"
+            " w.mnemonic, w.exam_freq, COALESCE(r.mastered,0), COALESCE(r.due_date,''),"
+            " COALESCE(r.lapses,0), COALESCE(r.consecutive_wrong,0),"
+            " COALESCE(r.stability,0), COALESCE(r.reps,0), COALESCE(r.last_review,'')"
+            " FROM learning_pins p JOIN words w ON w.id=p.word_id"
+            " LEFT JOIN review_state r ON r.word_id=w.id"
+            " WHERE p.collected=1"
+            + self._blocked_cond("w"))
+        rows = list(rows) + list(pin_rows)
         last = self._query(
             "SELECT a.word_id, MAX(ss.started_at) FROM session_answers a"
             " JOIN study_sessions ss ON ss.id=a.session_id GROUP BY a.word_id")
@@ -1653,7 +1841,7 @@ class VocabDB:
             now = datetime.now().isoformat(timespec="seconds")
             c3 = self._conn.execute(
                 "UPDATE learning_pins SET collected=0, updated_at=?,"
-                " state=CASE WHEN state='pending' AND source IN ('collect','legacy_collect')"
+                " state=CASE WHEN state='pending' AND source IN ('collect','legacy_collect','auto')"
                 " THEN 'released' ELSE state END"
                 " WHERE word_key=? AND collected=1", (now, w))
             c2 = self._conn.execute("DELETE FROM vocab_notes WHERE LOWER(word)=?", (w,))

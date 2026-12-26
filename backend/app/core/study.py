@@ -1795,7 +1795,8 @@ class StudyService:
         if in_retry and old_ans is not None:
             is_new = bool(old_ans[3])
         else:
-            is_new = bool(self.db.card_is_new(session_id, word_id)) and rs is None
+            is_new = (bool(self.db.card_is_new(session_id, word_id))
+                      and not self.db._rs_has_state(rs))
         consec_correct = (rs["consecutive_correct"] if rs else 0) + (1 if correct else 0)
         consec_wrong = (rs["consecutive_wrong"] if rs else 0) + (0 if correct else 1)
         if not correct:

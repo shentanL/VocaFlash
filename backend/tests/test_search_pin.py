@@ -127,18 +127,195 @@ class TestSearchPin(unittest.TestCase):
         got2 = [c["word_id"] for c in s2["cards"] if self.db.card_is_pin(s2["session_id"], c["word_id"])]
         self.assertEqual(got2, [wids[3]])
 
-    def test_collect_word_no_longer_creates_limbo_and_shows_in_collected(self):
+    def test_collect_word_no_longer_creates_limbo_and_unpin_keeps_notebook(self):
         wid, word = find_words(self.db, "zhuanshengben", 1, learned=False)[0]
         r = self.db.collect_word(word, source="测试")
         self.assertTrue(r.get("collected"))
         self.assertIsNone(self.db.get_review_state(wid))
         rows, _ = self.db.collected_words(limit=200, offset=0, q=word)
         self.assertTrue(any((x.get("word") or "").lower() == word.lower() for x in rows))
+        # F5：移出待学队列不再顺手把生词本删掉
         self.assertTrue(self.db.unpin_word(word))
         rows2, _ = self.db.collected_words(limit=200, offset=0, q=word)
-        self.assertFalse(any((x.get("word") or "").lower() == word.lower() for x in rows2))
-        # 清理残留的已过时 limbo（不产生新空 review_state）
+        self.assertTrue(any((x.get("word") or "").lower() == word.lower() for x in rows2))
+        self.assertFalse(any((x.get("word") or "").lower() == word.lower()
+                             for x in self.db.list_pins()))
+        # 显式移出生词本才移除
+        self.assertTrue(self.db.delete_collected(word))
+        rows3, _ = self.db.collected_words(limit=200, offset=0, q=word)
+        self.assertFalse(any((x.get("word") or "").lower() == word.lower() for x in rows3))
         self.assertIsNone(self.db.get_review_state(wid))
+
+    def _shared_words(self, n=1):
+        rows = self.db._query(
+            "SELECT w1.id, w1.word, w2.id FROM words w1 JOIN words w2"
+            " ON LOWER(w1.word)=LOWER(w2.word)"
+            " WHERE w1.deck_id=(SELECT id FROM decks WHERE key='zhongkao')"
+            " AND w2.deck_id=(SELECT id FROM decks WHERE key='zhuanshengben')"
+            " LIMIT 1000")
+        out = []
+        for a, word, b in rows:
+            if eligibility.is_eligible(word):
+                out.append((int(a), word, int(b)))
+                if len(out) >= n:
+                    break
+        return out
+
+    def test_f1_learned_on_zhongkao_resolves_to_that_row_no_second_state(self):
+        zwid, word, swid = self._shared_words(1)[0]
+        self.db.upsert_review_state(zwid, 3, 5, 2.5, "2099-01-01", 0, 0, 0,
+                                    stability=5.0, difficulty=5.0, fsrs_state=2,
+                                    last_review="2026-08-01", reps=3)
+        from app.core.level import learned_count
+        before_lc = learned_count(self.db)
+        res = self.db.pin_word(word=word, source="search")
+        self.assertEqual(res["word_id"], zwid)
+        self.assertNotEqual(res["word_state"], "new")
+        self.assertEqual(self.db._resolve_pin_word(word)["id"], zwid)
+        self.assertEqual(learned_count(self.db), before_lc)
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        card = [c for c in s["cards"] if c["word_id"] == zwid]
+        self.assertTrue(card, "learned pin should be served as review")
+        self.assertFalse(card[0]["is_new"])
+        self.svc.answer(s["session_id"], zwid, 5, 0)
+        # 不能在同词的另一行再建第二份 review_state
+        self.assertIsNone(self.db.get_review_state(swid))
+        cnt = self.db._query(
+            "SELECT COUNT(*) FROM review_state r JOIN words w ON w.id=r.word_id"
+            " WHERE LOWER(w.word)=LOWER(?)", (word,))[0][0]
+        self.assertEqual(cnt, 1)
+        # F8：pin 一个已学词不应让 learned_count 掉 1
+        self.assertEqual(learned_count(self.db), before_lc)
+
+    def test_f1_pending_pin_follows_state_learned_through_other_deck(self):
+        zwid, word, swid = self._shared_words(1)[0]
+        r = self.db.pin_word(word=word, source="search")
+        self.assertEqual(r["word_state"], "new")
+        self.db.upsert_review_state(zwid, 1, 1, 2.5, "2026-08-12", 0, 0, 0,
+                                    stability=1.0, difficulty=5.0, fsrs_state=2,
+                                    last_review="2026-08-12", reps=1)
+        self.db.activate_pin(zwid, 0)
+        pin = [p for p in self.db.list_pins() if p["word"].lower() == word.lower()][0]
+        self.assertEqual(pin["state"], "active")
+        self.assertEqual(pin["word_id"], zwid)
+
+    def test_f4_limbo_pin_is_served_as_new_first_learn(self):
+        # 找一个只在专升本出现的词，造空壳 review_state
+        did = int(self.db._deck_id("zhuanshengben"))
+        rows = self.db._query(
+            "SELECT w.id, w.word FROM words w WHERE w.deck_id=?"
+            " AND NOT EXISTS (SELECT 1 FROM words w2 WHERE w2.deck_id<>? AND LOWER(w2.word)=LOWER(w.word))"
+            " LIMIT 300", (did, did))
+        pick = next(((int(a), b) for a, b in rows if eligibility.is_eligible(b)), None)
+        self.assertIsNotNone(pick)
+        wid, word = pick
+        self.db.upsert_review_state(wid, 0, 0, 2.5, "2026-08-12", 0, 0, 0)
+        res = self.db.pin_word(word_id=wid, word=word, source="search")
+        self.assertEqual(res["word_state"], "new")
+        cards = self.db.pinned_cards("2026-08-12", 5)
+        self.assertTrue(any(c["id"] == wid and c["_pin_new"] for c in cards))
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        card = [c for c in s["cards"] if c["word_id"] == wid]
+        self.assertTrue(card and card[0]["is_new"])
+        self.svc.answer(s["session_id"], wid, 4, 0)
+        ev = self.db._query(
+            "SELECT event_type FROM session_answers WHERE session_id=? AND word_id=?"
+            " ORDER BY id DESC LIMIT 1", (s["session_id"], wid))[0][0]
+        self.assertEqual(ev, "first_learn")
+
+    def test_f2_auto_collect_does_not_consume_deliberate_pin_cap(self):
+        did = int(self.db._deck_id("zhongkao"))
+        rows = self.db._query(
+            "SELECT w.id, w.word FROM words w WHERE w.deck_id=?"
+            " AND NOT EXISTS (SELECT 1 FROM review_state r WHERE r.word_id=w.id)"
+            " LIMIT 600", (did,))
+        picks, seen = [], set()
+        for wid, word in rows:
+            lw = (word or "").strip().lower()
+            if not lw or lw in seen or lw in __import__("app.db", fromlist=["BLOCKED_WORDS"]).BLOCKED_WORDS:
+                continue
+            if not eligibility.is_eligible(word, 0) and len(word) < 4:
+                continue
+            if not self.db._rs_has_state(self.db.get_review_state(self.db._resolve_pin_word(lw)["id"])):
+                picks.append((int(wid), word)); seen.add(lw)
+            if len(picks) >= 61:
+                break
+        self.assertGreaterEqual(len(picks), 61)
+        for _wid, word in picks[:60]:
+            r = self.db.collect_word(word, source="真题错题·语法")
+            self.assertTrue(r.get("collected"), (word, r))
+        r = self.db.pin_word(word=picks[60][1], source="search")
+        self.assertEqual(r["status"], "created")
+        auto = self.db._query(
+            "SELECT COUNT(*) FROM learning_pins WHERE source='auto' AND state='pending'")[0][0]
+        self.assertGreaterEqual(auto, 50)
+
+    def test_f2_collect_question_words_does_not_count_rejected_as_already(self):
+        from unittest import mock
+        from app.core import word_tools
+        with mock.patch.object(word_tools, "extract_unknown_full",
+                               return_value={"words": [{"word": "zzzz"}]}), \
+             mock.patch.object(self.db, "collect_word",
+                               return_value={"word": "zzzz", "collected": False,
+                                             "code": "blocked", "reason": "x"}):
+            out = word_tools.collect_question_words(self.db, "zzzz", {}, "真题错题·测试")
+        self.assertEqual(out["already"], 0)
+        self.assertEqual(out["rejected"], 1)
+
+    def test_f3_flag_off_collect_falls_back_to_notebook_only(self):
+        import os
+        wid, word = find_words(self.db, "zhuanshengben", 1, learned=False)[0]
+        old = os.environ.get("VOCAFLASH_SEARCH_PIN")
+        os.environ["VOCAFLASH_SEARCH_PIN"] = "0"
+        try:
+            r = self.db.collect_word(word, source="词库")
+            self.assertTrue(r.get("collected"))
+            self.assertIsNone(self.db.get_review_state(wid))
+            pin = self.db._query(
+                "SELECT state, source, collected FROM learning_pins WHERE word_key=?",
+                (word.lower(),))[0]
+            self.assertEqual((pin[0], pin[1], int(pin[2])), ("released", "notebook", 1))
+            rows, _ = self.db.collected_words(limit=200, offset=0, q=word)
+            self.assertTrue(any((x.get("word") or "").lower() == word.lower() for x in rows))
+        finally:
+            if old is None:
+                os.environ.pop("VOCAFLASH_SEARCH_PIN", None)
+            else:
+                os.environ["VOCAFLASH_SEARCH_PIN"] = old
+
+    def test_f6_blocked_word_rejected_on_pin_and_collect(self):
+        rows = self.db._query(
+            "SELECT word FROM words WHERE LOWER(word) IN ('this','because','which','should') LIMIT 1")
+        self.assertTrue(rows)
+        word = rows[0][0]
+        r = self.db.pin_word(word=word, source="search")
+        self.assertEqual(r["status"], "rejected")
+        self.assertEqual(r.get("code"), "blocked")
+        c = self.db.collect_word(word, source="词库")
+        self.assertFalse(c.get("collected"))
+        self.assertEqual(c.get("code"), "blocked")
+        self.assertFalse(self.db._query(
+            "SELECT 1 FROM learning_pins WHERE word_key=?", (word.lower(),)))
+
+    def test_f7_spelling_pool_and_load_learned_include_pin_only_words(self):
+        wid, word = find_words(self.db, "zhuanshengben", 1, learned=False)[0]
+        self.db.collect_word(word, source="词库")
+        spell = [x["word"].lower() for x in self.db.collected_spell_words()]
+        self.assertIn(word.lower(), spell)
+        from app.core.word_pipeline import load_learned
+        self.assertIn(word.lower(), load_learned(self.db))
+
+    def test_frontend_header_trigger_and_reason_contract(self):
+        root = Path(__file__).resolve().parents[1] / "frontend" / "assets"
+        js = (root / "vocab.js").read_text(encoding="utf-8")
+        css = (root / "app.css").read_text(encoding="utf-8")
+        self.assertIn('el.onclick = () => { openWord(w); };', js)
+        self.assertIn('el.classList.add("pin-search")', js)
+        self.assertIn("head.onclick", js)
+        self.assertIn("rememberWord(w)", js)
+        self.assertNotIn('rememberWord(w);\n        openWord(w);', js)
+        self.assertIn("min-height: 44px", css)
+        self.assertIn("r.reason", js)
 
     def test_pinned_word_is_extra_in_merged_round_two_without_changing_quota(self):
         # 全池学完 → 二轮合并；所有到期日推远，只留一张搜索 pin
