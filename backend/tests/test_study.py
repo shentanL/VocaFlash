@@ -363,6 +363,18 @@ class TestStudySession(unittest.TestCase):
         self.db.upsert_daily_stats("2026-08-12", new=3, review=0, correct=3, wrong=0, seconds=60)
         self.assertEqual(self.svc.calc_streak(), 1)  # 昨天(11日)断了，从今天(12日)算 1 天
 
+    def test_streak_includes_weekly_assessment_day(self):
+        # 11 号只提交了周测（没有 daily_stats），应把 10-11-12 连成 3 天
+        self.db.upsert_daily_stats("2026-08-10", new=3, review=0, correct=3, wrong=0, seconds=60)
+        self.db.upsert_daily_stats("2026-08-12", new=3, review=0, correct=3, wrong=0, seconds=60)
+        self.db._execute(
+            "INSERT INTO weekly_assessments(user_key, week_start, week_end, status, submitted_at)"
+            " VALUES('local', '2026-08-11', '2026-08-11', 'completed', '2026-08-11T09:00:00+08:00')")
+        self.db._commit()
+        self.assertEqual(self.svc.calc_streak(), 3)
+        hist_dates = {d["date"] for d in self.db.all_daily_history()}
+        self.assertIn("2026-08-11", hist_dates)
+
     def test_overview_counts(self):
         sess = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
         for card in sess["cards"]:

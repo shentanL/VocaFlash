@@ -3453,17 +3453,60 @@ class VocabDB:
         return [dict(zip(keys, row)) for row in rows]
 
     def recent_dates(self, since: str) -> set[str]:
-        """>= since 的有学习记录日期集合（calc_streak 单查询用）。"""
+        """>= since 的有学习记录日期集合（daily_stats 汇总）。"""
         rows = self._query("SELECT date FROM daily_stats WHERE date >= ?", (since,))
         return {r[0] for r in rows}
 
+    def learning_activity_dates(self, since: str) -> set[str]:
+        """>= since 的任意学习活动日期：daily_stats + 逐卡答题 + 已提交周测。
+
+        周测答题记在 weekly_questions、提交时间记在 weekly_assessments，不写
+        daily_stats / session_answers；不并入的话周日只做周测会被连续打卡判成
+        断签。逐卡答题（含未结束会话）也补进来，避免只靠 daily_stats 漏天。
+        """
+        dates = set(self.recent_dates(since))
+        try:
+            rows = self._query(
+                "SELECT DISTINCT substr(answered_at, 1, 10) FROM session_answers"
+                " WHERE answered_at IS NOT NULL AND answered_at <> '' AND answered_at >= ?",
+                (since,))
+            dates.update(r[0] for r in rows if r[0])
+        except Exception:
+            pass
+        try:
+            rows = self._query(
+                "SELECT DISTINCT substr(submitted_at, 1, 10) FROM weekly_assessments"
+                " WHERE status = 'completed' AND submitted_at IS NOT NULL"
+                " AND submitted_at <> '' AND substr(submitted_at, 1, 10) >= ?",
+                (since,))
+            dates.update(r[0] for r in rows if r[0])
+        except Exception:
+            pass
+        return dates
+
     def all_daily_history(self) -> list[dict]:
-        """全历史每日统计（升序）—— 学习记录卡/汇总卡数据源。"""
+        """全历史每日统计（升序）—— 学习记录卡/汇总卡数据源。
+
+        只做过周测、没有 daily_stats 的日期补一行零卡记录，保证首页「累计天数」
+        和连续打卡口径一致；卡片总数不会被周测题数污染。
+        """
         rows = self._query(
             "SELECT date, new_count, review_count, correct, wrong, study_seconds"
             " FROM daily_stats ORDER BY date ASC")
         keys = ("date", "new_count", "review_count", "correct", "wrong", "study_seconds")
-        return [dict(zip(keys, row)) for row in rows]
+        by_date = {r[0]: dict(zip(keys, r)) for r in rows}
+        try:
+            weekly = self._query(
+                "SELECT substr(submitted_at, 1, 10) AS d, COUNT(*) FROM weekly_assessments"
+                " WHERE status = 'completed' AND submitted_at IS NOT NULL"
+                " AND submitted_at <> '' GROUP BY d ORDER BY d ASC")
+            for d, cnt in weekly:
+                if d and d not in by_date:
+                    by_date[d] = {"date": d, "new_count": 0, "review_count": 0,
+                                  "correct": 0, "wrong": 0, "study_seconds": 0}
+        except Exception:
+            pass
+        return [by_date[k] for k in sorted(by_date)]
 
     def synonym_done_today(self, date_str: str) -> bool:
         return bool(self._query("SELECT 1 FROM synonym_done WHERE date=?", (date_str,)))

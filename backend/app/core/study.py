@@ -2084,7 +2084,7 @@ class StudyService:
         """
         today = self.today_fn()
         since = (today - datetime.timedelta(days=365)).isoformat()
-        dates = set(self.db.recent_dates(since))
+        dates = set(self.db.learning_activity_dates(since))
         if sum(self.db.today_answer_stats(today.isoformat()).values()) > 0:
             dates.add(today.isoformat())
         streak = 0
