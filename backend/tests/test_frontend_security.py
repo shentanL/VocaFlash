@@ -33,7 +33,7 @@ class TestFrontendSecurity(unittest.TestCase):
 
     def test_no_dangerous_executable_constructs(self):
         for f in ("app.js", "index.js", "study.js", "practice.js", "wrongs.js",
-                  "tutorials.js", "ability.js", "weekly.js"):
+                  "tutorials.js", "weekly.js"):
             txt = (ASSETS / f).read_text(encoding="utf-8")
             for bad in ("eval(", "new Function(", "document.write("):
                 self.assertNotIn(bad, txt, f"{f} contains {bad}")

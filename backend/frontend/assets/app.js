@@ -455,7 +455,6 @@ try { if (window.speechSynthesis && window.speechSynthesis.getVoices) { window.s
 const NAV_ITEMS = [
   { key: "home", href: "/", label: "首页", ic: "home" },
   { key: "study", href: "/study", label: "背单词", ic: "layers" },
-  { key: "ability", href: "/ability", label: "能力", ic: "sparkles" },
   { key: "practice", href: "/practice", label: "练习", ic: "target" },
   { key: "weekly", href: "/weekly", label: "周测", ic: "check" },
   { key: "tutorials", href: "/tutorials", label: "教程", ic: "book" },
