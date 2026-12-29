@@ -38,11 +38,15 @@ class TestFrontendSecurity(unittest.TestCase):
             for bad in ("eval(", "new Function(", "document.write("):
                 self.assertNotIn(bad, txt, f"{f} contains {bad}")
 
-    def test_shared_api_has_timeout_and_no_auto_retry(self):
+    def test_shared_api_has_timeout_and_get_only_retry(self):
+        # 8022909 deliberately retries idempotent GETs on a stale keep-alive
+        # connection (8s timeout, 3 attempts); mutations must still run once.
         txt = (ASSETS / "app.js").read_text(encoding="utf-8")
         self.assertIn("AbortController", txt)
         self.assertIn("请求超时", txt)
-        self.assertNotIn("for (let attempt", txt)
+        self.assertIn("for (let attempt", txt)
+        self.assertIn("timeoutMs = isGet ? 8000 : 30000", txt)
+        self.assertIn("attempt < (isGet ? 2 : 0)", txt)
 
     def test_escaped_innerhtml_for_review_explanation(self):
         """AI/OCR 文本输出路径必须经过 esc() 或 textContent。"""

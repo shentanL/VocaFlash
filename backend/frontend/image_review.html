@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" as="font" type="font/woff2" href="/static/assets/fonts/animal/nunito-latin-500-normal.woff2" crossorigin>
 <title>配图人工审核 · VocaFlash</title>
 <link rel="stylesheet" href="/static/assets/app.css?v=20261205c1">
 <link rel="stylesheet" href="/static/assets/ui-system.css?v=20261205c1">
@@ -69,6 +70,26 @@
   .toast.on { opacity: 1; }
 </style>
 <link rel="stylesheet" href="/static/assets/design-system.css?v=20261218a1">
+<link rel="stylesheet" href="/static/assets/animal-island.css?v=20261229a6">
+<style>
+  /* Animal Island adaptation for this internal review page */
+  body { background: transparent !important; color: var(--animal-text-body) !important; font-family: var(--animal-font) !important; }
+  header, footer { background: var(--animal-bg-elevated); border-color: var(--animal-border-light) !important; }
+  .title { color: var(--animal-text); font-family: var(--animal-font); }
+  .counter, .stats, .phon, .hint, .empty { color: var(--animal-text-muted) !important; font-family: var(--animal-font); }
+  .mean { color: var(--animal-text-body) !important; }
+  .bar { background: var(--animal-bg-secondary) !important; border-radius: 50px; }
+  .bar > i { background: linear-gradient(90deg, var(--animal-primary), var(--animal-primary-hover)) !important; }
+  .card { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+  .pic { background: var(--animal-bg-content) !important; border: 2px solid var(--animal-border-light) !important; border-radius: 20px !important; box-shadow: var(--animal-shadow-base) !important; }
+  .word { color: var(--animal-text) !important; }
+  main button, footer button { border-radius: 50px !important; font-family: var(--animal-font) !important; background: var(--animal-bg-elevated) !important; color: var(--animal-text-body) !important; border: 2px solid var(--animal-border) !important; box-shadow: 0 4px 0 0 var(--animal-border-light) !important; }
+  main button.keep { background: var(--tile-green) !important; border-color: var(--tile-green-b) !important; color: var(--tile-green-ink) !important; }
+  main button.drop { background: var(--tile-pink) !important; border-color: var(--tile-pink-b) !important; color: var(--tile-pink-ink) !important; }
+  main button.undo { background: var(--tile-yellow) !important; border-color: var(--tile-yellow-b) !important; color: var(--tile-yellow-ink) !important; }
+  kbd { background: var(--animal-bg-secondary) !important; border-color: var(--animal-border-light) !important; color: var(--animal-text-body) !important; font-family: var(--animal-font) !important; }
+  .toast { background: var(--animal-bg-elevated) !important; color: var(--animal-text) !important; border-color: var(--animal-border) !important; border-radius: 18px !important; }
+</style>
 </head>
 <body>
   <header>
@@ -96,6 +117,7 @@
   <div class="hint">判断这张图片能不能让人联想到这个单词 · J 通过 · K 剔除 · Z 撤回</div>
   <div class="toast" id="toast"></div>
 
+<script src="/static/assets/animal-island.js?v=20261229a1"></script>
 <script>
 let cur = null;
 let stats = { total: 0, done: 0, remaining: 0, kept: 0 };
@@ -141,7 +163,7 @@ async function loadNext() {
       document.getElementById('actions').style.display = 'none';
       const e = document.getElementById('empty');
       e.style.display = 'block';
-      e.innerHTML = '全部审完了 👍<br><span style="font-size:13px;color:#6d8399">共 ' +
+      e.innerHTML = '全部审完了<br><span style="font-size:13px;color:#6d8399">共 ' +
         stats.total + ' 张，保留 ' + stats.kept + ' 张</span>';
       return;
     }

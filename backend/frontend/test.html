@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preload" as="font" type="font/woff2" href="/static/assets/fonts/animal/nunito-latin-500-normal.woff2" crossorigin>
 <title>VocaFlash 后端测试台</title>
 <style>
   :root {
@@ -94,6 +95,23 @@
   .ph .ph-type { font-size: 10px; color: #64748b; margin-top: 2px; }
   .ph-type-tag { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 11px;
     background: #1c2733; border: 1px solid var(--border); color: var(--accent2); margin: 10px 0 8px; }
+</style>
+<link rel="stylesheet" href="/static/assets/animal-island.css?v=20261229a6">
+<style>
+  /* Animal Island adaptation for the backend test console */
+  body { color: var(--animal-text-body) !important; }
+  h1 { color: var(--animal-text); font-family: var(--animal-font); }
+  .sub, label { color: var(--animal-text-muted) !important; }
+  .status-bar { background: var(--animal-bg-elevated) !important; border: 2px solid var(--animal-border-light) !important; border-radius: 18px !important; }
+  .card { background: var(--animal-bg-content) !important; border: 2px solid var(--animal-border-light) !important; border-radius: 20px !important; box-shadow: none !important; }
+  .card h2 { color: var(--animal-text) !important; font-family: var(--animal-font); }
+  button { border-radius: 50px !important; border: 2px solid var(--animal-border) !important; background: var(--animal-bg-elevated) !important; color: var(--animal-text-body) !important; box-shadow: 0 3px 0 0 var(--animal-border-light) !important; font-family: var(--animal-font) !important; }
+  button:hover { border-color: var(--animal-primary) !important; }
+  button.primary { background: var(--tile-green) !important; border-color: var(--tile-green-b) !important; color: var(--tile-green-ink) !important; box-shadow: 0 3px 0 0 var(--tile-green-b) !important; }
+  button.danger { background: var(--tile-pink) !important; border-color: var(--tile-pink-b) !important; color: var(--tile-pink-ink) !important; }
+  input[type=text], select, textarea { border: 2px solid var(--animal-border-light) !important; border-radius: 50px !important; background: var(--animal-bg-elevated) !important; color: var(--animal-text-input) !important; }
+  textarea { border-radius: 18px !important; }
+  code, pre { background: var(--animal-bg-secondary) !important; color: var(--animal-text-body) !important; border-radius: 10px; }
 </style>
 </head>
 <body>
@@ -309,6 +327,7 @@
   <option>academic</option><option>access</option><option>accomplish</option>
 </datalist>
 
+<script src="/static/assets/animal-island.js?v=20261229a1"></script>
 <script>
 const API = "";
 const $ = (id) => document.getElementById(id);

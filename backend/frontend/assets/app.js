@@ -13,10 +13,15 @@ const THEMES = [
 ];
 const THEME_KEYS = THEMES.map((t) => t.key);
 const THEME_STORE = "vf_animal_theme";
+const THEME_LEGACY_STORE = "vf_theme";
 const theme = {
   get() {
     try {
-      const k = localStorage.getItem(THEME_STORE) || "light";
+      let k = localStorage.getItem(THEME_STORE);
+      if (!k) {
+        const old = localStorage.getItem(THEME_LEGACY_STORE);
+        if (old) k = old === "dark" ? "dark" : "light";
+      }
       return THEME_KEYS.indexOf(k) >= 0 ? k : "light";
     } catch (e) { return "light"; }
   },
@@ -781,7 +786,7 @@ function openThemePicker() {
   const cur = theme.get();
   const mask = document.createElement("div");
   mask.className = "modal-mask";
-  mask.innerHTML = '<div class="modal theme-modal"><div class="flex-between mb14"><b>' + icon("palette", 16) + " 切换主题</b>"
+  mask.innerHTML = '<div class="modal theme-modal"><div class="flex-between mb14"><b>' + icon("palette", 16) + " 选择皮肤</b>"
     + '<button class="icon-btn" id="tmClose" aria-label="关闭">' + icon("x", 16) + "</button></div>"
     + '<div class="theme-grid">' + THEMES.map((t) =>
       '<button class="theme-card' + (t.key === cur ? " on" : "") + '" data-t="' + t.key + '" aria-pressed="' + (t.key === cur) + '">'
@@ -789,7 +794,7 @@ function openThemePicker() {
       + '<span class="theme-nm">' + t.name + "</span>"
       + (t.key === cur ? '<span class="theme-ck">' + icon("check", 14) + "</span>" : "")
       + "</button>").join("") + "</div>"
-    + '<div class="fs12 faint mt10">海岛主题只换配色，不改布局与字号；选择会记住。</div></div>';
+    + '<div class="fs12 faint mt10">皮肤只换配色，不改布局与字号；选择会记住。</div></div>';
   document.body.appendChild(mask);
   const close = () => mask.remove();
   mask.addEventListener("click", (e) => { if (e.target === mask) close(); });
