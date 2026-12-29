@@ -31,7 +31,7 @@
 
 - **Button**：primary 奶油面 + 棕字 + 5px 棕褐堆叠阴影；hover 上浮/阴影 6px，active 下沉 2px/阴影 1px；default/dashed/ghost 软阴影；danger 柔红；ok 绿色 pastel；blue 蓝色 pastel。
 - **Card**：`rgb(247,243,223)`、20px 圆角、无 box-shadow、hover 只上浮 2px + 边框变深；首页统计与侧卡使用 13 色 pastel 波点图案卡（Pattern Card）。
-- **Title（缎带标题）**：所有 `.page-head h1` 变为绿色燕尾缎带（`#27d039` 正面 / `#20992a` 燕尾 / 透视 `rotateX(3deg)` / 900 字重），移动端自适应缩窄。
+- **Title（缎带标题）**：所有 `.page-head h1` 变为绿色燕尾缎带（`#1b7f34` 正面 / `#146a2d` 燕尾 / 白色 `#fffdf7` 文字，对比度 5.0 / 透视 `rotateX(3deg)` / 900 字重），移动端自适应缩窄。
 - **Input**：白色/奶油药丸输入框，无 3D 阴影；hover 棕褐下沿阴影，focus 黄色下沿 + 黄色光晕（`#ffcc00`），占位符 400 字重。
 - **Tabs**：奶油大圆角容器 + 2px 棕边；active 实心青绿药丸 `#0cc0b5` + 奶油字；能力页沿用 `ui-moments` 滑块，滑块改为 Animal 青绿胶囊。
 - **Tag / Pill / Chip**：50px 药丸 + 1.5px 暖边；gold/green/blue/red/faint 对应官方 pastel 色板；Chip active 实心青绿 + 3px 立体下沿。

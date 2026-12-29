@@ -20,7 +20,7 @@ against its nearest opaque surface, in both light and dark themes.
 | Secondary/faint text `--animal-text-secondary` | `#9f927d` (2.74 on content) | `#796c5a` | 4.59 |
 | Tile pink ink `--tile-pink-ink` | `#a85565` (4.20) | `#8a3d4e` | 6.59 |
 | Active nav pill / active chip text | `#fffdf7` on `#19c8b9` (2.06) | `#143a36` on `#19c8b9` | 5.93 |
-| Ribbon h1 text on `#27d039` | `#fffdf7` (2.03) | `#0e2b18` | 6.4 (approx.) |
+| Ribbon h1 text | `#fffdf7` on `#27d039` (2.03) | `#fffdf7` on deepened ribbon green `#1b7f34` (tails `#146a2d`) | 5.00 |
 | Active tab text `--animal-tab-content` | `#fff9e3` on `#0cc0b5` (2.16) | `#123c38` (light) / `#241d16` (dark) | 5.33 / 7.31 |
 | Grammar badges `.cnt-badge` / `.mc-badge` / `.plural-t` | legacy fixed hex (2.2–4.4, worse in dark) | Animal tile pastel bg + tile ink | ≥ 5.3 light, ≥ 8.9 dark |
 | Inline `style="color:var(--accent)"` links | primary mint on cream (1.88) | `#0e6f67` light / `#64dfcd` dark | 5.0+ |

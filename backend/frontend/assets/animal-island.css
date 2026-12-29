@@ -352,8 +352,8 @@ html[data-theme="dark"] .bottomnav a.active { color: var(--animal-primary) !impo
   display: inline-flex; align-items: center; gap: 8px;
   height: 2em; max-width: calc(100% - 1.4em);
   padding: 0 1.7em 0 1.55em;
-  background: #27d039;
-  color: #0e2b18 !important;
+  background: #1b7f34;
+  color: #fffdf7 !important;
   font-size: clamp(19px, 3vw, 23px); font-weight: 900 !important;
   letter-spacing: 0.04em; line-height: 1;
   border-radius: 0.22em;
@@ -361,10 +361,10 @@ html[data-theme="dark"] .bottomnav a.active { color: var(--animal-primary) !impo
   filter: drop-shadow(0 2px 0 rgba(17, 80, 23, 0.14));
   white-space: nowrap;
 }
-.page-head h1 svg { width: 1em; height: 1em; color: #0e2b18 !important; }
+.page-head h1 svg { width: 1em; height: 1em; color: #fffdf7 !important; }
 .page-head h1::before, .page-head h1::after {
   content: ""; position: absolute; top: 0.32em; width: 1.35em; height: 1.68em;
-  background: #20992a; z-index: -1;
+  background: #146a2d; z-index: -1;
 }
 .page-head h1::before { left: -0.9em; clip-path: polygon(100% 0%, 100% 100%, 0% 100%, 30% 50%, 0% 0%); }
 .page-head h1::after { right: -0.9em; clip-path: polygon(0% 0%, 100% 0%, 70% 50%, 100% 100%, 0% 100%); }
