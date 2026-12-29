@@ -257,6 +257,8 @@
     stopTimer();
     document.body.classList.remove("focus");
     if (!r) { app.innerHTML = '<div class="card card-pad">暂无报告</div>'; return; }
+    const weak = r.weak_vocabulary || [];
+    const weakTotal = r.weak_vocabulary_total != null ? r.weak_vocabulary_total : weak.length;
     app.innerHTML = '<div class="page-head"><h1>测评报告</h1><div class="sub">' + esc(r.week_start || "") + " ~ " + esc(r.week_end || "") + '</div></div>'
       + '<div class="card card-pad mb14"><div class="fs12 dim">得分</div><div style="font-size:34px;font-weight:700">'
       + (r.score_pct != null ? (r.score_pct + "%") : ((r.score || 0) + " / " + (r.total_questions || 0))) + "</div>"
@@ -264,9 +266,14 @@
       + '<div class="fs13 mt8">正确 ' + (r.correct || 0) + " · 错误 " + (r.incorrect || 0) + " · 超时 " + (r.timed_out || 0) + " · 准确率 " + (r.accuracy == null ? "—" : Math.round(r.accuracy * 100) + "%") + "</div>"
       + '<div class="fs13">词汇输入 ' + (r.sections && r.sections.vocab ? r.sections.vocab.correct + "/" + r.sections.vocab.total : "—") + " · 英译中 " + (r.sections && r.sections.en_to_zh ? r.sections.en_to_zh.correct + "/" + r.sections.en_to_zh.total : "—") + " · 中译英 " + (r.sections && r.sections.zh_to_en ? r.sections.zh_to_en.correct + "/" + r.sections.zh_to_en.total : "—") + "</div>"
       + '<div class="fs12 faint mt6">拼写错误 ' + (r.spelling_mistakes || 0) + " · 词义混淆 " + (r.meaning_confusion || 0) + "</div></div>"
-      + '<div class="card card-pad mb14"><div class="card-title">薄弱词与复习优先级</div>' + ((r.weak_vocabulary || []).length
-        ? r.weak_vocabulary.map((w) => '<div class="flex-between" style="padding:6px 0;border-bottom:1px solid var(--border)"><span><b>' + esc(w.word) + '</b> <span class="fs12 faint">' + esc(w.feedback || "") + '</span></span><span class="pill faint mini">' + esc(w.priority || "") + "</span></div>").join("")
-        : '<div class="fs12 faint">本次没有薄弱词。</div>') + "</div>"
+      + '<div class="card card-pad mb14"><div class="card-title">未通过单词（' + weakTotal + '）</div>'
+      + '<div class="fs12 faint" style="margin-bottom:6px">本次测评词级未通过的全部单词，按优先级排序（P0 最优先）</div>'
+      + (weak.length
+        ? weak.map((w) => '<div class="flex-between" style="padding:7px 0;border-bottom:1px solid var(--border);gap:10px;align-items:flex-start"><span style="min-width:0"><b>' + esc(w.word) + '</b>'
+          + (w.meaning ? ' <span class="fs12 faint">' + esc(w.meaning) + '</span>' : '')
+          + (w.feedback || w.response ? '<div class="fs12 faint">' + esc(w.feedback || "") + (w.response ? ' · 你的答案：' + esc(w.response) : '') + '</div>' : "")
+          + '</span><span class="pill faint mini">' + esc(w.priority || "") + "</span></div>").join("")
+        : '<div class="fs12 faint">本次没有未通过单词。</div>') + "</div>"
       + '<button type="button" class="btn btn-ghost" id="backWeekly">返回每周测评</button>';
     if ($("backWeekly")) $("backWeekly").onclick = refreshStatus;
   }

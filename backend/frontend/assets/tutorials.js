@@ -72,6 +72,15 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     return '<span class="pill ' + cls + '" style="padding:2px 9px;margin-right:6px">' + esc(b) + "</span>";
   }
 
+  /* ---------- Obsidian 笔记链接 ---------- */
+  function obsidianLinks(notes, mini) {
+    if (!notes || !notes.length) return "";
+    return notes.map((n) => '<a class="tut-obs' + (mini ? " tut-obs-mini" : "")
+      + '" href="' + esc(n.uri || "") + '" rel="noopener"'
+      + ' title="在 Obsidian 打开：' + esc(n.path || n.name || "") + '">'
+      + icon("book", mini ? 11 : 13) + " " + esc(mini ? "笔记" : (n.name || "笔记")) + "</a>").join("");
+  }
+
   /* ---------- 目录（CEFR 筛选 + 分组） ---------- */
   function renderList() {
     app.innerHTML = '<div class="page-head"><h1>语法教程</h1>'
@@ -132,6 +141,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
             + '<div class="t-meta">' + cefrPill(t.cefr)
             + "约 " + t.est_minutes + " 分钟" + (done ? " · 已读完" : "") + (reviewCount(t.id) ? ' <span class="pill red" style="padding:1px 7px">待复习 ' + reviewCount(t.id) + "</span>" : "")
             + (["0", "-1"].indexOf(store.get("tut_mastery_" + t.id, "x")) >= 0 ? ' <span class="pill red" style="padding:1px 7px">待复习</span>' : "")
+            + (t.obsidian_notes && t.obsidian_notes.length ? " " + obsidianLinks(t.obsidian_notes, true) : "")
             + "</div></div>"
             + icon("chevR", 16) + "</div>";
         });
@@ -140,6 +150,9 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       $("listZone").innerHTML = html;
       document.querySelectorAll(".tut-item").forEach((el) => {
         el.onclick = () => openLesson(parseInt(el.dataset.id, 10));
+      });
+      document.querySelectorAll(".tut-item .tut-obs").forEach((a) => {
+        a.addEventListener("click", (ev) => ev.stopPropagation());
       });
       // URL ?open=id 直达（练习页"看对应教程"）
       const want = new URLSearchParams(location.search).get("open");
@@ -409,6 +422,10 @@ function openLesson(id) {
         + '<span class="pill">' + d.stats.cards + " 张知识卡</span>"
         + ' <span class="pill">约 ' + d.est_minutes + " 分钟</span></div>"
         + '<h1 style="font-size:21px;margin-bottom:6px">' + esc(d.title) + "</h1>"
+        + (d.obsidian_notes && d.obsidian_notes.length
+          ? '<div class="tut-obs-bar"><span class="tut-obs-label">' + icon("book", 13)
+            + " Obsidian 笔记</span>" + obsidianLinks(d.obsidian_notes, false) + "</div>"
+          : "")
         + '<div id="pracZone"></div>'
         + '<div id="aiZone"></div>'
         + "<div id='lessonBody'>" + body + "</div>"

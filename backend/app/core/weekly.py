@@ -50,6 +50,11 @@ def _norm_en(s: str) -> str:
     return re.sub(r"\s+", " ", (s or "").strip())
 
 
+def _word_key(s: object) -> str:
+    """周测去重键：同一英文词（忽略大小写/首尾空白）整场只出现一次。"""
+    return re.sub(r"\s+", " ", str(s or "").strip()).lower()
+
+
 def _norm_zh(s: str) -> str:
     s = (s or "").strip()
     try:
@@ -188,7 +193,16 @@ class WeeklyAssessmentService:
             v["order_key"] = hashlib.sha256(
                 f"{week_start}:{v['word_id']}".encode()).hexdigest()[:12]
         eligible.sort(key=lambda x: (x["quality"], x["order_key"]))
-        return eligible
+        # 同一英文词可能来自不同词库/词条（word_id 不同但拼写相同）：整场周测只保留一个。
+        seen_words: set[str] = set()
+        unique: list[dict] = []
+        for v in eligible:
+            wk = _word_key(v.get("word"))
+            if not wk or wk in seen_words:
+                continue
+            seen_words.add(wk)
+            unique.append(v)
+        return unique
 
     # ---------- 周期状态 / 锁定 ----------
     def _get_assessment(self, week_start: str) -> dict | None:
@@ -282,13 +296,20 @@ class WeeklyAssessmentService:
     def _merge_remediation(self, eligible: list[dict]) -> list[dict]:
         out = list(eligible)
         seen = {e["word_id"] for e in out}
+        by_text = {_word_key(e.get("word")): e for e in out}
         for rem in self._open_remediation():
             if rem["word_id"] in seen:
                 for e in out:
                     if e["word_id"] == rem["word_id"]:
                         e["remediation"] = True
                 continue
-            out.append(rem); seen.add(rem["word_id"])
+            wk = _word_key(rem.get("word"))
+            if wk and wk in by_text:
+                # 同一单词已在池中（另一个 word_id）：不重复出题，只标记补救属性
+                by_text[wk]["remediation"] = True
+                seen.add(rem["word_id"])
+                continue
+            out.append(rem); seen.add(rem["word_id"]); by_text.setdefault(wk, rem)
         return out
 
     def remediation(self) -> list[dict]:
@@ -337,23 +358,17 @@ class WeeklyAssessmentService:
             now_iso = now.isoformat(timespec="seconds")
             freeze_at = now.strftime("%Y-%m-%d %H:%M:%S")
             n = len(eligible)
-            t = n if n % 2 == 0 else n + 1
+            t = n
             start_c2e = (hashlib.sha256(week_start.encode()).digest()[0] % 2 == 0)
             dirs = ["zh_to_en" if ((i % 2 == 0) == start_c2e) else "en_to_zh" for i in range(t)]
             items = []
             odd_extra = None
-            if n % 2 == 0:
-                for i, e in enumerate(eligible):
-                    items.append((e, dirs[i], 1.0))
-            else:
-                odd_extra = eligible[0]["word_id"]
-                items.append((eligible[0], dirs[0], 0.5))
-                items.append((eligible[0], dirs[1], 0.5))
-                for i in range(1, n):
-                    items.append((eligible[i], dirs[i + 1], 1.0))
+            # 每个单词整场只出一道题（不再为奇数补题重复首词，避免同一单词出现两次）
+            for i, e in enumerate(eligible):
+                items.append((e, dirs[i], 1.0))
             snapshot = {"week_start": week_start, "week_end": week_end,
                         "timezone": self.tz_name, "eligible": eligible,
-                        "generated_at": now_iso, "format_version": 2,
+                        "generated_at": now_iso, "format_version": 3,
                         "freeze_at": freeze_at, "odd_extra_word_id": odd_extra,
                         "words_total": n}
             cur = self.db._execute(
@@ -532,6 +547,9 @@ class WeeklyAssessmentService:
             else:
                 self._expire_and_activate(aid)
         rows = self._qrows(aid)
+        rep = json.loads(report_json) if report_json else None
+        if rep and status == "completed":
+            rep = self._with_full_weak(rep, rows)
         cur = None
         if not checkpoint:
             for r in rows:
@@ -559,7 +577,7 @@ class WeeklyAssessmentService:
             "answered_count": sum(1 for r in rows if r[6]), "sections": sections,
             "current": cur, "all_done": (cur is None and not checkpoint) if status != "completed" else True,
             "checkpoint": checkpoint, "checkpoint_every": CHECKPOINT_EVERY,
-            "report": json.loads(report_json) if report_json else None,
+            "report": rep,
             "server_now": self.now().isoformat(timespec="seconds"),
         }
 
@@ -649,6 +667,55 @@ class WeeklyAssessmentService:
             return self.state(assessment_id)
 
     # ---------- 报告 / 提交 ----------
+    def _weak_entries(self, rows: list) -> list:
+        """所有未通过单词（按词去重，同词多题取最差；带释义），不截断。"""
+        weak = []
+        for r in rows:
+            qid, seq, section, direction, prompt, started, answered, status, deadline, wid, cor, fb, resp, aj, score, ats, _paused, _rem = r
+            meta = {}
+            try:
+                meta = json.loads(aj or "{}")
+            except Exception:
+                pass
+            if cor != 1:
+                weak.append({"word_id": wid, "word": meta.get("word", ""),
+                             "quality": meta.get("quality"),
+                             "section": section, "direction": direction,
+                             "prompt": prompt, "response": resp or "",
+                             "status": status, "feedback": fb or "",
+                             "wrongness": 1 if status == "timeout" else 0})
+        wmap = {}
+        for w in weak:
+            k = w["word_id"]
+            if k not in wmap or (w["quality"] or 9) < (wmap[k]["quality"] or 9):
+                wmap[k] = w
+        out = sorted(wmap.values(),
+                     key=lambda x: (x.get("quality") or 9, x.get("word", "")))
+        ids = sorted({int(w["word_id"]) for w in out if w.get("word_id") is not None})
+        means = {}
+        for i in range(0, len(ids), 500):
+            chunk = ids[i:i + 500]
+            ph = ",".join("?" for _ in chunk)
+            for wid, mean in self.db._query(
+                    f"SELECT id, meaning FROM words WHERE id IN ({ph})", tuple(chunk)):
+                means[int(wid)] = mean or ""
+        for w in out:
+            w["meaning"] = means.get(w.get("word_id"), "")
+            w["priority"] = "P0" if w.get("quality") == 1 else (
+                "P1" if w.get("quality") == 2 else "P2")
+        return out
+
+    def _with_full_weak(self, report: dict, rows: list) -> dict:
+        """旧报告只存了前 50 个薄弱词：从题目行重新补全全部未通过单词。"""
+        if not report:
+            return report
+        weak_unique = self._weak_entries(rows)
+        rep = dict(report)
+        rep["weak_vocabulary"] = weak_unique
+        rep["weak_vocabulary_total"] = len(weak_unique)
+        rep["format_version"] = 3
+        return rep
+
     def _build_report(self, rows: list, week_start: str, week_end: str,
                       empty: bool = False) -> dict:
         total = len(rows)
@@ -658,7 +725,6 @@ class WeeklyAssessmentService:
         sections = {"vocab": {"correct": 0, "total": 0},
                     "en_to_zh": {"correct": 0, "total": 0},
                     "zh_to_en": {"correct": 0, "total": 0}}
-        weak = []
         spelling_mistakes = 0
         meaning_confusion = 0
         for r in rows:
@@ -668,29 +734,11 @@ class WeeklyAssessmentService:
                 sections[key]["total"] += 1
                 if cor == 1:
                     sections[key]["correct"] += 1
-            meta = json.loads(aj or "{}")
             if section == "vocab" and cor != 1 and (resp or "").strip():
                 spelling_mistakes += 1
             if section == "translation" and cor != 1 and (resp or "").strip():
                 meaning_confusion += 1
-            if cor != 1:
-                weak.append({"word_id": wid, "word": meta.get("word", ""),
-                             "quality": meta.get("quality"),
-                             "section": section, "direction": direction,
-                             "prompt": prompt, "response": resp or "",
-                             "status": status, "feedback": fb or "",
-                             "wrongness": 1 if status == "timeout" else 0})
-        # 去重弱词（同词多题：取最差）
-        wmap = {}
-        for w in weak:
-            k = w["word_id"]
-            if k not in wmap or (w["quality"] or 9) < (wmap[k]["quality"] or 9):
-                wmap[k] = w
-        weak_unique = sorted(wmap.values(),
-                             key=lambda x: (x.get("quality") or 9, x.get("word", "")))
-        for w in weak_unique:
-            w["priority"] = "P0" if w.get("quality") == 1 else (
-                "P1" if w.get("quality") == 2 else "P2")
+        weak_unique = self._weak_entries(rows)
         acc = lambda d: round(d["correct"] / d["total"], 4) if d["total"] else None
         wsum, wpass, wcount = 0.0, 0, 0
         wmap_score = {}
@@ -717,7 +765,7 @@ class WeeklyAssessmentService:
         score_pct = round((wsum / wcount * 100.0), 2) if wcount else 0.0
         return {
             "week_start": week_start, "week_end": week_end,
-            "format_version": 2,
+            "format_version": 3,
             "empty": empty, "total_questions": total, "correct": correct,
             "incorrect": incorrect, "timed_out": timeout,
             "score": correct, "score_pct": score_pct,
@@ -729,7 +777,8 @@ class WeeklyAssessmentService:
             "accuracy_zh_to_en": acc(sections["zh_to_en"]),
             "spelling_mistakes": spelling_mistakes,
             "meaning_confusion": meaning_confusion,
-            "weak_vocabulary": weak_unique[:50],
+            "weak_vocabulary": weak_unique,
+            "weak_vocabulary_total": len(weak_unique),
             "recommended_revision": [w["word"] for w in weak_unique[:10]],
         }
 
@@ -817,12 +866,15 @@ class WeeklyAssessmentService:
 
     def history(self, limit: int = 20) -> list[dict]:
         rows = self.db._query(
-            "SELECT week_start, week_end, status, submitted_at, total_questions, score,"
+            "SELECT id, week_start, week_end, status, submitted_at, total_questions, score,"
             " report_json FROM weekly_assessments WHERE user_key=? AND status='completed'"
             " ORDER BY week_start DESC LIMIT ?", (self.user_key, max(1, min(100, limit))))
         out = []
-        for ws, we, status, sub, total, score, rj in rows:
+        for aid, ws, we, status, sub, total, score, rj in rows:
+            rep = json.loads(rj) if rj else None
+            if rep:
+                rep = self._with_full_weak(rep, self._qrows(aid))
             out.append({"week_start": ws, "week_end": we, "status": status,
                         "submitted_at": sub, "total_questions": total, "score": score,
-                        "report": json.loads(rj) if rj else None})
+                        "report": rep})
         return out

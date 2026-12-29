@@ -1,0 +1,122 @@
+/* VocaFlash UI Moments layer — 灵感来自 guanmo-ai/ui-moments 及同类交互库
+   原则：零 emoji；只做克制的反馈动效；尊重 prefers-reduced-motion；不改动学习语义。 */
+
+/* ---------- Obsidian 笔记链接（教程页） ---------- */
+.tut-obs-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+.tut-obs-label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--dim); }
+.tut-obs {
+  display: inline-flex; align-items: center; gap: 5px; vertical-align: middle;
+  padding: 4px 9px; border-radius: 999px; font-size: 12px; line-height: 1.2;
+  color: var(--accent, #e8a838); background: rgba(232, 168, 56, .08);
+  border: 1px solid rgba(232, 168, 56, .28); text-decoration: none;
+}
+.tut-obs:hover { background: rgba(232, 168, 56, .16); border-color: rgba(232, 168, 56, .5); color: #f4c05a; }
+.tut-obs svg { flex: 0 0 auto; }
+.tut-item .tut-obs-mini { padding: 2px 7px; font-size: 11px; margin-left: 2px; }
+
+/* ---------- 统一区块间距：所有页面 / DIV 区块之间统一为 14px ---------- */
+:root { --vf-section-gap: 14px; }
+
+#app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vf-section-gap);
+}
+#app > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+#app > :empty { display: none !important; }
+#app > .page-head:first-child { margin-top: 6px !important; }
+#app > * .card.mt10, #app > * .card.mt12, #app > * .card.mt14, #app > * .card.mt16,
+#app > * .card.mt20, #app > * .card.mt26 { margin-top: var(--vf-section-gap) !important; }
+#app > * .card.mb14, #app > * .card.mb20 { margin-bottom: var(--vf-section-gap) !important; }
+
+/* 首页：所有一级区块（头部/主卡/状态条/两栏区/能力概述/历史）间距统一 */
+.hv-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vf-section-gap);
+}
+.hv-page > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+.hv-page > :empty { display: none !important; }
+.hv-page > .hv-head { margin-top: 6px !important; }
+.hv-hero, .hv-row2, .hv-side, .hv-split, .hv-strip, .hv-link-grid { gap: var(--vf-section-gap); }
+
+/* 能力页：外层与标签页内部区块使用同一间距 */
+.ability-shell { display: flex; flex-direction: column; gap: var(--vf-section-gap); }
+.ability-shell > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+.abil-pane:not(.hidden) { display: flex; flex-direction: column; gap: var(--vf-section-gap); }
+.abil-pane > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+.abil-pane .grid { gap: var(--vf-section-gap); }
+#app .abil-pane > .card { margin-top: 0 !important; margin-bottom: 0 !important; }
+
+/* 通用栅格与卡片间距 */
+.grid { gap: var(--vf-section-gap); }
+
+/* ---------- Ripple Pad：按钮/卡片点击水波 ---------- */
+.btn, .chip, .tab-btn, .hv-link, .hv-pill, .theme-card { position: relative; overflow: hidden; }
+.vf-ripple {
+  position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
+  background: currentColor; opacity: .16; transform: scale(0);
+  animation: vfRipple .6s var(--ease, cubic-bezier(.2, 0, 0, 1)) forwards;
+}
+@keyframes vfRipple { to { transform: scale(1); opacity: 0; } }
+
+/* ---------- Spotlight / Magnet Grid：首页主卡跟随指针的柔光 ---------- */
+.vf-spotlight { position: relative; }
+.vf-spotlight::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+  background: radial-gradient(360px circle at var(--vf-mx, 82%) var(--vf-my, 10%),
+    color-mix(in srgb, var(--accent) 16%, transparent), transparent 64%);
+  opacity: 0; transition: opacity .25s var(--ease, ease);
+}
+.vf-spotlight:hover::before { opacity: 1; }
+.vf-spotlight > * { position: relative; z-index: 1; }
+
+/* ---------- Odometer Stepper：首页大数字滚筒 ---------- */
+.vf-odo { display: inline-flex; align-items: baseline; line-height: 1; }
+.vf-odo span { font-size: inherit; color: inherit; }
+.vf-odo-col {
+  display: inline-block; height: 1em; line-height: 1; overflow: hidden; width: .62em;
+  text-align: center; font-variant-numeric: tabular-nums;
+}
+.vf-odo-reel { display: block; transform: translateY(0); animation: vfOdo .95s cubic-bezier(.16, 1, .3, 1) both; }
+.vf-odo-reel > span { display: block; height: 1em; line-height: 1; }
+@keyframes vfOdo { from { transform: translateY(0); } to { transform: translateY(var(--vf-end-y, 0em)); } }
+
+/* ---------- Tide Progress：进度条上的潮汐微光 ---------- */
+.pbar > div, .hv-path-goal i, .deck-pbar > i { position: relative; overflow: hidden; }
+.pbar > div::after, .hv-path-goal i::after, .deck-pbar > i::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(105deg, transparent 15%, rgba(255, 255, 255, .26) 46%, transparent 76%);
+  transform: translateX(-110%); animation: vfTide 2.8s ease-in-out infinite;
+}
+@keyframes vfTide { 0% { transform: translateX(-110%); } 55%, 100% { transform: translateX(110%); } }
+
+/* ---------- Leaf Tabs：滑动指示片 ---------- */
+.vf-tabs { position: relative; }
+.vf-tabs .tab-btn { position: relative; z-index: 1; transition: color .2s var(--ease, ease); }
+.vf-tab-glider {
+  position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0;
+  border-radius: 7px; background: rgba(232, 168, 56, .12);
+  box-shadow: inset 0 0 0 1px rgba(232, 168, 56, .28);
+  transition: transform .34s cubic-bezier(.34, 1.3, .64, 1), width .34s cubic-bezier(.34, 1.3, .64, 1),
+    height .34s cubic-bezier(.34, 1.3, .64, 1), opacity .2s var(--ease, ease);
+}
+.vf-tabs .tab-btn.active { background: transparent !important; }
+
+/* ---------- Copy Button：复制成功的勾选态 ---------- */
+.vf-copied { color: var(--ok, #58cc02) !important; border-color: color-mix(in srgb, var(--ok, #58cc02) 45%, transparent) !important; }
+.vf-copied svg { animation: vfPop .28s var(--bounce, cubic-bezier(.34, 1.4, .64, 1)); }
+@keyframes vfPop { 0% { transform: scale(.7); } 100% { transform: scale(1); } }
+
+/* ---------- 卡片轻抬升（Magnet 感） ---------- */
+.hv-stat, .hv-link, .hv-panel, .hv-side-card { transition: transform .22s var(--ease, ease), border-color .22s var(--ease, ease), background .22s var(--ease, ease); }
+.hv-stat:hover { transform: translateY(-2px); border-color: rgba(232, 168, 56, .22); }
+.hv-link:hover { transform: translateY(-1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .vf-ripple, .vf-odo-reel, .vf-tab-glider, .vf-copied svg { animation: none !important; transition: none !important; }
+  .vf-odo-reel { transform: translateY(var(--vf-end-y, 0em)); }
+  .pbar > div::after, .hv-path-goal i::after, .deck-pbar > i::after { display: none !important; animation: none !important; }
+  .hv-stat:hover, .hv-link:hover { transform: none; }
+  .vf-spotlight:hover::before { opacity: 0; }
+}

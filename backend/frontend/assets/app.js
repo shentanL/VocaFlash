@@ -5,31 +5,30 @@
 "use strict";
 const API = "";   // 同源部署
 
-/* ---------------- 皮肤系统（2026-11-26）----------------
-   4 套：dark 暗耀 / sakura 樱花白 / tech 科技蓝白 / gold 玫瑰金
-   在共享底座最顶部执行，app.js 在 <head> 同步加载 → 无闪烁。 */
+/* ---------------- 皮肤系统（Animal Island 主题） ----------------
+   2 套：light 海岛奶油 / dark 海岛夜灯（基于 animal-island-ui 调色板）。 */
 const THEMES = [
-  { key: "dark",   name: "暗耀",     chip: "#e8a838", bg: "#0a0e14" },
-  { key: "sakura", name: "樱花白",   chip: "#c05075", bg: "#fdf8f9" },
-  { key: "tech",   name: "科技蓝白", chip: "#10859a", bg: "#f5f8fc" },
-  { key: "gold",   name: "玫瑰金",   chip: "#e8a0a6", bg: "#1a1012" },
+  { key: "light",  name: "海岛奶油", chip: "#19c8b9", bg: "#f8f8f0" },
+  { key: "dark",   name: "海岛夜灯", chip: "#64dfcd", bg: "#362e26" },
 ];
 const THEME_KEYS = THEMES.map((t) => t.key);
+const THEME_STORE = "vf_animal_theme";
 const theme = {
   get() {
     try {
-      const k = localStorage.getItem("vf_theme") || "dark";
-      return THEME_KEYS.indexOf(k) >= 0 ? k : "dark";
-    } catch (e) { return "dark"; }
+      const k = localStorage.getItem(THEME_STORE) || "light";
+      return THEME_KEYS.indexOf(k) >= 0 ? k : "light";
+    } catch (e) { return "light"; }
   },
   set(k) {
-    if (THEME_KEYS.indexOf(k) < 0) k = "dark";
+    if (THEME_KEYS.indexOf(k) < 0) k = "light";
     document.documentElement.dataset.theme = k;
-    try { localStorage.setItem("vf_theme", k); } catch (e) {}
+    document.documentElement.dataset.animalTheme = k;
+    try { localStorage.setItem(THEME_STORE, k); } catch (e) {}
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute("content", (THEMES.find((t) => t.key === k) || {}).bg || "#0a0e14");
+    if (m) m.setAttribute("content", (THEMES.find((t) => t.key === k) || {}).bg || "#f8f8f0");
   },
-  name(k) { const t = THEMES.find((x) => x.key === (k || theme.get())); return t ? t.name : "暗耀"; },
+  name(k) { const t = THEMES.find((x) => x.key === (k || theme.get())); return t ? t.name : "海岛奶油"; },
 };
 theme.set(theme.get());   // 立即应用
 
@@ -782,7 +781,7 @@ function openThemePicker() {
   const cur = theme.get();
   const mask = document.createElement("div");
   mask.className = "modal-mask";
-  mask.innerHTML = '<div class="modal theme-modal"><div class="flex-between mb14"><b>' + icon("palette", 16) + " 选择皮肤</b>"
+  mask.innerHTML = '<div class="modal theme-modal"><div class="flex-between mb14"><b>' + icon("palette", 16) + " 切换主题</b>"
     + '<button class="icon-btn" id="tmClose" aria-label="关闭">' + icon("x", 16) + "</button></div>"
     + '<div class="theme-grid">' + THEMES.map((t) =>
       '<button class="theme-card' + (t.key === cur ? " on" : "") + '" data-t="' + t.key + '" aria-pressed="' + (t.key === cur) + '">'
@@ -790,7 +789,7 @@ function openThemePicker() {
       + '<span class="theme-nm">' + t.name + "</span>"
       + (t.key === cur ? '<span class="theme-ck">' + icon("check", 14) + "</span>" : "")
       + "</button>").join("") + "</div>"
-    + '<div class="fs12 faint mt10">皮肤只换配色，不改布局与字号；选择会记住。</div></div>';
+    + '<div class="fs12 faint mt10">海岛主题只换配色，不改布局与字号；选择会记住。</div></div>';
   document.body.appendChild(mask);
   const close = () => mask.remove();
   mask.addEventListener("click", (e) => { if (e.target === mask) close(); });

@@ -7,6 +7,7 @@
 """
 import json
 from pathlib import Path
+from urllib.parse import quote
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
@@ -19,6 +20,27 @@ _DATA = Path(__file__).resolve().parent.parent / "data" / "grammar_tutorials.jso
 _EX_DATA = Path(__file__).resolve().parent.parent / "data" / "grammar_tutorial_exercises.json"
 _LONG_DATA = Path(__file__).resolve().parent.parent / "data" / "long_sentences.json"
 _DYN_DATA = Path(__file__).resolve().parent.parent / "data" / "gramviz_dyn.json"
+_OBS_DATA = Path(__file__).resolve().parent.parent / "data" / "tutorial_obsidian_notes.json"
+
+
+def _obsidian_links(tutorial_id: int) -> list[dict]:
+    """教程 → Obsidian 笔记链接（obsidian://open?...），映射可由数据文件维护。"""
+    if not _OBS_DATA.exists():
+        return []
+    try:
+        cfg = json.loads(_OBS_DATA.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    names = (cfg.get("mapping") or {}).get(str(tutorial_id)) or []
+    vault = str(cfg.get("vault") or "学无止境")
+    base = str(cfg.get("notes_dir") or "专升本英语").strip("/")
+    out = []
+    for name in names:
+        rel = f"{base}/{name}"
+        uri = ("obsidian://open?vault=" + quote(vault, safe="")
+               + "&file=" + quote(rel, safe=""))
+        out.append({"name": name, "path": rel + ".md", "uri": uri})
+    return out
 
 
 def _tutorials() -> dict:
@@ -36,7 +58,8 @@ def _brief(t) -> dict:
             "est_minutes": t.get("est_minutes", 5),
             "tags": t.get("tags", []),
             "exercise_count": len([e for e in _exercises()["exercises"] if e["tutorial_id"] == t["id"]]),
-            "char_count": len(t.get("content", ""))}
+            "char_count": len(t.get("content", "")),
+            "obsidian_notes": _obsidian_links(t["id"])}
 
 
 @router.get("")
@@ -53,6 +76,7 @@ def get_tutorial(tutorial_id: int):
         raise HTTPException(404, f"教程不存在: {tutorial_id}")
     out = dict(item)
     out["exercise_count"] = len([e for e in _exercises()["exercises"] if e["tutorial_id"] == tutorial_id])
+    out["obsidian_notes"] = _obsidian_links(tutorial_id)
     return out
 
 
@@ -74,6 +98,7 @@ def get_lesson(tutorial_id: int):
             "level": item.get("level", ""), "cefr": item.get("cefr", ""),
             "est_minutes": item.get("est_minutes", 5),
             "tags": item.get("tags", []), "exercise_count": ex_count,
+            "obsidian_notes": _obsidian_links(tutorial_id),
             "formula": item.get("formula", ""),
             "cards": cards, "stats": lesson_stats(cards)}
 

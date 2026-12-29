@@ -77,6 +77,7 @@
         panes.forEach((p) => p.classList.toggle("hidden", p.dataset.pane !== key));
       };
     });
+    if (window.VocaMoments) VocaMoments.tabs($("abilTabs"));
   }
 
   async function loadPlan() {

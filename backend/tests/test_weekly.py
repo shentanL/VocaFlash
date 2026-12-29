@@ -97,9 +97,9 @@ class TestAssessmentFlow(WeeklyBase):
         ws = self.seed_week(n=6)  # 5 eligible (q5 excluded)
         self.clock[0] = SUNDAY
         a = self.svc.start()
-        # format v2：N=5 奇数 → 6 题，双向 3:3，首个词双向各 0.5 权
-        self.assertEqual(a["total_questions"], 6)
-        self.assertEqual(a["sections"]["vocab"]["total"], 3)
+        # 每词整场只出一道题：N=5 奇数 → 5 题（不再重复首词），方向 3/2
+        self.assertEqual(a["total_questions"], 5)
+        self.assertEqual(a["sections"]["vocab"]["total"], 2)
         self.assertEqual(a["sections"]["en_to_zh"]["total"], 3)
         self.assertEqual(a["sections"]["zh_to_en"]["total"], 0)
         q1 = a["current"]
@@ -132,7 +132,7 @@ class TestAssessmentFlow(WeeklyBase):
         # snapshot doesn't change when new learning occurs
         self._answer(ws[5], 1, "2026-12-20 10:00:00")
         a4 = self.svc.state(a["assessment_id"])
-        self.assertEqual(a4["total_questions"], 6)
+        self.assertEqual(a4["total_questions"], 5)
 
     def test_start_idempotent_and_answer_duplicate_safe(self):
         self.seed_week(n=6)
@@ -173,7 +173,7 @@ class TestAssessmentFlow(WeeklyBase):
         out = self.svc.submit(aid)
         self.assertEqual(out["status"], "completed")
         rep = out["report"]
-        self.assertEqual(rep["total_questions"], 6)
+        self.assertEqual(rep["total_questions"], 5)
         self.assertEqual(rep["correct"], 0)
         self.assertEqual(rep["timed_out"], 0)
         self.assertEqual(rep["accuracy"], 0.0)
@@ -306,19 +306,23 @@ class TestRegressionHardening(WeeklyBase):
         self.assertEqual(int(row[1]), 2)
 
     def test_odd_word_weight_sum_and_even_balanced(self):
-        # 5 个合格词（seed_week 6 条含 1 个 Easy）
+        # 5 个合格词（seed_week 6 条含 1 个 Easy）：N=5 → 5 题，每词唯一，方向 3/2
         self.seed_week(n=6)
         a = self.svc.start()
-        self.assertEqual(a["total_questions"], 6)
+        self.assertEqual(a["total_questions"], 5)
         ws = self.db._query(
             "SELECT section, direction, answer_json FROM weekly_questions WHERE assessment_id=?",
             (a["assessment_id"],))
         import json
         weights = []
+        words = []
         for section, direction, aj in ws:
-            weights.append(float(json.loads(aj).get("weight", 1.0)))
+            meta = json.loads(aj)
+            weights.append(float(meta.get("weight", 1.0)))
+            words.append(str(meta.get("word") or "").lower())
         self.assertAlmostEqual(sum(weights), 5.0, places=4)
-        self.assertEqual(sum(1 for x in ws if x[0] == "vocab"), 3)
+        self.assertEqual(len(words), len(set(words)))  # 同一单词整场只出现一次
+        self.assertEqual(sum(1 for x in ws if x[0] == "vocab"), 2)
         self.assertEqual(sum(1 for x in ws if x[0] == "translation"), 3)
 
     def test_deck_count_change_never_wipes_learning(self):

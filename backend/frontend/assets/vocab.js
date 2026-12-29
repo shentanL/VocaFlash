@@ -400,6 +400,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<div class="dim mono mt8">' + esc(mainPhonetic(w.phonetic) || (tab === "polysemy" ? (w.common || "") : "")) + "</div>"
       + '<div class="btn-row mt14" style="justify-content:center">'
       + '<button class="btn btn-ghost" id="mPlay">' + icon("volume", 15) + "发音</button>"
+      + '<button class="btn btn-ghost" id="mCopy">' + icon("clipboard", 15) + "复制单词</button>"
       + "</div></div>"
       + (tab === "polysemy"
         ? '<div class="fb-panel mt14"><div class="dim">常见义：' + esc(w.common || "") + "</div>"
@@ -422,6 +423,13 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     mask.onclick = (e) => { if (e.target === mask) mask.remove(); };
     mask.querySelector("#mClose").onclick = () => mask.remove();
     mask.querySelector("#mPlay").onclick = () => speak(w.word || w.phrase);
+    const mCopy = mask.querySelector("#mCopy");
+    if (mCopy && window.VocaMoments) {
+      VocaMoments.bindCopy(mCopy, w.word || w.phrase || "", {
+        copiedLabel: "已复制",
+        onCopied: () => toast("已复制：" + (w.word || w.phrase || ""), "ok")
+      });
+    }
     // 打开详情即预拉音频，点“发音”时直接命中缓存，不再等合成
     try { preloadAudio(w.word || w.phrase || ""); } catch (e) {}
     const exBtn = mask.querySelector("#mPlayEx");

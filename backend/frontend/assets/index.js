@@ -97,6 +97,12 @@
     bindDeckChips(due);
     renderResume();
     loadAbilitySummary();
+    if (window.VocaMoments) {
+      const heroEl = app.querySelector(".hv-hero-main");
+      if (heroEl) VocaMoments.spotlight(heroEl);
+      const loadNum = app.querySelector(".hv-load b");
+      if (loadNum) VocaMoments.odometer(loadNum, hasWords ? totalTarget : 0);
+    }
     requestAnimationFrame(() => {
       document.querySelectorAll(".home-reveal").forEach((el, i) => { el.style.animationDelay = (0.04 * i) + "s"; el.classList.add("in"); });
     });

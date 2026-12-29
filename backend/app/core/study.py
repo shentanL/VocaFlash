@@ -372,9 +372,12 @@ class StudyService:
 
     MERGE_ROUND_TWO_DECKS = ("zhongkao", "zhuanshengben")
     MERGE_LABELS = {"zhongkao": "中考池", "zhuanshengben": "专升本核心"}
+    # 用户要求「中考池 + 专升本核心」像之前一样合起来：两池覆盖率达到该比例即合并
+    # （100% 二轮 → 原逻辑；接近完成时提前合并，剩余新词并入合并会话一起学）。
+    MERGE_MIN_COVERAGE = 0.95
 
     def merged_round_two_info(self) -> dict | None:
-        """标准学习二轮合并：中考池 + 专升本核心池都已进入二轮时返回合并信息。"""
+        """标准学习合并：中考池 + 专升本核心池进入二轮（或接近完成）时返回合并信息。"""
         if not flags.enabled("round_two_merge", True):
             return None
         deck_ids = {k: self.db._deck_id(k) for k in self.MERGE_ROUND_TWO_DECKS}
@@ -384,7 +387,9 @@ class StudyService:
         for k, did in deck_ids.items():
             pool = self.db.pool_count(did)
             covered = self.db.pool_covered_count(did)
-            if pool <= 0 or covered < pool:
+            if pool <= 0:
+                return None
+            if covered < pool and (covered / pool) < self.MERGE_MIN_COVERAGE:
                 return None
             counts[k] = {"pool": pool, "covered": covered}
         from .level import learned_count
@@ -525,13 +530,54 @@ class StudyService:
                 review_ids.add(wid)
                 extra_weak.append(d)
 
+        # 剩余新词（两池合计）：覆盖率达到合并线但尚未 100% 时，把剩余新词也并入同一轮，
+        # 避免合并入口把中考/专升本尾部的未学词藏起来。配额与分层规则沿用专升本。
+        new_cards: list[dict] = []
+        new_ids: set[int] = set()
+        _q = None
+        _new_pool_avail = sum(self.db.new_word_count(deck_ids[k]) for k in info["decks"])
+        if _new_pool_avail > 0:
+            from .quota import calculate_session_quota
+            from .level import learned_count, level_info
+            from ..vocab_features import tier_of as _tier_of
+            _learned = learned_count(self.db)
+            _li = level_info(_learned)
+            _today_new = sum(self.db.new_learned_today(deck_ids[k], today)
+                             for k in info["decks"])
+            _q = calculate_session_quota(
+                "zhuanshengben", SessionType.NORMAL,
+                today_new_count=_today_new,
+                new_pool_remaining=_new_pool_avail,
+                due_pool_remaining=len(due_cards) + len(recall_cards),
+                flow=flow, learned=_learned)
+            _new_quota = max(0, min(int(_q.session_new_quota), _new_pool_avail))
+            if _new_quota > 0:
+                _all_new: list[dict] = []
+                _seen_new: set[str] = set()
+                _tier_rank = {"basic": 0, "core": 1, "advanced": 2}
+                for k in info["decks"]:
+                    for w in self.db.new_word_pool(deck_ids[k]):
+                        key = (w.get("word") or "").strip().lower()
+                        if not key or key in _seen_new:
+                            continue
+                        _seen_new.add(key)
+                        w["_deck_key"] = k
+                        _all_new.append(w)
+                _all_new.sort(key=lambda w: (
+                    _tier_rank.get(_tier_of(w.get("word") or ""), 9),
+                    len(w.get("word") or ""), (w.get("word") or "").lower()))
+                new_cards = self._new_block_order(_all_new[:_new_quota])
+                new_ids = {int(c["id"]) for c in new_cards}
+
         combined = self._order_review_cards(review_cards, today) + extra_weak
+        if new_cards:
+            combined = combined + new_cards
         pin_cards = self._pin_cards_for_session(today, combined)
         if pin_cards:
             combined = pin_cards + combined
         pin_ids, pin_new_ids = self._pin_marks(combined)
         modalities = flags.enabled("round_two_modalities", True)
-        _round2_active = (self._pick_active_recall_ids(combined, set())
+        _round2_active = (self._pick_active_recall_ids(combined, new_ids)
                           if modalities else set())
 
         reason_map: dict[int, list[str]] = {}
@@ -542,6 +588,8 @@ class StudyService:
                 rs.append("SEARCH_PIN")
                 if wid in pin_new_ids:
                     rs.append("NEW_WORD")
+            elif wid in new_ids:
+                rs.append("NEW_WORD")
             elif wid in _recall_ids:
                 rs.append("STALE_RECALL")
             elif wid in _due_ids:
@@ -564,10 +612,11 @@ class StudyService:
 
         is_spell = False
         if modalities:
-            card_list = [self._card_item(c, is_spell, pin_new_ids,
+            card_list = [self._card_item(c, is_spell, new_ids | pin_new_ids,
                                          c["id"] in _round2_active) for c in combined]
         else:
-            card_list = [self._card_item(c, is_spell, pin_new_ids, True) for c in combined]
+            card_list = [self._card_item(c, is_spell, new_ids | pin_new_ids, True)
+                         for c in combined]
         for it in card_list:
             wid = it.get("word_id")
             if wid in _recall_ids:
@@ -583,11 +632,11 @@ class StudyService:
                     break
 
         plan = {
-            "new_words": 0,
+            "new_words": len(new_cards),
             "review_words": len(review_cards),
             "total_cards": len(combined),
             "suggest_break": flow == FlowState.COOLDOWN,
-            "round": 2,
+            "round": 1 if new_cards else 2,
             "pool": sum(x["pool"] for x in info["counts"].values()),
             "pool_learned": sum(x["covered"] for x in info["counts"].values()),
             "merged_round2": True,
@@ -602,13 +651,26 @@ class StudyService:
             "pinned_words": len(pin_cards),
             "rule_version": "2.1",
         }
+        if new_cards:
+            from .level import learned_count, level_info
+            _li2 = level_info(learned_count(self.db))
+            plan["level"] = _li2.level
+            plan["new_daily"] = int(getattr(_q, "daily_new_target", 30) or 30)
+            plan["review_daily"] = int(getattr(_q, "daily_review_target", 70) or 70)
+            plan["new_tiers"] = {
+                "basic": sum(1 for c in new_cards if _tier_of(c.get("word") or "") == "basic"),
+                "core": sum(1 for c in new_cards if _tier_of(c.get("word") or "") == "core"),
+                "advanced": sum(1 for c in new_cards if _tier_of(c.get("word") or "") == "advanced"),
+            }
         if modalities:
             plan["active_recall"] = len(_round2_active)
-            plan["recognition"] = sum(1 for c in combined if c["id"] not in _round2_active)
+            plan["recognition"] = sum(1 for c in combined
+                                      if c["id"] not in new_ids
+                                      and c["id"] not in _round2_active)
         plan["quota"] = {
-            "daily_new_target": 0,
+            "daily_new_target": int(getattr(_q, "daily_new_target", 30) or 30) if new_cards else 0,
             "daily_review_target": total_target,
-            "session_new_quota": 0,
+            "session_new_quota": len(new_cards),
             "session_review_quota": len(review_cards),
             "round_total": total_target,
             "quota_policy": "merged_round2",
@@ -619,12 +681,12 @@ class StudyService:
         for did in set(deck_ids.values()):
             self._reset_open_sessions(did)
         sid = self.db.create_session(
-            canonical_id, session_type.value, 0, len(review_cards),
+            canonical_id, session_type.value, len(new_cards), len(review_cards),
             self.today_fn().isoformat() + " " +
             datetime.datetime.now().strftime("%H:%M:%S"))
         cards = []
         for pos, c in enumerate(combined):
-            cards.append((c["id"], 1 if c["id"] in pin_new_ids else 0, pos,
+            cards.append((c["id"], 1 if c["id"] in (new_ids | pin_new_ids) else 0, pos,
                           1 if c["id"] in _recall_ids else 0,
                           json.dumps(reason_map.get(c["id"], []),
                                      ensure_ascii=False)))
