@@ -1,0 +1,29 @@
+/* VocaFlash Learning Island — fixed day/night island backdrop.
+   Decoration lives in the outer margins only; cards remain opaque.
+   Static by default (no animation), hidden on print, pointer-events: none. */
+html[data-theme="light"], :root {
+  --island-bg: url("island-day.svg");
+  --island-bg-mobile: url("island-day-mobile.svg");
+}
+html[data-theme="dark"] {
+  --island-bg: url("island-night.svg");
+  --island-bg-mobile: url("island-night-mobile.svg");
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--island-bg) center bottom / cover no-repeat;
+}
+@media (max-width: 640px) {
+  body::before {
+    background-image: var(--island-bg-mobile);
+    background-position: center bottom;
+    background-size: cover;
+  }
+}
+@media print {
+  body::before { display: none; }
+}
