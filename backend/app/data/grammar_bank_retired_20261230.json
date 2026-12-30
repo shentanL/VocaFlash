@@ -1,0 +1,4451 @@
+{
+  "retired_at": "2026-12-30",
+  "reason": "新东方在线外省专升本题库（吉林/山东等，非浙江），解析仅有来源行且题干 OCR 错误较多；不再作为练习激活题，归档待重制；另含 2 道与既有题完全重复的扩充题（1516/1622）",
+  "count": 234,
+  "questions": [
+    {
+      "no": 840,
+      "question": "ln ____ most countries, a university degree can give you _____ flying stant in your cures",
+      "options": {
+        "A": "the;a",
+        "B": "the;/",
+        "C": "/;/",
+        "D": "/;a"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2025年吉林专升本考试英语真题练习_英语_新东方在线 · Partl. Vocabulary (1*20 -20 Points) 第 1 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 841,
+      "question": "Five days ____ enough for us to complete the assignmnet.",
+      "options": {
+        "A": "are",
+        "B": "have",
+        "C": "is",
+        "D": "has"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2025年吉林专升本考试英语真题练习_英语_新东方在线 · Partl. Vocabulary (1*20 -20 Points) 第 2 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 842,
+      "question": "If you find this question too difficult to ___,it is advisable to leave as it is and move on to the next one.",
+      "options": {
+        "A": "work out",
+        "B": "work o",
+        "C": "work for",
+        "D": "werk a"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2025年吉林专升本考试英语真题练习_英语_新东方在线 · Partl. Vocabulary (1*20 -20 Points) 第 3 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 843,
+      "question": "The professor acts as if he ___ a king of a great kingdom.",
+      "options": {
+        "A": "care",
+        "B": "delight",
+        "C": "part",
+        "D": "away"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2025年吉林专升本考试英语真题练习_英语_新东方在线 · Partl. Vocabulary (1*20 -20 Points) 第 4 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 844,
+      "question": "Once you have a good __ of English job opportunities will favor you",
+      "options": {
+        "A": "habit",
+        "B": "hobby",
+        "C": "grasp",
+        "D": "view"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2025年吉林专升本考试英语真题练习_英语_新东方在线 · Partl. Vocabulary (1*20 -20 Points) 第 8 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 845,
+      "question": "lt is very important to ____ calm in an emergencey.",
+      "options": {
+        "A": "engaged",
+        "B": "busy",
+        "C": "popular",
+        "D": "strict"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2025年吉林专升本考试英语真题练习_英语_新东方在线 · Partl. Vocabulary (1*20 -20 Points) 第 9 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 846,
+      "question": "College students should actively participate _____ various volunteer activities.",
+      "options": {
+        "A": "of",
+        "B": "with",
+        "C": "to",
+        "D": "at"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2025年吉林专升本考试英语真题练习_英语_新东方在线 · Partl. Vocabulary (1*20 -20 Points) 第 11 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 847,
+      "question": "Junk food like hamburgers and potato chips ____ our ability to think, learn and re",
+      "options": {
+        "A": "moves",
+        "B": "harms",
+        "C": "helps",
+        "D": "controls"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2025年吉林专升本考试英语真题练习_英语_新东方在线 · Partl. Vocabulary (1*20 -20 Points) 第 13 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 848,
+      "question": "To reduce food waste, each individual can __ a difference.",
+      "options": {
+        "A": "create",
+        "B": "provide",
+        "C": "have",
+        "D": "make"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2025年吉林专升本考试英语真题练习_英语_新东方在线 · Partl. Vocabulary (1*20 -20 Points) 第 14 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 849,
+      "question": "High-speed train has become a very important ____ of transportation in China.",
+      "options": {
+        "A": "means",
+        "B": "mean",
+        "C": "meaning",
+        "D": "meant"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2025年吉林专升本考试英语真题练习_英语_新东方在线 · Partl. Vocabulary (1*20 -20 Points) 第 15 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 850,
+      "question": "Seldom ______ from my brother since we moved here.",
+      "options": {
+        "A": "have we received",
+        "B": "we have recceived",
+        "C": "did we receive",
+        "D": "we reseived"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2025年吉林专升本考试英语真题练习_英语_新东方在线 · Partl. Vocabulary (1*20 -20 Points) 第 16 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 851,
+      "question": "Tom was very unbappy for ____ to the pary.",
+      "options": {
+        "A": "what",
+        "B": "which",
+        "C": "all",
+        "D": "that"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2025年吉林专升本考试英语真题练习_英语_新东方在线 · Partl. Vocabulary (1*20 -20 Points) 第 17 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 852,
+      "question": "People think that he is one of the most important _____ of the 20th century popular culture.",
+      "options": {
+        "A": "up",
+        "B": "over",
+        "C": "on",
+        "D": "from"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2025年吉林专升本考试英语真题练习_英语_新东方在线 · Partl. Vocabulary (1*20 -20 Points) 第 19 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 853,
+      "question": "By eleven o'clock yesterday I _____ at the airport.",
+      "options": {
+        "A": "has arrived",
+        "B": "arrived",
+        "C": "had arrived",
+        "D": "willhave arrived"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 21 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 854,
+      "question": "Don't stand there ____ nothing.",
+      "options": {
+        "A": "to do",
+        "B": "doing",
+        "C": "do",
+        "D": "for doing"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 22 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 855,
+      "question": "____ with Lei Feng,we still have a long way to go.",
+      "options": {
+        "A": "Comparing",
+        "B": "Compared",
+        "C": "To compare",
+        "D": "Being compared"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 23 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 856,
+      "question": "Many a member of the armed forces __ given his life for our country.",
+      "options": {
+        "A": "had",
+        "B": "have",
+        "C": "has",
+        "D": "had been"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 24 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 857,
+      "question": "\"Let us go,______?\"the crooks said to the policeman.",
+      "options": {
+        "A": "shall we",
+        "B": "won't you",
+        "C": "won't we",
+        "D": "don't we"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 25 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 858,
+      "question": "If Jackie is as sick as you say,she _____ see a doctor as soon as possible.",
+      "options": {
+        "A": "has better",
+        "B": "had better",
+        "C": "has rather",
+        "D": "would rather"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 26 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 859,
+      "question": "The doctor suggested that she ____ for the time being.",
+      "options": {
+        "A": "willnot smoke",
+        "B": "not smoke",
+        "C": "would not smoke",
+        "D": "did not smoke"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 27 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 860,
+      "question": "The results of the experiment were not ______ to publish.",
+      "options": {
+        "A": "to take off",
+        "B": "taking off",
+        "C": "taken off",
+        "D": "being taken off"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 28 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 861,
+      "question": "The young man ______ his training ____ a good use in that job.",
+      "options": {
+        "A": "put...over",
+        "B": "put...to",
+        "C": "put...on",
+        "D": "put...out"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 31 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 862,
+      "question": "Had you asked me yesterday,I __ you the money.",
+      "options": {
+        "A": "have lent",
+        "B": "lent",
+        "C": "would lend",
+        "D": "could have lent"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 32 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 863,
+      "question": "The managing director took the _____ for the accident,although it was not really his fault.",
+      "options": {
+        "A": "guilt",
+        "B": "charge",
+        "C": "blame",
+        "D": "accusation"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 33 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 864,
+      "question": "His new appointment takes ___ from the beginning of next month.",
+      "options": {
+        "A": "place",
+        "B": "effect",
+        "C": "post",
+        "D": "office"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 34 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 865,
+      "question": "Jim's plans to go to college ______ at the last moment.",
+      "options": {
+        "A": "in line with",
+        "B": "in case of",
+        "C": "for the sake of",
+        "D": "at the risk of"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 35 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 866,
+      "question": "The boy had a _____ escape when he ran across the road in front of the bus.",
+      "options": {
+        "A": "close",
+        "B": "short",
+        "C": "narrow",
+        "D": "fine"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 37 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 867,
+      "question": "Dress warmly,___ you'llcatch cold.",
+      "options": {
+        "A": "on the contrary",
+        "B": "or rather",
+        "C": "or else",
+        "D": "in no way"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 38 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 868,
+      "question": "The island where these rare birds nest has been declared ___.",
+      "options": {
+        "A": "an observation",
+        "B": "a reservation",
+        "C": "a preservation",
+        "D": "a conservation"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 39 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 869,
+      "question": "With prices _____ so much,it's hard for the company to plan a budget.",
+      "options": {
+        "A": "fluctuating",
+        "B": "waving",
+        "C": "swinging",
+        "D": "vibrating"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 40 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 870,
+      "question": "__ the author wants to express in the book is the love and care for the family.",
+      "options": {
+        "A": "What",
+        "B": "That",
+        "C": "Why",
+        "D": "How"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 41 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 871,
+      "question": "The new buyer identified a dozen new sources for the material,____ proved to be reliable.",
+      "options": {
+        "A": "most of them",
+        "B": "most of which",
+        "C": "most of whom",
+        "D": "most of what"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 42 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 872,
+      "question": "You will never gain success ____ you are fully devoted to your work.",
+      "options": {
+        "A": "when",
+        "B": "because",
+        "C": "after",
+        "D": "unless"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 43 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 873,
+      "question": "Tom is interested in this poem now,but he thought it boring _____ he read it.",
+      "options": {
+        "A": "in the first time",
+        "B": "the first time",
+        "C": "for the first time",
+        "D": "at first"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 44 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 874,
+      "question": "Not until recently ____ the development of tourist-related activities in the rural areas.",
+      "options": {
+        "A": "they had encourage",
+        "B": "had they encouraged",
+        "C": "did they encourage",
+        "D": "they encourage"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 45 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 875,
+      "question": "If ___ for the job,you will be informed soon.",
+      "options": {
+        "A": "to accept",
+        "B": "accept",
+        "C": "accepted",
+        "D": "accepting"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 46 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 876,
+      "question": "Before you quit your job,___ how your family willfeel about your decision.",
+      "options": {
+        "A": "consider",
+        "B": "considering",
+        "C": "to consider",
+        "D": "considered"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 47 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 877,
+      "question": "Computers are tools carrying ___ for human beings.",
+      "options": {
+        "A": "when",
+        "B": "whether",
+        "C": "where",
+        "D": "what"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 48 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 878,
+      "question": "Looking round the town,he felt as though he ___ away for ages.",
+      "options": {
+        "A": "has been",
+        "B": "was",
+        "C": "is",
+        "D": "had been"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2019山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 50 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 879,
+      "question": "It has been reported that more than one kid ______ with the“Bird Flu”",
+      "options": {
+        "A": "have been infected",
+        "B": "has been infected",
+        "C": "have infected",
+        "D": "has been infecting"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 21 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 880,
+      "question": "The black coal there is a sharp ______ white snow.",
+      "options": {
+        "A": "contract with",
+        "B": "content with",
+        "C": "contract to",
+        "D": "contrast to"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 22 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 881,
+      "question": "You'll be fined __ you return the books to the school library by this weekend.",
+      "options": {
+        "A": "if",
+        "B": "until",
+        "C": "unless",
+        "D": "provided"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 23 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 882,
+      "question": "___ fortune and social status,she was actually an ordinary-looking woman.",
+      "options": {
+        "A": "being disturbed",
+        "B": "being interrupted",
+        "C": "being involved",
+        "D": "being interfered"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 24 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 883,
+      "question": "He thought about the problem over and over,and suddenly a good idea _____ to his mind.",
+      "options": {
+        "A": "entered",
+        "B": "occurred",
+        "C": "happened",
+        "D": "hit"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 26 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 884,
+      "question": "The spy finally got _____ necessary for his government after a long stay here.",
+      "options": {
+        "A": "all the informations",
+        "B": "all of the informations",
+        "C": "all the information",
+        "D": "all informations"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 27 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 885,
+      "question": "Lin Daiyu is so _____ that she even cries for the falling flowers in spring.",
+      "options": {
+        "A": "impressive",
+        "B": "sensitive",
+        "C": "sensible",
+        "D": "attractive"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 28 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 886,
+      "question": "We can find many sports _____ on the playground of this primary school.",
+      "options": {
+        "A": "installments",
+        "B": "equipments",
+        "C": "machines",
+        "D": "facilities"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 29 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 887,
+      "question": "When we were in high school,we learnt the ____ of English grammar.",
+      "options": {
+        "A": "basics",
+        "B": "elementary",
+        "C": "elements",
+        "D": "foundations"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 30 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 888,
+      "question": "John is the sort of friend who willstand _____ you through every situation.",
+      "options": {
+        "A": "for",
+        "B": "by",
+        "C": "in",
+        "D": "behind"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 31 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 889,
+      "question": "Susan is always a shy girl and feels ______ in the presence of strangers.",
+      "options": {
+        "A": "embarrassed",
+        "B": "impatient",
+        "C": "braveless",
+        "D": "tiresome"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 32 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 890,
+      "question": "We don't believe the young man is _____ of finishing such a difficult task.",
+      "options": {
+        "A": "the time when",
+        "B": "the moment when",
+        "C": "the minute",
+        "D": "on the minute"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 33 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 891,
+      "question": "If the little boy had been given the best medical care,he ______.",
+      "options": {
+        "A": "could not die",
+        "B": "have not died",
+        "C": "would not die",
+        "D": "would not have died"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 35 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 892,
+      "question": "In the end,we found the actual cost of this program was much higher than the _____.",
+      "options": {
+        "A": "former plan",
+        "B": "original observation",
+        "C": "original estimate",
+        "D": "former observation"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 36 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 893,
+      "question": "This plant was severely punished by government for ____ pollutant into water.",
+      "options": {
+        "A": "relieving",
+        "B": "relaxing",
+        "C": "releasing",
+        "D": "recycling"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 37 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 894,
+      "question": "We can't _____ his plan,for it's exactly far beyond what we have expected.",
+      "options": {
+        "A": "go long with",
+        "B": "get on with",
+        "C": "give in to",
+        "D": "get out of"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 38 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 895,
+      "question": "Our new teacher is not experienced and can't make himself clearly _____ in class.",
+      "options": {
+        "A": "being understood",
+        "B": "understood",
+        "C": "listened to",
+        "D": "being followed"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 39 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 896,
+      "question": "Whenever the man says something against his wife,she _____ lose her temper.",
+      "options": {
+        "A": "tends to",
+        "B": "comes to",
+        "C": "intends to",
+        "D": "goes to"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 40 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 897,
+      "question": "Nearly three years of high school had gone by ____ he finally realized the importance of studyinghard.",
+      "options": {
+        "A": "until",
+        "B": "while",
+        "C": "before",
+        "D": "so that"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 41 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 898,
+      "question": "The boy listed several examples _____ his viewpoints.",
+      "options": {
+        "A": "in support of",
+        "B": "for support of",
+        "C": "to support of",
+        "D": "with support of"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 42 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 899,
+      "question": "___ the delay of plane,we would have been in Paris now.",
+      "options": {
+        "A": "None but",
+        "B": "But for",
+        "C": "But that",
+        "D": "Nothing but"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 43 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 900,
+      "question": "Almost everyone of us could see her anxiety from the ______ on her face.",
+      "options": {
+        "A": "appearance",
+        "B": "sight",
+        "C": "view",
+        "D": "expression"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 44 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 901,
+      "question": "This boy is quite intelligent _____ lazy in his study.",
+      "options": {
+        "A": "to criticizing",
+        "B": "to be criticized",
+        "C": "to being criticized",
+        "D": "to be criticizing"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 45 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 902,
+      "question": "Actually we don't know whether this news came from a reliable _____ or not.",
+      "options": {
+        "A": "source",
+        "B": "origin",
+        "C": "basis",
+        "D": "foundation"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 47 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 903,
+      "question": "Although the man is good at painting,we don't think he is _____ an artist.",
+      "options": {
+        "A": "much",
+        "B": "much more",
+        "C": "much of",
+        "D": "rather than"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 48 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 904,
+      "question": "Nowadays more and more students seem ____ to help their classmates who have difficulties in studies.",
+      "options": {
+        "A": "reluctant",
+        "B": "reliable",
+        "C": "responsible",
+        "D": "careless"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 49 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 905,
+      "question": "Without your kindness and help,I ____ so much.",
+      "options": {
+        "A": "don't achieve",
+        "B": "didn't achieve",
+        "C": "will not achieve",
+        "D": "would not have achieved"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2018山东省专升本统考英语真题及答案_英语_新东方在线 · Part II Vocabulary and Structure(0.5 point each,15 第 50 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 906,
+      "question": "Obviously they didn't see the significance of the plan.That's _______ the problem was.",
+      "options": {
+        "A": "where",
+        "B": "why"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 22 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 907,
+      "question": "It was __ he arrived home _______ he realized that he had left his keys in the office.",
+      "options": {
+        "A": "until...that",
+        "B": "not until...had",
+        "C": "until...had",
+        "D": "not until...that"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 23 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 908,
+      "question": "He insisted on his name _______ in full.",
+      "options": {
+        "A": "but waiting",
+        "B": "but wait",
+        "C": "except waiting",
+        "D": "only to wait"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 24 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 909,
+      "question": "The reason why they changed their mind _______ to us yet.",
+      "options": {
+        "A": "has completed",
+        "B": "completes",
+        "C": "will be completed",
+        "D": "is completed"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 26 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 910,
+      "question": "The Bunsen Burner is so named because it is thought _______ by Robert Bunsen.",
+      "options": {
+        "A": "to be invented",
+        "B": "having been invented",
+        "C": "invented",
+        "D": "to have been invented"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 28 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 911,
+      "question": "The old man _______ since he came into the hospital.",
+      "options": {
+        "A": "do not tell",
+        "B": "would not tell",
+        "C": "have not told",
+        "D": "had not told"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 29 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 912,
+      "question": "Under no circumstances ______ the party.",
+      "options": {
+        "A": "we shall cancel",
+        "B": "shall we cancel",
+        "C": "we cancel",
+        "D": "shall not we cancel"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 31 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 913,
+      "question": "The size of audience,_______ we had expected,was well over two thousand.",
+      "options": {
+        "A": "that",
+        "B": "who",
+        "C": "whom",
+        "D": "as"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 32 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 914,
+      "question": "Mary changed her dollars for the _______ amount of pounds.",
+      "options": {
+        "A": "likely",
+        "B": "alike",
+        "C": "equivalent",
+        "D": "similar"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 33 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 915,
+      "question": "It is highly desirable that a new manager ______ for this company.",
+      "options": {
+        "A": "should appoint",
+        "B": "be appointed",
+        "C": "should be appointing",
+        "D": "appoint"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 34 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 916,
+      "question": "Compared with last year,our summer crops output has increased ____ 10 percent.",
+      "options": {
+        "A": "by",
+        "B": "for",
+        "C": "in",
+        "D": "to"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 35 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 917,
+      "question": "In my mind,____ that famous university will be the only way to become a world-class writer.",
+      "options": {
+        "A": "attending",
+        "B": "attended",
+        "C": "attend",
+        "D": "having attended"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 36 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 918,
+      "question": "The little girl jumped_d ______ the door to welcome her father.",
+      "options": {
+        "A": "from",
+        "B": "behind",
+        "C": "from behind",
+        "D": "from on"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 37 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 919,
+      "question": "He doesn't have enough ____,while his brother is ____ in repairing cars.",
+      "options": {
+        "A": "experiences;experience",
+        "B": "experiences;experienced",
+        "C": "experience;experience",
+        "D": "experience;experienced"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 38 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 920,
+      "question": "Mother told me that she would come back ________,maybe in a few weeks.",
+      "options": {
+        "A": "long ago",
+        "B": "long before",
+        "C": "later on",
+        "D": "before long"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 39 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 921,
+      "question": "The huntsman caught only a _______ of the deer before it ran into the woods.",
+      "options": {
+        "A": "gaze",
+        "B": "glare",
+        "C": "glimpse",
+        "D": "stare"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 40 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 922,
+      "question": "Don't ____ the news to public until you are asked to.",
+      "options": {
+        "A": "release",
+        "B": "show",
+        "C": "announce",
+        "D": "expose"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 41 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 923,
+      "question": "The only thing now standing ___ of further progress is lack of money.",
+      "options": {
+        "A": "on the way",
+        "B": "in the way",
+        "C": "by the way",
+        "D": "off the way"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 42 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 924,
+      "question": "If we go on consuming energy so wastefully,____ are our oil wells will be dried up before newenergy resources can be found to replace oil.",
+      "options": {
+        "A": "chances",
+        "B": "opportunities",
+        "C": "questions",
+        "D": "problems"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 43 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 925,
+      "question": "______ the opportunity,everyone of us will be a success.",
+      "options": {
+        "A": "Giving",
+        "B": "Given",
+        "C": "Give",
+        "D": "Gave"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 44 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 926,
+      "question": "When asked by news reporters,the Prime Minister ____ that he would visit France next month.",
+      "options": {
+        "A": "discovered",
+        "B": "confirmed",
+        "C": "ascertained",
+        "D": "inquired"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 45 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 927,
+      "question": "What will happen to the children if their parents ____ some day?",
+      "options": {
+        "A": "break out",
+        "B": "break away",
+        "C": "break up",
+        "D": "break off"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 46 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 928,
+      "question": "Under no ____ should you leave this city.",
+      "options": {
+        "A": "conditions",
+        "B": "circumstances",
+        "C": "situations",
+        "D": "environment"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 47 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 929,
+      "question": "The road was wet this morning.It _____ last night.",
+      "options": {
+        "A": "That",
+        "B": "How",
+        "C": "What",
+        "D": "Which"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 48 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 930,
+      "question": "These results must be accurate,because all the calculations have been done by an ____ computer.",
+      "options": {
+        "A": "child whodownloads bad information or pictures can only be corrected by positive family influence.No filteringprogram is necessary for a child who has learned to say “no”to sites he knows are inappropriate for him.",
+        "B": "electronic",
+        "C": "electrical",
+        "D": "electricity"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 50 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 931,
+      "question": "According to the passage,is it wise for parents to keep their children away from the computer?Why?",
+      "options": {
+        "A": "No.Because there are also millions of sites which are interesting and educational.",
+        "B": "No.Because their children have the right to use computer.",
+        "C": "Yes.Because there are many rubbish sites which may hurt children.",
+        "D": "Yes.Because children may become addicted to computer games."
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 51 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 932,
+      "question": "In the last two paragraphs,parents are advised to ____.",
+      "options": {
+        "A": "learn about the Internet along with their children",
+        "B": "watch their children while they are at work",
+        "C": "search for information for their children",
+        "D": "make friends with their children"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 52 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 933,
+      "question": "According to the article,the best way to protect children as well as take advantage of the Internetis _____.",
+      "options": {
+        "A": "the use of filtering programs",
+        "B": "parents'mastery of computer skills",
+        "C": "the combination of supervision and communication",
+        "D": "forbidding them to make friends on the Internet"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 53 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 934,
+      "question": "Which of the following is closest in meaning to the underlined expression\"lagging behind\"?",
+      "options": {
+        "A": "hide behind",
+        "B": "run behind",
+        "C": "walk behind",
+        "D": "fall behind"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 54 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 935,
+      "question": "When does a person start to study professionally?",
+      "options": {
+        "A": "The time when he starts a profession.",
+        "B": "The time when he goes to university.",
+        "C": "The time when he knows how to study.",
+        "D": "The time when he goes to high school."
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 55 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 936,
+      "question": "Which of the following is not unique to university?",
+      "options": {
+        "A": "Students have to choose one major subject.",
+        "B": "The goal of study is to get a degree.",
+        "C": "Students need to work hard.",
+        "D": "Students organize their own time for studying"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 56 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 937,
+      "question": "University teachers _______.",
+      "options": {
+        "A": "don't care about students'performance",
+        "B": "hope students can share their interest in the subject",
+        "C": "force students to stay in school all day",
+        "D": "know nothing about their students"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 57 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 938,
+      "question": "Who does the underlined word\"they\"refer to?",
+      "options": {
+        "A": "University teachers.",
+        "B": "Group discussions.",
+        "C": "University students.",
+        "D": "The topics of discussions."
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 58 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 939,
+      "question": "Why did the author dislike Nina?",
+      "options": {
+        "A": "Because of her badly looking sneakers.",
+        "B": "Because other inappropriate dress and aggressive behavior.",
+        "C": "Because of her special uniform.",
+        "D": "Because of her dirty words to the author."
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 59 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 940,
+      "question": "Why did the author give Nina an“unimportant project\"that he“didn't need for months”?",
+      "options": {
+        "A": "Because the author wanted to play trick on her.",
+        "B": "Because he had no other job for her to do at the moment.",
+        "C": "Because the author believed she was the right person for the job.",
+        "D": "Because the author thought she couldn't be relied on to get a job done."
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 60 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 941,
+      "question": "According to the passage,which of the following is not true?",
+      "options": {
+        "A": "People tend to make quick judgment about strangers.",
+        "B": "The author's first judgment about Nina was totally wrong.",
+        "C": "Nina behaved rather pushy when she first met the author.",
+        "D": "The author actually disliked Nina at the first sight."
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 61 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 942,
+      "question": "The author's judgment about Nina was based on _____.",
+      "options": {
+        "A": "a combination of observation,inference and intuition",
+        "B": "a combination of imagination and observation",
+        "C": "a combination of observation,intuition and imagination",
+        "D": "a combination of inference,analysis and imagination"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2017山东省专升本统考英语真题及答案_英语_新东方在线 · 第二部分：词语用法和语法结构(Part Ⅱ Vocabulary and Structure.本大题 第 62 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 943,
+      "question": "She tries her best to ___ the changes in fashion.",
+      "options": {
+        "A": "keep up with",
+        "B": "put off",
+        "C": "come up with",
+        "D": "go by"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 21 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 944,
+      "question": "If you try to learn too many things at a time,you may get _____.",
+      "options": {
+        "A": "troubled",
+        "B": "mistaken",
+        "C": "confused",
+        "D": "interfered"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 22 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 945,
+      "question": "We can ____ with people in most parts of the world by telephone.",
+      "options": {
+        "A": "communicate",
+        "B": "tell",
+        "C": "relate",
+        "D": "connect"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 23 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 946,
+      "question": "The book tells us about the author's life ____ about his writings.",
+      "options": {
+        "A": "waken",
+        "B": "aware",
+        "C": "awake",
+        "D": "waking"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 24 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 947,
+      "question": "I'd like to ___ a special seat for the concert of May 5.",
+      "options": {
+        "A": "serve",
+        "B": "reserve",
+        "C": "preserve",
+        "D": "conserve"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 26 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 948,
+      "question": "The students of this university complain about traffic noises which ___ them when they arehaving classes.",
+      "options": {
+        "A": "disturb",
+        "B": "interrupt",
+        "C": "prevent",
+        "D": "interfere"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 27 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 949,
+      "question": "Mary _____ her bag at the first sight by seeing its color.",
+      "options": {
+        "A": "reminded",
+        "B": "recollected",
+        "C": "remembered",
+        "D": "recalled"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 28 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 950,
+      "question": "Over the years my father had gradually _____ a collection of precious stamps.",
+      "options": {
+        "A": "collected",
+        "B": "gathered",
+        "C": "accumulated",
+        "D": "absorbed"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 30 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 951,
+      "question": "It was hard work,but they ______ to it and got the job done.",
+      "options": {
+        "A": "adjust",
+        "B": "follow",
+        "C": "continue",
+        "D": "stuck"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 31 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 952,
+      "question": "This article _____ more attention to the problem of cultural interference in foreign languageteaching and learning",
+      "options": {
+        "A": "calls for",
+        "B": "allows for",
+        "C": "cares for",
+        "D": "applies for"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 32 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 953,
+      "question": "Although buses are ______ to depart at a certain hour,they are often late.",
+      "options": {
+        "A": "scheduled",
+        "B": "obligated",
+        "C": "requested",
+        "D": "loaded"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 33 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 954,
+      "question": "What ____ to him is whether the job allows him to pursue his studies.",
+      "options": {
+        "A": "favorable",
+        "B": "favored",
+        "C": "favorite",
+        "D": "favoring"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 34 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 955,
+      "question": "Mary ______ like to surf the Internet.She often spends hours on line.",
+      "options": {
+        "A": "did",
+        "B": "does",
+        "C": "do",
+        "D": "is"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 36 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 956,
+      "question": "She pretended not ______ indifferent but her facial expression betrayed her",
+      "options": {
+        "A": "to be",
+        "B": "being",
+        "C": "be",
+        "D": "been"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 37 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 957,
+      "question": "We have to get the road repaired ___.",
+      "options": {
+        "A": "no matter how much does it cost",
+        "B": "no matter how much costs it",
+        "C": "no matter how much it costs",
+        "D": "no matter it costs how much"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 38 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 958,
+      "question": "She said that the doctor must have got stuck in a traffic jam;otherwise he ____ by then.",
+      "options": {
+        "A": "would arrive",
+        "B": "would have arrived",
+        "C": "should arrive",
+        "D": "must have arrived"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 39 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 959,
+      "question": "Mr Smith insisted that the work ___ finished by the end ofApril.",
+      "options": {
+        "A": "may",
+        "B": "can't",
+        "C": "might not",
+        "D": "may not"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 40 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 960,
+      "question": "Michael liked the carving very much,which cost him $2000.However,he would gladly havepaid ___ for it.",
+      "options": {
+        "A": "as twice much",
+        "B": "much as twice",
+        "C": "as much twice",
+        "D": "twice as much"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 43 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 961,
+      "question": "Only when she had accomplished the task ____ that she had made a mistake.",
+      "options": {
+        "A": "no problems willbe there",
+        "B": "there willbe no problems",
+        "C": "no problems there will be",
+        "D": "there no problems will be"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 44 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 962,
+      "question": "When we arrived at the airport,the plane __ .",
+      "options": {
+        "A": "already took off",
+        "B": "took off already",
+        "C": "had already taken off",
+        "D": "has already taken off"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 46 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 963,
+      "question": "“Would you like to go out for a picnic?”“Yes,it's _____ day!”",
+      "options": {
+        "A": "so a beautiful",
+        "B": "so beautiful",
+        "C": "such beautiful",
+        "D": "such a beautiful"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 47 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 964,
+      "question": "She grabbed me ____ and pulled me out of the taxi.",
+      "options": {
+        "A": "for",
+        "B": "with",
+        "C": "at",
+        "D": "about"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 48 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 965,
+      "question": "He is studying diligently ____ he should fall behind.",
+      "options": {
+        "A": "for fear that",
+        "B": "so that",
+        "C": "unless",
+        "D": "before"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2015山东省专升本统考英语真题及答案_英语_新东方在线 · PartIⅡ Vocabulary and Structure 第 50 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 966,
+      "question": "The improvements in technology have _____ the prices of computer considerably in recent months.",
+      "options": {
+        "A": "brought back",
+        "B": "brought down",
+        "C": "brought on",
+        "D": "brought up"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 21 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 967,
+      "question": "As the manager's private secretary,Helen has easy _____ to allhis correspondence.",
+      "options": {
+        "A": "access",
+        "B": "approach",
+        "C": "accent",
+        "D": "response"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 22 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 968,
+      "question": "The editor asked his journalists not to _____ any details in their reports of the accident.",
+      "options": {
+        "A": "leave for",
+        "B": "leave on",
+        "C": "leave off",
+        "D": "leave out"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 23 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 969,
+      "question": "The party had to be _______ because the host went down with a bad case of flu.",
+      "options": {
+        "A": "called in",
+        "B": "called of",
+        "C": "called on",
+        "D": "called up"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 24 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 970,
+      "question": "Since his wife died,he has _____ himself into the research work.",
+      "options": {
+        "A": "devoted",
+        "B": "dedicated",
+        "C": "thrown",
+        "D": "contributed"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 25 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 971,
+      "question": "He has spent all his life working with mentally ______ people.",
+      "options": {
+        "A": "disabled",
+        "B": "diverged",
+        "C": "naked",
+        "D": "abolished"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 26 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 972,
+      "question": "The road to theisland only appears when the tide has ______.",
+      "options": {
+        "A": "sprinkled",
+        "B": "receded",
+        "C": "tilted",
+        "D": "diminished"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 27 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 973,
+      "question": "Environmentalists are doing everything within their power to ______ the impact of the oil spill.",
+      "options": {
+        "A": "description",
+        "B": "introduction",
+        "C": "instructions",
+        "D": "comments"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 28 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 974,
+      "question": "Employees are ______ to join the company's pension plan after a year's service.",
+      "options": {
+        "A": "compelled",
+        "B": "acquired",
+        "C": "responded",
+        "D": "regarded"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 32 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 975,
+      "question": "she soon _____ the actor who had starred in the popular movie Speed.",
+      "options": {
+        "A": "specified",
+        "B": "realized",
+        "C": "justified",
+        "D": "identified"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 33 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 976,
+      "question": "We collected hundreds of ______ in support of not allowing cars into the city centre.",
+      "options": {
+        "A": "signatures",
+        "B": "awareness",
+        "C": "stationery",
+        "D": "statements"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 34 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 977,
+      "question": "The young man struggled to _______ where he was at the time the murder took place.",
+      "options": {
+        "A": "reflect",
+        "B": "respond",
+        "C": "resolve",
+        "D": "recall"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 35 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 978,
+      "question": "All the while he was terrified by the fear _______ he had cancer of the stomach.",
+      "options": {
+        "A": "which",
+        "B": "that",
+        "C": "what",
+        "D": "such"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 36 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 979,
+      "question": "People found to their horror that two-thirds of the adult population in that area had ____ AIDS.",
+      "options": {
+        "A": "contacted",
+        "B": "contrasted",
+        "C": "contracted",
+        "D": "compacted"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 37 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 980,
+      "question": "Though faced with many difficulties,he would not ____ online learning.",
+      "options": {
+        "A": "give up",
+        "B": "get through",
+        "C": "get by",
+        "D": "give in"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 38 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 981,
+      "question": "As National Day is round the corner,Shanghai is ______ a festive atmosphere.",
+      "options": {
+        "A": "looked on",
+        "B": "involved in",
+        "C": "bathed in",
+        "D": "surrounded with"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 39 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 982,
+      "question": "He is so kind and easy-going that the kids go ______ him in a big way.",
+      "options": {
+        "A": "for",
+        "B": "to",
+        "C": "with",
+        "D": "off"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 40 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 983,
+      "question": "She seemed to be aware of the delicacy of the situation and she was taking great care not to sayanything to ____ her companion.",
+      "options": {
+        "A": "ignore",
+        "B": "neglect",
+        "C": "charm",
+        "D": "embarrass"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 41 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 984,
+      "question": "The obvious unfairness of such poverty side by side with conspicuous affluence reminded them oftheir ___ parents back home.",
+      "options": {
+        "A": "vulnerable",
+        "B": "destructive",
+        "C": "critical",
+        "D": "sentimental"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 42 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 985,
+      "question": "Writing a letter or reading a book may appear to be _____ activities in which individuals exercisepersonal skills.",
+      "options": {
+        "A": "scarce",
+        "B": "sophisticated",
+        "C": "solitary",
+        "D": "sincere"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 43 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 986,
+      "question": "He took her hand and felt the scar on her thumb,____ of an accident with a kitchen knife in theearly days of their marriage.",
+      "options": {
+        "A": "mode",
+        "B": "premise",
+        "C": "signature",
+        "D": "legacy"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 44 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 987,
+      "question": "As each black creature ______ and flapped away into the graying sky,she watched it,tears in hereyes.",
+      "options": {
+        "A": "fluttered",
+        "B": "featured",
+        "C": "fussed",
+        "D": "ferried"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 45 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 988,
+      "question": "The moment seemed to _____ out endlessly,his gaze travelling across her face,her neck,hershoulder,returning to her eyes.",
+      "options": {
+        "A": "stretch",
+        "B": "expand",
+        "C": "skip",
+        "D": "slip"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 46 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 989,
+      "question": "Although the poem contains such pessimistic overtones and pathetic acceptance of fate,there ishope to be found in the last two lines which seem to be ______ from the rest.",
+      "options": {
+        "A": "taken apart",
+        "B": "set aside",
+        "C": "set apart",
+        "D": "fallen apart"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 47 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 990,
+      "question": "His aim was to ____ pride in being black and to inspire black Americans to campaign for equalrights.",
+      "options": {
+        "A": "consist of",
+        "B": "contrast with",
+        "C": "contribute in",
+        "D": "composed of"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 48 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 991,
+      "question": "The couple have tried hard to save their troubled marriage ______ their children.",
+      "options": {
+        "A": "in contrast to",
+        "B": "rather than",
+        "C": "for the sake of",
+        "D": "regardless of"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2014山东省专升本统考英语真题及答案_英语_新东方在线 · PartII Vocabulary and Structure 第 50 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 992,
+      "question": "You _____ that office building after dark.",
+      "options": {
+        "A": "have no business for entrance",
+        "B": "have no business entering",
+        "C": "have not the business to enter",
+        "D": "do not have business to entering"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 21 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 993,
+      "question": "It's necessary that the president _______ in time to attend the meeting.",
+      "options": {
+        "A": "came",
+        "B": "will come",
+        "C": "come",
+        "D": "comes"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 22 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 994,
+      "question": "This test is for students _______ native language is not English.",
+      "options": {
+        "A": "whose",
+        "B": "that",
+        "C": "of whom",
+        "D": "which"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 23 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 995,
+      "question": "___ he retires,Prof.Baker will have taught in the university for almost forty years",
+      "options": {
+        "A": "By this time",
+        "B": "At the time",
+        "C": "At the same time",
+        "D": "By the time"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "到贝克教授退休时, 他在这所大学任教将近四十年了。",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 24 题【解析】by the time 引导时间状语从句(一般现在时表将来), 主句用将来完成时 will have done。",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "by the time + 一般现在时, 主句将来完成时",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 996,
+      "question": "The commercial center _______ will be the most magnificent one in the city.",
+      "options": {
+        "A": "built",
+        "B": "to be built",
+        "C": "be building",
+        "D": "having been built"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 25 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 997,
+      "question": "You ______ to town to see the movie yesterday.It willbe on TV tonight.",
+      "options": {
+        "A": "needn't go",
+        "B": "should not go",
+        "C": "had better not go",
+        "D": "needn't have gone"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 26 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 998,
+      "question": "Across the river ______.",
+      "options": {
+        "A": "lies a new built bridge",
+        "B": "lies a newly built bridge",
+        "C": "a new built bridge lies",
+        "D": "a newly built bridge lies"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 27 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 999,
+      "question": "We've all heard of Thomas Edison,_____ who invented the electric light and many other things.",
+      "options": {
+        "A": "man",
+        "B": "a man",
+        "C": "the man",
+        "D": "men"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 28 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1000,
+      "question": "Our aim is to make the electricity ___ the people better.",
+      "options": {
+        "A": "had been",
+        "B": "were",
+        "C": "was",
+        "D": "would be"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 29 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1001,
+      "question": "We must improve the farming method ______ we may get high yields.",
+      "options": {
+        "A": "in order to",
+        "B": "in order that",
+        "C": "since",
+        "D": "as"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 31 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1002,
+      "question": "PTO stands ____\"Please turn over the page\",of course.",
+      "options": {
+        "A": "tired",
+        "B": "tiring",
+        "C": "tire",
+        "D": "tiresome"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 32 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1003,
+      "question": "This passage is ___ too difficult for the juniors and ______ too easy for the seniors.",
+      "options": {
+        "A": "rather,rather",
+        "B": "rather,fairly",
+        "C": "fairly,fairly",
+        "D": "fairly,rather"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 34 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1004,
+      "question": "To our surprise,Jack scored 400 ____ an average of 250 in a recent English competition.",
+      "options": {
+        "A": "toward",
+        "B": "for",
+        "C": "against",
+        "D": "with"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 35 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1005,
+      "question": "This weather is _____ we had this time last year.",
+      "options": {
+        "A": "worse of what",
+        "B": "worse than",
+        "C": "worse as",
+        "D": "worse that"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 36 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1006,
+      "question": "The oxygen in the air we breathe mixes ________ our blood and gives us life.",
+      "options": {
+        "A": "talk it over with you",
+        "B": "talk over it",
+        "C": "talk over",
+        "D": "talk you with it"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 37 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1007,
+      "question": "____ we know,there are 107 elements found in nature.",
+      "options": {
+        "A": "So long as",
+        "B": "As far",
+        "C": "So far as",
+        "D": "Just as"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 39 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1008,
+      "question": "Frank had worked for three years to be a technician,but found his progress ______",
+      "options": {
+        "A": "discouraging and unsatisfied",
+        "B": "discouraging and dissatisfied",
+        "C": "discouraged and dissatisfied",
+        "D": "unsatisfactory and discouraging"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 40 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1009,
+      "question": "John dreamed of getting a better ____ and could earn more money.",
+      "options": {
+        "A": "job",
+        "B": "work",
+        "C": "employ",
+        "D": "employment"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 41 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1010,
+      "question": "On his way home he was killed in a car ____.",
+      "options": {
+        "A": "scenery",
+        "B": "sceneries",
+        "C": "scenes",
+        "D": "views"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 42 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1011,
+      "question": "She hadn't eaten breakfast;_____,she was hungry by noon.",
+      "options": {
+        "A": "furthermore",
+        "B": "therefore",
+        "C": "as wellas",
+        "D": "still"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 44 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1012,
+      "question": "Thus group is _____ a nonprofit organization.",
+      "options": {
+        "A": "periodically",
+        "B": "readily",
+        "C": "practically",
+        "D": "roughly"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 45 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1013,
+      "question": "The accident which happened on the highway ____ several vehicles.",
+      "options": {
+        "A": "connected",
+        "B": "involved",
+        "C": "contained",
+        "D": "contacted"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 46 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1014,
+      "question": "The committe came up with a set of solutions to the problems facing the area and has got ____ results.",
+      "options": {
+        "A": "constructive",
+        "B": "instructive",
+        "C": "perceptive",
+        "D": "effective"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 47 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1015,
+      "question": "To our great surprise,Mr.Baker has quickly recovered from his ______ illness.",
+      "options": {
+        "A": "sincere",
+        "B": "strict",
+        "C": "superior",
+        "D": "severe"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 48 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1016,
+      "question": "This new type of car is fited with an effective engine,which is ______ fuel.",
+      "options": {
+        "A": "economic of",
+        "B": "economized of",
+        "C": "economical of",
+        "D": "economist of"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 49 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1017,
+      "question": "We all know that arrows are often used as _______ to show directions.",
+      "options": {
+        "A": "signs",
+        "B": "messages",
+        "C": "signals",
+        "D": "symbols"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2013山东省专升本统考英语真题及答案_英语_新东方在线 · PartⅡVocabulary and Structure(15 points,0.5 point 第 50 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1018,
+      "question": "After interviewing several workers,she came to a(an)______ that their working conditions werevery poor.",
+      "options": {
+        "A": "observation",
+        "B": "illustration",
+        "C": "conclusion",
+        "D": "qualification"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 22 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1019,
+      "question": "He is a student of great intelligence and diligence.___ ,he is a top student in the class.",
+      "options": {
+        "A": "Undoubtedly",
+        "B": "Fortunately",
+        "C": "Nevertheless",
+        "D": "In spite"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 23 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1020,
+      "question": "Silk and nylon look alike but they _____ in origin and cost.",
+      "options": {
+        "A": "refer",
+        "B": "infer",
+        "C": "differ",
+        "D": "prefer"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 24 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1021,
+      "question": "What we would like you to know is that we greatly ____ your timely help.",
+      "options": {
+        "A": "compliment",
+        "B": "appreciate",
+        "C": "thank",
+        "D": "attach"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 25 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1022,
+      "question": "Mr.Brown had an unusual _______:he was first an office clerk,then a sailor,andended up as a school teacher.",
+      "options": {
+        "A": "position",
+        "B": "occupation",
+        "C": "profession",
+        "D": "career"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 26 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1023,
+      "question": "It was ___ of you to get up to catch the first bus so that you could avoid traffic jam.",
+      "options": {
+        "A": "reasonable",
+        "B": "sensible",
+        "C": "sentimental",
+        "D": "sensitive"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 27 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1024,
+      "question": "Her beauty can not ___ her stupidity.",
+      "options": {
+        "A": "make out of",
+        "B": "make for",
+        "C": "make at",
+        "D": "make up for"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 28 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1025,
+      "question": "Community service can _____ anything from gardening to helping in old people's homes.",
+      "options": {
+        "A": "involve",
+        "B": "ask",
+        "C": "insist",
+        "D": "remain"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 29 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1026,
+      "question": "There seems to be an electrical problem.I'll get someone to ____ it.",
+      "options": {
+        "A": "look at",
+        "B": "look into",
+        "C": "look upon",
+        "D": "look out"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 30 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1027,
+      "question": "After the war,Germany became one of Europe's most ____ countries.",
+      "options": {
+        "A": "prosperous",
+        "B": "improved",
+        "C": "swift",
+        "D": "interested"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 31 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1028,
+      "question": "New computers are soon out of date since newer models are ____ constantly.",
+      "options": {
+        "A": "turned up",
+        "B": "turned over",
+        "C": "turned down",
+        "D": "turned out"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 32 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1029,
+      "question": "The scene in the movie ______ him of his childhood.",
+      "options": {
+        "A": "recalled",
+        "B": "remembered",
+        "C": "recollected",
+        "D": "reminded"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 33 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1030,
+      "question": "The football match was televised _____ from the Worker's Stadium.",
+      "options": {
+        "A": "live",
+        "B": "living",
+        "C": "alive",
+        "D": "lively"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 34 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1031,
+      "question": "Color-blind people often find it difficult to ______ blue and green.",
+      "options": {
+        "A": "compare",
+        "B": "contrast",
+        "C": "distinguish",
+        "D": "separate"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 35 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1032,
+      "question": "Mike's uncle insists _____ in this hotel.",
+      "options": {
+        "A": "that he not stay",
+        "B": "staying not",
+        "C": "not to stay",
+        "D": "that he would not stay"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 36 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1033,
+      "question": "The office was in darkness _______ the light over his desk.",
+      "options": {
+        "A": "besides",
+        "B": "except",
+        "C": "except for",
+        "D": "rather than"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 37 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1034,
+      "question": "The old lady sat in an armchair,her cat ______ beside her.",
+      "options": {
+        "A": "to have invited",
+        "B": "to be invited",
+        "C": "having invited",
+        "D": "being invited"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 38 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1035,
+      "question": "We are living in an age _______ many things are done on the computer.",
+      "options": {
+        "A": "that",
+        "B": "which",
+        "C": "whose",
+        "D": "when"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 40 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1036,
+      "question": "We could do nothing but _____ till he came back.",
+      "options": {
+        "A": "waiting",
+        "B": "wait",
+        "C": "to wait",
+        "D": "waited"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 41 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1037,
+      "question": "_______ is known to the world,Mark Twain is a great American writer.",
+      "options": {
+        "A": "As",
+        "B": "Which",
+        "C": "It",
+        "D": "That"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 42 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1038,
+      "question": "The driver admitted that not only ______,but he didn't have a driving license either.",
+      "options": {
+        "A": "he was not insured",
+        "B": "he was insured not",
+        "C": "was he not insured",
+        "D": "was not he insured"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 43 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1039,
+      "question": "She hardly ever leaves the house after ten at night,____?",
+      "options": {
+        "A": "nor does she",
+        "B": "does she",
+        "C": "so does she",
+        "D": "doesn't she"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 44 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1040,
+      "question": "The reason Beethoven went away to the country is ____ he was gradually going deaf.",
+      "options": {
+        "A": "since",
+        "B": "that",
+        "C": "because",
+        "D": "as"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 45 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1041,
+      "question": "She wanted to know what ______ at the meeting.",
+      "options": {
+        "A": "has happened",
+        "B": "was happened",
+        "C": "had happened",
+        "D": "had been happened"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 46 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1042,
+      "question": "Nobody but Smith and John _______ in the lab yesterday.",
+      "options": {
+        "A": "were",
+        "B": "had been",
+        "C": "was be",
+        "D": "was"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 47 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1043,
+      "question": "Mary has just bought herself ____ dress.",
+      "options": {
+        "A": "a cotton expensive blue",
+        "B": "an expensive blue cotton",
+        "C": "a blue expensive cotton",
+        "D": "a cotton blue expensive"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 48 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1044,
+      "question": "Such an idea would never occur _______ me.",
+      "options": {
+        "A": "to",
+        "B": "with",
+        "C": "from",
+        "D": "on"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 49 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1045,
+      "question": "Alice,_______ where to find the book,asked her mother where the book was.",
+      "options": {
+        "A": "with no knowledge",
+        "B": "never know",
+        "C": "not knowing",
+        "D": "not to know"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2012山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ Vocabulary and Structure 第 50 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1046,
+      "question": "The coat has a ____ inside to show the time and where it was made.",
+      "options": {
+        "A": "label",
+        "B": "mark",
+        "C": "sign",
+        "D": "tag"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 21 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1047,
+      "question": "I'm very sorry to have ___ you with so many questions on such an occasion.",
+      "options": {
+        "A": "interfered",
+        "B": "bothered",
+        "C": "impressed",
+        "D": "offended"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 22 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1048,
+      "question": "When she retired,she did a lot of _____ work for the Red Cross.",
+      "options": {
+        "A": "social",
+        "B": "portable",
+        "C": "prominent",
+        "D": "voluntary"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 23 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1049,
+      "question": "The French pianist who had been praised very highly _____ to be a great disappointment.",
+      "options": {
+        "A": "turned in",
+        "B": "turned out",
+        "C": "turned up",
+        "D": "turned down"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 24 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1050,
+      "question": "Martin Luther King was ____ the Nobel Prize for advocating the nonviolence policy in themovement for citizen rights.",
+      "options": {
+        "A": "gained",
+        "B": "got",
+        "C": "awarded",
+        "D": "owned"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 25 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1051,
+      "question": "This is the first draft of the book.Please feel perfectly free to ______ on it.",
+      "options": {
+        "A": "affirmative",
+        "B": "negative",
+        "C": "objective",
+        "D": "subjective"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 26 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1052,
+      "question": "The noise ______ until she couldn't stand it any longer.",
+      "options": {
+        "A": "mild",
+        "B": "fierce",
+        "C": "wild",
+        "D": "harmful"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 28 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1053,
+      "question": "Jane is scolded by her boss because she left the office with the computer ___ yesterday.",
+      "options": {
+        "A": "on",
+        "B": "out",
+        "C": "unlocked",
+        "D": "unclosed"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 30 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1054,
+      "question": "Don't joke with Linda,she takes everything far too ___.",
+      "options": {
+        "A": "carefully",
+        "B": "gravely",
+        "C": "critically",
+        "D": "seriously"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 31 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1055,
+      "question": "Mr Morgan can be very sad ____,though in public he is extremely cheerful.",
+      "options": {
+        "A": "by himself",
+        "B": "in person",
+        "C": "in private",
+        "D": "as himself"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 32 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1056,
+      "question": "She keeps a supply of candles in the house in case of power ______",
+      "options": {
+        "A": "failure",
+        "B": "lack",
+        "C": "absence",
+        "D": "drop"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 33 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1057,
+      "question": "Some people are ______ to policies and what is going on in other places.",
+      "options": {
+        "A": "keen",
+        "B": "curious",
+        "C": "enthusiastic",
+        "D": "indifferent"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 34 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1058,
+      "question": "We are quite sure that we can ____ our present difficulties and finish the task on schedule.",
+      "options": {
+        "A": "get across",
+        "B": "get over",
+        "C": "get away",
+        "D": "get off"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 35 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1059,
+      "question": "The reason ______ he rejected our plan is that he had no faith in us.",
+      "options": {
+        "A": "which",
+        "B": "that",
+        "C": "why",
+        "D": "because"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 36 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1060,
+      "question": "If you stick to ______ the piano everyday,you will become quite a good musician.",
+      "options": {
+        "A": "practice",
+        "B": "practicing",
+        "C": "have practiced",
+        "D": "be practicing"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 37 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1061,
+      "question": "No one ____ the building without the permission of the police.",
+      "options": {
+        "A": "is leaving",
+        "B": "will be leaving",
+        "C": "has left",
+        "D": "is to leave"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 38 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1062,
+      "question": "___ you realize your trouble with English learning,you can take some effective steps.",
+      "options": {
+        "A": "Now that",
+        "B": "From now on",
+        "C": "Ever since",
+        "D": "By now"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 39 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1063,
+      "question": "It was not until he arrived in class ____ realized he had forgotten his book.",
+      "options": {
+        "A": "when he",
+        "B": "that he",
+        "C": "and he",
+        "D": "he"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 40 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1064,
+      "question": "Professor Lee's book will show you _______ can be used in other context.",
+      "options": {
+        "A": "that you have observed",
+        "B": "how that you have observed",
+        "C": "that how you have observed",
+        "D": "how what you have observed"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 41 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1065,
+      "question": "But for the favorable weather,we ____ in such a good harvest.",
+      "options": {
+        "A": "can't get",
+        "B": "couldn't get",
+        "C": "couldn't have got",
+        "D": "could have got"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 42 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1066,
+      "question": "So little _______ with each other that the neighbors couldn't settle their difference.",
+      "options": {
+        "A": "agree did they",
+        "B": "did they agree",
+        "C": "they agree",
+        "D": "they did agree"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 43 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1067,
+      "question": "The alarm o'clock didn't ring this morning,so you _____ it last night.",
+      "options": {
+        "A": "having taken",
+        "B": "were taken",
+        "C": "having been taken",
+        "D": "have been taken"
+      },
+      "answer": "D",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 44 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1068,
+      "question": "It wasn't such a good dinner __ she had promised us.",
+      "options": {
+        "A": "that",
+        "B": "which",
+        "C": "as",
+        "D": "what"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 46 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1069,
+      "question": "Evidence came up ____ specific speech sounds are recognized by babies as young as 6 months old.",
+      "options": {
+        "A": "that",
+        "B": "what",
+        "C": "which",
+        "D": "whose"
+      },
+      "answer": "A",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 47 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1070,
+      "question": "___ that the pilot couldn't fly through it.",
+      "options": {
+        "A": "The storm so severe was",
+        "B": "So the storm was severe",
+        "C": "So severe was the storm",
+        "D": "Such was the storm severe"
+      },
+      "answer": "C",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 48 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1071,
+      "question": "His knowledge of language and international business ______ him in his work.",
+      "options": {
+        "A": "dinner is neither",
+        "B": "so is not dinner",
+        "C": "not dinner,too",
+        "D": "nor is dinner"
+      },
+      "answer": "B",
+      "category": "浙江真题·词汇语法",
+      "translation": "",
+      "explanation": "【真题】2011山东省专升本统考英语真题及答案_英语_新东方在线 · Part Ⅱ vocabulary and structure(15points,0.5 point 第 49 题",
+      "difficulty": 2,
+      "tutorial_id": null,
+      "hint": "",
+      "mnemonic": "",
+      "source": "浙江专升本真题"
+    },
+    {
+      "no": 1516,
+      "question": "It is important ____ English well.",
+      "options": {
+        "A": "learn",
+        "B": "to learn",
+        "C": "learning",
+        "D": "learned"
+      },
+      "answer": "B",
+      "category": "动词·非谓语",
+      "translation": "学好英语很重要。",
+      "explanation": "【考点】动词·非谓语\n【解析】it 是形式主语，真正主语是不定式 to learn。\n【翻译】学好英语很重要。",
+      "difficulty": 1,
+      "tutorial_id": 12,
+      "hint": "It is + 形容词 + to do sth 是固定句型。",
+      "mnemonic": "It is + 形容词 + to do sth 是固定句型。",
+      "source": "VocaFlash 扩充题库 2026-12"
+    },
+    {
+      "no": 1622,
+      "question": "There is ____ water in the glass.",
+      "options": {
+        "A": "a few",
+        "B": "few",
+        "C": "a little",
+        "D": "little"
+      },
+      "answer": "C",
+      "category": "词法·限定词",
+      "translation": "玻璃杯里有一点水。",
+      "explanation": "【考点】词法·限定词\n【解析】a little 修饰不可数名词表示肯定意义；a few 修饰可数名词。\n【翻译】玻璃杯里有一点水。",
+      "difficulty": 1,
+      "tutorial_id": 26,
+      "hint": "water 不可数，表示“有一点”用 a little。",
+      "mnemonic": "water 不可数，表示“有一点”用 a little。",
+      "source": "VocaFlash 扩充题库 2026-12"
+    }
+  ]
+}

@@ -102,7 +102,11 @@ class ExamAnswerableTest(unittest.TestCase):
         gb = json.loads((DATA / "grammar_bank.json").read_text(encoding="utf-8"))
         miss = [q for q in gb["questions"] if not q.get("answer")]
         self.assertEqual(miss, [], "语法库不应存在缺答案题(no.995 已补 D By the time)")
-        q995 = next(x for x in gb["questions"] if x.get("no") == 995)
+        q995 = next((x for x in gb["questions"] if x.get("no") == 995), None)
+        if q995 is None:
+            # 2026-12-30：外省占位真题（含 995）已归档下架，保留其答案校验在归档里
+            arch = json.loads((DATA / "grammar_bank_retired_20261230.json").read_text(encoding="utf-8"))
+            q995 = next(x for x in arch["questions"] if x.get("no") == 995)
         self.assertEqual(q995["answer"], "D")
 
 

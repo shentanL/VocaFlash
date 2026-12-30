@@ -91,15 +91,34 @@ class TestPracticeService(unittest.TestCase):
 
     def test_grammar_bank_explanations_quality(self):
         """题库解析数据质量：无重复句号/爬虫垃圾/错配模板，解析里的选项与答案一致。"""
+        self.assertFalse(any(q.get("source") == "浙江专升本真题"
+                             for q in self.svc._bank["questions"]),
+                         "外省占位真题已下架，不得回流")
         for q in self.svc._bank["questions"]:
             e = q.get("explanation") or ""
+            self.assertTrue(e.strip(), f"题 {q['no']} 无解析")
             self.assertNotIn("。。", e, f"题 {q['no']} 有重复句号")
             self.assertNotIn("微信扫描", e, f"题 {q['no']} 混入网页垃圾")
             self.assertNotIn("Z大", e, f"题 {q['no']} 有错字")
+            self.assertFalse(e.startswith("【真题】"), f"题 {q['no']} 只有来源行没有解析")
             self.assertNotIn("其余选项冠词/数词形式不对", e, f"题 {q['no']} 仍是通用模板")
             m = re.search(r"空格处应选\s*([A-D])", e)
             if m:
                 self.assertEqual(m.group(1), q["answer"], f"题 {q['no']} 解析字母与答案不一致")
+            mex = re.search(r"【排除】(.*?)(?=\n【|$)", e, re.S)
+            if mex:
+                body = mex.group(1)
+                opts = q.get("options") or {}
+                mentions = bool(re.search(r"(?<![A-Za-z])[A-D](?![A-Za-z])", body)) or any(
+                    len(str(v).strip()) >= 2 and str(v).strip().lower() in body.lower()
+                    for v in opts.values())
+                self.assertTrue(mentions, f"题 {q['no']} 的【排除】没有针对具体选项")
+        for q in self.svc._bank["questions"]:
+            if "【考点】" in (q.get("explanation") or ""):
+                kd = re.search(r"【考点】(.*?)(?=\n【)", q["explanation"], re.S).group(1).strip()
+                self.assertTrue(kd, f"题 {q['no']} 【考点】为空")
+        q32 = next(q for q in self.svc._bank["questions"] if q["no"] == 32)
+        self.assertNotIn("sex presses", q32["question"])
         q68 = next(q for q in self.svc._bank["questions"] if q["no"] == 68)
         self.assertNotIn("数词", q68["explanation"].split("【解析】")[0])
         q475 = next(q for q in self.svc._bank["questions"] if q["no"] == 475)
@@ -109,7 +128,7 @@ class TestPracticeService(unittest.TestCase):
         cats = self.svc.grammar_categories()
         groups = [self.svc._cat_group(c) for c in cats]
         self.assertEqual(list(dict.fromkeys(groups)),
-                         ["词法", "词汇", "动词", "从句", "句式", "浙江真题", "其他"])
+                         ["词法", "词汇", "动词", "从句", "句式", "其他"])
         diffs = {}
         for q in self.svc._bank["questions"]:
             if q.get("category"):
