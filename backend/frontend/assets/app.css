@@ -356,8 +356,12 @@ label.f-label { font-size: 12px; color: var(--dim); display: block; margin: 12px
   border: 2px solid var(--border); background: var(--panel-2); animation: fadeUp .28s var(--bounce); }
 .fb-panel.good { border-color: var(--ok-edge); background: rgba(88,204,2,.07); }
 .fb-panel.bad { border-color: var(--danger-edge); background: rgba(255,107,107,.06); }
-.fb-row { display: flex; gap: 8px; margin-top: 8px; align-items: flex-start; }
-.fb-row .fb-ic { flex-shrink: 0; margin-top: 2px; }
+/* 反馈行按普通块级流排版：解析里 linkWords() 会把英文单词包成多个 inline span，
+   若 .fb-row 用 flex，每个文字/span 都会变成独立 flex 项，整段被拆成七零八落的列。 */
+.fb-row { display: block; margin-top: 8px; line-height: 1.75; }
+.fb-row .fb-ic { display: inline-flex; vertical-align: -3px; margin-right: 5px; flex-shrink: 0; }
+.fb-row svg { vertical-align: -2px; }
+.fb-row .wl { display: inline; }
 .fb-mnemonic { background: rgba(232,168,56,.09); border: 2px solid rgba(232,168,56,.35); border-radius: 12px;
   padding: 11px 13px; margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--accent); }
 

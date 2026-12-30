@@ -89,6 +89,15 @@ class TestPracticeService(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.svc.answer_grammar(sess["session_id"], q["no"], "B")
 
+    def test_feedback_rows_are_block_not_flex(self):
+        """解析里的 linkWords() 会生成大量 inline span；.fb-row 若用 flex 会把整段拆成散列。"""
+        css = (Path(__file__).resolve().parent.parent / "frontend" / "assets" / "app.css").read_text(encoding="utf-8")
+        m = re.search(r"\.fb-row\s*\{([^}]*)\}", css)
+        self.assertIsNotNone(m)
+        if m is None:
+            return
+        self.assertNotIn("display:flex", m.group(1).replace(" ", ""))
+
     def test_grammar_bank_explanations_quality(self):
         """题库解析数据质量：无重复句号/爬虫垃圾/错配模板，解析里的选项与答案一致。"""
         self.assertFalse(any(q.get("source") == "浙江专升本真题"
