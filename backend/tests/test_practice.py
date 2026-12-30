@@ -2,6 +2,7 @@
 """语法练习 + 真题练习引擎测试。"""
 import tempfile
 import unittest
+import re
 from pathlib import Path
 
 from app.core.practice import PracticeService
@@ -87,6 +88,22 @@ class TestPracticeService(unittest.TestCase):
         self.svc.answer_grammar(sess["session_id"], q["no"], "A")
         with self.assertRaises(ValueError):
             self.svc.answer_grammar(sess["session_id"], q["no"], "B")
+
+    def test_grammar_bank_explanations_quality(self):
+        """题库解析数据质量：无重复句号/爬虫垃圾/错配模板，解析里的选项与答案一致。"""
+        for q in self.svc._bank["questions"]:
+            e = q.get("explanation") or ""
+            self.assertNotIn("。。", e, f"题 {q['no']} 有重复句号")
+            self.assertNotIn("微信扫描", e, f"题 {q['no']} 混入网页垃圾")
+            self.assertNotIn("Z大", e, f"题 {q['no']} 有错字")
+            self.assertNotIn("其余选项冠词/数词形式不对", e, f"题 {q['no']} 仍是通用模板")
+            m = re.search(r"空格处应选\s*([A-D])", e)
+            if m:
+                self.assertEqual(m.group(1), q["answer"], f"题 {q['no']} 解析字母与答案不一致")
+        q68 = next(q for q in self.svc._bank["questions"] if q["no"] == 68)
+        self.assertNotIn("数词", q68["explanation"].split("【解析】")[0])
+        q475 = next(q for q in self.svc._bank["questions"] if q["no"] == 475)
+        self.assertEqual(q475["answer"], "B", "I have ___ apple and ___ orange 应为 an; an")
 
     def test_grammar_categories_ordered_by_learning_difficulty(self):
         cats = self.svc.grammar_categories()
