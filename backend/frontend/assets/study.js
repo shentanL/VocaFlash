@@ -1471,7 +1471,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     $("rateRow").classList.add("hidden-row");
     const _nx = (cards || []).slice(idx + 1, idx + 4).map((x) => x && x.word).filter(Boolean);
     warmTts([c.word].concat((c.examples || []).map((e) => e.en).filter(Boolean).slice(0, 3), _nx));
-    const gate = !!c.spell_required;   // 复习卡拼写门禁：先拼后翻
+    /* 单字母词（a / I）没有可填的空位，跳过拼写门禁（后端已置 false，这里兼容旧会话） */
+    const gate = !!c.spell_required && String(c.word_secret || c.word || "").length > 1;   // 复习卡拼写门禁：先拼后翻
     /* 门禁卡布局（单主操作）：
        释义 → 音标 + 喇叭 → [场景图] → 输入格 → 主按钮「检查拼写」→ 弱化文字链「看答案」
        例句与词卡图一律到翻面才出现。 */

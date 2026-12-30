@@ -1470,7 +1470,10 @@ class StudyService:
         判定与翻面展示；最终 quality 仍由 answer 服务端复判。
         """
         wid = c.get("id") or c.get("word_id")
-        gate = bool(spell_gate) and not is_spell and wid not in new_ids
+        # 单字母词（a / I）不启用拼写门禁：半盲提示会给出第 1 个字母，整词已被提示完，
+        # 没有空位可输入；这类词只考词义，不考拼写。
+        gate = (bool(spell_gate) and not is_spell and wid not in new_ids
+                and len(str(c.get("word") or "")) > 1)
         item = {
             "word_id": wid, "word": ("" if (is_spell or gate) else c["word"]),
             "spell_required": gate,

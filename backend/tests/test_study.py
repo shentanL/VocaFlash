@@ -1283,6 +1283,18 @@ class TestRoundTwoSpellGate(unittest.TestCase):
             self.assertFalse(c["spell_required"])
             self.assertTrue(c["word"])
 
+    def test_single_letter_word_never_gets_spell_gate(self):
+        """a / I 这类单字母词不给拼写门禁：半盲提示已给完整个词，没有空位可填。"""
+        c = {"id": 1, "word": "a", "phonetic": "ə; eɪ", "meaning": "art. 一（个）；每一（个）",
+             "example": "Would you like a sandwich?", "example_cn": "来块三明治好吗？"}
+        item = self.svc._card_item(c, False, set(), spell_gate=True)
+        self.assertFalse(item["spell_required"])
+        self.assertEqual(item["word"], "a")
+        c2 = {"id": 2, "word": "am", "phonetic": "æm", "meaning": "v. 是",
+              "example": "I am fine.", "example_cn": "我很好。"}
+        item2 = self.svc._card_item(c2, False, set(), spell_gate=True)
+        self.assertTrue(item2["spell_required"])
+
     def test_spell_wrong_does_not_override_meaning_rating(self):
         """W1：普通复习拼错只记 spelling 维度，不再把词义自评强制成 Again。"""
         self._seed_full_pool()
