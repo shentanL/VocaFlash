@@ -138,8 +138,33 @@ class PracticeService:
 
     # ---------- 语法练习 ----------
 
+    # 学习难度分组：词法 → 词汇 → 动词 → 从句 → 句式 → 浙江真题 → 其他（教程配套）
+    _CAT_GROUP_ORDER = {"词法": 1, "词汇": 2, "动词": 3, "从句": 4,
+                        "句式": 5, "浙江真题": 6, "其他": 7}
+
+    @staticmethod
+    def _cat_group(cat: str) -> str:
+        if cat.startswith("浙江真题"):
+            return "浙江真题"
+        i = cat.find("·")
+        return cat[:i] if i > 0 else "其他"
+
     def grammar_categories(self) -> list[str]:
-        return sorted({q["category"] for q in self._bank["questions"] if q.get("category")})
+        """考点按学习难度排序：先按学习阶段分组（词法→词汇→动词→从句→句式→真题），
+        同组内按题目的平均难度（1 易 / 2 中 / 3 难）升序，让练习入口从易到难。"""
+        diffs: dict[str, list[int]] = {}
+        for q in self._bank["questions"]:
+            c = q.get("category")
+            if not c:
+                continue
+            diffs.setdefault(c, []).append(int(q.get("difficulty", 2) or 2))
+
+        def _key(c: str):
+            ds = diffs.get(c) or [2]
+            avg = sum(ds) / len(ds)
+            return (self._CAT_GROUP_ORDER.get(self._cat_group(c), 99), avg, c)
+
+        return sorted(diffs.keys(), key=_key)
 
     def _seen_map(self, pool: list[dict]) -> dict:
         """{question_no: (seen, correct)}，只取本池内题目，避免全表读。"""
@@ -240,14 +265,15 @@ class PracticeService:
         def _sort_key(q):
             seen_t, corr = seen_map.get(q["no"], (0, 0))
             acc = (corr / seen_t) if seen_t else 0.0
-            # WP7：到期 → 未做 → 其余；同档难度升序、错得多的先复习
+            # 学习难度升序（易→中→难）优先，保证整轮严格先易后难；
+            # 同难度内：到期 → 未做 → 其余，再按正确率低的先复习。
             if q["no"] in due_set:
                 pri = 0
             elif q["no"] not in seen_map:
                 pri = 1
             else:
                 pri = 2
-            return (pri, q.get("difficulty", 2), acc)
+            return (q.get("difficulty", 2), pri, acc)
         candidates.sort(key=_sort_key)
         pool = candidates[:count]
         new_count = sum(1 for q in pool if q["no"] not in seen_map)

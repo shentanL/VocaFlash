@@ -88,6 +88,20 @@ class TestPracticeService(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.svc.answer_grammar(sess["session_id"], q["no"], "B")
 
+    def test_grammar_categories_ordered_by_learning_difficulty(self):
+        cats = self.svc.grammar_categories()
+        groups = [self.svc._cat_group(c) for c in cats]
+        self.assertEqual(list(dict.fromkeys(groups)),
+                         ["词法", "词汇", "动词", "从句", "句式", "浙江真题", "其他"])
+        diffs = {}
+        for q in self.svc._bank["questions"]:
+            if q.get("category"):
+                diffs.setdefault(q["category"], []).append(int(q.get("difficulty", 2) or 2))
+        for g in dict.fromkeys(groups):
+            in_group = [c for c in cats if self.svc._cat_group(c) == g]
+            avgs = [sum(diffs[c]) / len(diffs[c]) for c in in_group]
+            self.assertEqual(avgs, sorted(avgs), f"{g} 组内未按平均难度升序: {in_group}")
+
     def test_grammar_category_filter(self):
         cats = self.svc.grammar_categories()
         sess = self.svc.start_grammar(category=cats[0], count=50)
