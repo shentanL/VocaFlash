@@ -601,6 +601,15 @@ class StudyService:
         if pin_cards:
             combined = pin_cards + combined
         pin_ids, pin_new_ids = self._pin_marks(combined)
+        if dry_run:
+            # 只读预览：只数卡，不构建完整卡片/记忆提示，避免首页被拖慢。
+            _actual_new = len(set(new_ids) | set(pin_new_ids))
+            return {
+                "card_count": len(combined),
+                "new_count": _actual_new,
+                "review_count": len(combined) - _actual_new,
+                "merged_round2": True,
+            }
         modalities = flags.enabled("round_two_modalities", True)
         _round2_active = (self._pick_active_recall_ids(combined, new_ids)
                           if modalities else set())
@@ -700,17 +709,6 @@ class StudyService:
             "round_total": total_target,
             "quota_policy": "merged_round2",
         }
-
-        if dry_run:
-            # 只读预览：与真实开局完全同一套取卡逻辑，但不收尾旧会话、不建会话。
-            _actual_new = sum(1 for c in combined if c["id"] in (new_ids | pin_new_ids))
-            return {
-                "plan": plan,
-                "card_count": len(combined),
-                "new_count": _actual_new,
-                "review_count": len(combined) - _actual_new,
-                "merged_round2": True,
-            }
 
         # 合并会话归属专升本词库（固定 canonical），开新会话前把两库旧会话都收尾。
         canonical_id = deck_ids["zhuanshengben"]
