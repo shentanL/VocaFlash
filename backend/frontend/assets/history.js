@@ -3,9 +3,8 @@
   const app = $("app");
   if (!app) return;
   app.innerHTML = '<div class="page-head"><h1>单词背诵总览</h1></div>'
-    + '<div class="fs12 dim">从第一天到今天，沿路径线回看每天背过的词</div>'
-    + '<div id="tlRoot" class="mt14"></div>'
-    + '<div id="tlEmpty" class="card card-pad mt14" style="display:none">还没有背诵记录，先去背一组单词吧。</div>';
+    + '<div id="tlRoot"></div>'
+    + '<div id="tlEmpty" class="card card-pad mt14" style="display:none">还没有背诵记录</div>';
 
   function fmtDate(s) {
     const p = String(s || "").split("-");

@@ -52,17 +52,34 @@
       });
     }
     const dueN = ddeck ? ddeck.due : 0, newN = ddeck ? ddeck.new : 0;
+    // 选中词库范围：合并二轮时取两个池的合计，避免拿专升本单库或全库数字混着展示。
+    const scopeDecks = mergedActive
+      ? (merged.decks || []).map((k) => due.decks.find((x) => x.key === k)).filter(Boolean)
+      : (ddeck ? [ddeck] : []);
+    const scope = {
+      due: scopeDecks.reduce((s, x) => s + (x.due || 0), 0),
+      new: scopeDecks.reduce((s, x) => s + (x.new || 0), 0),
+      upcoming: scopeDecks.reduce((s, x) => s + (x.upcoming || 0), 0),
+    };
     const pathState = (window.Path && Path.get()) || {};
     const diagDone = !!pathState.diagnostic_done;
     const stagesList = (stages && stages.stages) || [];
     const curStage = diagDone && stagesList.length && window.Path ? Path.stageById(stagesList, pathState.stage_id) : null;
     const capNew = ddeck ? (ddeck.new_daily || 5) : (lv ? lv.new_daily : 5);
     const capRev = ddeck ? (ddeck.review_daily || 12) : (lv ? lv.review_daily : 12);
-    const totalTarget = (dk === "zhuanshengben") ? 50 : (capNew + capRev);
-    const newDoneToday = (ov && ov.today && ov.today.new_count) || 0;
-    const newQuotaLeft = Math.max(0, capNew - newDoneToday);
-    const newWordN = Math.min(newN, newQuotaLeft);
-    const revN = Math.max(0, totalTarget - newWordN);
+    const mergedPreview = mergedActive && merged.preview ? merged.preview : null;
+    let totalTarget, newWordN, revN;
+    if (mergedPreview && typeof mergedPreview.card_count === "number") {
+      totalTarget = Math.max(0, mergedPreview.card_count);
+      newWordN = Math.max(0, mergedPreview.new_count || 0);
+      revN = Math.max(0, totalTarget - newWordN);
+    } else {
+      totalTarget = (dk === "zhuanshengben") ? 50 : (capNew + capRev);
+      const newDoneToday = (ov && ov.today && ov.today.new_count) || 0;
+      const newQuotaLeft = Math.max(0, capNew - newDoneToday);
+      newWordN = Math.min(newN, newQuotaLeft);
+      revN = Math.max(0, totalTarget - newWordN);
+    }
     const hasWords = revN > 0 || newWordN > 0;
     const wordMin = Math.max(1, Math.round((revN + newWordN) * 0.35));
     const today = new Date().toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "long" });
@@ -77,13 +94,12 @@
         + (locked ? "周测逾期 · 去完成" : (weekly.available && weekly.available.eligible_count ? "本周周测 · " + weekly.available.eligible_count + " 词" : "每周测评")) + '</a>' : '')
       + '</div></header>'
       + '<div id="resumeZone"></div>'
-      + (merged ? '<div class="hv-lock" style="margin-bottom:12px;background:rgba(79,140,255,.06);border-color:rgba(79,140,255,.22);color:#b8cbe8"><span>' + icon("layers", 14) + ' 二轮合并：中考池 + 专升本核心池已合并，点「开始学习」一轮一起复习</span></div>' : '')
-      + (locked ? '<div class="hv-lock"><span>' + icon("alert", 14) + ' 上周每周测评逾期未完成，正常学习已锁定。完成测评后立即解锁（分数不影响解锁）。</span><a class="btn btn-ghost btn-sm" href="/weekly">去完成周测</a></div>' : '')
+      + (locked ? '<div class="hv-lock"><span>' + icon("alert", 14) + ' 周测逾期，完成后解锁学习</span><a class="btn btn-ghost btn-sm" href="/weekly">去完成周测</a></div>' : '')
       + '<div class="hv-hero">'
       + renderHero(hasWords, totalTarget, revN, newWordN, wordMin, dk, chips, lv, plan, locked, ov)
       + renderSide(cd, lv, ov)
       + '</div>'
-      + renderStrip(ov, ddeck, cd, plan)
+      + renderStrip(ov, scope, cd, plan)
       + '<div class="hv-row2">'
       + renderPathPanel(diagDone, curStage, stagesList, pathState, pstat)
       + renderLinks()
@@ -110,7 +126,6 @@
     return '<section class="hv-hero-main home-reveal">'
       + '<div class="hv-kicker">Today’s focus</div>'
       + '<div class="hv-load"><b>' + (hasWords ? total : 0) + '</b><span>' + label + '</span></div>'
-      + '<div class="hv-load-sub">' + (locked ? "周测优先，完成后即可恢复学习。" : (hasWords ? "先复习到期词，再按基础 → 核心 → 提高补新词。" : "可以休息，或去练习/错题本巩固。")) + '</div>'
       + '<div class="hv-split">'
       + '<div><b>' + revN + '</b><span>本轮复习</span></div>'
       + '<div><b>' + newWordN + '</b><span>本轮新词</span></div>'
@@ -153,17 +168,16 @@
     const exams = cd ? (cd.exams || []).filter((e) => !e.passed) : [];
     return '<div class="hv-strip">'
       + '<div class="hv-stat good home-reveal"><div class="k">今日进度</div><div class="v">' + done + '<small>张</small></div><div class="s">复习 ' + (t.review_count || 0) + ' · 新词 ' + (t.new_count || 0) + ' · ' + mins + ' 分钟</div></div>'
-      + '<div class="hv-stat home-reveal"><div class="k">连续学习</div><div class="v">' + streak + '<small>天</small></div><div class="s">' + (streak ? "保持节奏，稳过线" : "今天开始也算") + '</div></div>'
-      + '<div class="hv-stat home-reveal"><div class="k">未来 7 天待复习</div><div class="v">' + upcoming + '<small>词</small></div><div class="s">' + (plan && plan.delayed ? "延迟验证待做 " + plan.delayed.pending + " 项" : "按计划滚动复习") + '</div></div>'
-      + '<div class="hv-stat home-reveal"><div class="k">待强化</div><div class="v">' + (plan && plan.weak ? (plan.weak.total || 0) : 0) + '<small>词</small></div><div class="s">' + (plan && plan.weak && plan.weak.dims && plan.weak.dims.length ? plan.weak.dims.map((d) => esc(d.label) + " " + d.words).join(" · ") : "暂无薄弱记录") + '</div></div>'
+      + '<div class="hv-stat home-reveal"><div class="k">连续学习</div><div class="v">' + streak + '<small>天</small></div></div>'
+      + '<div class="hv-stat home-reveal"><div class="k">未来 7 天待复习</div><div class="v">' + upcoming + '<small>词</small></div>' + (plan && plan.delayed && plan.delayed.pending ? '<div class="s">延迟验证待做 ' + plan.delayed.pending + ' 项</div>' : '') + '</div>'
+      + '<div class="hv-stat home-reveal"><div class="k">待强化</div><div class="v">' + (plan && plan.weak ? (plan.weak.total || 0) : 0) + '<small>词</small></div><div class="s">' + (plan && plan.weak && plan.weak.dims && plan.weak.dims.length ? plan.weak.dims.map((d) => esc(d.label) + " " + d.words).join(" · ") : "") + '</div></div>'
       + '</div>';
   }
 
   function renderPathPanel(diagDone, curStage, stagesList, pathState, pstat) {
     if (!diagDone || !curStage) {
       const welcomed = store.get("coach_intro");
-      return '<section class="hv-panel home-reveal"><div class="hv-panel-head"><div class="hv-panel-title">' + icon("target", 15) + ' 起点诊断</div></div>'
-        + '<div class="hv-panel-sub">用 10 道题 · 约 3 分钟确定起点，首页只推荐当前最值得做的一件事。</div>'
+      return '<section class="hv-panel home-reveal"><div class="hv-panel-head"><div class="hv-panel-title">' + icon("target", 15) + ' 起点诊断</div><span class="fs12 faint">10 题定级</span></div>'
         + '<div class="hv-hero-actions"><button class="btn btn-ghost" id="diagBtn">开始诊断</button>'
         + (welcomed ? '' : '<button class="btn btn-ghost" id="welcomeSkip">先逛逛</button>') + '</div></section>';
     }
@@ -186,8 +200,7 @@
       + '<div class="fs13" style="font-weight:600;line-height:1.55">' + esc(curStage.title || "") + '</div>'
       + '<div class="hv-panel-sub" style="margin-top:4px">' + esc(curStage.quest || "") + '</div>'
       + progressHtml
-      + '<div class="hv-panel-sub" style="margin-top:10px">达标 ' + pct + '% · 打卡 ' + (pathState.total_quests || 0) + ' 次'
-      + (goalDone ? ' · <span style="color:var(--accent);font-weight:700">已达标</span>' : '') + '</div>'
+      + (goalDone ? '<div class="hv-panel-sub" style="margin-top:8px;color:var(--accent);font-weight:700">已达标</div>' : '')
       + '<div class="hv-hero-actions" style="margin-top:12px">'
       + '<a class="btn btn-ghost btn-sm" id="startStage" href="' + esc(curStage.deep_link || curStage.href || '/practice?tab=exam') + '">去完成本关</a>'
       + (goalDone ? '<button class="btn btn-ghost btn-sm" id="questDone">' + icon("check", 14) + ' 打卡升进度</button>' : '')
@@ -200,7 +213,7 @@
       ["target", "练习", "/practice"], ["pencil", "写作翻译", "/essay"],
       ["layers", "词库", "/vocab"], ["calendar", "每周测评", "/weekly"],
     ];
-    return '<section class="hv-panel home-reveal"><div class="hv-panel-head"><div class="hv-panel-title">' + icon("layers", 15) + ' 继续做什么</div><span class="fs12 faint">按需要进入</span></div>'
+    return '<section class="hv-panel home-reveal"><div class="hv-panel-head"><div class="hv-panel-title">' + icon("layers", 15) + ' 继续做什么</div>'
       + '<div class="hv-link-grid">'
       + rows.map((r) => '<a class="hv-link" href="' + r[2] + '">' + icon(r[0], 15) + '<span>' + r[1] + '</span>' + icon("chevR", 12).replace('class="', 'class="go ')).join("")
       + '</div></section>';
@@ -231,7 +244,7 @@
     return '<details class="hv-history home-reveal"><summary><span>' + icon("calendar", 15) + ' 学习记录 · 累计 ' + h.total_days + ' 天 · ' + h.total_cards + ' 张卡</span><span class="fs12 faint">日均 ' + avg + ' 张</span></summary>'
       + '<div class="hv-history-body"><div class="fs12 dim" style="margin-bottom:8px">新词 ' + h.total_new + ' + 复习 ' + h.total_review + ' · ' + h.days[0].date + ' → ' + h.days[h.days.length - 1].date + '</div>'
       + '<div class="hist-scroll" tabindex="0" role="group" aria-label="学习记录热力图"><div class="hist-grid">' + rows + '</div></div>'
-      + '<div class="fs11 faint" style="margin-top:8px">浅 → 深 = 每天背卡数从少到多</div></div></details>';
+      + '</div></details>';
   }
 
   function bindDeckChips(due) {
@@ -261,7 +274,7 @@
     const dk = store.get("deck", "zhuanshengben");
     apiGet("/api/sessions/pending?deck_key=" + encodeURIComponent(dk)).then((d) => {
       if (!d || !d.session_id) { zone.innerHTML = ""; return; }
-      zone.innerHTML = '<div class="hv-lock" style="background:rgba(79,140,255,.06);border-color:rgba(79,140,255,.22);color:#b8cbe8"><span>' + icon("rotate", 14) + ' 上次还没学完 · ' + esc(d.label || "学习") + ' · 剩 ' + d.remaining + ' 张卡</span><a class="btn btn-ghost btn-sm" href="/study">继续</a></div>';
+      zone.innerHTML = '<div class="hv-lock"><span>' + icon("rotate", 14) + ' 上次未完成 · ' + esc(d.label || "学习") + ' · 剩 ' + d.remaining + ' 张</span><a class="btn btn-ghost btn-sm" href="/study">继续</a></div>';
     }).catch(() => { zone.innerHTML = ""; });
   }
 

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="VocaFlash logo mark — an open book with a sprouting leaf and a spark">
+  <path d="M32 15c-6-5-14-7-23-6-3 .4-5 2.6-5 5.5v31c0 3 2.5 5.3 5.5 5 7.5-.7 15.4.4 22.5 4 7.1-3.6 15-4.7 22.5-4 3 .3 5.5-2 5.5-5v-31c0-2.9-2-5.1-5-5.5-9-1-17 1-23 6z" fill="#fffaf3" opacity=".96"/>
+  <path d="M32 16v39" stroke="#c95d78" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+  <path d="M12 24c6-.5 12 .8 16 3.4M12 33c6-.5 12 .8 16 3.4M36 27.4c4-2.6 10-3.9 16-3.4M36 36.4c4-2.6 10-3.9 16-3.4" fill="none" stroke="#54372f" stroke-width="2.6" stroke-linecap="round" opacity=".38"/>
+  <path d="M32 18c-1-8 4-14 12-16-1 8-5 13-12 16z" fill="#4f8361"/>
+  <path d="M32 18c-1-6-5-10-11-12 1 6 5 10 11 12z" fill="#7aab85"/>
+  <path d="M32 19v-8" stroke="#37634a" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M48 8l2.2 5.8L56 16l-5.8 2.2L48 24l-2.2-5.8L40 16l5.8-2.2z" fill="#f4c46d"/>
+</svg>

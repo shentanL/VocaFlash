@@ -432,10 +432,35 @@ class StudyService:
         except Exception:
             return []
 
-    def _start_merged_round_two(self, info: dict, session_type: SessionType) -> dict:
+    def preview_standard_session(self, deck_key: str = "zhuanshengben") -> dict | None:
+        """只读预览标准学习本轮真实张数（当前只有二轮合并需要精确预览）。
+
+        不创建会话、不写任何表；取卡算法与 `_start_merged_round_two` 完全一致，
+        避免首页显示「本轮 50 张」而实际开局只有回顾/薄弱/加练的几十张。
+        """
+        if deck_key not in self.MERGE_ROUND_TWO_DECKS:
+            return None
+        info = self.merged_round_two_info()
+        if not info:
+            return None
+        try:
+            r = self._start_merged_round_two(info, SessionType.NORMAL, dry_run=True)
+            return {
+                "active": True,
+                "card_count": int(r["card_count"]),
+                "new_count": int(r["new_count"]),
+                "review_count": int(r["review_count"]),
+                "merge_target": int(info["target"]),
+            }
+        except Exception:
+            return None
+
+    def _start_merged_round_two(self, info: dict, session_type: SessionType,
+                                dry_run: bool = False) -> dict:
         """二轮合并标准学习：把中考池与专升本核心池的到期/回访/薄弱复习合为一轮。
 
         仍遵守二轮 float：到期不足不拿未到期词硬凑；新词恒为 0。
+        dry_run=True 时只计算不入库，供首页/学习页展示真实本轮张数。
         """
         today = self._today()
         flow = self._flow_state()
@@ -675,6 +700,17 @@ class StudyService:
             "round_total": total_target,
             "quota_policy": "merged_round2",
         }
+
+        if dry_run:
+            # 只读预览：与真实开局完全同一套取卡逻辑，但不收尾旧会话、不建会话。
+            _actual_new = sum(1 for c in combined if c["id"] in (new_ids | pin_new_ids))
+            return {
+                "plan": plan,
+                "card_count": len(combined),
+                "new_count": _actual_new,
+                "review_count": len(combined) - _actual_new,
+                "merged_round2": True,
+            }
 
         # 合并会话归属专升本词库（固定 canonical），开新会话前把两库旧会话都收尾。
         canonical_id = deck_ids["zhuanshengben"]

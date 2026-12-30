@@ -9,14 +9,6 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   if (!["words", "polysemy", "phrases", "irregular"].includes(tab)) tab = "words";
   let words = [], offset = 0, totalCount = 0, searching = "", tier = "all", phraseCat = "all", PAGE = 24, searchReq = 0;
   const PHRASE_CATS = [["all", "全部"], ["动词短语", "动词短语"], ["介词短语", "介词短语"], ["形容词/副词短语", "形容词/副词短语"], ["固定句式", "固定句式"], ["数量短语", "数量短语"]];
-  const PHRASE_TIPS = {
-    "动词短语": "🧩 动词短语：动词 + 介词/副词/宾语构成的整体搭配，也包括动词后接 to do / doing 的固定用法（如 account for、look forward to doing、make sb do）。",
-    "介词短语": "📍 介词短语：介词 + 名词/动名词构成的固定搭配，包括简单介词短语和复合介词（如 in advance、because of、according to）。",
-    "形容词/副词短语": "🎯 形容词/副词短语：be + 形容词 + 介词，以及副词性固定搭配（如 be good at、be interested in、all over、at once）。",
-    "固定句式": "🧱 固定句式：整句套用的高频句型与关联搭配（如 It takes sb some time to do sth、not only...but also...、as soon as...）。",
-    "数量短语": "🔢 数量短语：表示数量、容器、单位的固定说法（如 a bag of、a piece of、a large number of）。"
-  };
-
 
   const PIN_DECK_NAME = { zhuanshengben: "专升本", cet4: "四级", zhongkao: "中考" };
 
@@ -48,7 +40,6 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<button class="btn btn-ghost" data-pin="' + p.pin_id + '" type="button">' + icon("trash", 12) + " 移出</button></div>").join("");
     mask.innerHTML = '<div class="modal"><div class="flex-between"><div class="card-title">'
       + icon("flag", 15) + " 待学队列（" + pins.length + '）</div><button class="icon-btn" id="pinClose">' + icon("x", 17) + "</button></div>"
-      + '<div class="fs12 dim" style="margin:6px 0 8px">搜索点击的单词会优先进入下一轮标准学习。</div>'
       + rows + "</div>";
     document.body.appendChild(mask);
     mask.onclick = (e) => { if (e.target === mask) mask.remove(); };
@@ -105,8 +96,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
 
   function renderShell() {
     app.innerHTML = '<div class="flex-between flex-wrap mb14"><a class="btn btn-ghost" href="/study">' + icon("chevL", 15) + "返回背单词</a></div>"
-      + '<div class="page-head"><h1>词库</h1>'
-      + '<div class="sub">浙江专升本考纲重点：一词多义 · 熟词僻义 · 短语搭配</div></div>'
+      + '<div class="page-head"><h1>词库</h1></div>'
       + '<div class="tabs mb14" id="tabs">'
       + tabBtn("words", "单词", "library")
       + tabBtn("polysemy", "熟词僻义", "eye")
@@ -129,7 +119,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     bar.innerHTML = '<div class="chips" id="deckChips"></div>'
       + '<div class="grow"></div>'
       + '<div style="position:relative;min-width:220px;flex:1;max-width:320px">'
-      + '<input class="input" id="searchInput" placeholder="搜索全部词库 · 单词/释义/音标…" style="padding-left:36px">'
+      + '<input class="input" id="searchInput" placeholder="搜索单词 / 释义 / 音标" style="padding-left:36px">'
       + '<span style="position:absolute;left:11px;top:10px;color:var(--faint)">' + icon("search", 16) + "</span></div>";
     apiGet("/api/decks").then((d) => {
       if (deck !== "collected" && !d.decks.some((x) => x.key === deck)) deck = d.decks[0].key;
@@ -239,16 +229,14 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       // 必背变形：按 高频不规则复数 / 高频不规则动词 / 不规则比较级最高级 分组
       const groups = {};
       words.forEach((w) => { (groups[w.group] = groups[w.group] || []).push(w); });
-      let gh = '<div style="font-size:13px;color:var(--dim,#7a8699);background:rgba(79,140,255,.08);border:1px dashed rgba(79,140,255,.35);border-radius:12px;padding:10px 14px;margin:6px 0 14px;line-height:1.7">✅ 每张卡都有依据：卡片上的 “真题 × N” = 该词形在浙江历年真题中出现的总次数，数字越大越优先背；标 “教材级” 的真题暂未出现，但在浙江考纲词库内，照样要背。选词填空(15选10)考的就是这些变形。</div>';
+      let gh = "";
       Object.keys(groups).forEach((g) => {
         gh += '<div class="fs13 mono dim" style="margin:16px 0 8px">' + esc(g) + " · " + groups[g].length + " 条</div>"
           + '<div class="word-grid stagger">' + groups[g].map((w) => irregularCard(w)).join("") + "</div>";
       });
       $("wordZone").innerHTML = gh;
     } else {
-      let html = (tab === "phrases" && phraseCat !== "all" && PHRASE_TIPS[phraseCat])
-        ? '<div style="font-size:13px;color:var(--dim,#7a8699);background:rgba(79,140,255,.08);border:1px dashed rgba(79,140,255,.35);border-radius:12px;padding:10px 14px;margin:6px 0 14px;line-height:1.7">' + PHRASE_TIPS[phraseCat] + '</div>'
-        : "";
+      let html = "";
       html += '<div class="word-grid stagger">';
       words.forEach((w, i) => {
         if (tab === "polysemy") html += polyCard(w, i);
@@ -259,10 +247,9 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     }
     $("moreZone").innerHTML = (offset < totalCount)
       ? '<button class="btn btn-ghost" id="moreBtn">'
-        + (searching ? "加载更多（已看 " + offset + " / " + totalCount + " 条）"
-                     : "加载更多（已看 " + offset + " / " + totalCount + " 词 · 全量词库）")
+        + "加载更多 · " + offset + " / " + totalCount
         + "</button>"
-      : '<span class="faint fs12">' + (searching ? "共匹配 " + totalCount + " 条（全量词库）" : "共 " + totalCount + " 词（全量词库；背单词只从核心池取词）") + "</span>";
+      : '<span class="faint fs12">共 ' + totalCount + " 条</span>";
     if ($("moreBtn")) $("moreBtn").onclick = () => load(false);
     document.querySelectorAll(".word-card[data-i]").forEach((el) => {
       const w = words[parseInt(el.dataset.i, 10)];

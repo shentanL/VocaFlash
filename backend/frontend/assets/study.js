@@ -36,22 +36,22 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<div class="grid grid-2 mt14">'
       + '<div class="card card-pad quick-card" id="modeNormal" role="button" tabindex="0">'
       + '<span class="q-ic tone-blue">' + icon("layers", 19) + '</span>'
-      + '<span class="q-t">标准学习 · 约 5-15 分钟</span><span class="q-s">新词/复习量随等级递进（L1 起步 5 新词），连胜 3 题进入心流加量</span></div>'
+      + '<span class="q-t">标准学习</span></div>'
       + '<div class="card card-pad quick-card" id="modeBattle" role="button" tabindex="0">'
       + '<span class="q-ic tone-red">' + icon("swords", 19) + '</span>'
-      + '<span class="q-t">热血打字 · 闯关 / 无尽</span><span class="q-s">闯关地图拿星 · 无尽波浪冲分 · 过关选增益 · 决战 BOSS（借鉴「热血单词」）</span></div>'
+      + '<span class="q-t">热血打字</span></div>'
       + '<div class="card card-pad quick-card" id="modeSpell" role="button" tabindex="0">'
       + '<span class="q-ic tone-green">' + icon("pencil", 19) + '</span>'
-      + '<span class="q-t">拼写训练 · 约 3 分钟</span><span class="q-s">只练学过的词（听音写词）· 慢速反复听 · 错词逐字母标红</span></div>'
+      + '<span class="q-t">拼写训练</span></div>'
       + '<div class="card card-pad quick-card" id="modeBedtime" role="button" tabindex="0">'
       + '<span class="q-ic tone-night">' + icon("moon", 19) + '</span>'
-      + '<span class="q-t">睡前 10 分钟 · 顽固词</span><span class="q-s">只复习今天反复卡住的词，睡一觉大脑自动巩固</span></div>'
+      + '<span class="q-t">睡前巩固</span></div>'
       + '<div class="card card-pad quick-card" id="modeTranslate" role="button" tabindex="0">'
       + '<span class="q-ic tone-blue">' + icon("type", 19) + '</span>'
-      + '<span class="q-t">句子翻译 · 英汉互译</span><span class="q-s">英译汉 / 汉译英可选，句子用词全在专升本词库内，AI 逐点精判</span></div>'
+      + '<span class="q-t">句子翻译</span></div>'
       + '<div class="card card-pad quick-card" id="modePhrase" role="button" tabindex="0">'
       + '<span class="q-ic tone-gold">' + icon("link", 19) + '</span>'
-      + '<span class="q-t">固定搭配 · 每日动态配额</span><span class="q-s">专升本高频固定搭配，卡片背面详解（释义 / 双语例句 / 用法 / 辨析）；按考期动态安排复习 + 新学</span><span id="phrMini" class="fs11 dim" style="display:block;margin-top:6px"></span></div>'
+      + '<span class="q-t">固定搭配</span><span id="phrMini" class="fs11 dim" style="display:block;margin-top:6px"></span></div>'
       + "</div>"
       + '<div class="card card-pad mt14"><div class="flex-between flex-wrap" style="gap:8px">'
       + '<span style="font-weight:800">' + icon("eye", 15) + " 拼写训练难度</span>"
@@ -59,10 +59,10 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<button class="chip' + (spellModeChoice === "hint" ? " active" : "") + '" data-m="hint">半盲 · 提示字母</button>'
       + '<button class="chip' + (spellModeChoice === "blind" ? " active" : "") + '" data-m="blind">全盲 · 全靠听</button>'
       + "</div></div>"
-      + '<div class="fs12 dim mt8">半盲：显示第 1、4、7…个字母，你只需补上没显示的空位；全盲：一个字母都不显示。选好再开始，中途不能切换。</div></div>'
+      + '<div class="fs12 dim mt8">半盲给首字母提示，全盲仅听音；开始后不可切换。</div></div>'
       + '<a class="card card-pad quick-card mt14" href="/vocab" style="text-decoration:none;color:inherit">'
       + '<span class="q-ic tone-blue">' + icon("library", 19) + "</span>"
-      + '<span class="q-t">词库浏览 · 查词翻牌</span><span class="q-s">音标 / 熟词僻义 / 固定搭配 / 变形 / 词根词缀</span></a>'
+      + '<span class="q-t">词库浏览</span></a>'
 ;
     Promise.all([
       apiGet("/api/stats/due"),
@@ -116,27 +116,23 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         let hint = "";
         if (!mergedSelected && curWeak && curWeak.key !== deck) {
           hint = '<div class="fs12 mt8" style="color:var(--accent)">' + icon("compass", 12)
-            + " 翻身路线推荐：先把 <b>" + esc(curWeak.name) + "</b> 学到 60%（现在 " + pct(curWeak) + "%），再开下一本，别跳级</div>";
+            + " 建议先学 <b>" + esc(curWeak.name) + "</b>（" + pct(curWeak) + "%）</div>";
         }
         const mergeNote = '<div class="fs12 mt8" style="color:var(--accent)">' + icon("layers", 12)
-          + " 二轮合并：中考池 + 专升本核心池已合并；二轮复习进行中（今日两池到期 " + mergedDue + " 词）</div>";
-        const poolNote = '<div class="fs12 dim mt8">合并池：' + parts + " = " + mergedPool + " 词；首轮已学覆盖 "
-          + mergedCovered + " / " + mergedPool + "；" + (mergedSelected ? "标准学习一轮同时复习两池；" : "")
-          + "词库全量可在词库页浏览/搜索</div>";
+          + " 合并复习 · 今日到期 " + mergedDue + " 词</div>";
+        const poolNote = '<div class="fs12 dim mt8">' + parts + " = " + mergedPool + " 词" + (mergedSelected ? " · 一轮复习两池" : "") + "</div>";
         $("deckLine").innerHTML = '<div class="deck-line mb8">' + mergeSeg + otherSegs + "</div>" + hint + mergeNote + poolNote;
       } else if (line.length > 1) {
         let segs = line.map(stepHtml).join("");
         let hint = "";
         if (curWeak && curWeak.key !== deck) {
           hint = '<div class="fs12 mt8" style="color:var(--accent)">' + icon("compass", 12)
-            + " 翻身路线推荐：先把 <b>" + esc(curWeak.name) + "</b> 学到 60%（现在 " + pct(curWeak) + "%），再开下一本，别跳级</div>";
+            + " 建议先学 <b>" + esc(curWeak.name) + "</b>（" + pct(curWeak) + "%）</div>";
         }
         const _cur = line.find((x) => x.key === deck) || {};
         const _cross = _cur.cross_deck_learned || 0;
-        const poolNote = '<div class="fs12 dim mt8">进度按 <b style="color:var(--primary)">背单词池（核心 '
-          + (_cur.pool || 0) + ' 词）</b>计：已覆盖 ' + (_cur.learned_pool || 0) + ' / ' + (_cur.pool || 0)
-          + (_cross ? '（含跨库已学 ' + _cross + '）' : '')
-          + '；词库全量 ' + (_cur.total || 0) + ' 词可在词库页浏览/搜索</div>';
+        const poolNote = '<div class="fs12 dim mt8">核心池 ' + (_cur.learned_pool || 0) + ' / ' + (_cur.pool || 0)
+          + (_cross ? '（含跨库 ' + _cross + '）' : '') + '</div>';
         $("deckLine").innerHTML = '<div class="deck-line mb8">' + segs + "</div>" + hint + poolNote;
       }
       let chips = "";
@@ -325,22 +321,32 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       if (!card) return;
       const day = Math.min(Math.max(ov.streak_days || 0, 0), 21);
       const pct = Math.round(day / 21 * 100);
-      // 本次计划量(各词库配额, 与后端同公式)
-      const _dk = (due.decks || []).find((x) => x.key === deck);
-      const _nNew = _dk ? Math.min(_dk.new, _dk.new_daily || 5) : 0;
-      // 每轮固定：专升本 50 张，其它 新词配额 + 复习配额；新词不足由复习补足
-      const _tt = _dk ? ((_dk.key === "zhuanshengben") ? 50 : ((_dk.new_daily || 5) + (_dk.review_daily || 12))) : 0;
-      const _nRev = _dk ? Math.max(0, _tt - _nNew) : 0;
+      // 本次计划量：合并二轮用后端只读预览的真实张数；其它词库沿用配额公式。
+      const _merged = due.merged_round2 && due.merged_round2.active ? due.merged_round2 : null;
+      const _mSel = !!(_merged && (_merged.decks || []).includes(deck));
+      const _scoped = _mSel
+        ? (_merged.decks || []).map((k) => (due.decks || []).find((x) => x.key === k)).filter(Boolean)
+        : (due.decks || []).filter((x) => x.key === deck);
+      const _due = _scoped.reduce((s, x) => s + (x.due || 0), 0);
+      const _mp = _mSel && _merged.preview ? _merged.preview : null;
+      let _nNew = 0, _nRev = 0;
+      if (_mp && typeof _mp.card_count === "number") {
+        _nNew = Math.max(0, _mp.new_count || 0);
+        _nRev = Math.max(0, _mp.card_count - _nNew);
+      } else {
+        const _dk = _scoped[0] || (due.decks || []).find((x) => x.key === deck);
+        _nNew = _dk ? Math.min(_dk.new, _dk.new_daily || 5) : 0;
+        const _tt = _dk ? ((_dk.key === "zhuanshengben") ? 50 : ((_dk.new_daily || 5) + (_dk.review_daily || 12))) : 0;
+        _nRev = _dk ? Math.max(0, _tt - _nNew) : 0;
+      }
       card.innerHTML =
-        '<div class="card-title">' + icon("calendar", 16) + "21 天记忆计划"
-        + '<span class="dim fs12">连续 21 天形成长期记忆</span></div>'
+        '<div class="card-title">' + icon("calendar", 16) + "21 天记忆计划</div>"
         + '<div style="display:flex;align-items:baseline;gap:7px">'
         + '<b class="mono" style="font-size:26px;font-weight:600;letter-spacing:-.02em">' + day + '</b>'
         + '<span class="fs12" style="color:var(--faint)">/ 21 天' + (day >= 21 ? " · 已达成" : "") + '</span></div>'
         + '<div class="pbar" style="margin-top:10px"><div style="width:' + pct + '%"></div></div>'
         + '<div class="d21-meta">' + icon("target", 12)
-        + ' 今日 <b>' + due.total_due + '</b> 词到期 · 本次先清 <b>' + (_nRev + _nNew) + '</b> 张（复习 ' + _nRev + ' + 新 ' + _nNew + '）· 连续 <b>' + (ov.streak_days || 0) + '</b> 天'
-        + (day < 21 ? " · 还差 " + (21 - day) + " 天" : "") + "</div>";
+        + ' 今日到期 ' + _due + ' · 本轮 ' + (_nRev + _nNew) + ' 张 · 连续 ' + (ov.streak_days || 0) + ' 天</div>';
     }).catch(function () { const card = $("day21Card"); if (card) card.innerHTML = ""; });
   }
   /* ---------- 每日计划：晨新词 → 白天复习 → 睡前顽固词 → 次日晨复盘 ---------- */
@@ -374,7 +380,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         }
       }
       card.innerHTML = '<div class="card card-pad mt14">'
-        + '<div class="card-title">' + icon("compass", 16) + "今日节奏 · 跟着走就行" + "</div>"
+        + '<div class="card-title">' + icon("compass", 16) + "今日节奏" + "</div>"
         + '<div class="rhythm-track">' + stages + "</div>"
         + (actionBtns ? '<div class="btn-row mt12" style="justify-content:flex-start;gap:8px">' + actionBtns + "</div>" : "")
         + "</div>";

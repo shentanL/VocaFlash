@@ -485,7 +485,7 @@ function mountNav(active) {
   });
   root.innerHTML =
     '<header class="topnav"><div class="topnav-in">'
-    + '<a class="brand" href="/"><span class="logo-badge">' + icon("zap", 17) + "</span>VocaFlash</a>"
+    + '<a class="brand" href="/"><span class="logo-badge"><img class="brand-mark" src="/static/assets/island-background/vocabflash-mark.svg" alt="" width="28" height="28"></span>VocaFlash</a>'
     + '<nav class="navlinks">' + links + "</nav>"
     + '<div class="nav-right">'
     + '<span class="streak-pill" id="navStreak" title="连续打卡天数">' + icon("flame", 14) + '<span class="num" id="navStreakNum">–</span></span>'

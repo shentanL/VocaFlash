@@ -10,8 +10,7 @@
 
   /* ---------- 目录 ---------- */
   function renderList() {
-    app.innerHTML = '<div class="page-head"><h1>写作翻译</h1>'
-      + '<div class="sub">翻译 30 分 + 写作 30 分 = 60 分 · 先背模板框架，再学技巧，最后上真题</div></div>'
+    app.innerHTML = '<div class="page-head"><h1>写作翻译</h1></div>'
       + '<div class="tabs" id="wtTabs">'
       + '<button class="tab' + (tab === "template" ? " active" : "") + '" data-t="template">' + icon("pencil", 15) + "作文模板</button>"
       + '<button class="tab' + (tab === "skill" ? " active" : "") + '" data-t="skill">' + icon("bulb", 15) + "翻译技巧</button>"
@@ -26,9 +25,7 @@
 
   function renderUpgrades() {
     apiGet("/api/wt/upgrades").then((d) => {
-      let html = '<div class="card card-pad mb14"><div class="fs13 dim" style="line-height:1.9">刘晓燕式提分第一步：'
-        + '把作文里的初中词换成高分词，阅卷老师一眼看出你“有货”。共 ' + d.upgrades.length + ' 组，随用随查。</div></div>'
-        + '<div class="chips mb14"><input id="upSearch" class="ex-input" placeholder="搜单词，如 good" style="flex:1;max-width:260px"></div>'
+      let html = '<div class="chips mb14"><input id="upSearch" class="ex-input" placeholder="搜单词，如 good" style="flex:1;max-width:260px"></div>'
         + '<div class="grid stagger" style="grid-template-columns:1fr 1fr">';
       d.upgrades.forEach((u) => {
         html += '<div class="card card-pad"><div class="flex-between"><span class="up-common">' + esc(u.common) + "</span>"
@@ -61,8 +58,7 @@
       const groups = {};
       d.sentences.forEach((s) => { const c = s.cat || "其他"; (groups[c] = groups[c] || []).push(s); });
       const cats = PRIOR.filter((c) => groups[c]).concat(Object.keys(groups).filter((c) => PRIOR.indexOf(c) < 0));
-      let html = '<div class="card card-pad mb14"><div class="fs13 dim" style="line-height:1.9">刘晓燕式作文核心：'
-        + '背熟这些万能句，考场上“散装组装”成你自己的高分作文。按位置背：开头→主体→结尾。</div></div>';
+      let html = "";
       cats.forEach((c) => {
         if (!groups[c]) return;
         html += '<div class="fs13 mono dim" style="margin:16px 0 9px">' + esc(c) + " · " + groups[c].length + " 句</div>";
@@ -82,9 +78,8 @@
     apiGet("/api/wt/templates").then((d) => {
       let lead = '<div class="card card-pad daily-tip mb14" id="reviewCard" role="button" tabindex="0">'
         + '<div class="flex-between" style="align-items:center;gap:14px"><div class="grow">'
-        + '<div class="fs12 mono gold mb4">作文批改 · 写完就改</div>'
-        + '<div class="fs15" style="font-weight:700">粘贴你的作文，AI 逐条点评（不给分数）</div>'
-        + '<div class="fs13 dim mt4">内容 / 语言 / 结构 / 高级表达 四维逐项指出问题 + 具体改法 + 改写示范（未配 AI 时走本地自查）</div></div>'
+        + '<div class="fs12 mono gold mb4">作文批改</div>'
+        + '<div class="fs15" style="font-weight:700">粘贴作文，AI 点评</div></div>'
         + '<button class="btn btn-primary" id="reviewOpen">' + icon("pencil", 15) + "去批改</button>" + "</div></div>";
       let groups = {};
       d.templates.forEach((t) => { (groups[t.category] = groups[t.category] || []).push(t); });
@@ -149,7 +144,7 @@
         + '<div class="fs13 dim">' + esc(d.scenario) + "</div>"
         + '<div class="fb-mnemonic mt14">' + icon("bulb", 14) + " 口诀：" + esc(d.mnemonic) + "</div>"
         + "</div>";
-      body += '<div class="card card-pad mt14"><div class="card-title">' + icon("layers", 16) + "结构框架 · 照着填就能写</div>";
+      body += '<div class="card card-pad mt14"><div class="card-title">' + icon("layers", 16) + "结构框架</div>";
       d.structure.forEach((sec) => {
         body += '<div class="tut-section-h" style="margin-top:18px">' + esc(sec.title) + "</div>";
         sec.frames.forEach((f) => {

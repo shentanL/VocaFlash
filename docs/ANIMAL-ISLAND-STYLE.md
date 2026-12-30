@@ -52,11 +52,11 @@
 - 首页数字滚筒保持工作：`.vf-odo span { font-size: inherit; color: inherit; }` 已在 `ui-moments.css` 中覆盖 `.hv-load span` 的 14px 规则。
 - 浏览器实测（1440×900 / 390×844）：11 个产品页无横向溢出；亮色/暗色首页、词库、能力、教程、教程课时、错题、练习、周测、主题弹层、词库 blob 弹层均已截图核对；自动扫描无残留深色块与浅字深底/深字浅底问题。
 - 既有 `tests/test_frontend_security.py` 已按 8022909 的「GET 重试、写请求不重试」决定更新（原断言禁止任何 `for (let attempt`，与修复后的 GET 重试冲突）；`test_frontend_security.py` 4 项全通过。
-- 后续新增页面：把 `island-bg.css` 放在 `animal-island.css` 之后（最后加载），`animal-island.js` 放在页面脚本之前；禁止再引入旧 `[data-theme=sakura/tech/gold]` 皮肤。
+- 后续新增页面：把 `island-bg.css` 放在 `animal-island.css` 之后（最后加载），`animal-island.js` 与 `island-bg.js` 放在页面脚本之前；禁止再引入旧 `[data-theme=sakura/tech/gold]` 皮肤。
 
 ## 五、2026-12-29 计划跟进（P0–P2）
 
 - **P0 恢复评审修复**：cherry-pick `8f9027c`（search pin 加固 + `limbo_migration.py` + `tests/test_limbo_migration.py`）与 `fc545ac`（自动收藏只进生词本，不占 50 待学队列）；`tests/test_search_pin.py tests/test_limbo_migration.py tests/test_weekly.py tests/test_tutorial.py` → 43 passed。
 - **P1 收尾**：`test.html` 与 `image_review.html` 接入 `animal-island.css` / `animal-island.js`（G1）；修复搜索图标遮挡、顶栏 active 胶囊阴影裁切、390px 下 4 个 segment tabs 换行（G4）；旧主题键回退（G6）；主题弹层恢复原文案（G7）；对比度扫描并修正（G8，详见 `docs/CONTRAST-REPORT.md`）；新增 `THIRD_PARTY_NOTICES.md`；所有页面加入 Nunito 500 预加载；缓存版本号统一 bump。
-- **P2 海岛背景**：`assets/island-background/` 加入日/夜两张 1600×900 原图、两张 800×1400 竖版手机图与 `island-bg.css`；固定 `body::before`（z-index -1、pointer-events none、静态、打印隐藏）；`html[data-theme=light]` 用日景、`dark` 用夜景，640px 以下切换竖版；所有 13 个前端页面加载。
-- 背景只出现在留白边距/页头与底部，卡片保持不透明，文字对比度不变；详见 `backend/frontend/assets/island-background/README.md`。
+- **P2 海岛背景（2026-12-29 v3/v4 动画版升级）**：`assets/island-background/` 接入分层动画海岛：`island-bg.css` + `island-bg.js` + `island/`（36 个裁剪 SVG 图层 + `manifest.json`，4 套场景：日/夜 × 横屏/竖屏）；`static/` 保留 4 张单图静态兜底。`#island-bg` 固定层（z-index -1、pointer-events none）。v4 起改为平滑连续动画（ease-in-out/linear，不再 steps 抖动），且无图形加速（SwiftShader/llvmpipe/软件渲染）时自动静帧；`vf_island_motion="on"` 可强制动画，`"off"` 强制静止；仍支持 `prefers-reduced-motion` 与打印隐藏；640px 以下自动切竖版图层；无 JS 时用 `body:not(:has(#island-bg))::before` 显示 `static/` 单图。全部 12 个前端页面按序加载 CSS + JS。
+- 背景只出现在留白边距/页头与底部，卡片保持不透明，文字对比度不变；详见 `backend/frontend/assets/island-background/README.md`。原 4 张旧静态图归档在 `D:/Hermes/cache/scratch/ui-experiment-archive/island-old-static-20261229/`。

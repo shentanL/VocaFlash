@@ -34,11 +34,10 @@ const Path = (function () {
     const mask = document.createElement("div");
     mask.className = "modal-mask";
     mask.innerHTML = '<div class="modal" style="max-width:640px"><div class="flex-between mb14">'
-      + '<b>' + icon("compass", 16) + " 起点诊断 · 10 题定位你的水平</b>"
+      + '<b>' + icon("compass", 16) + " 起点诊断</b>"
       + '<button class="icon-btn" id="dClose">' + icon("x", 16) + "</button></div>"
-      + '<div class="dim fs13 mb14">答不对也没关系，这 10 题只是为了帮你找到最省力的起点。不会的题随便猜，继续往下走。</div>'
       + '<div id="dBody"></div>'
-      + '<button class="btn btn-primary btn-block mt14" id="dSubmit" disabled>' + icon("flag", 15) + "看看我从哪开始</button></div>";
+      + '<button class="btn btn-primary btn-block mt14" id="dSubmit" disabled>' + icon("flag", 15) + "查看结果</button></div>";
     document.body.appendChild(mask);
     mask.onclick = (e) => { if (e.target === mask) mask.remove(); };
     mask.querySelector("#dClose").onclick = () => mask.remove();

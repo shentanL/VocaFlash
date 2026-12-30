@@ -305,6 +305,7 @@ svg.ic { vertical-align: -3px; }
   border-bottom: 3px solid #0f9186;
   box-shadow: 0 4px 0 0 rgba(61, 52, 40, 0.16), inset 0 2px 0 rgba(255,255,255,.35);
 }
+.brand .logo-badge .brand-mark { width: 28px; height: 28px; display: block; }
 .navlinks { gap: 4px; }
 .navlink {
   border-radius: 50px !important;
@@ -345,7 +346,11 @@ html[data-theme="dark"] .navlink.active { color: #241d16 !important; }
 html[data-theme="dark"] .bottomnav a.active { color: var(--animal-primary) !important; }
 
 /* ---------- Page head → swallowtail ribbon ---------- */
-.page-head { padding-left: 1.15em; margin: 4px 0 16px; }
+.page-head { padding-left: 0 !important; margin: 4px 0 16px; text-align: center; }
+.page-head > h1 { margin-left: auto; margin-right: auto; }
+.page-head > .flex-between { position: relative; justify-content: center !important; }
+.page-head > .flex-between > h1 { margin: 0 auto; }
+.page-head > .flex-between > :not(h1) { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
 .page-head .sub { color: var(--animal-text-muted); font-size: 13px; margin-top: 10px; line-height: 1.6; }
 .page-head h1 {
   position: relative; z-index: 1;
@@ -786,7 +791,7 @@ html[data-theme="dark"] .navlink.active, html[data-theme="dark"] .chip.active, h
 .hv-stat .v, .hv-stat .v small { color: inherit !important; }
 .hv-stat.good .v { color: inherit !important; }
 .hv-stat:hover { transform: translateY(-2px) !important; box-shadow: var(--animal-shadow-base) !important; }
-.hv-row2 { gap: var(--vf-section-gap, 14px) !important; }
+.hv-row2 { gap: var(--vf-section-gap, 14px) !important; align-items: start !important; }
 .hv-panel {
   background: var(--animal-bg-content) !important;
   border: 2px solid var(--animal-border-light) !important;
@@ -1154,4 +1159,15 @@ html[data-theme="dark"] .ep-grade .g-no b { color: var(--animal-error) !importan
 @media (prefers-reduced-motion: reduce) {
   .card, .btn, .chip, .opt, .hv-pill, .icon-btn, .navlink { transition: none !important; }
   .modal { animation: animal-fade-in 0.25s ease !important; }
+}
+
+/* 发音挑战：窄屏单列（页面内联 grid-template-columns 需要 !important 覆盖） */
+@media (max-width: 760px) {
+  #mainGrid { grid-template-columns: 1fr !important; }
+}
+
+/* 页头大标签（燕尾缎带）统一居中；带右侧按钮的页面窄屏将按钮换到缎带下一行 */
+@media (max-width: 640px) {
+  .page-head > .flex-between { flex-wrap: wrap; }
+  .page-head > .flex-between > :not(h1) { position: static; transform: none; margin-top: 10px; }
 }

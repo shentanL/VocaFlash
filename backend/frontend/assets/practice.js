@@ -14,10 +14,9 @@
     kind = null;
     focusMode(false);
     const saved = progressLoad("practice");
-    app.innerHTML = '<div class="page-head"><h1>练习</h1>'
-      + '<div class="sub">按顺序练：先语法热身 → 再做真题 → 错了进错题本，明天再战</div></div>'
+    app.innerHTML = '<div class="page-head"><h1>练习</h1></div>'
       + (saved ? '<div class="resume-bar card"><span class="q-ic tone-blue">' + icon("rotate", 17) + "</span>"
-        + '<span class="grow rb-t">上次' + (saved.kind === "exam" ? "真题" : saved.kind === "custom" ? "自建题" : "语法") + "练到第 " + Math.min(saved.idx + 1, saved.total) + " / " + saved.total + " 题 · 已答的已记录</span>"
+        + '<span class="grow rb-t">上次' + (saved.kind === "exam" ? "真题" : saved.kind === "custom" ? "自建题" : "语法") + " · 第 " + Math.min(saved.idx + 1, saved.total) + " / " + saved.total + " 题</span>"
         + '<button class="btn btn-blue" id="resumeBtn">' + icon("play", 14) + "继续</button>"
         + '<button class="icon-btn" id="resumeX" title="放弃上次进度">' + icon("x", 14) + "</button></div>" : "")
       + '<div class="tabs" id="tabs">'
@@ -64,7 +63,7 @@
       const weak = ((wst && wst.by_category) || []).filter((x) => catSet.has(x.category) && x.unmastered > 0).slice(0, 4);
       if (weak.length) {
         weakHtml = '<div class="card card-pad mb14" style="border-color:rgba(232,168,56,.35)">'
-          + '<div class="card-title">' + icon("alert", 15) + '薄弱考点 · 先练错得多的 <span class="fs12 faint" style="font-weight:600">（来自你的错题本）</span></div>'
+          + '<div class="card-title">' + icon("alert", 15) + '薄弱考点</div>'
           + '<div class="chips">'
           + weak.map((x) => '<button class="chip' + (gCategory === x.category ? " active" : "") + '" data-wk="' + esc(x.category) + '">'
             + esc(x.category) + ' <b class="num" style="color:var(--accent)">' + x.unmastered + "</b> 题待清</button>").join("")
@@ -99,9 +98,9 @@
         + '<div class="chips" id="catChips">' + chips + "</div></div>"
         + '<div class="grid grid-2 mt14">'
         + '<div class="card card-pad quick-card" id="gMicro" role="button" tabindex="0"><span class="q-ic tone-gold">' + icon("zap", 19) + "</span>"
-        + '<span class="q-t">闪电 5 题 · 约 2 分钟</span><span class="q-s">卡壳时的最低启动门槛</span></div>'
+        + '<span class="q-t">闪电 5 题 · 约 2 分钟</span></div>'
         + '<div class="card card-pad quick-card" id="gNormal" role="button" tabindex="0"><span class="q-ic tone-blue">' + icon("layers", 19) + "</span>"
-        + '<span class="q-t">标准 10 题 · 约 4 分钟</span><span class="q-s">先易后难，建立信心再上难度</span></div>'
+        + '<span class="q-t">标准 10 题 · 约 4 分钟</span></div>'
         + "</div>";
       document.querySelectorAll("#catChips .chip").forEach((c) => {
         c.onclick = () => {
@@ -380,8 +379,7 @@
     mask.className = "modal-mask";
     mask.innerHTML = '<div class="modal" style="max-width:640px"><div class="flex-between mb14"><b>' + icon("layers", 16) + " 智能组卷（按题型 + 难度抽题）</b>"
       + '<button class="icon-btn" id="cpClose">' + icon("x", 16) + "</button></div>"
-      + '<div class="fs13 dim mb10">像超星学习通那样：选好题型和难度，系统从自建题库抽题组成一份新卷。</div>'
-      + '<div class="card card-pad mb12"><div class="card-title">选题型</div><div class="qtype-grid" id="cpTypes">'
+            + '<div class="card card-pad mb12"><div class="card-title">选题型</div><div class="qtype-grid" id="cpTypes">'
       + QTYPE_LIST.map((t) => "<label class='qt-chip'><input type='checkbox' value='" + t + "' checked> " + t + "</label>").join("")
       + "</div></div>"
       + '<div class="card card-pad mb12"><div class="card-title">难度</div><div class="qtype-grid" id="cpDiff">'
@@ -491,7 +489,7 @@
       const empty = !items.length;
       let setsHtml = "";
       if (sets.length) {
-        setsHtml = '<div class="card card-pad mb14"><div class="card-title">' + icon("layers", 16) + "我的套卷（一个文档 = 一套）</div>"
+        setsHtml = '<div class="card card-pad mb14"><div class="card-title">' + icon("layers", 16) + "我的套卷</div>"
           + '<div class="grid grid-2">'
           + sets.map((s) => {
             const name = s.source || "随手拍 · 手动";
@@ -506,7 +504,7 @@
             return '<div class="card card-pad quick-card" data-src="' + esc(s.source || "") + '" role="button" tabindex="0">'
               + '<div class="flex-between"><span class="q-t">' + esc(name) + '</span><span class="pill blue">' + s.count + " 题</span></div>"
               + (ansBadge ? '<div class="btn-row" style="margin:4px 0 0;gap:6px">' + ansBadge + "</div>" : "")
-              + '<span class="q-s">' + (s.source ? "整套练习 · 含阅读材料/完形原文" : "照片/手动录入的散题") + "</span>"
+              + '<span class="q-s">' + (s.source ? "整套练习" : "散题") + "</span>"
               + (s.source ? '<button class="btn btn-ghost mini" data-ans="' + esc(s.source) + '" title="上传答案文档，自动填入正确答案/解析">' + icon("check", 13) + "答案导入</button>" : "")
               + "</div>";
           }).join("")
@@ -514,7 +512,7 @@
       }
       let listHtml = "";
       if (empty) {
-        listHtml = emptyState("camera", "还没有自建题目", "上传文档（docx/pdf/txt）或拍照，识别后一键加入，就能反复练");
+        listHtml = emptyState("camera", "还没有自建题目", "上传文档或拍照，识别后存入题库");
       } else {
         listHtml = '<div class="fs12 dim mb10">' + icon("layers", 13) + " 共 " + d.total + " 道自建题</div>"
           + '<div class="wrong-list stagger">' + items.map((it, idx) =>

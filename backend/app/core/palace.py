@@ -125,9 +125,9 @@ def daily_plan(db, today: str, deck_key: str = "zhuanshengben") -> dict:
     _new_quota = max(1, _new_quota)
     stages = [
         {"key": "morning_new", "label": "晨 · 新词", "icon": "🌅",
-         "desc": "大脑最干净，先啃 %d 个新词" % _new_quota,
+         "desc": ("大脑最干净，先啃 %d 个新词" % _new_quota) if new_total > 0 else "新词已学完，今天以复习巩固为主",
          "count": min(_new_quota, max(0, new_total)),
-         "done": learned_new >= _new_quota},
+         "done": True if new_total <= 0 else learned_new >= _new_quota},
         {"key": "daytime_review", "label": "白天 · 复习", "icon": "☀️",
          "desc": "趁热清到期复习，别攒到晚上", "count": due_total,
          "done": due_total <= 0 or learned_review >= due_total},

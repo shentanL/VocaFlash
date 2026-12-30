@@ -76,6 +76,11 @@ def due_overview_data(db) -> dict:
     merged_info = None
     try:
         merged_info = StudyService(db).merged_round_two_info()
+        if merged_info and merged_info.get("active"):
+            prev = StudyService(db).preview_standard_session("zhuanshengben")
+            if prev:
+                merged_info = dict(merged_info)
+                merged_info["preview"] = prev
     except Exception:
         merged_info = None
     data = {"today": today, "decks": decks,

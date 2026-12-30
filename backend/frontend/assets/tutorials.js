@@ -83,8 +83,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
 
   /* ---------- 目录（CEFR 筛选 + 分组） ---------- */
   function renderList() {
-    app.innerHTML = '<div class="page-head"><h1>语法教程</h1>'
-      + '<div class="sub">浙江专升本考纲全覆盖 · 先读后练 · 少量多频，一天一篇</div></div>'
+    app.innerHTML = '<div class="page-head"><h1>语法教程</h1></div>'
       + '<div class="chips mb14" id="lsTabs">'
       + '<button class="chip' + (!lsMode && !refMode ? " active" : "") + '" data-m="g">' + icon("book", 13) + "语法教程</button>"
       + '<button class="chip' + (lsMode ? " active" : "") + '" data-m="l">' + icon("grad", 13) + "长难句拆解</button>"
@@ -94,7 +93,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + (!lsMode && !refMode
         ? '<a class="card card-pad quick-card pr-entry mb14" href="/pronounce" style="text-decoration:none;color:inherit">'
           + '<span class="q-ic tone-red">' + icon("mic", 19) + "</span>"
-          + '<span class="q-t">发音训练 · 单词跟读 + 44 音素表</span><span class="q-s">口语教程：麦克风 5 级评分，读到 3 级算过</span></a>'
+          + '<span class="q-t">发音训练 · 44 音素</span></a>'
         : "")
       + '<div id="bandZone" class="mb14"></div>'
       + '<div id="listZone">' + skeletonCards(4, 76) + "</div>";
@@ -432,11 +431,11 @@ function openLesson(id) {
         + '<div id="exZone" class="mt26"></div>'
         + '<div class="tac mt26" style="display:flex;flex-direction:column;gap:10px;align-items:center">'
         + '<a class="btn btn-primary btn-lg btn-block" id="goPractice" style="display:none;width:min(420px,100%)">'
-        + icon("target", 16) + " 出门练：这个考点先打 5 题</a>"
+        + icon("target", 16) + " 练 5 题</a>"
         + '<button class="btn btn-ghost btn-lg" id="doneBtn" style="width:min(360px,100%)">' + icon("check", 17)
-        + (isDone(d.id) ? "再读一遍，温故知新" : "读完了，打卡") + "</button></div>"
+        + (isDone(d.id) ? "再读一遍" : "读完了，打卡") + "</button></div>"
         + '<div class="card card-pad mt14" id="askCard"><div class="fs13 dim mb8">' + icon("sparkles", 13)
-        + " 还是没懂？让 AI 换个讲法：</div>"
+        + " 换个讲法：</div>"
         + '<div class="chips">'
         + '<button class="chip" data-s="plain">' + icon("bulb", 12) + " 大白话再讲一遍</button>"
         + '<button class="chip" data-s="example">' + icon("sun", 12) + " 举个日常例子</button>"

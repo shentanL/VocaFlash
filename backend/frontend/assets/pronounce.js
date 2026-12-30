@@ -9,9 +9,8 @@
 
   function renderShell() {
     app.innerHTML = '<div class="flex-between flex-wrap mb14"><button class="btn btn-ghost" id="prBack">' + icon("chevL", 15) + "返回教程</button></div>"
-      + '<div class="page-head"><h1>发音挑战</h1>'
-      + '<div class="sub">听示范 → 跟读 → MFCC 评分 · 44 音素全覆盖</div></div>'
-      + '<div class="grid" style="grid-template-columns:1.1fr .9fr" id="mainGrid">'
+      + '<div class="page-head"><h1>发音挑战</h1></div>'
+      + '<div class="grid" style="grid-template-columns:1.3fr .7fr;align-items:start" id="mainGrid">'
       + '<div class="card rec-zone" id="recCard">'
       + '<div class="flex-between"><span class="pill blue" id="deckPill">' + esc(deck) + '</span>'
       + '<select class="select" id="voiceSel" style="width:auto;padding:6px 10px;font-size:12.5px"></select></div>'
@@ -22,10 +21,9 @@
       + '<div id="scoreZone" style="min-height:150px"></div>'
       + "</div>"
       + '<div class="card card-pad"><div class="card-title">' + icon("bulb", 16) + "评分说明</div>"
-      + '<div class="fs13 dim" style="line-height:1.9">MFCC 声学特征 + DTW 对齐你的录音和标准发音的距离。<br>'
-      + "· 90+ 接近母语<br>· 75-89 清晰可懂<br>· 60-74 多听慢速示范<br>· 60 以下 先拆分音素逐个练"
-      + '</div><div class="fb-mnemonic mt14">' + icon("mic", 14)
-      + ' 小技巧：先听一遍示范 → 跟读 2 遍 → 再录音评分，进步最快</div></div>'
+      + '<div class="fs13" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;line-height:1.6">'
+      + '<span class="pill">90+ 接近母语</span><span class="pill">75-89 清晰</span><span class="pill">60-74 多听示范</span><span class="pill">60 以下 拆音素</span>'
+      + '</div></div>'
       + "</div>"
       + '<div class="card card-pad mt20"><div class="card-title">' + icon("volume", 16) + '44 音素表 <span class="faint fs12">点任意音素听例词</span></div>'
       + '<div id="phZone">' + skeletonCards(3, 60) + "</div></div>";
@@ -165,7 +163,7 @@
       '<div class="score-big num mt14" id="scoreNum" style="color:' + tone + '">0</div>'
       + '<div class="mic-meter" id="micMeter">' + mics + "</div>"
       + '<div class="fs14" style="font-weight:600">' + esc(r.feedback || "") + "</div>"
-      + '<div class="fs12 faint mt8">你的 ' + r.duration_s + "s vs 参考 " + r.ref_duration_s + "s · MFCC 距离 " + r.mfcc_distance + "</div>";
+      + '<div class="fs12 faint mt8">时长 ' + r.duration_s + "s · 参考 " + r.ref_duration_s + "s</div>";
     countUp($("scoreNum"), score, 800);
     // 麦克风逐个点亮（1-2 红 / 3 黄 / 4-5 绿）
     for (let i = 1; i <= Math.min(5, r.mic_level); i++) {

@@ -21,8 +21,7 @@
   }
 
   function renderShell() {
-    app.innerHTML = '<div class="page-head"><h1>错题本</h1>'
-      + '<div class="sub">练习答错自动收录 · 连续答对 2 次标记掌握</div></div>'
+    app.innerHTML = '<div class="page-head"><h1>错题本</h1></div>'
       + '<div class="flex-between flex-wrap mb14">'
       + '<div class="tabs"><button class="tab' + (tab === "todo" ? " active" : "") + '" data-t="todo">待练 <span class="num" id="todoN"></span></button>'
       + '<button class="tab' + (tab === "done" ? " active" : "") + '" data-t="done">已掌握 <span class="num" id="doneN"></span></button></div>'
@@ -100,7 +99,7 @@
       }
       if (cats.length) {
         h += '<div class="card card-pad">'
-          + '<div class="card-title">' + icon("alert", 15) + '薄弱考点 <span class="fs12 faint" style="font-weight:600">· 错得最多 = 补课优先级 · 点考点只看它</span></div>'
+          + '<div class="card-title">' + icon("alert", 15) + '薄弱考点</div>'
           + '<div class="chips">'
           + cats.slice(0, 8).map((x) => '<button class="chip' + (catFilter === x.category ? " active" : "") + '" data-wk="' + esc(x.category) + '">'
             + esc(x.category) + ' <b class="num" style="color:var(--accent)">' + x.unmastered + "</b></button>").join("")
@@ -152,8 +151,8 @@
   function renderList() {
     if (!items.length) {
       $("listZone").innerHTML = tab === "todo"
-        ? emptyState("check", "没有待练错题", "去练习刷题，答错会自动收进来")
-        : emptyState("award", "还没有掌握的错题", "待练区连对 2 次就会毕业到这里");
+        ? emptyState("check", "没有待练错题", "去练习刷题")
+        : emptyState("award", "还没有掌握的错题", "连续答对 2 次后移到这里");
       return;
     }
     let html = '<div class="wrong-list stagger">';

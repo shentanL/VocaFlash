@@ -1225,6 +1225,24 @@ class TestRoundTwoSpellGate(unittest.TestCase):
         self.assertTrue(s2["plan"].get("merged_round2"))
         self.assertEqual({c["word_id"] for c in s2["cards"]}, got)
 
+    def test_merged_preview_matches_start_without_creating_session(self):
+        """首页/21天预览：与真实开局同一套取卡逻辑，但只读不建会话。"""
+        self._seed_full_pool_deck("zhongkao", due="2099-01-01", last_review="2026-08-12")
+        self._seed_full_pool_deck("zhuanshengben", due="2099-01-01", last_review="2026-08-12")
+        self._mark_due("zhongkao", 2)
+        self._mark_due("zhuanshengben", 3)
+        prev = self.svc.preview_standard_session("zhuanshengben")
+        self.assertIsNotNone(prev)
+        prev = prev or {}
+        self.assertEqual(prev["card_count"], 5)
+        before = self.db._query("SELECT COUNT(*) FROM study_sessions")[0][0]
+        s = self.svc.start_session("zhuanshengben", SessionType.NORMAL)
+        after = self.db._query("SELECT COUNT(*) FROM study_sessions")[0][0]
+        self.assertEqual(after, before + 1)
+        self.assertEqual(prev["card_count"], len(s["cards"]))
+        self.assertEqual(prev["new_count"], sum(1 for c in s["cards"] if c.get("is_new")))
+        self.assertEqual(prev["review_count"], prev["card_count"] - prev["new_count"])
+
     def test_merged_round_two_pending_and_resume_visible_from_both_decks(self):
         self._seed_full_pool_deck("zhongkao", due="2099-01-01", last_review="2026-08-12")
         self._seed_full_pool_deck("zhuanshengben", due="2099-01-01", last_review="2026-08-12")
