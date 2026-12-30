@@ -1171,3 +1171,11 @@ html[data-theme="dark"] .ep-grade .g-no b { color: var(--animal-error) !importan
   .page-head > .flex-between { flex-wrap: wrap; }
   .page-head > .flex-between > :not(h1) { position: static; transform: none; margin-top: 10px; }
 }
+
+/* ---------- ui-ux-pro-max audit fixes (2026-12-30) ---------- */
+/* WCAG 2.5.8：可点击目标至少 24×24 CSS px，触控更易点 */
+.word-card .word-col { min-width: 30px !important; min-height: 32px !important; justify-content: center; }
+a.fs12 { display: inline-flex; align-items: center; min-height: 28px; }
+.tut-obs, .tut-item .tut-obs-mini { min-height: 28px; display: inline-flex; align-items: center; gap: 4px; }
+.sel-box { top: 6px; right: 6px; padding: 2px; }
+.sel-box input { width: 24px; height: 24px; }

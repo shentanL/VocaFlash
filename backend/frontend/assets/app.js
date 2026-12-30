@@ -244,6 +244,9 @@ const apiUpload = (p, fd) => _req("POST", p, fd, true);
 function toast(msg, type, ms, action) {
   let root = $("toastRoot");
   if (!root) { root = document.createElement("div"); root.id = "toastRoot"; document.body.appendChild(root); }
+  root.setAttribute("role", "status");
+  root.setAttribute("aria-live", type === "err" ? "assertive" : "polite");
+  root.setAttribute("aria-atomic", "true");
   const t = document.createElement("div");
   t.className = "toast " + (type || "");
   const ic = type === "ok" ? "check" : type === "err" ? "alert" : type === "gold" ? "flame" : "bulb";
@@ -496,6 +499,9 @@ function mountNav(active) {
   if (!$("toastRoot")) {
     const tr = document.createElement("div");
     tr.id = "toastRoot";
+    tr.setAttribute("role", "status");
+    tr.setAttribute("aria-live", "polite");
+    tr.setAttribute("aria-atomic", "true");
     document.body.appendChild(tr);
   }
   $("sfxBtn").onclick = () => {
@@ -602,7 +608,7 @@ function daysLeft(dateStr) {
 function skeletonCards(n, h) {
   let s = "";
   for (let i = 0; i < (n || 3); i++) s += '<div class="sk" style="height:' + (h || 90) + 'px"></div>';
-  return '<div class="grid">' + s + "</div>";
+  return '<div class="grid" role="status" aria-label="正在加载" aria-busy="true">' + s + "</div>";
 }
 
 /* ============================================================
