@@ -149,6 +149,20 @@ def load_sentences() -> list[dict]:
     return _SENT
 
 
+def _log_fail(sid: int, mode: str, reason: str, raw: str) -> None:
+    """把判分失败原因追加到 logs/translate_fail.log，便于事后定位（不记学生答案）。"""
+    try:
+        d = Path(__file__).resolve().parent.parent.parent / "logs"
+        d.mkdir(parents=True, exist_ok=True)
+        rec = {"ts": datetime.datetime.now().isoformat(timespec="seconds"),
+               "sid": sid, "mode": mode, "reason": reason, "len": len(raw or ""),
+               "raw_head": (raw or "")[:1600]}
+        with (d / "translate_fail.log").open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+
 def _chat(prompt: str, max_tokens: int = 1200) -> str:
     key = os.environ.get("DEEPSEEK_API_KEY", "")
     if not key:
@@ -344,7 +358,10 @@ def _parse(text: str):
     for p in raw_pts[:6]:
         if not isinstance(p, dict) or not p.get("point"):
             continue
-        pts.append({"point": str(p["point"])[:80], "ok": bool(p.get("ok")),
+        okv = p.get("ok")
+        if isinstance(okv, str):          # 模型偶发输出 "false"/"true" 字符串
+            okv = okv.strip().lower() in ("true", "1", "yes", "y", "是", "对", "ok")
+        pts.append({"point": str(p["point"])[:80], "ok": bool(okv),
                     "why": str(p.get("why", ""))[:120]})
     if not pts:
         return None
@@ -516,9 +533,19 @@ def check_translation(db, sid: int, mode: str, answer: str, today=None, log: boo
     result = _parse(text)
     if result is None and text:
         # 模型偶发返回空 JSON / 漏 analysis / 自相矛盾（如 wrong 但要点全对）：
-        # 这是可恢复的暂时失败；重试一次，避免直接落到「AI 暂时判不了」。
-        logger.warning("translate model output unparsable (len=%d); retrying once", len(text))
-        result = _parse(_chat(prompt))
+        # 这是可恢复的暂时失败；带上修复提示重试一次，避免直接落到「AI 暂时判不了」。
+        logger.warning("translate model output unparsable (len=%d); retrying with format repair", len(text))
+        _log_fail(sid, mode, "parse", text)
+        repair = (prompt
+                  + "\n\n【输出修复】上一次回复无法解析，或 verdict 与 points 数量自相矛盾。"
+                  + "请严格输出一个合法 JSON 对象：verdict 只能是 correct/partial/wrong 之一；"
+                  + "points 每项 ok 必须是 JSON 布尔值 true/false；analysis 至少 1 条；不要输出任何 JSON 以外的文字。")
+        text2 = _chat(repair)
+        result = _parse(text2)
+        if result is None and text2:
+            _log_fail(sid, mode, "parse_retry", text2)
+    elif not text:
+        _log_fail(sid, mode, "empty", "")
     verdict_ok = result is not None
     if not verdict_ok:
         result = {"verdict": "unknown", "points": [], "analysis": [], "tense": "", "pattern": "",
