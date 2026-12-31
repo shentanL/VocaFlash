@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 860">
+  <defs>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08a58"/><stop offset="1" stop-color="#8c5b38"/></linearGradient>
+    <linearGradient id="furDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a06d44"/><stop offset="1" stop-color="#704526"/></linearGradient>
+    <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7e8"/><stop offset="1" stop-color="#eed4af"/></linearGradient>
+    <linearGradient id="jacket" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f26b3f"/><stop offset="1" stop-color="#c43f25"/></linearGradient>
+    <linearGradient id="cart" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f05b3c"/><stop offset=".55" stop-color="#d43e27"/><stop offset="1" stop-color="#9e2a1d"/></linearGradient>
+    <linearGradient id="cartDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a83222"/><stop offset="1" stop-color="#6d1e17"/></linearGradient>
+    <linearGradient id="tire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3a34"/><stop offset="1" stop-color="#211915"/></linearGradient>
+    <linearGradient id="hub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe0a0"/><stop offset="1" stop-color="#d7984a"/></linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9df0e3"/><stop offset=".6" stop-color="#38c2bd"/><stop offset="1" stop-color="#178a94"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#e09b3c"/></linearGradient>
+    <radialGradient id="shine" cx=".35" cy=".25" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+
+  <!-- ground shadow -->
+  <ellipse cx="500" cy="812" rx="330" ry="42" fill="#5a3a26" opacity=".25"/>
+
+  <!-- flag behind -->
+  <g>
+    <path d="M792 170 V520" stroke="#6b4a35" stroke-width="14" stroke-linecap="round"/>
+    <path d="M800 184 C860 190 900 176 948 196 C906 238 868 236 800 250Z" fill="#e8553b" stroke="#8f2c20" stroke-width="8" stroke-linejoin="round"/>
+    <circle cx="798" cy="166" r="16" fill="url(#gold)" stroke="#8a5a25" stroke-width="6"/>
+  </g>
+
+  <!-- seat back -->
+  <path d="M300 430 C360 396 630 396 700 430 L716 592 H286Z" fill="url(#cartDark)" stroke="#5c1b15" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M336 458 C404 432 588 432 662 458" fill="none" stroke="#d05a3b" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+
+  <!-- cat body -->
+  <g>
+    <path d="M352 612 C350 488 406 432 500 432 C594 432 650 488 648 612Z" fill="url(#fur)" stroke="#52321f" stroke-width="9"/>
+    <!-- jacket -->
+    <path d="M352 614 C352 522 400 470 452 464 L470 610 H352Z" fill="url(#jacket)" stroke="#702619" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M648 614 C648 522 600 470 548 464 L530 610 H648Z" fill="url(#jacket)" stroke="#702619" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M452 464 L470 610 H530 L548 464Z" fill="url(#cream)" opacity=".95"/>
+    <!-- scarf -->
+    <path d="M400 452 C450 486 550 486 600 452 C598 486 566 508 500 508 C434 508 402 486 400 452Z" fill="#e94a32" stroke="#7e241a" stroke-width="8"/>
+    <path d="M566 486 C620 516 640 560 618 600 L570 592 C590 556 580 526 548 506Z" fill="#d63f2b" stroke="#7e241a" stroke-width="8" stroke-linejoin="round"/>
+  </g>
+
+  <!-- arms / paws -->
+  <g>
+    <path d="M356 556 C320 592 322 642 366 668 C396 686 432 664 426 630 C422 606 402 586 386 558Z" fill="url(#fur)" stroke="#52321f" stroke-width="9"/>
+    <path d="M644 556 C680 592 678 642 634 668 C604 686 568 664 574 630 C578 606 598 586 614 558Z" fill="url(#fur)" stroke="#52321f" stroke-width="9"/>
+    <ellipse cx="382" cy="676" rx="38" ry="30" fill="url(#cream)" stroke="#52321f" stroke-width="8"/>
+    <ellipse cx="618" cy="676" rx="38" ry="30" fill="url(#cream)" stroke="#52321f" stroke-width="8"/>
+    <g stroke="#8b5b3a" stroke-width="5" stroke-linecap="round">
+      <path d="M366 676 H374 M384 680 V690 M398 676 H392"/>
+      <path d="M634 676 H626 M616 680 V690 M602 676 H608"/>
+    </g>
+    <!-- steering wheel -->
+    <path d="M414 700 C440 652 560 652 586 700" fill="none" stroke="#3d2c22" stroke-width="18" stroke-linecap="round"/>
+    <path d="M414 700 C440 652 560 652 586 700" fill="none" stroke="#8a5b38" stroke-width="7" stroke-linecap="round"/>
+  </g>
+
+  <!-- head -->
+  <g>
+    <!-- ears -->
+    <path d="M320 232 L300 84 C300 60 318 48 340 58 L470 118Z" fill="url(#fur)" stroke="#52321f" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M680 232 L700 84 C700 60 682 48 660 58 L530 118Z" fill="url(#fur)" stroke="#52321f" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M336 196 L328 104 L426 142Z" fill="#e9aaa2"/>
+    <path d="M664 196 L672 104 L574 142Z" fill="#e9aaa2"/>
+    <!-- head shape -->
+    <path d="M258 318 C258 200 350 140 500 140 C650 140 742 200 742 318 C742 446 652 520 500 520 C348 520 258 446 258 318Z" fill="url(#fur)" stroke="#52321f" stroke-width="11"/>
+    <!-- head shine -->
+    <path d="M300 250 C340 190 430 166 500 166 C570 166 660 190 700 250" fill="none" stroke="#e2b485" stroke-width="16" stroke-linecap="round" opacity=".35"/>
+    <!-- forehead stripes -->
+    <g fill="#704526">
+      <path d="M462 160 C470 188 470 208 466 230 L484 230 C488 208 488 184 480 160Z"/>
+      <path d="M510 154 C512 184 512 208 508 232 L526 232 C530 206 530 182 526 154Z"/>
+      <path d="M556 162 C552 188 548 210 542 228 L560 232 C566 212 570 188 572 164Z"/>
+    </g>
+    <!-- goggles on forehead -->
+    <path d="M270 236 C340 190 660 190 730 236" fill="none" stroke="#3a2a20" stroke-width="22" stroke-linecap="round"/>
+    <rect x="328" y="168" width="142" height="104" rx="40" fill="url(#lens)" stroke="#e8b35c" stroke-width="14"/>
+    <rect x="530" y="168" width="142" height="104" rx="40" fill="url(#lens)" stroke="#e8b35c" stroke-width="14"/>
+    <rect x="352" y="184" width="92" height="40" rx="20" fill="#fff" opacity=".25"/>
+    <rect x="554" y="184" width="92" height="40" rx="20" fill="#fff" opacity=".25"/>
+    <rect x="466" y="202" width="68" height="26" rx="13" fill="#3a2a20"/>
+    <circle cx="500" cy="215" r="12" fill="url(#gold)"/>
+    <!-- cheek fluff -->
+    <path d="M262 352 C230 370 226 406 256 424 C282 440 312 430 326 406Z" fill="url(#fur)" stroke="#52321f" stroke-width="10"/>
+    <path d="M738 352 C770 370 774 406 744 424 C718 440 688 430 674 406Z" fill="url(#fur)" stroke="#52321f" stroke-width="10"/>
+    <!-- eyes -->
+    <ellipse cx="412" cy="322" rx="62" ry="68" fill="#fffdf6" stroke="#52321f" stroke-width="8"/>
+    <ellipse cx="588" cy="322" rx="62" ry="68" fill="#fffdf6" stroke="#52321f" stroke-width="8"/>
+    <circle cx="420" cy="330" r="38" fill="#4a2c1a"/>
+    <circle cx="580" cy="330" r="38" fill="#4a2c1a"/>
+    <circle cx="432" cy="316" r="13" fill="#fff"/>
+    <circle cx="592" cy="316" r="13" fill="#fff"/>
+    <circle cx="410" cy="344" r="6" fill="#c98b4a" opacity=".8"/>
+    <circle cx="570" cy="344" r="6" fill="#c98b4a" opacity=".8"/>
+    <path d="M352 270 C382 252 432 250 466 264" fill="none" stroke="#52321f" stroke-width="9" stroke-linecap="round"/>
+    <path d="M534 264 C568 250 618 252 648 270" fill="none" stroke="#52321f" stroke-width="9" stroke-linecap="round"/>
+    <!-- muzzle -->
+    <ellipse cx="500" cy="420" rx="118" ry="82" fill="url(#cream)"/>
+    <path d="M462 390 Q500 414 538 390 Q526 430 500 430 Q474 430 462 390Z" fill="#c56c5e" stroke="#7c3a32" stroke-width="6"/>
+    <path d="M500 430 Q500 462 462 470 M500 430 Q500 462 538 470" fill="none" stroke="#6b4630" stroke-width="9" stroke-linecap="round"/>
+    <g stroke="#6b4630" stroke-width="6" stroke-linecap="round" opacity=".85">
+      <path d="M390 408 L318 388 M390 430 L318 434 M610 408 L682 388 M610 430 L682 434"/>
+    </g>
+    <!-- cheek blush -->
+    <ellipse cx="336" cy="386" rx="34" ry="18" fill="#e88868" opacity=".35"/>
+    <ellipse cx="664" cy="386" rx="34" ry="18" fill="#e88868" opacity=".35"/>
+  </g>
+
+  <!-- cart body -->
+  <g>
+    <!-- back rail -->
+    <path d="M202 590 C268 556 732 556 798 590 L822 654 H178Z" fill="url(#cartDark)" stroke="#5c1b15" stroke-width="10" stroke-linejoin="round"/>
+    <!-- main hood -->
+    <path d="M168 646 C180 600 260 588 340 590 L660 590 C740 588 820 600 832 646 L858 690 C846 724 800 738 748 738 H252 C200 738 154 724 142 690Z" fill="url(#cart)" stroke="#5c1b15" stroke-width="11" stroke-linejoin="round"/>
+    <path d="M200 650 C300 618 700 618 800 650" fill="none" stroke="#ff8b63" stroke-width="12" stroke-linecap="round" opacity=".45"/>
+    <!-- hood badge -->
+    <rect x="414" y="648" width="172" height="66" rx="22" fill="url(#gold)" stroke="#8b5a24" stroke-width="9"/>
+    <path d="M462 684 L490 660 L510 678 L530 660 L556 684" fill="none" stroke="#6e3d18" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- headlights -->
+    <circle cx="214" cy="676" r="30" fill="#ffe6a8" stroke="#7b3a20" stroke-width="9"/>
+    <circle cx="214" cy="676" r="12" fill="#fff8d8"/>
+    <circle cx="786" cy="676" r="30" fill="#ffe6a8" stroke="#7b3a20" stroke-width="9"/>
+    <circle cx="786" cy="676" r="12" fill="#fff8d8"/>
+    <!-- grille -->
+    <rect x="318" y="700" width="364" height="34" rx="14" fill="#5c1b15"/>
+    <g stroke="#d58f4a" stroke-width="7">
+      <path d="M352 700 V734 M398 700 V734 M444 700 V734 M490 700 V734 M536 700 V734 M582 700 V734 M628 700 V734"/>
+    </g>
+    <!-- rivets -->
+    <g fill="#ffd98a" stroke="#8b5a24" stroke-width="4">
+      <circle cx="190" cy="628" r="8"/><circle cx="810" cy="628" r="8"/>
+      <circle cx="286" cy="600" r="7"/><circle cx="714" cy="600" r="7"/>
+    </g>
+  </g>
+
+  <!-- wheels -->
+  <g>
+    <circle cx="300" cy="742" r="98" fill="url(#tire)" stroke="#1b1411" stroke-width="12"/>
+    <circle cx="300" cy="742" r="58" fill="url(#hub)" stroke="#7d4d22" stroke-width="9"/>
+    <circle cx="300" cy="742" r="22" fill="#5c3a22"/>
+    <g stroke="#7d4d22" stroke-width="8" stroke-linecap="round">
+      <path d="M300 678 V700 M300 784 V806 M236 742 H258 M342 742 H364"/>
+    </g>
+    <circle cx="700" cy="742" r="98" fill="url(#tire)" stroke="#1b1411" stroke-width="12"/>
+    <circle cx="700" cy="742" r="58" fill="url(#hub)" stroke="#7d4d22" stroke-width="9"/>
+    <circle cx="700" cy="742" r="22" fill="#5c3a22"/>
+    <g stroke="#7d4d22" stroke-width="8" stroke-linecap="round">
+      <path d="M700 678 V700 M700 784 V806 M636 742 H658 M742 742 H764"/>
+    </g>
+  </g>
+  <!-- front bumper -->
+  <path d="M150 706 C146 742 176 764 220 768 H780 C824 764 854 742 850 706" fill="none" stroke="#8f2c20" stroke-width="20" stroke-linecap="round"/>
+  <path d="M150 706 C146 742 176 764 220 768 H780 C824 764 854 742 850 706" fill="none" stroke="#f07a52" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+  <!-- exhaust smoke -->
+  <g fill="#fff" opacity=".55">
+    <circle cx="878" cy="628" r="22"/><circle cx="914" cy="596" r="16"/><circle cx="940" cy="560" r="11"/>
+  </g>
+  <rect x="836" y="650" width="56" height="26" rx="10" fill="#6b4a35" stroke="#3f2a1c" stroke-width="7"/>
+</svg>

@@ -5,35 +5,42 @@
 "use strict";
 const API = "";   // 同源部署
 
-/* ---------------- 皮肤系统（Animal Island 主题） ----------------
-   2 套：light 海岛奶油 / dark 海岛夜灯（基于 animal-island-ui 调色板）。 */
+/* ---------------- 皮肤系统（默认：机械工坊；保留海岛奶油/夜灯） ---------------- */
 const THEMES = [
-  { key: "light",  name: "海岛奶油", chip: "#19c8b9", bg: "#f8f8f0" },
-  { key: "dark",   name: "海岛夜灯", chip: "#64dfcd", bg: "#362e26" },
+  { key: "workshop", name: "机械工坊", chip: "#e98c2d", bg: "#f2d7c0" },
+  { key: "light",    name: "海岛奶油", chip: "#19c8b9", bg: "#f8f8f0" },
+  { key: "dark",     name: "海岛夜灯", chip: "#64dfcd", bg: "#362e26" },
 ];
 const THEME_KEYS = THEMES.map((t) => t.key);
 const THEME_STORE = "vf_animal_theme";
 const THEME_LEGACY_STORE = "vf_theme";
+const THEME_MIGRATE_KEY = "vf_ui_blueprint_v1";
 const theme = {
   get() {
     try {
+      // 蓝图 v1 首次运行：把旧的默认海岛主题迁到新的默认机械工坊；之后尊重用户选择。
+      if (!localStorage.getItem(THEME_MIGRATE_KEY)) {
+        localStorage.setItem(THEME_MIGRATE_KEY, "1");
+        localStorage.setItem(THEME_STORE, "workshop");
+      }
       let k = localStorage.getItem(THEME_STORE);
       if (!k) {
         const old = localStorage.getItem(THEME_LEGACY_STORE);
-        if (old) k = old === "dark" ? "dark" : "light";
+        if (old) k = old === "dark" ? "dark" : "workshop";
       }
-      return THEME_KEYS.indexOf(k) >= 0 ? k : "light";
-    } catch (e) { return "light"; }
+      return THEME_KEYS.indexOf(k) >= 0 ? k : "workshop";
+    } catch (e) { return "workshop"; }
   },
   set(k) {
-    if (THEME_KEYS.indexOf(k) < 0) k = "light";
+    if (THEME_KEYS.indexOf(k) < 0) k = "workshop";
     document.documentElement.dataset.theme = k;
     document.documentElement.dataset.animalTheme = k;
     try { localStorage.setItem(THEME_STORE, k); } catch (e) {}
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute("content", (THEMES.find((t) => t.key === k) || {}).bg || "#f8f8f0");
+    if (m) m.setAttribute("content", (THEMES.find((t) => t.key === k) || {}).bg || "#f2d7c0");
+    if (window.VocaWorkshop) { window.VocaWorkshop.ensureScene(); window.VocaWorkshop.fillLevel(); }
   },
-  name(k) { const t = THEMES.find((x) => x.key === (k || theme.get())); return t ? t.name : "海岛奶油"; },
+  name(k) { const t = THEMES.find((x) => x.key === (k || theme.get())); return t ? t.name : "机械工坊"; },
 };
 theme.set(theme.get());   // 立即应用
 
@@ -456,17 +463,20 @@ try { if (window.speechSynthesis && window.speechSynthesis.getVoices) { window.s
 /* ---------------- 导航（顶栏 + 手机底栏 + 连胜 + 音效开关） ---------------- */
 /* ADHD 规范：主导航 ≤7 项 → 6 项；词库并入背单词页内入口、发音并入教程页内入口（页面保留可直达） */
 const NAV_ITEMS = [
-  { key: "home", href: "/", label: "首页", ic: "home" },
-  { key: "study", href: "/study", label: "背单词", ic: "layers" },
-  { key: "practice", href: "/practice", label: "练习", ic: "target" },
-  { key: "weekly", href: "/weekly", label: "周测", ic: "check" },
-  { key: "tutorials", href: "/tutorials", label: "教程", ic: "book" },
-  { key: "essay", href: "/essay", label: "写作翻译", ic: "pencil" },
-  { key: "wrongs", href: "/wrongs", label: "错题本", ic: "rotate" },
+  { key: "home", href: "/", label: "今日中心", ic: "home" },
+  { key: "study", href: "/study", label: "标准学习", ic: "layers" },
+  { key: "vocab", href: "/vocab", label: "词汇图鉴", ic: "library" },
+  { key: "ability", href: "/#wsAbility", label: "能力工坊", ic: "compass" },
+  { key: "practice", href: "/practice", label: "专项训练", ic: "target" },
+  { key: "tutorials", href: "/tutorials", label: "语法教程", ic: "book" },
+  { key: "essay", href: "/essay", label: "作文工作台", ic: "pencil" },
+  { key: "weekly", href: "/weekly", label: "每周竞技场", ic: "trophy" },
+  { key: "wrongs", href: "/wrongs", label: "错题档案", ic: "rotate" },
+  { key: "history", href: "/history", label: "学习记录", ic: "clock" },
 ];
+const NAV_MOBILE = ["home", "study", "vocab", "practice"];
 /* 被合并页面对应的导航高亮归属 */
-const NAV_ALIAS = { vocab: "study", pronounce: "tutorials", history: "study" };
-const NAV_MOBILE = NAV_ITEMS.map((n) => n.key);   // 手机端与桌面完全一致（6 项）
+const NAV_ALIAS = { pronounce: "tutorials" };
 
 /* 每个功能页顶部的「秒懂导语」（ADHD：先告诉你为什么 + 要多久） */
   function mountGuide(key) { return; }
@@ -476,26 +486,40 @@ function mountNav(active) {
   active = NAV_ALIAS[active] || active;
   let links = "";
   NAV_ITEMS.forEach((n) => {
-    links += '<a class="navlink' + (n.key === active ? " active" : "") + '"'
+    links += '<a class="ws-navlink' + (n.key === active ? " active" : "") + '"'
       + (n.key === active ? ' aria-current="page"' : "") + ' href="' + esc(n.href) + '">'
-      + icon(n.ic, 15) + "<span>" + esc(n.label) + "</span></a>";
+      + icon(n.ic, 18) + "<span>" + esc(n.label) + "</span></a>";
   });
   let mlinks = "";
-  NAV_ITEMS.filter((n) => NAV_MOBILE.indexOf(n.key) >= 0).forEach((n) => {
+  NAV_MOBILE.forEach((k) => {
+    const n = NAV_ITEMS.find((x) => x.key === k); if (!n) return;
     mlinks += '<a href="' + esc(n.href) + '" class="' + (n.key === active ? "active" : "") + '"'
       + (n.key === active ? ' aria-current="page"' : "") + '>'
-      + icon(n.ic, 19) + "<span>" + esc(n.label) + "</span></a>";
+      + icon(n.ic, 22) + "<span>" + esc(n.label) + "</span></a>";
   });
+  const more = NAV_ITEMS.map((n) => '<a href="' + esc(n.href) + '" class="' + (n.key === active ? "active" : "") + '">'
+    + icon(n.ic, 20) + "<span>" + esc(n.label) + "</span></a>").join("")
+    + '<a href="/pronounce"' + (active === "tutorials" ? "" : "") + '>' + icon("mic", 20) + "<span>发音挑战</span></a>"
+    + '<button type="button" data-theme-open>' + icon("palette", 20) + "<span>设置与主题</span></button>";
   root.innerHTML =
-    '<header class="topnav"><div class="topnav-in">'
-    + '<a class="brand" href="/"><span class="logo-badge"><img class="brand-mark" src="/static/assets/island-background/vocabflash-mark.svg" alt="" width="28" height="28"></span>VocaFlash</a>'
-    + '<nav class="navlinks">' + links + "</nav>"
-    + '<div class="nav-right">'
+    '<aside class="ws-sidebar" aria-label="侧边导航">'
+    + '<a class="ws-brand" href="/"><img src="/static/assets/workshop/mascot-avatar.svg" alt="" width="64" height="64"><span>VocaFlash</span></a>'
+    + '<nav class="ws-nav" aria-label="主导航">' + links + '</nav>'
+    + '<div class="ws-side-foot"><button type="button" class="ws-side-settings" data-theme-open>' + icon("palette", 18) + '<span>设置与主题</span></button></div>'
+    + '</aside>'
+    + '<header class="ws-topbar"><div class="ws-top-right">'
+    + '<div class="ws-level" id="wsLevelPill" title="学习等级">'
+    + '<span class="ws-level-ico">' + icon("award", 15) + '</span>'
+    + '<span class="ws-level-txt" id="wsLevelTxt">Lv.–</span>'
+    + '<span class="ws-level-bar" aria-hidden="true"><i id="wsLevelBar"></i></span></div>'
     + '<span class="streak-pill" id="navStreak" title="连续打卡天数">' + icon("flame", 14) + '<span class="num" id="navStreakNum">–</span></span>'
-    + '<button class="icon-btn" id="themeBtn" title="切换皮肤" aria-label="切换皮肤">' + icon("palette", 17) + "</button>"
-    + '<button class="icon-btn" id="sfxBtn" title="音效开关" aria-label="音效开关">' + icon(sfx.on ? "volume" : "volumeOff", 17) + "</button>"
-    + "</div></div></header>"
-    + '<nav class="bottomnav">' + mlinks + "</nav>";
+    + '<button class="icon-btn" id="themeBtn" title="设置与主题" aria-label="设置与主题">' + icon("palette", 17) + '</button>'
+    + '<button class="icon-btn" id="sfxBtn" title="音效开关" aria-label="音效开关">' + icon(sfx.on ? "volume" : "volumeOff", 17) + '</button>'
+    + '</div></header>'
+    + '<nav class="ws-bnav" aria-label="移动端导航">' + mlinks
+    + '<button type="button" id="wsMoreBtn" aria-haspopup="true" aria-expanded="false" aria-controls="wsMoreSheet">' + icon("grid", 22) + "<span>更多</span></button></nav>"
+    + '<div class="ws-more-sheet" id="wsMoreSheet" role="menu" aria-label="全部功能">' + more + '</div>';
+  document.body.classList.add("ws-shell");
   if (!$("toastRoot")) {
     const tr = document.createElement("div");
     tr.id = "toastRoot";
@@ -512,10 +536,12 @@ function mountNav(active) {
   };
   $("sfxBtn").classList.toggle("on", sfx.on);
   $("themeBtn").onclick = () => openThemePicker();
+  document.querySelectorAll("[data-theme-open]").forEach((b) => { b.onclick = () => openThemePicker(); });
   apiGet("/api/stats/streak").then((d) => {
     const el = $("navStreakNum");
     if (el) el.textContent = d.streak_days;
   }).catch(() => {});
+  if (window.VocaWorkshop) { window.VocaWorkshop.fillLevel(); }
 }
 
 /* ---------------- 专注模式：学习会话中隐藏导航（ADHD 单屏单任务） ---------------- */
@@ -789,24 +815,47 @@ document.addEventListener("click", (e) => {
 /* ---------------- 皮肤选择器（顶栏 palette 按钮） ---------------- */
 function openThemePicker() {
   const cur = theme.get();
+  const pref = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+  const illus = pref("vf_ws_illus", "full"), motion = pref("vf_ws_motion", "normal"), font = pref("vf_ws_font", "normal");
+  const seg = (key, label, curV, opts) => '<div class="ws-setting-row"><span>' + label + '</span><span class="ws-seg" data-ws-key="' + key + '">'
+    + opts.map((o) => '<button type="button" data-ws-val="' + o[0] + '" class="' + (curV === o[0] ? "on" : "") + '">' + o[1] + '</button>').join("")
+    + '</span></div>';
   const mask = document.createElement("div");
   mask.className = "modal-mask";
-  mask.innerHTML = '<div class="modal theme-modal"><div class="flex-between mb14"><b>' + icon("palette", 16) + " 选择皮肤</b>"
+  mask.innerHTML = '<div class="modal theme-modal" role="dialog" aria-modal="true" aria-label="设置与主题"><div class="flex-between mb14"><b>' + icon("palette", 16) + " 设置与主题</b>"
     + '<button class="icon-btn" id="tmClose" aria-label="关闭">' + icon("x", 16) + "</button></div>"
-    + '<div class="theme-grid">' + THEMES.map((t) =>
-      '<button class="theme-card' + (t.key === cur ? " on" : "") + '" data-t="' + t.key + '" aria-pressed="' + (t.key === cur) + '">'
-      + '<span class="theme-sw" style="background:' + t.bg + ';border-color:' + t.chip + '"><i style="background:' + t.chip + '"></i></span>'
-      + '<span class="theme-nm">' + t.name + "</span>"
-      + (t.key === cur ? '<span class="theme-ck">' + icon("check", 14) + "</span>" : "")
-      + "</button>").join("") + "</div>"
-    + '<div class="fs12 faint mt10">皮肤只换配色，不改布局与字号；选择会记住。</div></div>';
+    + '<div class="ws-theme-grid">' + THEMES.map((t) =>
+      '<button type="button" class="ws-theme-card' + (t.key === cur ? " on" : "") + '" data-t="' + t.key + '" aria-pressed="' + (t.key === cur) + '">'
+      + '<span class="ws-theme-sw" style="background:' + t.bg + ';border-color:' + t.chip + '"><i style="background:' + t.chip + '"></i></span>'
+      + '<span>' + t.name + "</span></button>").join("") + "</div>"
+    + seg("illus", "插画背景", illus, [["full", "完整"], ["lean", "精简"], ["off", "关闭"]])
+    + seg("motion", "装饰动效", motion, [["normal", "正常"], ["off", "减少"]])
+    + seg("font", "文字大小", font, [["normal", "标准"], ["large", "大字"]])
+    + '<div class="fs12 faint mt10" style="margin-top:10px">主题只换配色与背景；选择会记住。</div></div>';
   document.body.appendChild(mask);
-  const close = () => mask.remove();
+  const prevFocus = document.activeElement;
+  const close = () => { mask.remove(); document.removeEventListener("keydown", onEsc); if (prevFocus && prevFocus.focus) prevFocus.focus(); };
   mask.addEventListener("click", (e) => { if (e.target === mask) close(); });
-  const onEsc = (e) => { if (e.key === "Escape") { close(); document.removeEventListener("keydown", onEsc); } };
+  const onEsc = (e) => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", onEsc);
   mask.querySelector("#tmClose").onclick = close;
-  mask.querySelectorAll(".theme-card").forEach((b) => {
-    b.onclick = () => { theme.set(b.dataset.t); close(); toast("已切换：" + theme.name(), ""); };
+  const first = mask.querySelector(".ws-theme-card.on") || mask.querySelector("#tmClose");
+  if (first) first.focus();
+  mask.querySelectorAll(".ws-theme-card").forEach((b) => {
+    b.onclick = () => {
+      theme.set(b.dataset.t);
+      mask.querySelectorAll(".ws-theme-card").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      toast("已切换：" + theme.name(), "");
+    };
+  });
+  mask.querySelectorAll(".ws-seg").forEach((g) => {
+    g.querySelectorAll("button").forEach((b) => {
+      b.onclick = () => {
+        const k = g.dataset.wsKey, v = b.dataset.wsVal;
+        if (window.VocaWorkshop) VocaWorkshop.setPref(k, v);
+        else { try { localStorage.setItem("vf_ws_" + k, v); } catch (e) {} }
+        g.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      };
+    });
   });
 }

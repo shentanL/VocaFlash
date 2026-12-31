@@ -1,6 +1,8 @@
-/* 首页 v3 — Premium Learning Workstation（信息层级：今日学习 > 状态 > 能力/历史） */
+/* 首页 · 卡通机械工坊工作台（Blueprint v1.0）
+   信息优先级：今日学习 CTA > 今日进度/任务 > 四维能力 > 成就/待办/周测 > 学习记录 */
 (function () {
   const app = $("app");
+  document.body.classList.add("ws-home-page");
   app.innerHTML = skeletonCards(4, 110);
   const h = new Date().getHours();
   const greet = h < 5 ? "夜深了，少量学习刚刚好" : h < 12 ? "早上好" : h < 14 ? "中午好" : h < 18 ? "下午好" : "晚上好";
@@ -17,10 +19,11 @@
       apiGet("/api/stats/history").catch(() => null),
       apiGet("/api/today/plan").catch(() => null),
       apiGet("/api/weekly/status").catch(() => null),
+      apiGet("/api/ability/summary").catch(() => null),
     ]);
   }
 
-  fetchAll().then((rs) => renderAll(rs[0], rs[1], rs[2], rs[3], rs[4], rs[5], rs[6], rs[7], rs[8]));
+  fetchAll().then((rs) => renderAll(rs[0], rs[1], rs[2], rs[3], rs[4], rs[5], rs[6], rs[7], rs[8], rs[9]));
 
   function deckKey(due) {
     let k = store.get("deck", "zhuanshengben");
@@ -31,7 +34,9 @@
     return k;
   }
 
-  function renderAll(ov, due, cd, stages, pstat, lv, hist, plan, weekly) {
+  function escAttr(s) { return esc(String(s == null ? "" : s)); }
+
+  function renderAll(ov, due, cd, stages, pstat, lv, hist, plan, weekly, ability) {
     if (!ov) { app.innerHTML = emptyState("alert", "后端未连接", "请先启动 VocaFlash 后端（start.bat）"); return; }
     const dk = due ? deckKey(due) : "zhuanshengben";
     const ddeck = due ? due.decks.find((d) => d.key === dk) : null;
@@ -45,14 +50,13 @@
         if (merged && (merged.decks || []).includes(d.key)) {
           if (mergedChipDone) return;
           mergedChipDone = true;
-          chips += '<button class="chip' + (mergedActive ? " active" : "") + '" data-deck="zhuanshengben">中考 + 专升本核心</button>';
+          chips += '<button class="ws-chip' + (mergedActive ? " active" : "") + '" data-deck="zhuanshengben">中考 + 专升本核心</button>';
           return;
         }
-        chips += '<button class="chip' + (d.key === dk ? " active" : "") + '" data-deck="' + d.key + '">' + esc(d.name) + '</button>';
+        chips += '<button class="ws-chip' + (d.key === dk ? " active" : "") + '" data-deck="' + escAttr(d.key) + '">' + esc(d.name) + "</button>";
       });
     }
     const dueN = ddeck ? ddeck.due : 0, newN = ddeck ? ddeck.new : 0;
-    // 选中词库范围：合并二轮时取两个池的合计，避免拿专升本单库或全库数字混着展示。
     const scopeDecks = mergedActive
       ? (merged.decks || []).map((k) => due.decks.find((x) => x.key === k)).filter(Boolean)
       : (ddeck ? [ddeck] : []);
@@ -75,7 +79,7 @@
       revN = Math.max(0, totalTarget - newWordN);
     } else {
       totalTarget = (dk === "zhuanshengben") ? 50 : (capNew + capRev);
-      const newDoneToday = (ov && ov.today && ov.today.new_count) || 0;
+      const newDoneToday = (ov.today && ov.today.new_count) || 0;
       const newQuotaLeft = Math.max(0, capNew - newDoneToday);
       newWordN = Math.min(newN, newQuotaLeft);
       revN = Math.max(0, totalTarget - newWordN);
@@ -84,139 +88,175 @@
     const wordMin = Math.max(1, Math.round((revN + newWordN) * 0.35));
     const today = new Date().toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "long" });
     const locked = !!(weekly && weekly.locked);
+    const streak = ov.streak_days || 0;
+    const learned = ov.learned_words || 0;
 
-    app.innerHTML =
-      '<div class="hv-page">'
-      + '<header class="hv-head">'
-      + '<div><div class="hv-date">' + today + ' · ' + esc(mergedActive ? "中考 + 专升本核心" : (DECK_NAMES[dk] || "")) + '</div><h1 class="hv-greet">' + greet + '</h1></div>'
-      + '<div class="hv-head-right">'
-      + (weekly ? '<a class="hv-pill' + (locked ? " warn" : "") + '" href="/weekly">' + icon("calendar", 13)
-        + (locked ? "周测逾期 · 去完成" : (weekly.available && weekly.available.eligible_count ? "本周周测 · " + weekly.available.eligible_count + " 词" : "每周测评")) + '</a>' : '')
-      + '</div></header>'
-      + '<div id="resumeZone"></div>'
-      + (locked ? '<div class="hv-lock"><span>' + icon("alert", 14) + ' 周测逾期，完成后解锁学习</span><a class="btn btn-ghost btn-sm" href="/weekly">去完成周测</a></div>' : '')
-      + '<div class="hv-hero">'
-      + renderHero(hasWords, totalTarget, revN, newWordN, wordMin, dk, chips, lv, plan, locked, ov)
-      + renderSide(cd, lv, ov)
-      + '</div>'
-      + renderStrip(ov, scope, cd, plan)
-      + '<div class="hv-row2">'
-      + renderPathPanel(diagDone, curStage, stagesList, pathState, pstat)
-      + renderLinks()
-      + '</div>'
-      + renderHistory(hist)
-      + '</div>';
-    bindDeckChips(due);
-    renderResume();
-    if (window.VocaMoments) {
-      const heroEl = app.querySelector(".hv-hero-main");
-      if (heroEl) VocaMoments.spotlight(heroEl);
-      const loadNum = app.querySelector(".hv-load b");
-      if (loadNum) VocaMoments.odometer(loadNum, hasWords ? totalTarget : 0);
+    /* ---- real today data ---- */
+    const todayNew = (ov.today && ov.today.new_count) || 0;
+    const todayReview = (ov.today && ov.today.review_count) || 0;
+    const doneToday = todayNew + todayReview;
+    const goalNew = (plan && plan.new && typeof plan.new.target === "number") ? plan.new.target : newWordN;
+    const goalRev = (plan && plan.review && typeof plan.review.target === "number") ? plan.review.target : revN;
+    const goalTotal = Math.max(1, goalNew + goalRev);
+    const pct = Math.min(100, Math.round(doneToday / goalTotal * 100));
+    const weakTotal = plan && plan.weak ? (plan.weak.total || 0) : 0;
+    const dueLeft = plan && plan.review && typeof plan.review.due === "number" ? plan.review.due : (scope.due || 0);
+    const exam = cd && (cd.exams || []).filter((e) => !e.passed)[0];
+
+    /* ---- tasks ---- */
+    const taskRow = (cls, ic, name, sub, num, done) =>
+      '<div class="ws-task' + (done ? " done" : "") + '"><span class="ws-task-ico ' + cls + '">' + icon(ic, 18) + '</span>'
+      + '<div><div class="ws-task-name">' + esc(name) + '</div><div class="ws-task-sub">' + esc(sub) + '</div></div>'
+      + '<div class="ws-task-num">' + num + "</div></div>";
+    const newRight = todayNew + ' <small>/ ' + goalNew + '</small>';
+    const revRight = todayReview + ' <small>/ ' + goalRev + '</small>';
+    const weakRight = weakTotal ? (weakTotal + ' <small>词待强化</small>') : '<small>已达标</small>';
+
+    /* ---- abilities ---- */
+    const abDefs = [
+      ["meaning", "词义识别", "book", "blue", "#66a9e5", "#2f6f9f"],
+      ["recall", "主动回忆", "bulb", "teal", "#36b99f", "#1d7d70"],
+      ["spelling", "拼写输出", "pencil", "purple", "#a77ad7", "#6a45a0"],
+      ["context", "语境运用", "target", "red", "#e56c5f", "#b04a38"],
+    ];
+    const abilitiesHtml = abDefs.map(([k, label, ic, cls, col, ink]) => {
+      const a = ability && ability.abilities ? ability.abilities[k] : null;
+      const attempts = a && typeof a.attempts === "number" ? a.attempts : 0;
+      const enough = !!a && attempts >= 20;
+      const val = enough ? Math.round((a.accuracy || 0) * 100) : null;
+      const valHtml = enough
+        ? val + '<small>% · 样本 ' + attempts + '</small>'
+        : '<span class="ws-ability-val na">数据积累中<small>样本 ' + attempts + ' 次</small></span>';
+      return '<a class="ws-card ws-ability" href="/practice" title="' + escAttr(label) + ' · 去专项训练">'
+        + '<div><div class="ws-ability-head"><span class="ws-ability-ico ' + cls + '">' + icon(ic, 21) + '</span>'
+        + '<span class="ws-ability-name">' + esc(label) + '</span></div>'
+        + '<div class="ws-ability-val">' + valHtml + '</div></div>'
+        + '<div class="ws-ability-bar" aria-hidden="true"><i style="width:' + (enough ? val : 0) + '%;background:' + col + '"></i></div></a>';
+    }).join("");
+
+    /* ---- achievements (only real records) ---- */
+    const prevWeekDone = !!(weekly && weekly.previous_week && weekly.previous_week.completed);
+    const achDefs = [
+      { ic: "flame", cls: "", name: "连续学习", on: streak >= 7, state: streak ? streak + " 天" : "尚未开始" },
+      { ic: "award", cls: "purple", name: "周测达人", on: prevWeekDone, state: prevWeekDone ? "已完成" : "待完成" },
+      { ic: "library", cls: "blue", name: "词海探索者", on: learned >= 1000, state: learned >= 1000 ? learned + " 词" : learned + " / 1000 词" },
+    ];
+    const achHtml = achDefs.map((a) =>
+      '<div class="ws-ach"><span class="ws-ach-medal ' + (a.on ? a.cls : "locked") + '">' + icon(a.on ? a.ic : "lock", 24) + '</span>'
+      + '<span class="ws-ach-name">' + esc(a.name) + '</span>'
+      + '<span class="ws-ach-state' + (a.on ? " on" : "") + '">' + esc(a.state) + '</span></div>').join("");
+
+    /* ---- path row (kept from v3) ---- */
+    let pathRowHtml = "";
+    if (!diagDone) {
+      pathRowHtml = '<div class="ws-todo-row ws-path-row"><span class="ws-todo-ico">' + icon("compass", 15) + '</span>'
+        + '<div class="ws-todo-txt">起点诊断<small>10 题定级 · 生成学习路径</small></div>'
+        + '<button class="ws-mini-btn" id="diagBtn">开始诊断</button></div>';
+    } else if (curStage) {
+      const progress = pathState.quests_in_stage || 0;
+      const totalDots = (window.Path && Path.QUESTS_PER_STAGE) || 3;
+      const goal = ((pstat && pstat.stages) || []).find((s) => s.id === curStage.id);
+      const goalDone = goal ? goal.done : false;
+      pathRowHtml = '<div class="ws-todo-row ws-path-row"><span class="ws-todo-ico">' + icon("target", 15) + '</span>'
+        + '<div class="ws-todo-txt">学习路径 · 第 ' + esc(String(curStage.id)) + ' 关<small>' + esc(curStage.title || "") + ' · ' + progress + ' / ' + totalDots + '</small></div>'
+        + '<span class="ws-todo-actions"><a class="ws-mini-btn ghost" id="startStage" href="' + escAttr(curStage.deep_link || curStage.href || '/practice?tab=exam') + '">去完成</a>'
+        + (goalDone ? '<button class="ws-mini-btn" id="questDone">' + icon("check", 13) + ' 打卡</button>' : '')
+        + '</span></div>';
     }
-    requestAnimationFrame(() => {
-      document.querySelectorAll(".home-reveal").forEach((el, i) => { el.style.animationDelay = (0.04 * i) + "s"; el.classList.add("in"); });
-    });
-  }
 
-  function renderHero(hasWords, total, revN, newWordN, wordMin, dk, chips, lv, plan, locked, ov) {
+    /* ---- weekly arena ---- */
+    const eligible = (weekly && (weekly.current_week_eligible || 0)) || 0;
+    let arenaSub = "每周日进行 · 英译汉 / 汉译英各半";
+    let arenaStatus = "";
+    let arenaBtn = '<a class="ws-arena-cta" href="/weekly">查看周测 ' + icon("chevR", 15) + '</a>';
+    if (locked) {
+      arenaStatus = "周测逾期 · 完成后解锁标准学习";
+      arenaBtn = '<a class="ws-arena-cta" href="/weekly">去完成周测 ' + icon("chevR", 15) + '</a>';
+    } else if (weekly && weekly.sunday) {
+      arenaStatus = "本周日周测进行中 · 可考 " + eligible + " 词";
+      arenaBtn = '<a class="ws-arena-cta" href="/weekly">立即参加 ' + icon("chevR", 15) + '</a>';
+    } else if (weekly && weekly.next_available) {
+      const now = new Date(); now.setHours(0, 0, 0, 0);
+      const next = new Date(weekly.next_available + "T00:00:00");
+      const days = Math.max(0, Math.ceil((next - now) / 86400000));
+      arenaStatus = "下次开放：" + weekly.next_available + (days > 0 ? " · 还有 " + days + " 天" : "");
+      arenaBtn = '<a class="ws-arena-cta" href="/weekly">查看周测 ' + icon("chevR", 15) + '</a>';
+    } else if (weekly && weekly.previous_week && weekly.previous_week.completed) {
+      arenaStatus = "上周周测已完成 · 本周日开启新一期";
+    }
+    const weeklyButton = (weekly && (weekly.sunday || locked))
+      ? '<a class="ws-mini-btn" href="/weekly">' + (locked ? "去完成" : "去参加") + '</a>'
+      : '<button class="ws-mini-btn" disabled type="button" title="周日开放">未开启</button>';
+
     const primaryHref = locked ? "/weekly" : ("/study?deck=" + encodeURIComponent(dk));
     const primaryText = locked ? "去完成每周测评" : (hasWords ? "开始学习" : "浏览词库");
-    const label = hasWords ? ("张卡 · 约 " + wordMin + " 分钟 · 复习 " + revN + " + 新词 " + newWordN) : "今日任务已清完";
-    return '<section class="hv-hero-main home-reveal">'
-      + '<div class="hv-kicker">Today’s focus</div>'
-      + '<div class="hv-load"><b>' + (hasWords ? total : 0) + '</b><span>' + label + '</span></div>'
-      + '<div class="hv-split">'
-      + '<div><b>' + revN + '</b><span>本轮复习</span></div>'
-      + '<div><b>' + newWordN + '</b><span>本轮新词</span></div>'
-      + '<div><b>~' + wordMin + '</b><span>预计分钟</span></div>'
-      + (lv ? '<div><b class="amber">L' + lv.level + '</b><span>当前等级</span></div>' : '')
-      + '</div>'
-      + '<div class="hv-hero-actions">'
-      + (locked
-        ? '<a class="btn btn-primary hv-primary" href="/weekly">' + icon("calendar", 15) + ' 去完成每周测评</a>'
-        : (hasWords ? '<a class="btn btn-primary hv-primary" id="ctaWords" href="' + primaryHref + '">' + icon("play", 15) + ' 开始学习</a>'
-          : '<a class="btn btn-primary hv-primary" href="/vocab">浏览词库</a>'))
-      + (hasWords && !locked ? '<a class="btn btn-ghost btn-sm" href="/vocab">查看词库</a>' : '')
-      + '</div>'
-      + (chips ? '<div class="hv-deck"><span class="hv-deck-label">词库</span><div class="chips" id="deckChips">' + chips + '</div></div>' : '')
-      + '</section>';
-  }
+    const ctaHref = locked ? "/weekly" : (hasWords ? primaryHref : "/vocab");
+    const ctaId = (!locked && hasWords) ? ' id="ctaWords"' : "";
 
-  function renderSide(cd, lv, ov) {
-    const exams = cd ? (cd.exams || []).filter((e) => !e.passed) : [];
-    const e = exams[0];
-    const streak = (ov && ov.streak_days) || 0;
-    return '<aside class="hv-side">'
-      + '<div class="hv-side-card accent home-reveal"><div class="k">Exam countdown</div>'
-      + (e ? '<div class="big">' + e.days_left + '<small>天</small></div><div class="sub">' + esc(e.name) + ' · ' + esc(e.exam_date) + '</div>'
-        : '<div class="big">—<small>天</small></div><div class="sub">尚未设置考试日期</div>')
-      + '</div>'
-      + '<div class="hv-side-card home-reveal"><div class="k">Current level</div>'
-      + (lv ? '<div class="big">L' + lv.level + '<small>' + esc(String(lv.title || "").replace("L" + lv.level, "").trim()) + '</small></div><div class="sub">已学 ' + (ov.learned_words || 0) + ' 词 · 已掌握 ' + (ov.mastered_words || 0) + ' 词</div>'
-        : '<div class="big">—</div><div class="sub">继续学习提升等级</div>')
-      + '</div>'
-      + '</aside>';
-  }
+    app.innerHTML =
+      '<div class="ws-home">'
+      + '<div class="ws-dash">'
+      /* welcome */
+      + '<section class="ws-welcome" aria-labelledby="wsGreet">'
+      + '<div class="ws-welcome-date">' + esc(today) + ' · ' + esc(mergedActive ? "中考 + 专升本核心" : (DECK_NAMES[dk] || "VocaFlash")) + '</div>'
+      + '<h1 id="wsGreet">' + esc(greet) + '！</h1>'
+      + '<div class="ws-welcome-sub">' + (locked ? "周测逾期，完成后解锁学习" : (exam ? esc(exam.name) + " · 还有 " + exam.days_left + " 天" : "今天也要加油学习哦！")) + '</div>'
+      + '</section>'
+      /* progress */
+      + '<section class="ws-card ws-progress" aria-label="今日学习进度">'
+      + '<div class="ws-progress-top"><div><div class="ws-progress-pct" id="wsPct">' + pct + '<small>%</small></div></div>'
+      + '<div class="ws-progress-goal">目标：100%<b>今日学习进度</b></div></div>'
+      + '<div><div class="ws-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="今日学习进度"><i style="width:' + pct + '%"></i></div>'
+      + '<div class="ws-progress-meta"><span>已学 <b>' + doneToday + '</b> / ' + goalTotal + ' 张</span><span>待学 <b>' + totalTarget + '</b> 张 · 约 ' + wordMin + ' 分钟</span></div></div>'
+      + (chips ? '<div class="ws-deck-chips" id="deckChips" role="group" aria-label="选择词库">' + chips + '</div>' : '')
+      + '</section>'
+      /* mascot + CTA */
+      + '<section class="ws-mascot" aria-label="开始今日学习">'
+      + '<div class="ws-mascot-art"><img src="/static/assets/workshop/mascot-main.svg" alt="VocaFlash 机械猫驾驶员和它的学习工程车" width="1000" height="860"></div>'
+      + '<a class="ws-cta"' + ctaId + ' href="' + escAttr(ctaHref) + '">' + icon("play", 28) + '<span>' + esc(primaryText) + '</span>'
+      + '<span class="ws-cta-chev">' + icon("chevR", 24) + '</span></a>'
+      + '</section>'
+      /* tasks */
+      + '<section class="ws-card ws-tasks" aria-label="今日任务"><div class="ws-card-head"><div class="ws-card-title">' + icon("clipboard", 17) + ' 今日任务</div></div>'
+      + '<div class="ws-task-list">'
+      + taskRow("blue", "book", "新词学习", "今日新词目标", newRight, todayNew >= goalNew && goalNew > 0)
+      + taskRow("teal", "rotate", "复习单词", "到期复习目标", revRight, todayReview >= goalRev && goalRev > 0)
+      + taskRow("orange", "target", "专项训练", weakTotal ? "薄弱专项待强化" : "当前无薄弱专项", weakRight, weakTotal === 0)
+      + '</div></section>'
+      /* abilities */
+      + '<section class="ws-abilities" id="wsAbility" aria-label="四维能力">' + abilitiesHtml + '</section>'
+      /* achievements */
+      + '<section class="ws-card ws-achieve" aria-label="成就殿堂"><div class="ws-card-head"><div class="ws-card-title">' + icon("trophy", 17) + ' 成就殿堂</div>'
+      + '<a class="ws-card-more" href="/history">更多 ' + icon("chevR", 12) + '</a></div>'
+      + '<div class="ws-ach-row">' + achHtml + '</div></section>'
+      /* todo */
+      + '<section class="ws-card ws-todo" aria-label="待办事项"><div class="ws-card-head"><div class="ws-card-title">' + icon("alert", 17) + ' 待办事项</div>'
+      + '<a class="ws-card-more" href="/practice">更多 ' + icon("chevR", 12) + '</a></div>'
+      + '<div id="resumeZone"></div>'
+      + '<div class="ws-todo-list">'
+      + '<div class="ws-todo-row"><span class="ws-todo-ico">' + icon("rotate", 15) + '</span><div class="ws-todo-txt">复习：' + dueLeft + ' 个待复习单词<small>今日已复习 ' + todayReview + ' / ' + goalRev + '</small></div>'
+      + '<a class="ws-mini-btn" href="/study?deck=' + encodeURIComponent(dk) + '">去复习</a></div>'
+      + '<div class="ws-todo-row"><span class="ws-todo-ico">' + icon("target", 15) + '</span><div class="ws-todo-txt">' + (weakTotal ? "完成：专项训练 · 薄弱专项" : "专项训练 · 保持手感") + '<small>' + (weakTotal ? weakTotal + " 词待强化" : "薄弱专项已达标") + '</small></div>'
+      + '<a class="ws-mini-btn" href="/practice">去训练</a></div>'
+      + '<div class="ws-todo-row"><span class="ws-todo-ico">' + icon("calendar", 15) + '</span><div class="ws-todo-txt">每周竞技场<small>周日进行 · 可考 ' + eligible + ' 词</small></div>' + weeklyButton + '</div>'
+      + pathRowHtml
+      + '</div></section>'
+      /* arena */
+      + '<section class="ws-arena" aria-label="每周竞技场"><div class="ws-arena-content">'
+      + '<div class="ws-arena-title">' + icon("trophy", 25) + ' 每周竞技场</div>'
+      + '<div class="ws-arena-sub">' + esc(arenaSub) + '</div>'
+      + (arenaStatus ? '<div class="ws-arena-status">' + icon("clock", 13) + ' ' + esc(arenaStatus) + '</div>' : '')
+      + '</div>' + arenaBtn + '</section>'
+      /* history */
+      + renderHistory(hist)
+      + '</div></div>';
 
-  function renderStrip(ov, dd, cd, plan) {
-    const t = (ov && ov.today) || {};
-    const done = (t.new_count || 0) + (t.review_count || 0);
-    const mins = Math.max(1, Math.round((t.study_seconds || 0) / 60));
-    const streak = (ov && ov.streak_days) || 0;
-    const upcoming = dd ? (dd.upcoming || 0) : 0;
-    const exams = cd ? (cd.exams || []).filter((e) => !e.passed) : [];
-    return '<div class="hv-strip">'
-      + '<div class="hv-stat good home-reveal"><div class="k">今日进度</div><div class="v">' + done + '<small>张</small></div><div class="s">复习 ' + (t.review_count || 0) + ' · 新词 ' + (t.new_count || 0) + ' · ' + mins + ' 分钟</div></div>'
-      + '<div class="hv-stat home-reveal"><div class="k">连续学习</div><div class="v">' + streak + '<small>天</small></div></div>'
-      + '<div class="hv-stat home-reveal"><div class="k">未来 7 天待复习</div><div class="v">' + upcoming + '<small>词</small></div>' + (plan && plan.delayed && plan.delayed.pending ? '<div class="s">延迟验证待做 ' + plan.delayed.pending + ' 项</div>' : '') + '</div>'
-      + '<div class="hv-stat home-reveal"><div class="k">待强化</div><div class="v">' + (plan && plan.weak ? (plan.weak.total || 0) : 0) + '<small>词</small></div><div class="s">' + (plan && plan.weak && plan.weak.dims && plan.weak.dims.length ? plan.weak.dims.map((d) => esc(d.label) + " " + d.words).join(" · ") : "") + '</div></div>'
-      + '</div>';
-  }
-
-  function renderPathPanel(diagDone, curStage, stagesList, pathState, pstat) {
-    if (!diagDone || !curStage) {
-      const welcomed = store.get("coach_intro");
-      return '<section class="hv-panel home-reveal"><div class="hv-panel-head"><div class="hv-panel-title">' + icon("target", 15) + ' 起点诊断</div><span class="fs12 faint">10 题定级</span></div>'
-        + '<div class="hv-hero-actions"><button class="btn btn-ghost" id="diagBtn">开始诊断</button>'
-        + (welcomed ? '' : '<button class="btn btn-ghost" id="welcomeSkip">先逛逛</button>') + '</div></section>';
+    bindDeckChips(due);
+    renderResume();
+    if (window.VocaWorkshop) { VocaWorkshop.ensureScene(); VocaWorkshop.fillLevel(); }
+    if (location.hash === "#wsAbility") {
+      setTimeout(() => { const el = document.getElementById("wsAbility"); if (el) el.scrollIntoView({ block: "start" }); }, 120);
     }
-    const progress = pathState.quests_in_stage || 0;
-    const totalDots = (window.Path && Path.QUESTS_PER_STAGE) || 3;
-    const goal = ((pstat && pstat.stages) || []).find((s) => s.id === curStage.id);
-    const curN = goal ? goal.cur : 0, needN = goal ? goal.need : 1, unit = goal ? goal.unit : "";
-    const pct = goal ? Math.min(100, Math.round(goal.progress * 100)) : 0;
-    const goalDone = goal ? goal.done : false;
-    let progressHtml = "";
-    if (goal && goal.metric === "words") {
-      progressHtml = '<div class="hv-path-goal"><i style="width:' + pct + '%"></i></div><div class="hv-path-num">' + curN + " / " + needN + " " + esc(unit) + " · " + pct + '%</div>';
-    } else {
-      let dots = "";
-      for (let i = 0; i < totalDots; i++) dots += '<span class="q-dot' + (i < progress ? ' on' : '') + '"></span>';
-      progressHtml = '<div class="hv-path-num" style="font-size:14px;letter-spacing:3px">' + dots + '</div><div class="hv-path-num">已打卡 ' + (pathState.total_quests || 0) + ' 次 · 本关 ' + progress + " / " + totalDots + '</div>';
-    }
-    return '<section class="hv-panel home-reveal"><div class="hv-panel-head"><div class="hv-panel-title">' + icon("target", 15) + ' 学习路径 · 第 ' + curStage.id + ' 关</div>'
-      + '<span class="fs12 faint">' + esc(curStage.score_from || "") + '→' + esc(curStage.score_to || "") + ' 分</span></div>'
-      + '<div class="fs13" style="font-weight:600;line-height:1.55">' + esc(curStage.title || "") + '</div>'
-      + '<div class="hv-panel-sub" style="margin-top:4px">' + esc(curStage.quest || "") + '</div>'
-      + progressHtml
-      + (goalDone ? '<div class="hv-panel-sub" style="margin-top:8px;color:var(--accent);font-weight:700">已达标</div>' : '')
-      + '<div class="hv-hero-actions" style="margin-top:12px">'
-      + '<a class="btn btn-ghost btn-sm" id="startStage" href="' + esc(curStage.deep_link || curStage.href || '/practice?tab=exam') + '">去完成本关</a>'
-      + (goalDone ? '<button class="btn btn-ghost btn-sm" id="questDone">' + icon("check", 14) + ' 打卡升进度</button>' : '')
-      + '</div></section>';
-  }
-
-  function renderLinks() {
-    const rows = [
-      ["rotate", "错题本", "/wrongs"], ["book", "语法教程", "/tutorials"],
-      ["target", "练习", "/practice"], ["pencil", "写作翻译", "/essay"],
-      ["layers", "词库", "/vocab"], ["calendar", "每周测评", "/weekly"],
-    ];
-    return '<section class="hv-panel home-reveal"><div class="hv-panel-head"><div class="hv-panel-title">' + icon("layers", 15) + ' 继续做什么</div>'
-      + '<div class="hv-link-grid">'
-      + rows.map((r) => '<a class="hv-link" href="' + r[2] + '">' + icon(r[0], 15) + '<span>' + r[1] + '</span>' + icon("chevR", 12).replace('class="', 'class="go ')).join("")
-      + '</div></section>';
   }
 
   function renderHistory(h) {
@@ -241,32 +281,23 @@
       rows += '<div class="hist-row">' + cells + "</div>";
     }
     const avg = h.total_days ? Math.round(h.total_cards / h.total_days) : 0;
-    return '<details class="hv-history home-reveal"><summary><span>' + icon("calendar", 15) + ' 学习记录 · 累计 ' + h.total_days + ' 天 · ' + h.total_cards + ' 张卡</span><span class="fs12 faint">日均 ' + avg + ' 张</span></summary>'
-      + '<div class="hv-history-body"><div class="fs12 dim" style="margin-bottom:8px">新词 ' + h.total_new + ' + 复习 ' + h.total_review + ' · ' + h.days[0].date + ' → ' + h.days[h.days.length - 1].date + '</div>'
+    return '<details class="ws-history"><summary><span>' + icon("calendar", 15) + ' 学习记录 · 累计 ' + h.total_days + ' 天 · ' + h.total_cards + ' 张卡</span><span class="fs12 faint">日均 ' + avg + ' 张</span></summary>'
+      + '<div class="ws-history-body"><div class="fs12 dim" style="margin-bottom:8px">新词 ' + h.total_new + ' + 复习 ' + h.total_review + ' · ' + h.days[0].date + ' → ' + h.days[h.days.length - 1].date + '</div>'
       + '<div class="hist-scroll" tabindex="0" role="group" aria-label="学习记录热力图"><div class="hist-grid">' + rows + '</div></div>'
       + '</div></details>';
   }
 
   function bindDeckChips(due) {
-    document.querySelectorAll("#deckChips .chip").forEach((c) => {
+    document.querySelectorAll("#deckChips .ws-chip").forEach((c) => {
       c.onclick = () => {
         const k = c.dataset.deck;
         store.set("deck", k);
-        if (due) {
-          const d = due.decks.find((x) => x.key === k);
-          const r1 = document.querySelector("#stepRev"), r2 = document.querySelector("#stepNew");
-          const _cn = d ? (d.new_daily || 5) : 5, _cr = d ? (d.review_daily || 12) : 12;
-          const _nn = Math.min(d ? d.new : 0, _cn);
-          if (r2) r2.textContent = _nn;
-          if (r1) r1.textContent = Math.max(0, ((k === "zhuanshengben") ? 50 : (_cn + _cr)) - _nn);
-          const ws = $("ctaWords"); if (ws) ws.href = "/study?deck=" + k;
-        }
         sfx.play("tap");
         location.reload();
       };
     });
     const skip = $("welcomeSkip");
-    if (skip) skip.onclick = () => { store.set("coach_intro", "1"); const wc = document.querySelector(".home-welcome"); if (wc) wc.remove(); skip.remove(); sfx.play("tap"); };
+    if (skip) skip.onclick = () => { store.set("coach_intro", "1"); skip.remove(); sfx.play("tap"); };
   }
 
   function renderResume() {
@@ -317,6 +348,6 @@
 
   function reloadHome() {
     app.innerHTML = skeletonCards(4, 110);
-    fetchAll().then((rs) => renderAll(rs[0], rs[1], rs[2], rs[3], rs[4], rs[5], rs[6], rs[7], rs[8]));
+    fetchAll().then((rs) => renderAll(rs[0], rs[1], rs[2], rs[3], rs[4], rs[5], rs[6], rs[7], rs[8], rs[9]));
   }
 })();

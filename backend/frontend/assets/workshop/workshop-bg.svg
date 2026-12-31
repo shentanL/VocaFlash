@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6fc3ec"/>
+      <stop offset=".45" stop-color="#b8e6fb"/>
+      <stop offset=".72" stop-color="#f6e8d2"/>
+      <stop offset="1" stop-color="#efc79f"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff6cf" stop-opacity=".95"/>
+      <stop offset=".45" stop-color="#ffe39a" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#ffd57a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ecc9a2"/>
+      <stop offset=".55" stop-color="#dda97c"/>
+      <stop offset="1" stop-color="#c98d61"/>
+    </linearGradient>
+    <linearGradient id="hillA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8ec9bf"/><stop offset="1" stop-color="#65a9a4"/>
+    </linearGradient>
+    <linearGradient id="hillB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b6ddce"/><stop offset="1" stop-color="#8bc2b2"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d6965e"/><stop offset="1" stop-color="#b07245"/>
+    </linearGradient>
+    <linearGradient id="woodDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a86d45"/><stop offset="1" stop-color="#7f4f34"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0b25e"/><stop offset="1" stop-color="#bf7a34"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1190" cy="150" r="250" fill="url(#sun)"/>
+  <circle cx="1190" cy="150" r="62" fill="#fff2c2" opacity=".9"/>
+
+  <!-- clouds -->
+  <g fill="#ffffff" opacity=".88">
+    <g transform="translate(120 90)">
+      <ellipse cx="80" cy="52" rx="72" ry="30"/><ellipse cx="140" cy="38" rx="58" ry="34"/>
+      <ellipse cx="205" cy="55" rx="60" ry="26"/><rect x="22" y="50" width="225" height="30" rx="15"/>
+    </g>
+    <g transform="translate(700 60) scale(.8)">
+      <ellipse cx="80" cy="52" rx="72" ry="30"/><ellipse cx="140" cy="38" rx="58" ry="34"/>
+      <ellipse cx="205" cy="55" rx="60" ry="26"/><rect x="22" y="50" width="225" height="30" rx="15"/>
+    </g>
+    <g transform="translate(1320 250) scale(.65)">
+      <ellipse cx="80" cy="52" rx="72" ry="30"/><ellipse cx="140" cy="38" rx="58" ry="34"/>
+      <ellipse cx="205" cy="55" rx="60" ry="26"/><rect x="22" y="50" width="225" height="30" rx="15"/>
+    </g>
+    <g transform="translate(480 200) scale(.55)" opacity=".7">
+      <ellipse cx="80" cy="52" rx="72" ry="30"/><ellipse cx="140" cy="38" rx="58" ry="34"/>
+      <ellipse cx="205" cy="55" rx="60" ry="26"/><rect x="22" y="50" width="225" height="30" rx="15"/>
+    </g>
+  </g>
+
+  <!-- distant hills -->
+  <path d="M0 470 Q180 390 340 450 T700 430 T1040 460 T1400 420 T1600 460 V620 H0Z" fill="url(#hillB)" opacity=".8"/>
+  <path d="M0 520 Q220 450 420 505 T820 490 T1220 520 T1600 490 V640 H0Z" fill="url(#hillA)" opacity=".85"/>
+
+  <!-- harbour cranes (right, background) -->
+  <g opacity=".55" fill="#6f92ad">
+    <path d="M1180 560 V330 H1190 V560Z"/>
+    <path d="M1150 360 L1460 300 L1464 314 L1154 376Z"/>
+    <path d="M1170 350 L1100 430 L1108 436 L1178 358Z"/>
+    <path d="M1380 312 L1410 476 L1420 476 L1390 310Z"/>
+    <path d="M1420 312 L1440 450 L1448 450 L1428 310Z"/>
+  </g>
+  <g opacity=".42" fill="#7f9cb2" transform="translate(-260 20) scale(.8)">
+    <path d="M1180 560 V330 H1190 V560Z"/>
+    <path d="M1150 360 L1460 300 L1464 314 L1154 376Z"/>
+    <path d="M1170 350 L1100 430 L1108 436 L1178 358Z"/>
+    <path d="M1380 312 L1410 476 L1420 476 L1390 310Z"/>
+  </g>
+
+  <!-- left workshop buildings -->
+  <g>
+    <rect x="20" y="352" width="270" height="236" rx="10" fill="url(#wood)"/>
+    <path d="M8 362 L155 286 L302 362Z" fill="#a95f3f"/>
+    <path d="M8 362 L155 286 L302 362Z" fill="none" stroke="#7c452f" stroke-width="8" stroke-linejoin="round"/>
+    <rect x="66" y="410" width="72" height="86" rx="8" fill="#6c4634"/>
+    <rect x="78" y="422" width="48" height="62" rx="4" fill="#f7d69d" opacity=".65"/>
+    <rect x="176" y="406" width="74" height="110" rx="7" fill="#8a573d"/>
+    <rect x="190" y="424" width="46" height="36" rx="4" fill="#ffe2ae" opacity=".7"/>
+    <rect x="190" y="470" width="46" height="28" rx="4" fill="#f8c983" opacity=".5"/>
+    <rect x="44" y="320" width="42" height="66" rx="6" fill="url(#woodDark)"/>
+    <rect x="34" y="306" width="62" height="20" rx="8" fill="#7c4b35"/>
+    <circle cx="326" cy="470" r="46" fill="url(#metal)"/>
+    <circle cx="326" cy="470" r="30" fill="#f7d9a2"/>
+    <circle cx="326" cy="470" r="12" fill="#a86a32"/>
+  </g>
+
+  <!-- right warehouse -->
+  <g>
+    <rect x="1300" y="366" width="300" height="230" rx="10" fill="url(#woodDark)"/>
+    <path d="M1284 376 L1450 300 L1616 376Z" fill="#9b5d3c"/>
+    <path d="M1284 376 L1450 300 L1616 376Z" fill="none" stroke="#6e3f2e" stroke-width="8" stroke-linejoin="round"/>
+    <rect x="1334" y="424" width="86" height="82" rx="6" fill="#f6cf92" opacity=".55"/>
+    <rect x="1450" y="424" width="86" height="82" rx="6" fill="#f6cf92" opacity=".38"/>
+    <rect x="1334" y="530" width="202" height="66" rx="6" fill="#6c4634"/>
+    <circle cx="1282" cy="488" r="38" fill="url(#metal)"/>
+    <circle cx="1282" cy="488" r="22" fill="#f5d39d"/>
+  </g>
+
+  <!-- foreground ground -->
+  <rect x="0" y="572" width="1600" height="328" fill="url(#ground)"/>
+  <path d="M0 600 Q400 566 800 592 T1600 584 V610 H0Z" fill="#f2d7b5" opacity=".45"/>
+  <g stroke="#b77d55" stroke-width="3" opacity=".28">
+    <path d="M0 680 H1600"/><path d="M0 770 H1600"/><path d="M0 860 H1600"/>
+    <path d="M220 610 L140 900"/><path d="M520 600 L500 900"/><path d="M880 600 L900 900"/>
+    <path d="M1220 602 L1280 900"/><path d="M1480 600 L1560 900"/>
+  </g>
+  <g fill="#d9a273" opacity=".5">
+    <ellipse cx="300" cy="660" rx="110" ry="16"/><ellipse cx="1180" cy="700" rx="150" ry="18"/>
+  </g>
+
+  <!-- crates left & right -->
+  <g>
+    <rect x="336" y="520" width="104" height="88" rx="6" fill="#e0a25d" stroke="#9f6438" stroke-width="5"/>
+    <path d="M344 534 L432 594 M432 534 L344 594" stroke="#b87843" stroke-width="5" opacity=".65"/>
+    <rect x="364" y="452" width="84" height="74" rx="6" fill="#eab271" stroke="#9f6438" stroke-width="5"/>
+    <path d="M372 464 L440 514 M440 464 L372 514" stroke="#b87843" stroke-width="5" opacity=".65"/>
+    <rect x="1250" y="538" width="106" height="86" rx="6" fill="#dfa05b" stroke="#9a6036" stroke-width="5"/>
+    <path d="M1258 552 L1348 610 M1348 552 L1258 610" stroke="#b87843" stroke-width="5" opacity=".6"/>
+    <rect x="1366" y="556" width="72" height="68" rx="6" fill="#e7ac68" stroke="#9a6036" stroke-width="4"/>
+  </g>
+
+  <!-- workbench / pipes right -->
+  <g>
+    <rect x="1430" y="470" width="170" height="34" rx="10" fill="#c87c45"/>
+    <rect x="1450" y="504" width="26" height="120" rx="6" fill="#a9663b"/>
+    <rect x="1556" y="504" width="26" height="120" rx="6" fill="#a9663b"/>
+    <rect x="1450" y="560" width="132" height="18" rx="8" fill="#d99555"/>
+    <circle cx="1490" cy="450" r="20" fill="#e2a455"/>
+    <circle cx="1536" cy="450" r="20" fill="#d89245"/>
+  </g>
+
+  <!-- workshop fence -->
+  <g stroke="#b4784e" stroke-width="8" opacity=".5">
+    <path d="M0 612 H1600"/>
+  </g>
+  <g fill="#c78a58" opacity=".65">
+    <rect x="60" y="584" width="16" height="70" rx="4"/><rect x="104" y="584" width="16" height="70" rx="4"/>
+    <rect x="148" y="584" width="16" height="70" rx="4"/><rect x="592" y="584" width="16" height="70" rx="4"/>
+    <rect x="636" y="584" width="16" height="70" rx="4"/><rect x="1160" y="584" width="16" height="70" rx="4"/>
+    <rect x="1204" y="584" width="16" height="70" rx="4"/>
+  </g>
+
+  <!-- warm vignette -->
+  <rect width="1600" height="900" fill="url(#sun)" opacity=".12"/>
+</svg>

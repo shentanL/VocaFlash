@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98252"/><stop offset="1" stop-color="#8a5a38"/></linearGradient>
+    <linearGradient id="gog" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe0d3"/><stop offset="1" stop-color="#1e9a9c"/></linearGradient>
+    <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4df"/><stop offset="1" stop-color="#ecd2ad"/></linearGradient>
+  </defs>
+  <circle cx="128" cy="128" r="120" fill="#f7e7cf"/>
+  <circle cx="128" cy="128" r="120" fill="none" stroke="#d7a77f" stroke-width="6"/>
+  <!-- ears -->
+  <path d="M48 108 L58 38 L114 74Z" fill="url(#fur)" stroke="#5a3a26" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M208 108 L198 38 L142 74Z" fill="url(#fur)" stroke="#5a3a26" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M64 94 L70 58 L98 78Z" fill="#e7a9a2"/>
+  <path d="M192 94 L186 58 L158 78Z" fill="#e7a9a2"/>
+  <!-- head -->
+  <path d="M36 134 C36 78 78 54 128 54 C178 54 220 78 220 134 C220 188 178 214 128 214 C78 214 36 188 36 134Z" fill="url(#fur)" stroke="#5a3a26" stroke-width="7"/>
+  <!-- forehead stripes -->
+  <path d="M108 66 L116 92 M128 60 L128 88 M148 66 L140 92" stroke="#5a3a26" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+  <!-- goggles on forehead -->
+  <path d="M54 100 C88 84 168 84 202 100" fill="none" stroke="#3d2c22" stroke-width="12" stroke-linecap="round"/>
+  <rect x="76" y="80" width="44" height="32" rx="13" fill="url(#gog)" stroke="#e3b25e" stroke-width="6"/>
+  <rect x="136" y="80" width="44" height="32" rx="13" fill="url(#gog)" stroke="#e3b25e" stroke-width="6"/>
+  <rect x="120" y="88" width="16" height="8" rx="4" fill="#3d2c22"/>
+  <!-- eyes -->
+  <ellipse cx="94" cy="138" rx="20" ry="22" fill="#fffdf7"/>
+  <ellipse cx="162" cy="138" rx="20" ry="22" fill="#fffdf7"/>
+  <circle cx="96" cy="140" r="11" fill="#4b2d1d"/>
+  <circle cx="164" cy="140" r="11" fill="#4b2d1d"/>
+  <circle cx="101" cy="135" r="4" fill="#fff"/>
+  <circle cx="169" cy="135" r="4" fill="#fff"/>
+  <!-- muzzle -->
+  <ellipse cx="128" cy="174" rx="44" ry="30" fill="url(#cream)"/>
+  <path d="M118 162 Q128 170 138 162 Q134 176 128 176 Q122 176 118 162Z" fill="#c46b5e"/>
+  <path d="M128 176 Q128 188 112 190 M128 176 Q128 188 144 190" fill="none" stroke="#6b4630" stroke-width="5" stroke-linecap="round"/>
+  <g stroke="#6b4630" stroke-width="4" stroke-linecap="round" opacity=".75">
+    <path d="M74 168 L48 162 M76 180 L50 184 M182 168 L208 162 M180 180 L206 184"/>
+  </g>
+</svg>

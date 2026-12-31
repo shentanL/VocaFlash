@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 360" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#46365f"/>
+      <stop offset=".45" stop-color="#5c4b76"/>
+      <stop offset="1" stop-color="#81619b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".78" cy=".45" r=".55">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b79bcd"/><stop offset="1" stop-color="#6d5588"/>
+    </linearGradient>
+  </defs>
+  <rect width="1400" height="360" fill="url(#bg)"/>
+  <circle cx="1050" cy="170" r="300" fill="url(#glow)"/>
+  <!-- rays -->
+  <g fill="#ffe2a8" opacity=".18">
+    <path d="M1050 170 L780 0 L860 0Z"/><path d="M1050 170 L1160 0 L1260 0Z"/>
+    <path d="M1050 170 L1400 70 L1400 160Z"/><path d="M1050 170 L1400 250 L1400 350Z"/>
+  </g>
+  <!-- distant arena stands -->
+  <path d="M700 300 Q820 240 940 270 T1200 260 T1400 280 V360 H700Z" fill="#4d3d67" opacity=".55"/>
+  <!-- arena castle -->
+  <g stroke="#3c2f54" stroke-width="5" stroke-linejoin="round">
+    <rect x="880" y="170" width="140" height="150" rx="10" fill="url(#stone)"/>
+    <rect x="850" y="128" width="52" height="192" rx="8" fill="url(#stone)"/>
+    <rect x="998" y="128" width="52" height="192" rx="8" fill="url(#stone)"/>
+    <rect x="1080" y="190" width="90" height="130" rx="8" fill="url(#stone)"/>
+    <path d="M850 128 L876 86 L902 128Z" fill="#df8a52"/>
+    <path d="M998 128 L1024 86 L1050 128Z" fill="#df8a52"/>
+    <path d="M880 170 L950 108 L1020 170Z" fill="#c9754a"/>
+    <path d="M1080 190 L1125 146 L1170 190Z" fill="#d98550"/>
+    <rect x="932" y="246" width="36" height="74" rx="16" fill="#3c2f54"/>
+    <circle cx="950" cy="206" r="16" fill="#ffd27a"/>
+  </g>
+  <!-- flags -->
+  <g>
+    <path d="M860 60 V148" stroke="#e8c07a" stroke-width="6" stroke-linecap="round"/>
+    <path d="M862 62 L920 78 L862 100Z" fill="#e15b44" stroke="#7c2d2d" stroke-width="4"/>
+    <path d="M1200 80 V160" stroke="#e8c07a" stroke-width="6" stroke-linecap="round"/>
+    <path d="M1202 82 L1260 98 L1202 120Z" fill="#e15b44" stroke="#7c2d2d" stroke-width="4"/>
+  </g>
+  <!-- sparks -->
+  <g fill="#ffe9a8">
+    <circle cx="800" cy="70" r="5"/><circle cx="930" cy="50" r="4"/><circle cx="1110" cy="58" r="5"/>
+    <circle cx="1270" cy="130" r="4"/><circle cx="760" cy="150" r="3"/><circle cx="1320" cy="60" r="3"/>
+  </g>
+  <rect width="1400" height="360" fill="#2e2445" opacity=".15"/>
+</svg>
