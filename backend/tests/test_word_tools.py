@@ -42,7 +42,12 @@ class TestWordTools(unittest.TestCase):
         self.assertTrue(r["in_library"])
         self.assertTrue(r["collected"])
         info = self.db.word_lookup("apple")
-        self.assertIsNotNone(self.db.get_review_state(info["word_id"]))
+        # P0 搜索入队：词库内收藏进入 learning_pins 学习队列（pending），
+        # 不再直接写 review_state（FSRS 记录由实际作答产生）。
+        pins = [p for p in self.db.list_pins() if p["pin_id"] == r.get("pin_id")]
+        self.assertTrue(pins, "收藏词库词后应出现在学习队列 learning_pins")
+        self.assertEqual(pins[0]["word"].lower(), "apple")
+        self.assertEqual(pins[0]["state"], "pending")
         # \u91cd\u590d\u6536\u85cf\u4e0d\u91cd\u590d\u52a0
         r2 = self.db.collect_word("apple")
         self.assertFalse(r2["collected"])
@@ -177,7 +182,7 @@ class TestLemmatizeLookup(unittest.TestCase):
                 self.assertEqual(w["word"].lower(), self.db.word_lookup(w["word"])["word"].lower())
 
 class TestCollectOnWrong(unittest.TestCase):
-    """\u7b54\u9519\u81ea\u52a8\u6536\u751f\u8bcd\uff1a\u9898\u5e72+\u9009\u9879\u91cc\u672a\u5b66\u8bcd\u5168\u90e8\u6536\u8fdb\u751f\u8bcd\u672c/\u590d\u4e60\u961f\u5217\u3002"""
+    """\u7b54\u9519\u81ea\u52a8\u6536\u751f\u8bcd\uff1a\u53ea\u8fdb\u751f\u8bcd\u672c\uff08notebook-only\uff09\uff0c\u4e0d\u5360\u5b66\u4e60\u961f\u5217\u3001\u4e0d\u5199 review_state\uff08F9\uff09\u3002"""
 
     def setUp(self):
         self.db, self.path = make_db()
@@ -197,11 +202,15 @@ class TestCollectOnWrong(unittest.TestCase):
             options={"A": "strict", "B": "lazy", "C": "kind", "D": "curious"},
             source="\u6d4b\u8bd5")
         self.assertGreater(r["collected"], 0)
-        # \u8bcd\u5e93\u5185\u8bcd\u8fdb\u4e86\u590d\u4e60\u961f\u5217\uff08review_state\uff09
+        # F9：答错自动收录只进生词本（notebook-only），不占学习队列、不写 review_state
         for w in ("strict", "lazy", "curious"):
             info = self.db.word_lookup(w)
             if info and info["in_library"]:
-                self.assertIsNotNone(self.db.get_review_state(info["word_id"]), w)
+                self.assertIsNone(self.db.get_review_state(info["word_id"]), w)
+                nb = self.db._query(
+                    "SELECT COUNT(*) FROM learning_pins WHERE word_key=? AND collected=1"
+                    " AND state='released' AND source='notebook'", (w.lower(),))[0][0]
+                self.assertGreaterEqual(nb, 1, w)
         # \u91cd\u590d\u8c03\u7528\u4e0d\u91cd\u590d\u6536\uff1a\u7b2c\u4e8c\u6b21 collected=0
         r2 = word_tools.collect_question_words(
             self.db, question="The teacher is strict with his students.",

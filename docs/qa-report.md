@@ -41,3 +41,11 @@
 - 主 CTA 文字 `#4b2a11` / `#f6a435` = 6.27:1；成就达成状态 `#9a5318` / 卡片 = 4.86:1。
 - 周测标题 `#ffd77e` / 深紫底 ≈7.8:1；周测副标题 `#efe2f8` ≈8.2:1。
 - 状态均有文字/图标（未只靠颜色）；`prefers-reduced-motion` 与设置「减少动效」禁用动画。
+
+## 全量 pytest 结果（2026-12-31，406.66s）
+- 首次全量：**655 passed, 2 failed, 2 skipped**（406.66s）。
+- 失败集中在 `tests/test_word_tools.py`：
+  - `test_collect_library_word_enters_review`、`test_collect_question_words` 仍按旧行为断言收藏/错题自动收录直接写 `review_state`；而 P0 搜索入队后改为写入 `learning_pins`（pending）、F9 错题自动收录只进生词本（notebook-only，不占队列/不写 review_state）。测试已按当前受保护行为更新（仍严格断言：收藏→pending pin；自动收录→notebook-only pin 且无 review_state）。
+  - 更新测试时发现 `collect_word()` 重复收藏会错误返回 `collected=True`（未复用 `pin_word` 的 `already` 结果）；已修复为返回 `collected=False, code=exists, already=True`（不改变首次收藏/队列行为）。
+- 修复后定向复跑：`tests/test_word_tools.py tests/test_search_pin.py` → **27 passed (84.93s)**。
+- 说明：全量测试的 2 个失败不是本次 UI 改动引入（UI 提交 6942289 未触碰 `backend/app` 与 `word_tools` 测试）；修复后未再重跑完整 6 分 46 秒全量套件，其余 655 项在首次全量中已通过。

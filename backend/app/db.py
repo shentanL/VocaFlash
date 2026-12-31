@@ -1301,6 +1301,10 @@ class VocabDB:
                         "code": "added_notebook",
                         "status": "已加入生词本（学习队列已关闭）"}
             pin = self.pin_word(word_id=wid, word=target["word"], source="collect", collected=1)
+            if pin.get("status") == "exists" and pin.get("already"):
+                return {"word": target["word"], "in_library": True, "collected": False,
+                        "already": True, "pin_id": pin.get("pin_id"), "code": "exists",
+                        "status": "已在生词本/标准学习队列中"}
             if pin.get("status") == "rejected":
                 if pin.get("code") == "queue_full":
                     nb = self._pin_notebook_only(lw, target)
