@@ -1,36 +1,22 @@
-# Island backdrop — animated day/night island
+# Island backdrop: animated day/night island
 
-VocaFlash's own original island scenery: vector layers, local files, no external
-requests. The animated version is mounted by `island-bg.js` into `#island-bg`
-(fixed, `z-index:-1`, `pointer-events:none`) so the scene stays in the page margins
-and never captures clicks or covers the opaque content cards.
+`island-bg.js` draws the whole scene on one canvas behind the interface (`#island-bg`, fixed,
+`z-index:-1`, `pointer-events:none`). No image assets, no libraries, no network requests.
 
 | Path | Purpose |
 |---|---|
-| `island-bg.css` | Layer layout, GPU-friendly animations (transform/opacity only), reduced-motion / `html.ib-still` stop, print hide, and a static no-JS fallback. |
-| `island-bg.js` | Builds the correct layer stack for the current theme and viewport, follows `data-theme` switches, and rebuilds on the 640px portrait breakpoint. Load after `animal-island.js` on every page. |
-| `island/` | 36 cropped SVG layer files + `manifest.json` (4 scenes: day / night × landscape / portrait). |
-| `static/` | Four single-image still fallbacks: `island-day.svg`, `island-night.svg`, `island-day-portrait.svg`, `island-night-portrait.svg`. |
-| `vocabflash-mark.svg` | Brand mark used in the top navigation badge. |
+| `island-bg.js` | Draws and animates the scene; follows `data-theme` and window size. |
+| `island-bg.css` | Places the layer, hides it when printing and on pages without navigation, and keeps the static no-JS fallback. |
+| `static/` | Still fallbacks used only when JavaScript is unavailable. |
+| `island/` | Old SVG layers and manifest. No longer used. |
+| `vocabflash-mark.svg` | Brand mark in the navigation badge. |
 
 ## Behaviour
-
-- Only whole layers move or fade (clouds drift in two parallax layers, daylight birds
-  cross the sky, sea swells, boat bobs, halo breathes; night stars twinkle, lighthouse
-  lamp pulses, fireflies glow) using smooth `ease-in-out`/`linear` motion — no
-  stepwise jumps. Nothing is redrawn per frame.
-- Stops under the OS `prefers-reduced-motion: reduce` setting and when
-  `localStorage.vf_island_motion = "off"` (adds `html.ib-still`).
-- v4 loader detects software-only rendering (SwiftShader/llvmpipe/basic render) and
-  defaults to the still scene so smooth animation never burns CPU without a GPU;
-  `localStorage.vf_island_motion = "on"` forces motion, `"off"` forces stillness.
-- Hidden when printing; browsers pause animations in background tabs.
-- Light theme adds a soft cream veil at the top for header text contrast; the dark
-  theme needs none. Cards remain opaque in both themes.
-- 640px and narrower falls back to the portrait layer set automatically.
-- The old static root files were archived to
-  `D:/Hermes/cache/scratch/ui-experiment-archive/island-old-static-20261229/` and
-  replaced by the refined `static/` scenes from the v3 package.
-
-Source package: `D:\GALGAME\island-background (1).zip` (all art drawn in code;
-no raster images, no third-party artwork).
+- Moving: clouds (three depths), sun rays and halo / moon, stars and shooting stars, birds,
+  balloon, waves, surf, sun reflection, sailboats and wakes, jumping fish, buoy, rowing boat,
+  palms, pines, bushes, grass, flowers, umbrella, chimney smoke, lighthouse flag, crab, gull,
+  butterflies; at night also lit windows, fireflies and the lighthouse beam.
+- Land, house, lighthouse, pier and rocks stay still; they are painted once and cached.
+- Still image when the system asks for reduced motion, or after
+  `localStorage.vf_island_motion = "off"`. `"on"` keeps it moving even with reduced motion.
+- Pauses in background tabs. Lowers its drawing resolution if frames are slow.

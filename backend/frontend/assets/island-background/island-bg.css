@@ -1,32 +1,8 @@
-/* VocaFlash island background: layered, GPU-composited. Only transform and opacity are animated. */
+/* VocaFlash island background, drawn on one canvas by island-bg.js. */
 #island-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict; }
-#island-bg .ib { position: absolute; display: block; user-select: none; -webkit-user-drag: none; }
-#island-bg .ib-veil { position: absolute; inset: 0;
-  background: linear-gradient(to bottom, rgba(248,248,240,.62) 0, rgba(248,248,240,.38) 22%, rgba(248,248,240,0) 42%); }
-
-/* motion: each rule moves a whole layer, continuously (no steps), nothing is re-drawn per frame.
-   Back-and-forth motion uses two keyframes + "alternate", so it never pauses midway. */
-#island-bg .ib-halo        { animation: ibPulse 4s ease-in-out infinite alternate; will-change: opacity; }
-#island-bg .ib-clouds-far  { animation: ibDriftA 90s linear infinite alternate; will-change: transform; }
-#island-bg .ib-clouds-near { animation: ibDriftB 70s linear infinite alternate; will-change: transform; }
-#island-bg .ib-birds       { animation: ibFly 95s linear infinite; will-change: transform; }
-#island-bg .ib-sea         { animation: ibSwell 6s ease-in-out infinite alternate; will-change: transform; }
-#island-bg .ib-boat        { animation: ibBob 2.75s ease-in-out infinite alternate; will-change: transform; }
-#island-bg .ib-stars       { animation: ibTwinkle 2.15s ease-in-out infinite alternate; will-change: opacity; }
-#island-bg .ib-stars2      { animation: ibTwinkle 3.05s ease-in-out -1.2s infinite alternate; will-change: opacity; }
-#island-bg .ib-lamp        { animation: ibPulse 1.8s ease-in-out infinite alternate; will-change: opacity; }
-
-@keyframes ibPulse   { from { opacity: .78 } to { opacity: 1 } }
-@keyframes ibTwinkle { from { opacity: .25 } to { opacity: 1 } }
-@keyframes ibDriftA  { from { transform: translate3d(-50px, 0, 0) } to { transform: translate3d(50px, 0, 0) } }
-@keyframes ibDriftB  { from { transform: translate3d(-120px, 0, 0) } to { transform: translate3d(120px, 0, 0) } }
-@keyframes ibFly     { from { transform: translate3d(-35vw, 0, 0) } to { transform: translate3d(125vw, 0, 0) } }
-@keyframes ibSwell   { from { transform: translate3d(-8px, 0, 0) } to { transform: translate3d(8px, 0, 0) } }
-@keyframes ibBob     { from { transform: translate3d(0, 0, 0) } to { transform: translate3d(0, 3.5px, 0) } }
-
-/* stillness: OS setting, or the user's own switch (html.ib-still) */
-@media (prefers-reduced-motion: reduce) { #island-bg .ib { animation: none !important; will-change: auto; } }
-html.ib-still #island-bg .ib { animation: none !important; will-change: auto; }
+#island-bg canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+/* developer and review tools (no navigation) keep a plain page */
+body:not(:has(#navRoot)) #island-bg { display: none; }
 @media print { #island-bg { display: none; } }
 
 /* Static fallback when JavaScript is unavailable or the layer stack is not mounted yet.
