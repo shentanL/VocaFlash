@@ -12,7 +12,7 @@
   var TAU = Math.PI * 2;
   var box, cv, g;
   var W = 0, H = 0, DPR = 1, U = 1, BASE = 0, HY = 0, quality = 2, slow = 0, frames = 0;
-  var night = false, still = false, raf = 0, clock = 0, last = 0;
+  var skyRun = 0, night = false, still = false, raf = 0, clock = 0, last = 0;
   var C = {};            /* colours for the current theme */
   var cache = {};        /* offscreen layers and sprites */
   var things = {};       /* randomised placements, rebuilt on resize */
@@ -78,7 +78,7 @@
       ridgeFar: "#2b3f70", ridgeNear: "#20335f", wave: "185,205,255", glint: "214,226,255",
       cloud: "#5a6c9d", cloudShade: "#33457a"
     } : {
-      sky: [[0, "#86cbf6"], [.4, "#a8dcf8"], [.78, "#d3f0f7"], [1, "#fff0d2"]],
+      sky: [[0, "#7cc4f5"], [.36, "#a2d9f9"], [.68, "#cbecfa"], [.88, "#eef6ee"], [1, "#ffeccb"]],
       sea: [[0, "#8fd6d3"], [.28, "#3fb1bd"], [1, "#146f95"]],
       ridgeFar: "#a9d3e6", ridgeNear: "#74b6c2", wave: "255,255,255", glint: "255,255,255",
       cloud: "#ffffff", cloudShade: "#c9e3f4"
@@ -87,36 +87,16 @@
 
   /* ---------------------------------------------------------------- still layers */
   function paintSky() {
+    var s = canvas(W, HY + 4), x = s.x;
+    x.fillStyle = linear(x, 0, 0, 0, HY, C.sky); x.fillRect(0, 0, W, HY + 4);
+    var sx = sunPlace().x;                                 /* the sky warms towards the sun or moon */
+    x.fillStyle = radial(x, sx, HY, 0, W * .55, [[0, night ? "rgba(146,156,214,.3)" : "rgba(255,226,168,.5)"], [1, night ? "rgba(146,156,214,0)" : "rgba(255,226,168,0)"]]);
+    x.fillRect(0, 0, W, HY + 4);
+    cache.sky = s.c;
+  }
+  function paintSea() {
     var s = canvas(W, H), x = s.x, r = rnd(41);
-    x.fillStyle = linear(x, 0, 0, 0, HY, C.sky); x.fillRect(0, 0, W, HY + 2);
-    /* far coast, two ridges, paler the further away */
-    function ridge(y, amp, color, seed, trees) {
-      var q = rnd(seed), px = -40, pts = [];
-      var outline = new Path2D(); outline.moveTo(-40, HY + 1);
-      while (px < W + 80) {
-        var w = lerp(90, 210, q()) * U + 40, h = lerp(.35, 1, q()) * amp;
-        var mid = 1 - .62 * Math.max(0, 1 - Math.abs((px + w / 2) / W - .5) / .28);     /* open sea in the middle */
-        h *= mid;
-        outline.bezierCurveTo(px + w * .25, y - h * .9, px + w * .42, y - h, px + w * .55, y - h);
-        outline.bezierCurveTo(px + w * .7, y - h, px + w * .78, y - h * .35, px + w, y - 3);
-        pts.push([px + w * .55, y - h, w, h]); px += w;
-      }
-      outline.lineTo(W + 80, HY + 1); outline.closePath(); x.fillStyle = color; x.fill(outline);
-      if (!trees) return;
-      var crest = outline;
-      pts.forEach(function (p) {
-        var n = 7 + Math.floor(q() * 10), from = (q() - .5) * .3;
-        for (var i = 0; i < n; i++) {
-          var dx = (from + (i / n - .5) * .5 + q() * .03) * p[2], th = lerp(5, 12, q()) * U + 2;
-          var ty = p[1] - 8;
-          while (ty < y && !x.isPointInPath(crest, (p[0] + dx) * DPR, ty * DPR)) ty++;
-          ty += 3;
-          if (ty < y - 1) poly(x, [p[0] + dx - th * .34, ty, p[0] + dx, ty - th, p[0] + dx + th * .34, ty], color);
-        }
-      });
-    }
-    ridge(HY, 92 * U, C.ridgeFar, 7, false);
-    ridge(HY + 1, 48 * U, C.ridgeNear, 19, true);
+    paintCoast(x);
     /* sea body */
     x.fillStyle = linear(x, 0, HY, 0, H, C.sea); x.fillRect(0, HY, W, H - HY);
     x.fillStyle = linear(x, 0, HY, 0, HY + 22, [[0, night ? "rgba(150,170,220,.35)" : "rgba(255,255,255,.65)"], [1, "rgba(255,255,255,0)"]]);
@@ -126,29 +106,363 @@
       x.fillStyle = "rgba(" + C.wave + "," + (.04 + r() * .07).toFixed(3) + ")";
       x.fillRect(r() * W, y, len, 1.5);
     }
-    cache.sky = s.c;
+    cache.sea = s.c;
   }
 
-  function cloudSprite(w, seed) {
-    var r = rnd(seed * 977 + 13), h = w * .5;
-    return sprite(w * 1.16, h + 12, w * .08, h + 4, function (x) {
-      var base = -h * .14, n = 4 + Math.floor(r() * 3), peak = .3 + r() * .4, i;
-      var body = new Path2D();
-      function puff(p, cx, cy, rad) { p.moveTo(cx + rad, cy); p.arc(cx, cy, rad, 0, TAU); }
-      var lumps = [];
-      for (i = 0; i < n; i++) {
-        var q = i / (n - 1), rise = Math.max(0, 1 - Math.abs(q - peak) * 1.55);
-        var rad = w * (.075 + .11 * rise + .025 * r());
-        lumps.push([w * (.12 + .76 * q) + (r() - .5) * w * .05, base - rad * (.45 + .35 * rise), rad]);
+  /* ---------------------------------------------------------------- noise, for clouds and moon */
+  function hash(x, y) { var n = Math.imul(x, 374761393) + Math.imul(y, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967295; }
+  function vnoise(x, y) {
+    var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    return lerp(lerp(hash(xi, yi), hash(xi + 1, yi), u), lerp(hash(xi, yi + 1), hash(xi + 1, yi + 1), u), v);
+  }
+  function fbm(x, y, oct) { var s = 0, a = .5; for (var i = 0; i < oct; i++) { s += a * vnoise(x, y); x = x * 2.03 + 17.1; y = y * 2.03 + 5.7; a *= .5; } return s / (1 - Math.pow(.5, oct)); }
+  function smooth(a, b, v) { var t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+  function rgb(hex) { return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]; }
+  function mix(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
+  /* paint a sprite pixel by pixel; shade(x, y) gets css coordinates relative to the origin and returns [r,g,b,a 0..1] */
+  function pixels(w, h, ox, oy, scale, shade) {
+    var c = document.createElement("canvas"), pw = Math.ceil(w * scale), ph = Math.ceil(h * scale);
+    c.width = pw; c.height = ph; c.lw = pw / scale; c.lh = ph / scale; c.ox = ox; c.oy = oy;
+    var x = c.getContext("2d"), img = x.createImageData(pw, ph), d = img.data, i = 0;
+    for (var py = 0; py < ph; py++) for (var px = 0; px < pw; px++, i += 4) {
+      var v = shade(px / scale - ox, py / scale - oy, px, py);
+      if (!v || v[3] <= 0) continue;
+      var dither = hash(px, py) - .5;                       /* avoids banding in soft gradients */
+      d[i] = v[0]; d[i + 1] = v[1]; d[i + 2] = v[2]; d[i + 3] = clamp(v[3] * 255 + dither, 0, 255);
+    }
+    x.putImageData(img, 0, 0);
+    return c;
+  }
+
+  /* ---------------------------------------------------------------- sun and moon */
+  function sunArt(R, scale) {
+    var G = R * 6.4, warm = rgb("#ffe7a6"), pale = rgb("#fff8dc");
+    var glow = pixels(G * 2, G * 2, G, G, Math.min(scale, 1), function (x, y) {
+      var r = Math.hypot(x, y) / R, k = Math.max(0, r - .92);
+      var a = (.62 * Math.exp(-k / .42) + .3 * Math.exp(-k / 1.7)) * smooth(6.4, 3.2, r);
+      var c = mix(pale, warm, smooth(1, 2.6, r)); return [c[0], c[1], c[2], a];
+    });
+    var D = R + 6, c0 = rgb("#fffef6"), c1 = rgb("#fff6bd"), c2 = rgb("#ffe06c"), c3 = rgb("#ffc648");
+    var disc = pixels(D * 2, D * 2, D, D, scale, function (x, y) {
+      var r = Math.hypot(x, y), t = r / R; if (r > D) return null;
+      var c = t < .42 ? mix(c0, c1, t / .42) : t < .78 ? mix(c1, c2, (t - .42) / .36) : mix(c2, c3, clamp((t - .78) / .22, 0, 1));
+      var edge = smooth(R + 1.2, R - 1.2, r), halo = .55 * smooth(D, R, r);        /* the rim melts into the glare */
+      if (edge < 1) c = mix(rgb("#ffe79a"), c, edge);
+      return [c[0], c[1], c[2], edge + (1 - edge) * halo];
+    });
+    return { glow: glow, disc: disc };
+  }
+  function sunRays(R, scale, which) {
+    var G = R * 6.4;
+    function rays(count, seed, strength) {
+      var q = rnd(seed), list = [];
+      for (var i = 0; i < count; i++) list.push({ a: (i + (q() - .5) * .55) / count * TAU, w: .028 + q() * .05, len: 1.2 + q() * 2.4, s: .45 + q() * .55 });
+      return pixels(G * 2, G * 2, G, G, Math.min(scale, 1), function (x, y) {
+        var r = Math.hypot(x, y) / R; if (r < 1 || r > 6.2) return null;
+        var th = Math.atan2(y, x), a = 0;
+        for (var i = 0; i < list.length; i++) {
+          var l = list[i], d = Math.atan2(Math.sin(th - l.a), Math.cos(th - l.a));
+          if (d > .3 || d < -.3) continue;
+          a += l.s * Math.exp(-(d * d) / (l.w * l.w)) * Math.exp(-(r - 1) / l.len);
+        }
+        return [255, 244, 196, Math.min(1, a) * strength * smooth(1.02, 1.55, r) * smooth(6.2, 4, r)];
+      });
+    }
+    return which === "a" ? rays(11, 5, .55) : rays(16, 9, .34);
+  }
+  function moonArt(R, scale) {
+    var G = R * 5.5;
+    var glow = pixels(G * 2, G * 2, G, G, Math.min(scale, 1), function (x, y) {
+      var r = Math.hypot(x, y) / R, k = Math.max(0, r - .95);
+      return [196, 214, 255, (.38 * Math.exp(-k / .35) + .2 * Math.exp(-k / 1.6)) * smooth(5.5, 2.8, r)];
+    });
+    var D = R + 3, light = rgb("#fbf6df"), sea = rgb("#c4c4c0"), dark = rgb("#8d97bb");
+    var disc = pixels(D * 2, D * 2, D, D, scale, function (x, y) {
+      var r = Math.hypot(x, y); if (r > R + 1) return null;
+      var nx = x / R, ny = y / R, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+      var m = smooth(.48, .68, fbm(nx * 2.3 + 8, ny * 2.3 + 3, 4)), c = mix(light, sea, m * .8);
+      var crater = fbm(nx * 7 + 2, ny * 7 + 9, 3); c = mix(c, sea, smooth(.62, .75, crater) * .45);
+      var lit = nx * .55 - ny * .25 + nz * .8;                          /* soft shadow on one side */
+      c = mix(c, dark, smooth(.62, .05, lit) * .7);
+      return [c[0], c[1], c[2], smooth(R + .7, R - .7, r)];
+    });
+    return { glow: glow, disc: disc };
+  }
+
+  /* ---------------------------------------------------------------- clouds: soft volume, lit from the sun's side */
+  function cumulus(w, seed, scale) {
+    var r = rnd(seed * 613 + 7), puffs = [], n = 6 + Math.floor(r() * 3), peak = .34 + r() * .32, i;
+    for (i = 0; i < n; i++) {                                    /* a row of billows, tallest near the peak */
+      var q = i / (n - 1), rise = Math.max(0, 1 - Math.abs(q - peak) * 1.7), rad = w * (.07 + .1 * rise + .025 * r());
+      puffs.push([w * (.14 + .72 * q) + (r() - .5) * w * .05, -rad * (.12 + .75 * rise), rad]);
+    }
+    for (i = 0; i < 10; i++) {                                   /* smaller billows on the shoulders */
+      var b = puffs[1 + Math.floor(r() * (n - 2))], a = -Math.PI * (.15 + .7 * r());
+      puffs.push([b[0] + Math.cos(a) * b[2] * .78, b[1] + Math.sin(a) * b[2] * .78, b[2] * (.3 + r() * .2)]);
+    }
+    var top = 0; puffs.forEach(function (p) { top = Math.min(top, p[1] - p[2]); });
+    var pad = w * .22, W0 = w + pad * 2, H0 = -top + pad * 1.6, ox = pad, oy = -top + pad;
+    var pw = Math.ceil(W0 * scale), ph = Math.ceil(H0 * scale), n0 = pw * ph;
+    var hgt = new Float32Array(n0), sd = new Float32Array(n0), f = 5.2 / w, amp = w * .055, idx = 0;
+    for (var py = 0; py < ph; py++) for (var px = 0; px < pw; px++, idx++) {
+      var x = px / scale - ox, y = py / scale - oy, near = 1e9;
+      for (var m = 0; m < puffs.length; m++) near = Math.min(near, Math.hypot(x - puffs[m][0], y - puffs[m][1]) - puffs[m][2]);
+      if (near > amp * 1.5 + w * .06 || y > w * .09) { sd[idx] = 1e3; continue; }
+      var wx = x + (fbm(x * f + seed, y * f, 4) - .5) * amp * 2, wy = y + (fbm(x * f + 31, y * f + seed, 4) - .5) * amp * 2;
+      var d = 1e9, sum = 0;
+      for (var k = 0; k < puffs.length; k++) {
+        var p = puffs[k], dx = wx - p[0], dy = wy - p[1], dist = Math.sqrt(dx * dx + dy * dy);
+        d = Math.min(d, dist - p[2]);
+        if (dist < p[2]) sum += Math.pow(p[2] * p[2] - dist * dist, 2);       /* smooth union of spheres */
       }
-      lumps.forEach(function (l) { puff(body, l[0], l[1], l[2]); });
-      body.roundRect(w * .02, base - w * .085, w * .96, w * .15, w * .075);
-      x.fillStyle = linear(x, 0, -h * .9, 0, base + w * .07, [[0, C.cloud], [.6, C.cloud], [1, C.cloudShade]]);
-      x.fill(body);
-      x.save(); x.clip(body);                    /* soft light on the top of each lump */
-      lumps.forEach(function (l) { disc(x, l[0], l[1], l[2] * 1.04, radial(x, l[0] - l[2] * .25, l[1] - l[2] * .5, 0, l[2] * 1.3, [[0, night ? "rgba(170,190,240,.22)" : "rgba(255,255,255,.95)"], [1, "rgba(255,255,255,0)"]])); });
-      x.restore();
-    }, true);
+      var base = w * .012 + (fbm(x * f * 1.6, seed, 3) - .5) * w * .03;
+      sd[idx] = Math.max(d, (y - base) * 1.25);
+      hgt[idx] = Math.sqrt(Math.sqrt(sum));
+    }
+    var tmp = new Float32Array(n0), rad2 = Math.max(2, Math.round(w * .022 * scale));
+    function blur(src, dst, step, len, lines, lineStep) {
+      for (var l = 0; l < lines; l++) {
+        var start = l * lineStep, acc = 0, m;
+        for (m = -rad2; m <= rad2; m++) acc += src[start + clamp(m, 0, len - 1) * step];
+        for (m = 0; m < len; m++) { dst[start + m * step] = acc / (rad2 * 2 + 1); acc += src[start + Math.min(len - 1, m + rad2 + 1) * step] - src[start + Math.max(0, m - rad2) * step]; }
+      }
+    }
+    blur(hgt, tmp, 1, pw, ph, pw); blur(tmp, hgt, pw, ph, pw, 1);
+    var lit = rgb(night ? "#8496c8" : "#ffffff"), mid = rgb(night ? "#4a5d94" : "#eef7ff"), shade = rgb(night ? "#2c3d70" : "#bcdaf6"), under = rgb(night ? "#24335f" : "#a6c9ee"), warm = rgb(night ? "#93a4d6" : "#fff7e2");
+    var H1 = -top, step = Math.max(1, Math.round(scale * 1.5));
+    var out = pixels(W0, H0, ox, oy, scale, function (x, y, px, py) {
+      var j = py * pw + px, s = sd[j];
+      var soft = .8 + w * .003 + smooth(-w * .05, w * .02, y) * w * .015;       /* crisp above, soft below */
+      var a = smooth(soft, -soft, s);
+      a = Math.max(a, .2 * smooth(w * .05, 0, s) * fbm(x * f * 3, y * f * 3, 3));    /* wisps */
+      if (a <= .004) return null;
+      var gx = (hgt[py * pw + Math.min(pw - 1, px + step)] - hgt[py * pw + Math.max(0, px - step)]) * scale / (step * 2);
+      var gy = (hgt[Math.min(ph - 1, py + step) * pw + px] - hgt[Math.max(0, py - step) * pw + px]) * scale / (step * 2);
+      var len = Math.sqrt(gx * gx + gy * gy + 1), diff = Math.max(0, (-gx * .52 + gy * .68 + .52) / len);
+      var c = mix(shade, mid, smooth(.08, .62, diff));
+      c = mix(c, lit, smooth(.55, .95, diff));
+      c = mix(c, warm, smooth(.82, 1, diff) * .75);
+      c = mix(c, under, smooth(-H1 * .42, 0, y) * .68);
+      var tex = fbm(x * f * 2.4 + 50, y * f * 2.4, 3) - .5; c = [c[0] + tex * 9, c[1] + tex * 8, c[2] + tex * 6];
+      var ends = smooth(-w * .02, w * .16, x) * smooth(w * 1.02, w * .84, x);     /* the flanks thin out near the base */
+      a *= lerp(1, ends, smooth(-H1 * .4, -H1 * .05, y));
+      return [clamp(c[0], 0, 255), clamp(c[1], 0, 255), clamp(c[2], 0, 255), a * .97];
+    });
+    return out;
+  }
+  function cirrus(w, seed, scale) {                              /* thin high streaks */
+    var h = w * .2;
+    return pixels(w, h, w / 2, h / 2, Math.min(scale, 1), function (x, y) {
+      var u = x / (w / 2), v = (y + u * u * h * .16 - x * .05) / (h / 2);
+      var env = Math.max(0, 1 - u * u) * Math.exp(-v * v * 3.2); if (env < .01) return null;
+      var n = fbm(x / w * 7 + seed + fbm(x / w * 3, y / h * 2, 3), y / h * 9 + seed * 3, 5);
+      var c = night ? [130, 148, 196] : [255, 255, 255];
+      return [c[0], c[1], c[2], smooth(.42, .78, n) * env * (night ? .34 : .8)];
+    });
+  }
+  function mistSprite(w, h) {
+    return pixels(w, h, w / 2, h / 2, .5, function (x, y) {
+      var u = x / (w / 2), v = y / (h / 2), env = Math.max(0, 1 - u * u) * Math.max(0, 1 - v * v);
+      var c = night ? [112, 130, 184] : [240, 249, 252];
+      return [c[0], c[1], c[2], env * env * (.35 + .65 * fbm(x / 60 + w, y / 26, 3))];
+    });
+  }
+
+  /* ---------------------------------------------------------------- mountains */
+  function profile(points, rough, seed) {                        /* control peaks, broken up into a natural ridge line */
+    var q = rnd(seed), out = [points[0]];
+    function split(a, b, amp, depth) {
+      if (depth === 0 || b[0] - a[0] < 3) { out.push(b); return; }
+      var t = .4 + q() * .2, m = [lerp(a[0], b[0], t), lerp(a[1], b[1], t) + (q() - .5) * amp];
+      split(a, m, amp * .52, depth - 1); split(m, b, amp * .52, depth - 1);
+    }
+    for (var i = 1; i < points.length; i++) split(points[i - 1], points[i], Math.min(70, points[i][0] - points[i - 1][0]) * rough * 2, 6);
+    return out;
+  }
+  function yAt(line, px) {
+    for (var i = 1; i < line.length; i++) if (line[i][0] >= px) { var a = line[i - 1], b = line[i]; return lerp(a[1], b[1], (px - a[0]) / Math.max(.001, b[0] - a[0])); }
+    return line[line.length - 1][1];
+  }
+  function range(x, spec) {
+    var k = clamp(U * 1.05, .55, 1.3) * (W < 640 ? 1.25 : 1), base = HY + 3, q = rnd(spec.seed + 4);
+    var ctrl = spec.peaks.map(function (p) { return [p[0] * W, HY - p[1] * k]; });
+    var line = profile(ctrl, spec.rough, spec.seed), body = new Path2D(), top = base;
+    body.moveTo(line[0][0], base);
+    line.forEach(function (p) { body.lineTo(p[0], p[1]); top = Math.min(top, p[1]); });
+    body.lineTo(line[line.length - 1][0], base); body.closePath();
+    x.fillStyle = linear(x, 0, top, 0, base, [[0, spec.top], [1, spec.foot]]); x.fill(body);
+    x.save(); x.clip(body);
+    var sunX = W * .84;
+    for (var i = 1; i < ctrl.length - 1; i++) {                  /* shaded flank and lit crest of every summit */
+      var P = ctrl[i];
+      if (!(P[1] < ctrl[i - 1][1] && P[1] < ctrl[i + 1][1])) continue;
+      var away = P[0] < sunX ? -1 : 1, V = ctrl[i + away], L = ctrl[i - away], py = yAt(line, P[0]), h = base - py;
+      var flank = line.filter(function (p) { return (p[0] - P[0]) * away >= 0 && (V[0] - p[0]) * away >= 0; });
+      if (away < 0) flank.reverse();
+      var shadow = new Path2D(); shadow.moveTo(P[0], py);
+      flank.forEach(function (p) { shadow.lineTo(p[0], p[1]); });
+      shadow.lineTo(V[0], base);
+      var dx = V[0] - P[0];
+      shadow.lineTo(P[0] + dx * .34, base);
+      shadow.lineTo(P[0] + dx * (.1 + q() * .08), py + h * (.62 + q() * .1));
+      shadow.lineTo(P[0] + dx * (.17 + q() * .06), py + h * (.42 + q() * .08));
+      shadow.lineTo(P[0] + dx * (.02 + q() * .05), py + h * (.18 + q() * .08));
+      shadow.closePath();
+      x.fillStyle = linear(x, 0, py, 0, base, [[0, spec.shade], [1, spec.shadeFoot]]); x.fill(shadow);
+      for (var s = 0; s < 3; s++) {                              /* gullies */
+        var gx = P[0] + (s - 1) * h * .42 + (q() - .5) * h * .2, gy = yAt(line, gx) + 4, len = h * (.22 + q() * .28);
+        x.beginPath(); x.moveTo(gx, gy); x.quadraticCurveTo(gx + away * len * .12, gy + len * .5, gx + away * len * .46, gy + len); x.quadraticCurveTo(gx + away * len * .08, gy + len * .62, gx, gy);
+        x.fillStyle = spec.gully; x.fill();
+      }
+      x.beginPath(); x.moveTo(P[0], py + 1);
+      var crest = line.filter(function (p) { return (p[0] - P[0]) * -away >= 0 && Math.abs(p[0] - P[0]) < Math.abs(L[0] - P[0]) * .62; });
+      if (away > 0) crest.reverse();
+      crest.forEach(function (p) { x.lineTo(p[0], p[1] + 1); });
+      x.strokeStyle = spec.rim; x.lineWidth = 2.2; x.lineJoin = "round"; x.stroke();
+    }
+    x.restore();
+    if (spec.forest) forest(x, line, base, spec, q);
+    x.fillStyle = linear(x, 0, base - spec.haze * k, 0, base, [[0, "rgba(" + spec.mist + ",0)"], [1, "rgba(" + spec.mist + ",.85)"]]);
+    x.save(); x.clip(body); x.fillRect(0, base - spec.haze * k, W, spec.haze * k); x.restore();
+    return line;
+  }
+  function forest(x, line, base, spec, q) {
+    var trees = [], i;
+    for (var px = -4; px < W + 4; px += 3.2) {                   /* a dense canopy, thickest along the ridge */
+      var top = yAt(line, px), h = base - top;
+      if (h < 5) continue;
+      trees.push([px + (q() - .5) * 3, top + 3 + q() * 2, 5 + q() * 6]);
+      for (i = 0; i < h / 9; i++) trees.push([px + (q() - .5) * 8, top + 6 + Math.pow(q(), 1.1) * (h - 8), 4 + q() * 5]);
+    }
+    trees.sort(function (a, b) { return a[1] - b[1]; });
+    trees.forEach(function (t, n) {
+      var s = t[2] * clamp(U, .6, 1.15), tone = spec.leaves[n * 7 % spec.leaves.length];
+      if (n % 5 < 3) poly(x, [t[0] - s * .36, t[1], t[0], t[1] - s, t[0] + s * .36, t[1]], tone);
+      else { disc(x, t[0], t[1] - s * .36, s * .38, tone); }
+    });
+  }
+  function village(x, line, at) {
+    var k = clamp(U, .6, 1.1);
+    [[0, 9, 8], [13, 12, 11], [28, 8, 7], [39, 10, 9]].forEach(function (h, i) {
+      var px = at + h[0] * k, y = HY - 1 - (i % 2) * 2;
+      x.fillStyle = night ? "#3a4670" : "#fbf4e6"; x.fillRect(px, y - h[2] * k, h[1] * k, h[2] * k);
+      poly(x, [px - 1.5, y - h[2] * k, px + h[1] * k / 2, y - (h[2] + 6) * k, px + h[1] * k + 1.5, y - h[2] * k], night ? "#4a2f4a" : "#d9755c");
+      x.fillStyle = night ? "#ffd27a" : "#7fa8bd"; x.fillRect(px + h[1] * k * .35, y - h[2] * k * .65, 2.2 * k, 2.6 * k);
+    });
+  }
+  /* A distant range, shaded pixel by pixel: every summit throws a ridge down to the valley, the side away
+     from the sun is in shadow, smaller spurs follow the fall of the slope, and tall peaks hold snow. */
+  function ridgeModel(spec) {
+    var k = clamp(U * 1.05, .55, 1.3) * (W < 640 ? 1.25 : 1), base = HY + 3, sunX = sunPlace().x;
+    var ctrl = spec.peaks.map(function (p) { return [p[0] * W, HY - p[1] * k]; });
+    var line = profile(ctrl, spec.rough, spec.seed), top = base, edges = [], q = rnd(spec.seed + 4);
+    line.forEach(function (p) { top = Math.min(top, p[1]); });
+    for (var i = 1; i < ctrl.length - 1; i++) {
+      var P = ctrl[i], summit = P[1] < ctrl[i - 1][1] && P[1] < ctrl[i + 1][1], valley = P[1] > ctrl[i - 1][1] && P[1] > ctrl[i + 1][1];
+      if (summit || valley) edges.push({ x: P[0], y: yAt(line, P[0]), summit: summit, away: P[0] < sunX ? -1 : 1, lean: .16 + q() * .3, seed: i * 9.7 + spec.seed });
+    }
+    edges.forEach(function (e, i) {                       /* which way a valley's far flank faces follows its summit */
+      var next = edges[i + 1];
+      e.litRight = e.summit ? e.away < 0 : !(next ? next.away < 0 : e.away < 0);
+      if (!e.summit) e.lean = next ? next.lean * .7 : e.lean;
+    });
+    return { k: k, base: base, line: line, top: top, edges: edges };
+  }
+  function ridgeArt(spec, M, scale) {
+    var k = M.k, base = M.base, y0 = Math.floor(M.top) - 2, h = base - y0, n = M.edges.length;
+    var cw = Math.ceil(W * scale), ch = Math.ceil(h * scale), tops = new Float32Array(cw), col, row, e;
+    for (col = 0; col < cw; col++) tops[col] = yAt(M.line, col / scale);
+    var bx = new Float32Array(ch * n);                    /* where each ridge or gully line sits on every pixel row */
+    for (row = 0; row < ch; row++) for (e = 0; e < n; e++) {
+      var E = M.edges[e], d = Math.max(0, row / scale + y0 - E.y);
+      bx[row * n + e] = E.x + E.away * d * E.lean + (fbm(E.seed, d * .05, 4) - .5) * Math.min(d, 90) * .8;
+    }
+    var cTop = rgb(spec.top), cFoot = rgb(spec.foot), cShade = rgb(spec.shade), cRim = rgb(spec.rim), cMist = rgb(spec.mist);
+    var snowLit = rgb(spec.snow ? spec.snow[0] : "#ffffff"), snowShade = rgb(spec.snow ? spec.snow[1] : "#ffffff");
+    var tallest = base - M.top, haze = spec.haze * k;
+    return pixels(W, h, 0, -y0, scale, function (x, y, px, py) {
+      var ridge = tops[px], cover = clamp((y - ridge) * scale + .5, 0, 1);
+      if (!cover) return null;
+      var at = -1, i, o = py * n;
+      for (i = 0; i < n; i++) { if (bx[o + i] <= x) at = i; else break; }
+      var lit;
+      if (n === 0) lit = 1;
+      else if (at < 0) lit = M.edges[0].litRight ? 0 : 1;
+      else lit = M.edges[at].litRight ? 1 : 0;
+      if (at >= 0 && x - bx[o + at] < 1 && at > 0) lit = lerp(M.edges[at - 1].litRight ? 1 : 0, lit, clamp(x - bx[o + at], 0, 1));
+      var depth = y - ridge, lean = at >= 0 ? M.edges[at].away : -1;
+      var down = x - lean * (y - M.top) * .62;            /* coordinate that runs with the fall of the slope */
+      var spur = fbm(down * .05 / k, y * .014, 4), fade = smooth(0, 18, depth);
+      var tone = clamp(lit + (smooth(.55, .66, spur) * .42 - smooth(.45, .34, spur) * .42) * fade, 0, 1);
+      var up = clamp((base - y) / tallest, 0, 1);
+      var body = mix(cFoot, cTop, up);
+      var c = mix(mix(body, cShade, spec.depth * (.35 + .65 * up)), mix(body, cRim, .2 * up), tone);
+      if (spec.snow) {
+        var fall = fbm(down * .11 / k, y * .022, 3), rag = fbm(x * .07, y * .09, 3);
+        var above = (base - y) - tallest * spec.snowline + ((fall - .5) * 74 + (rag - .5) * 26) * k;
+        var snow = smooth(-1.2, 1.2, above);
+        if (snow > 0) c = mix(c, mix(snowShade, snowLit, tone), snow * .96);
+      }
+      if (depth < 2.4 && lit > .5) c = mix(c, cRim, .7 * smooth(2.4, .6, depth));
+      var grain = (vnoise(x * .35, y * .35) - .5) * 5;
+      c = [c[0] + grain, c[1] + grain, c[2] + grain];
+      c = mix(c, cMist, smooth(base - haze, base, y) * .9);
+      return [clamp(c[0], 0, 255), clamp(c[1], 0, 255), clamp(c[2], 0, 255), cover];
+    });
+  }
+  function silhouette(x, spec, M) {                        /* shown for the split second before the shading is ready */
+    var p = new Path2D(); p.moveTo(M.line[0][0], M.base);
+    M.line.forEach(function (q) { p.lineTo(q[0], q[1]); });
+    p.lineTo(M.line[M.line.length - 1][0], M.base); p.closePath();
+    x.fillStyle = linear(x, 0, M.top, 0, M.base, [[0, spec.top], [1, spec.foot]]); x.fill(p);
+  }
+  var rangeRun = 0;
+  function paintRanges() {
+    var far = canvas(W, HY + 6), x = far.x;
+    var P = night
+      ? { a: { top: "#394e8c", foot: "#5c6a9c", shade: "#162252", depth: .66, rim: "#8d9fdc", mist: "#6e7aa8", snow: ["#aebdea", "#66769f"], snowline: .62 },
+          b: { top: "#22356c", foot: "#3f5386", shade: "#0a1238", depth: .6, rim: "#6076b8", mist: "#5c6c9e" } }
+      : { a: { top: "#7ea6d8", foot: "#cfe4ee", shade: "#4d6aa8", depth: .62, rim: "#fdf1dc", mist: "#e8f3f4", snow: ["#fffaf0", "#bccdee"], snowline: .62 },
+          b: { top: "#4f8fae", foot: "#a9d2d6", shade: "#285078", depth: .62, rim: "#c6e8cc", mist: "#d6eeec" } };
+    function spec(o, extra) { for (var key in o) extra[key] = o[key]; return extra; }
+    var layers = [
+      spec(P.a, { seed: 11, rough: .2, haze: 78, peaks: [[-.06, 40], [.065, 178], [.135, 86], [.205, 134], [.31, 40], [.405, 84], [.5, 26], [.6, 66], [.665, 34], [.765, 128], [.83, 82], [.925, 196], [1.06, 60]] }),
+      spec(P.b, { seed: 23, rough: .17, haze: 46, peaks: [[-.06, 62], [.02, 104], [.085, 48], [.15, 90], [.24, 18], [.3, 46], [.38, 8], [.47, 2], [.55, 4], [.645, 40], [.71, 16], [.815, 92], [.875, 42], [.965, 116], [1.06, 56]] })
+    ];
+    var models = layers.map(ridgeModel), scale = Math.min(window.devicePixelRatio || 1, 1.25);
+    var key = [night, W, HY, U.toFixed(3), scale].join("|"), run_ = ++rangeRun;
+    if (cache.rangeKey !== key) { cache.rangeKey = key; cache.ridges = []; }
+    var art = cache.ridges;
+    function compose() {
+      x.clearRect(0, 0, W, HY + 6);
+      layers.forEach(function (l, i) {
+        if (art[i]) x.drawImage(art[i], 0, -art[i].oy, art[i].lw, art[i].lh);
+        else silhouette(x, l, models[i]);
+      });
+    }
+    compose();
+    cache.far = far.c;
+    (function next(i) {
+      if (i >= layers.length) return;
+      if (art[i]) { next(i + 1); return; }
+      setTimeout(function () {
+        if (run_ !== rangeRun) return;
+        art[i] = ridgeArt(layers[i], models[i], scale);
+        compose();
+        if (still || document.hidden) frame(clock || 7.3);
+        next(i + 1);
+      }, 30);
+    })(0);
+  }
+  function paintCoast(x) {
+    var leaves = night ? ["#132650", "#1b315e", "#0f2046"] : ["#3c8573", "#55a184", "#347564", "#6bb08a"];
+    var spec = { seed: 37, rough: .13, haze: 12, forest: true, leaves: leaves,
+      top: night ? "#162a58" : "#3f8d7c", foot: night ? "#213a68" : "#63aa94", shade: night ? "rgba(4,10,36,.3)" : "rgba(16,70,82,.24)", shadeFoot: "rgba(16,70,82,0)",
+      gully: night ? "rgba(4,10,36,.2)" : "rgba(16,70,82,.18)", rim: night ? "rgba(140,170,230,.2)" : "rgba(214,250,190,.45)", mist: night ? "70,92,140" : "190,230,226",
+      peaks: [[-.06, 30], [.055, 52], [.12, 16], [.19, 36], [.27, 4], [.33, 16], [.39, -14], [.62, -14], [.69, 26], [.745, 6], [.83, 30], [.89, 14], [.955, 48], [1.06, 30]] };
+    var line = range(x, spec);
+    village(x, line, W * .175);
+    if (W > 900) village(x, line, W * .9);
   }
 
   /* ---------------------------------------------------------------- island art (day colours; tinted at night) */
@@ -285,6 +599,33 @@
   }
 
   /* ---------------------------------------------------------------- moving sprites */
+  function makeSky() {
+    var scale = Math.min(window.devicePixelRatio || 1, 1.5), key = [night, scale, things.clouds.map(function (c) { return Math.round(c.w); }), Math.round(sunPlace().r)].join("|");
+    if (cache.skyKey === key) return;
+    cache.skyKey = key;
+    var fresh = cache.skyNight !== night;                           /* sun <-> moon: nothing old can be reused */
+    cache.skyNight = night;
+    var R = sunPlace().r, run_ = ++skyRun, jobs = [];
+    if (fresh) { cache.lamp = {}; cache.cloud = []; cache.cirrus = []; cache.mist = null; }   /* otherwise keep showing the old art until the new is ready */
+    jobs.push(function () {
+      var art = night ? moonArt(R * .92, scale) : sunArt(R, scale);
+      art.a = cache.lamp.a; art.b = cache.lamp.b; cache.lamp = art;
+    });
+    jobs.push(function () { cache.mist = mistSprite(520, 46); });
+    things.clouds.forEach(function (c, i) {
+      jobs.push(function () { var sp = cumulus(Math.round(c.w), c.s * 3 + i, Math.min(scale, 1.15)); sp.born = cache.cloud[i] ? cache.cloud[i].born : clock; cache.cloud[i] = sp; });
+    });
+    if (!night) ["a", "b"].forEach(function (n) { jobs.push(function () { cache.lamp[n] = sunRays(R, .45, n); }); });   /* soft light needs few pixels */
+    things.cirrus.forEach(function (c, i) { jobs.push(function () { cache.cirrus[i] = cirrus(Math.round(c.w), c.s, scale); }); });
+    (function next() {
+      setTimeout(function () {
+        if (run_ !== skyRun || !jobs.length) return;                 /* a newer theme or size has taken over */
+        jobs.shift()();
+        if (still || document.hidden) frame(clock || 7.3);
+        next();
+      }, 24);
+    })();
+  }
   function makeSprites() {
     cache.frond = [["#2f8a55", "#54ad5a"], ["#3f9d55", "#79c65d"]].map(function (col) {
       return sprite(96, 66, 6, 30, function (x) {
@@ -339,7 +680,6 @@
       }
       disc(x, 0, -21, 3, "#c4463f"); x.restore();
     });
-    cache.cloud = [cloudSprite(150, 3), cloudSprite(210, 8), cloudSprite(120, 15), cloudSprite(250, 21)];
   }
 
   function paintLand() {
@@ -352,13 +692,13 @@
 
   function place() {
     var r = rnd(77), i;
-    var cloudN = Math.max(5, Math.round(W / 210));
-    things.clouds = [];
-    for (i = 0; i < cloudN; i++) {
-      var depth = i % 3;                                  /* 0 far, 2 near */
-      things.clouds.push({ s: i % 4, depth: depth, x: (i + r() * .7) / cloudN, y: lerp(.1, .66, r()) * HY + depth * 4,
-        k: [.38, .6, .88][depth] * clamp(U, .55, 1.1), v: [3.5, 7, 11][depth], a: night ? [.35, .42, .5][depth] : [.6, .82, .95][depth] });
-    }
+    /* x: share of the width; y: share of the sky; w: size; v: pixels per second */
+    var cs = clamp(Math.min(W / 1440, H / 860), .5, 1.25);
+    things.clouds = [
+      [.02, .52, 130, 0, 2.4, .8], [.34, .68, 108, 1, 2.8, .72, .66], [.69, .55, 140, 2, 2.2, .78, .8],
+      [.56, .22, 190, 3, 5.5, .94], [.93, .6, 236, 4, 6.5, .97], [.15, .36, 300, 5, 9, 1], [.43, .55, 170, 1, 4.5, .9, 1.18], [.76, .42, 120, 0, 3.8, .86, .7]
+    ].map(function (c) { return { x: c[0], y: c[1] * HY, w: c[2] * (W < 640 ? .62 : cs), s: c[3], v: c[4], a: c[5], h: c[6] || 1 }; });
+    things.cirrus = [[.22, .2, 460, 2, 2], [.66, .12, 380, 5, 1.6], [.9, .34, 320, 8, 2.4]].map(function (c) { return { x: c[0], y: c[1] * HY, w: c[2] * cs, s: c[3], v: c[4] }; });
     things.stars = [];
     for (i = 0; i < 130; i++) things.stars.push({ x: r() * W, y: Math.pow(r(), 1.3) * HY * .88, s: .5 + r() * 1.4, p: r() * TAU, v: .8 + r() * 2.2 });
     things.glints = [];
@@ -386,8 +726,11 @@
   function wind(t, p) {                        /* one shared breeze, with slow gusts */
     return (Math.sin(t * 1.35 + p) * .65 + Math.sin(t * 2.9 + p * 1.7) * .22) * (.75 + .25 * Math.sin(t * .23));
   }
+  function sunPlace() {
+    return { x: W * (W < 640 ? .8 : .84), y: Math.max(W < 640 ? 104 : 140, HY * .27), r: 36 * clamp(U, .75, 1.2) };
+  }
   function sky(t) {
-    var sx = W * (W < 640 ? .82 : .84), sy = Math.max(W < 640 ? 100 : 130, HY * .26), R = 34 * clamp(U, .75, 1.2);
+    var S = sunPlace(), sx = S.x, sy = S.y, R = S.r;
     if (night) {
       things.stars.forEach(function (s) {
         g.globalAlpha = .35 + .65 * Math.abs(Math.sin(t * s.v * .7 + s.p));
@@ -400,29 +743,39 @@
         g.strokeStyle = linear(g, ax + k * 180 - 70, ay + k * 70 - 27, ax + k * 180, ay + k * 70, [[0, "rgba(255,255,255,0)"], [1, "rgba(255,255,255," + (1 - k).toFixed(2) + ")"]]);
         g.lineWidth = 2; g.beginPath(); g.moveTo(ax + k * 180 - 70, ay + k * 70 - 27); g.lineTo(ax + k * 180, ay + k * 70); g.stroke();
       }
-      g.fillStyle = radial(g, sx, sy, R * .6, R * 4.4, [[0, "rgba(200,215,255,.34)"], [1, "rgba(200,215,255,0)"]]);
-      g.fillRect(sx - R * 4.4, sy - R * 4.4, R * 8.8, R * 8.8);
-      disc(g, sx, sy, R * .92, "#f4f1d8");
-      disc(g, sx - R * .3, sy - R * .18, R * .17, "rgba(150,160,190,.3)"); disc(g, sx + R * .28, sy + R * .24, R * .24, "rgba(150,160,190,.26)"); disc(g, sx + R * .2, sy - R * .4, R * .1, "rgba(150,160,190,.3)");
-    } else {
-      var breathe = 1 + Math.sin(t * .8) * .045;
-      g.fillStyle = radial(g, sx, sy, R * .7, R * 5 * breathe, [[0, "rgba(255,238,170,.75)"], [.35, "rgba(255,236,170,.24)"], [1, "rgba(255,236,170,0)"]]);
-      g.fillRect(sx - R * 5.4, sy - R * 5.4, R * 10.8, R * 10.8);
-      g.save(); g.translate(sx, sy); g.rotate(t * .045);
-      for (var i = 0; i < 14; i++) {
-        g.rotate(TAU / 14);
-        var len = R * (i % 2 ? 2.7 : 3.6) * (1 + Math.sin(t * .9 + i) * .06);
-        g.fillStyle = radial(g, 0, 0, R, len, [[0, "rgba(255,245,190,.40)"], [1, "rgba(255,245,190,0)"]]);
-        poly(g, [0, 0, len, -len * .065, len, len * .065], g.fillStyle);
+      if (cache.lamp.glow) {
+        stamp(cache.lamp.glow, sx, sy, 0, 1 + Math.sin(t * .5) * .025);
+        stamp(cache.lamp.disc, sx, sy);
       }
-      g.restore();
-      disc(g, sx, sy, R, radial(g, sx - R * .3, sy - R * .3, 2, R * 1.3, [[0, "#fffbe0"], [1, "#ffd45c"]]));
+    } else {
+      var L = cache.lamp;
+      if (L.glow) stamp(L.glow, sx, sy, 0, 1 + Math.sin(t * .7) * .035);
+      else disc(g, sx, sy, R, "#ffdf72");
+      if (L.a && L.b) {
+        stamp(L.a, sx, sy, t * .032, 1, 1, .8 + .2 * Math.sin(t * .53));
+        stamp(L.b, sx, sy, -t * .021, 1, 1, .8 + .2 * Math.sin(t * .71 + 2));
+      }
+      if (L.disc) stamp(L.disc, sx, sy);
     }
     things.sun = { x: sx, y: sy };
-    things.clouds.forEach(function (c) {
-      var sp = cache.cloud[c.s], w = sp.lw * c.k, span = W + w * 2;
+    things.cirrus.forEach(function (c, i) {
+      var sp = cache.cirrus[i], span = W + c.w * 1.6;
+      if (!sp) return;
+      stamp(sp, ((c.x * span + t * c.v) % span) - c.w * .8, c.y);
+    });
+    things.clouds.forEach(function (c, i) {
+      var sp = cache.cloud[i], w = c.w * 1.2, span = W + w * 2;
+      if (!sp) return;
+      var fade = still ? 1 : clamp((clock - sp.born) / .7, 0, 1);
       var x = ((c.x * span + t * c.v) % span) - w;
-      stamp(sp, x, c.y + sp.oy * c.k + Math.sin(t * .25 + c.x * 9) * 2, 0, c.k, c.k, c.a);
+      stamp(sp, x, c.y + Math.sin(t * .22 + i * 2) * 1.8, 0, 1, c.h, c.a * (night ? .72 : 1) * fade);
+    });
+  }
+  function mist(t) {                              /* slow banks of mist at the foot of the far mountains */
+    if (!cache.mist) return;
+    [[.12, 6, 1, 3.4], [.5, 13, .7, -2.6], [.86, 4, 1.15, 2.1]].forEach(function (m, i) {
+      var span = W + 700, x = (((m[0] * span + t * m[3]) % span) + span) % span - 350;
+      stamp(cache.mist, x, HY - m[1] * U, 0, m[2], 1, (night ? .34 : .62) + .1 * Math.sin(t * .2 + i * 2));
     });
   }
   function bird(x, y, s, flap) {
@@ -723,8 +1076,12 @@
   }
   function frame(t) {
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
-    g.drawImage(cache.sky, 0, 0, W, H);
-    sky(t); birds(t); balloon(t);
+    g.drawImage(cache.sky, 0, 0, cache.sky.lw, cache.sky.lh);
+    sky(t);
+    g.drawImage(cache.far, 0, 0, cache.far.lw, cache.far.lh);
+    mist(t);
+    g.drawImage(cache.sea, 0, 0, W, H);
+    birds(t); balloon(t);
     water(t); boats(t); fish(t); buoy(t);
     g.drawImage(cache.land, 0, 0, W, H);
     leftLife(t); rightLife(t); foam(t);
@@ -770,7 +1127,7 @@
     BASE = H - 30 * U - (W <= 760 ? 66 : 4);            /* clear of the phone tab bar */
     HY = Math.round(Math.min(H * .63, BASE - 150 * U));
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-    palette(); paintSky(); makeSprites(); place(); paintLand();
+    palette(); place(); paintSky(); paintRanges(); paintSea(); makeSky(); makeSprites(); paintLand();
     run();
   }
   var pending = 0;
