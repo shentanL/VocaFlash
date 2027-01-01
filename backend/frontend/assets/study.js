@@ -1219,7 +1219,6 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<div class="fc-face fc-front" id="fcFront"></div>'
       + '<div class="fc-face fc-back" id="fcBack"></div>'
       + "</div></div>"
-      + '<div class="fc-more-panel" id="fcMorePanel" hidden></div>'
       + '<div class="rate-row hidden-row" id="rateRow">'
       + '<button class="rate-btn r-no" data-q="1">忘记了<small>没回忆出来</small></button>'
       + '<button class="rate-btn r-hard" data-q="2">很费力<small>想起来了但吃力</small></button>'
@@ -1250,7 +1249,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       _qt.textContent = open ? "收起学习队列" : "学习队列";
       sfx.play("tap");
     };
-    $("fcard").onclick = (e) => { if (e.target.closest(".listen-btn, #gateBox, #gateCheck, #gateShow, .lb, .lb-input, .fc-more > summary, .fc-more-toggle")) return; flip(); };
+    $("fcard").onclick = (e) => { if (e.target.closest(".listen-btn, #gateBox, #gateCheck, #gateShow, .lb, .lb-input, .fc-more > summary")) return; flip(); };
     document.querySelectorAll("#rateRow .rate-btn").forEach((b) => {
       b.onclick = () => answer(parseInt(b.dataset.q, 10));
     });
@@ -1544,30 +1543,6 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
 
   function cur() { return cards[idx]; }
 
-  /* 「展开更多」面板：在卡片下方全宽向下展开，内部带独立滚动条 */
-  function setMorePanelOpen(open) {
-    const mp = $("fcMorePanel");
-    if (!mp) return;
-    const canOpen = !!(mp.innerHTML && mp.innerHTML.trim());
-    const on = !!open && canOpen;
-    mp.hidden = !on;
-    mp.classList.toggle("open", on);
-    const mb = $("fcMoreBtn");
-    if (mb) {
-      mb.setAttribute("aria-expanded", on ? "true" : "false");
-      mb.classList.toggle("open", on);
-      const lab = mb.querySelector(".fc-more-label");
-      if (lab) lab.textContent = on ? "收起更多：常考搭配 / 词汇变形 / 词根词缀 / 派生词" : "展开更多：常考搭配 / 词汇变形 / 词根词缀 / 派生词";
-    }
-    if (on) {
-      setTimeout(() => {
-        const sc = $("fcMoreScroll");
-        if (sc) sc.focus({ preventScroll: true });
-        try { mp.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
-      }, 40);
-    }
-  }
-
   function showCard() {
     flipped = false; answering = false; exIdx = 0;
     gateTries = 0; gatePassed = false; gateFailed = false; gateSpelling = ""; gateReason = "";
@@ -1683,26 +1658,12 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         : (c.image_hidden ? "" : '<div class="fc-noimg fc-art"><img src="/static/assets/art/mascot/mascot-avatar.png" alt=""><span>VocaFlash 学习工坊</span></div>'))
       + (c.example ? '<div class="fc-block"><div>' + coloredWords(c.example, c.example_roles) + "</div>"
         + (c.example_cn ? '<div class="b-cn">' + esc(c.example_cn) + "</div>" : "") + "</div>" : "")
-      + (moreHtml ? '<button type="button" class="fc-more fc-more-toggle" id="fcMoreBtn" aria-expanded="false" aria-controls="fcMorePanel">'
-        + icon("layers", 14) + '<span class="fc-more-label">展开更多：常考搭配 / 词汇变形 / 词根词缀 / 派生词</span>'
-        + '<span class="fc-more-arrow">▾</span></button>' : "");
-    // 「展开更多」改为卡片下方全宽下拉面板：独立滚轮上下查看，不在左侧卡片内挤压展开
-    const _mp = $("fcMorePanel");
-    if (_mp) {
-      if (moreHtml) {
-        _mp.innerHTML = '<div class="fc-more-head"><span>' + icon("layers", 14) + ' 详细词汇信息</span>'
-          + '<button type="button" class="fc-more-close" id="fcMoreClose">收起 ▴</button></div>'
-          + '<div class="fc-more-scroll fc-extra" id="fcMoreScroll" tabindex="0" aria-label="详细词汇信息，可用滚轮上下查看">' + moreHtml + '</div>';
-      } else {
-        _mp.innerHTML = "";
-      }
-      _mp.hidden = true; _mp.classList.remove("open");
-      const _mb = $("fcMoreBtn");
-      if (_mb) _mb.onclick = (e) => { e.stopPropagation(); setMorePanelOpen(_mp.hidden); };
-      const _mc = $("fcMoreClose");
-      if (_mc) _mc.onclick = (e) => { e.stopPropagation(); setMorePanelOpen(false); };
-    }
-    document.querySelectorAll("#fcBack .wf-chip, #fcMorePanel .wf-chip").forEach((b) => {
+      + (moreHtml ? '<details class="fc-more"><summary>' + icon("layers", 14) + ' 展开更多：常考搭配 / 词汇变形 / 词根词缀 / 派生词</summary>'
+        + '<div class="fc-extra">' + moreHtml + "</div></details>" : "");
+    document.querySelectorAll("#fcBack .fc-more > summary").forEach((s) => {
+      s.addEventListener("click", (e) => e.stopPropagation());
+    });
+    document.querySelectorAll("#fcBack .wf-chip").forEach((b) => {
       b.onclick = (e) => { e.stopPropagation(); if (b.dataset.w) speak(b.dataset.w); };
     });
     // 派生词 chips → 当前窗口弹出该词单词卡(openWordCard: 释义/音标/真题频次/常考搭配/收藏)
@@ -1825,7 +1786,6 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     }
     $("fcard").classList.toggle("flipped", flipped);
     $("rateRow").classList.toggle("hidden-row", !flipped);
-    if (!flipped) setMorePanelOpen(false);
     sizeCard();
     // 背面配图加载后同样要重算高度，否则图会被裁掉
     const _bi = $("fcBack").querySelector(".fc-img img");
