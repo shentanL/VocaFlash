@@ -54,6 +54,15 @@ Upgraded the Blueprint v1.0 mechanical-workshop UI from hand-drawn-only SVGs to 
   - active study: 4 buttons in one row 93×67, bottom 790/819, queue real counts, no overflow.
 - Visual diff vs 1672×941 master reference: MAE 58.22, 63.9% pixels >40 difference — layout aligned, art/pixel match not identical.
 
+## Post-delivery fix: vocabulary library original images (2027-01-01)
+
+- Root cause: the new thumbnail markup requested `/static/wordimg/{id}.jpg`, but the backend mounts the approved picture bank at `/wordimg/...` (DB `image_url`, e.g. `/wordimg/35320.jpg`), so every request 404ed and the generated fallback art was displayed.
+- Fix:
+  - `backend/frontend/assets/vocab.js`: removed generated `THUMB_FALLBACKS`; cards render `w.image_url` (original approved Pixabay/word image) when present; otherwise a plain paper letter tile.
+  - `backend/app/routers/decks.py` `_deck_words_cached`: exposes `image_url` from the `words` table; when the current deck row has no image, reuses the same word's approved image from another deck (616 words benefit, e.g. `abnormal` → `/wordimg/40622.jpg`).
+  - `vocab.js?v=20270101a8` in all HTML pages; `test_workshop_ui.py` guards against `/static/wordimg/` and `THUMB_FALLBACKS` returning.
+- Verification: `pytest tests/test_workshop_ui.py -q` → 6 passed; `node --check vocab.js` OK; browser at 1456×819: 24 cards, 20 original images shown, 18 loaded immediately within viewport (rest lazy), 0 broken, 4 words without any approved image show letter tile; no horizontal overflow. Updated screenshot: `docs/visual/reconstruction/vocab-1456x819.png`.
+
 ## Commit
 
 - Local commit on `main` (not pushed; push still requires explicit user instruction per project skill rule): message `feat: mechanical cartoon full rebuild with generated art and reference-aligned layout` — see `git log -1` for hash. Prior local commit `1cac562` remains below it.

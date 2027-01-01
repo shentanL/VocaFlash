@@ -75,6 +75,8 @@ def test_generated_art_assets_exist_and_are_used():
     assert "fc-noimg.fc-art" in css and "bg-weekly-arena.webp" in css
     study = (ASSETS / "study.js").read_text(encoding="utf-8")
     assert "/static/assets/art/mascot/mascot-avatar.png" in study and "ws-study-queue" in study
+    vocab = (ASSETS / "vocab.js").read_text(encoding="utf-8")
+    assert "w.image_url" in vocab and "/static/wordimg/" not in vocab and "THUMB_FALLBACKS" not in vocab
 
 
 def test_workshop_css_accessibility_and_responsive_rules():

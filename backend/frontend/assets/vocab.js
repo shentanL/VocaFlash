@@ -296,20 +296,12 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     return '<span class="tier-badge ' + cls + '">' + label + "</span>";
   }
 
-  const THUMB_FALLBACKS = [
-    "/static/assets/art/illustrations/ability-workshop.png",
-    "/static/assets/art/illustrations/practice-workshop.png",
-    "/static/assets/art/illustrations/wrongs-archive.png",
-    "/static/assets/art/illustrations/achievement-hall.png",
-    "/static/assets/art/empty-states/empty-words.png",
-    "/static/assets/art/mascot/mascot-avatar.png",
-  ];
   function wordCard(w, i) {
     const letter = String(w.word || "?").trim().charAt(0).toUpperCase() || "A";
-    const fb = THUMB_FALLBACKS[i % THUMB_FALLBACKS.length];
+    const img = w.image_url || "";
     return '<div class="card word-card" data-i="' + i + '" role="button" tabindex="0">'
-      + '<div class="vocab-thumb" data-letter="' + esc(letter) + '" style="background-image:url(\'' + fb + '\')">'
-      + (w.id ? '<img loading="lazy" src="/static/wordimg/' + encodeURIComponent(String(w.id)) + '.jpg" alt="">' : '')
+      + '<div class="vocab-thumb" data-letter="' + esc(letter) + '">'
+      + (img ? '<img loading="lazy" src="' + esc(img) + '" alt="">' : '')
       + '</div>'
       + '<div class="w-word">' + (w.mnemonic ? '<span class="mn-dot" title="有记忆法"></span>' : "")
       + '<span class="' + mcWordClass(w.multiclass) + '">' + esc(w.word) + '</span>' + tierBadge(w.tier_key)

@@ -81,6 +81,18 @@ def _deck_words_cached(db, deck_key: str) -> tuple[list[dict], dict]:
     if ent and now - ent[0] < _DECK_WORDS_TTL:
         return ent[1], ent[2]
     words = vocab_features.with_tier(db.query_words(deck_key, limit=100000, offset=0))
+    # 词库列表补充原始配图：本词 ID 无图时，回退到同词条在其他词库的已审配图
+    rows = db._query("SELECT id, word, COALESCE(image_url, '') FROM words")
+    id_img = {r[0]: r[2] for r in rows if r[2]}
+    word_img = {}
+    for r in rows:
+        if r[2]:
+            word_img.setdefault((r[1] or "").strip().lower(), r[2])
+    for w in words:
+        url = id_img.get(w.get("id"), "")
+        if not url:
+            url = word_img.get((w.get("word") or "").strip().lower(), "")
+        w["image_url"] = url
     counts = {"all": len(words), "core": 0, "advanced": 0, "basic": 0}
     for w in words:
         counts[w["tier_key"]] = counts.get(w["tier_key"], 0) + 1
