@@ -1663,6 +1663,9 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     document.querySelectorAll("#fcBack .fc-more > summary").forEach((s) => {
       s.addEventListener("click", (e) => e.stopPropagation());
     });
+    document.querySelectorAll("#fcBack .fc-more").forEach((m) => {
+      m.addEventListener("toggle", () => { setTimeout(() => { if (typeof sizeCard === "function") sizeCard(); }, 0); });
+    });
     document.querySelectorAll("#fcBack .wf-chip").forEach((b) => {
       b.onclick = (e) => { e.stopPropagation(); if (b.dataset.w) speak(b.dataset.w); };
     });

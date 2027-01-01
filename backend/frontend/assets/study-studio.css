@@ -239,3 +239,39 @@ body.study-bedtime .fc-more > summary { color: #e8dcc8 !important; }
   .ss-start { font-size: 19px; }
   .ss-stats b { font-size: 15px; }
 }
+
+
+/* ==========================================================================
+   「展开更多」 — expand DOWN inside the current card block (not a new block),
+   full width of the card back, with internal wheel scrolling.
+   ========================================================================== */
+.study-focus-page .fc-more {
+  display: block; width: 100%; margin-top: 12px; border: 1.5px solid #d7b18c; border-radius: 12px;
+  background: rgba(255, 248, 237, .84); overflow: hidden; text-align: left;
+  box-shadow: 0 2px 0 rgba(199, 154, 114, .55);
+}
+.study-focus-page .fc-more > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  width: 100%; padding: 9px 12px; min-height: 40px; font-size: 12.5px; font-weight: 800; color: #6b452c;
+}
+.study-focus-page .fc-more > summary::-webkit-details-marker { display: none; }
+.study-focus-page .fc-more > summary::after {
+  content: "▾"; margin-left: auto; flex: 0 0 auto; font-size: 13px; font-weight: 900; color: #9a5318;
+  transition: transform .18s ease;
+}
+.study-focus-page .fc-more[open] > summary::after { transform: rotate(180deg); }
+.study-focus-page .fc-more[open] > summary { border-bottom: 1px dashed #e0bd9c; background: rgba(255, 244, 228, .7); }
+.study-focus-page .fc-more .fc-extra {
+  display: block; width: 100%; max-height: 190px; overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: 10px 12px 12px; scrollbar-width: thin; scrollbar-color: #c98f5f #f3dfc7;
+}
+.study-focus-page .fc-more .fc-extra::-webkit-scrollbar { width: 11px; }
+.study-focus-page .fc-more .fc-extra::-webkit-scrollbar-track { background: #f3dfc7; border-radius: 8px; }
+.study-focus-page .fc-more .fc-extra::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #d9a26e, #b97b48); border-radius: 8px; border: 2px solid #f3dfc7; }
+.study-focus-page .fc-more .fc-extra::-webkit-scrollbar-thumb:hover { background: #a96836; }
+.study-focus-page .fc-more .fc-extra .fc-block { width: 100%; margin-top: 8px; }
+.study-focus-page .fc-more .fc-extra .fc-block:first-child { margin-top: 0; }
+@media (max-width: 760px) {
+  .study-focus-page .fc-more .fc-extra { max-height: 170px; padding: 8px 10px 10px; }
+}
