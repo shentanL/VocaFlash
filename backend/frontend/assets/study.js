@@ -1192,16 +1192,13 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     const _roundTxt = _mergedSess ? "二轮合并 · 中考 + 专升本核心"
       : (session.plan && session.plan.round === 2 ? "二轮巩固 · 先拼后翻" : "");
     app.innerHTML =
-      '<div class="ss-study-head">'
-      + '<div class="ss-sh-l"><span class="ss-sh-ico">' + icon("book", 18) + '</span><b>标准学习</b>'
-      + '<span class="pill blue ss-mode-pill" id="ssModePill">' + (mode === "bedtime" ? "睡前巩固" : "新词学习") + '</span></div>'
-      + '<div class="ss-sh-r"><span class="streak-flame" id="streakFlame">' + icon("flame", 17) + '<span class="num" id="streakNum">0</span></span>'
-      + '<button class="btn btn-ghost ss-exit-btn" id="quitBtn">' + icon("chevL", 15) + "退出</button></div></div>"
-      + '<div class="session-bar ss-progress-row">'
-      + '<span class="ss-pb-mode" id="ssPbMode">' + (mode === "bedtime" ? "睡前巩固" : "新词学习") + '</span>'
+      '<div class="session-bar">'
+      + '<button class="btn btn-ghost" id="quitBtn">' + icon("chevL", 15) + "退出</button>"
       + '<div class="pbar grow"><div id="pFill" style="width:0%"></div></div>'
-      + '<span class="fs12 dim mono ss-pb-count" id="pText"></span>'
-      + '<span class="ss-pb-sel">标准学习</span></div>'
+      + '<span class="fs12 dim mono" id="pText"></span>'
+      + '<span class="streak-flame" id="streakFlame">' + icon("flame", 17) + '<span class="num" id="streakNum">0</span></span>'
+      + "</div>"
+      + '<button type="button" class="ss-queue-toggle" id="ssQueueToggle" aria-expanded="false">学习队列</button>'
       + (session.carryover_count
         ? '<div class="fb-panel mb10" style="max-width:620px;margin:0 auto 10px">' + icon("rotate", 14)
           + " 已接上上次没背完的 <b>" + session.carryover_count + "</b> 个词，先把它们清掉。</div>"
@@ -1210,6 +1207,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         ? '<div class="fb-panel mb14" style="max-width:620px;margin:0 auto 14px">' + icon("bulb", 15)
           + " 检测到刚连错几题 —— 本轮已自动减量。喝口水，慢慢来。</div>"
         : "")
+
       + ((session.plan && (session.plan.round === 2 || session.plan.due_remaining > 0))
         ? '<div class="fs12 dim mb10 tac" style="max-width:620px;margin:0 auto">'
           + (_roundTxt ? icon("layers", 13) + " " + _roundTxt : "")
@@ -1217,38 +1215,28 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
           + (session.plan.due_remaining > 0 ? "还有 " + session.plan.due_remaining + " 个到期" : "")
           + "</div>"
         : "")
-      + '<div class="ss-workspace"><div class="ss-main-col">'
-      + '<div class="fc-stage ss-stage"><div class="fc ss-wordcard" id="fcard" role="button" tabindex="0" aria-label="单词卡，点击翻面">'
-      + '<div class="ss-card-left"><div class="fc-face fc-front" id="fcFront"></div><div class="fc-face fc-back" id="fcBack"></div></div>'
-      + '<aside class="ss-card-right">'
-      + '<div class="ss-img-box" id="ssImgBox"></div>'
-      + '<div class="ss-img-btns">'
-      + '<button type="button" class="btn btn-ghost ss-side-btn" id="ssDetailBtn">' + icon("book", 14) + ' 词卡详情</button>'
-      + '<button type="button" class="btn btn-ghost ss-side-btn" id="ssFavBtn">' + icon("star", 14) + ' 收藏</button>'
-      + '</div><div class="ss-img-cap">原词配图</div></aside>'
-      + '</div></div>'
+      + '<div class="fc-stage"><div class="fc" id="fcard" role="button" tabindex="0" aria-label="单词卡，点击翻面">'
+      + '<div class="fc-face fc-front" id="fcFront"></div>'
+      + '<div class="fc-face fc-back" id="fcBack"></div>'
+      + "</div></div>"
       + '<div class="rate-row hidden-row" id="rateRow">'
-      + '<button class="rate-btn r-no" data-q="1">未能想起<small>1 · 完全没印象</small></button>'
-      + '<button class="rate-btn r-hard" data-q="2">模糊想起<small>2 · 想得很吃力</small></button>'
-      + '<button class="rate-btn r-yes" data-q="4">正常想起<small>3 · 正常回忆</small></button>'
-      + '<button class="rate-btn r-easy" data-q="5">已掌握<small>4 · 毫不费力</small></button>'
-      + '</div>'
+      + '<button class="rate-btn r-no" data-q="1">忘记了<small>没回忆出来</small></button>'
+      + '<button class="rate-btn r-hard" data-q="2">很费力<small>想起来了但吃力</small></button>'
+      + '<button class="rate-btn r-yes" data-q="4">正常想起<small>正常速度回忆</small></button>'
+      + '<button class="rate-btn r-easy" data-q="5">轻松<small>几乎不费力</small></button>'
+      + "</div>"
       + '<div class="kbd-hint">点卡片翻面 · 空格翻面 · 1-4 评分 · L 发音 · Esc 退出</div>'
-      + '<button type="button" class="ss-queue-toggle" id="ssQueueToggle" aria-expanded="false">学习队列</button>'
-      + '</div>'
       + (function () {
         const nNew = (cards || []).filter((c) => c && c.is_new).length;
         const nRev = Math.max(0, (cards || []).length - nNew);
-        const nWeak = (typeof weakWords !== "undefined" && weakWords) ? weakWords.length : 0;
         const deckName = ({ zhuanshengben: "专升本核心", zhongkao: "中考核心", siji: "四级核心" })[deck] || (deck || "标准学习");
-        const srcLine = _mergedSess ? "中考 + 专升本核心 · 二轮合并" : (deckName + " · 标准学习词库");
-        return '<aside class="ws-study-queue ss-queue" aria-label="学习队列">'
+        return '<aside class="ws-study-queue" aria-label="学习队列">'
+          + '<img class="ws-sq-mascot" src="/static/assets/art/mascot/mascot-study.png" alt="">'
           + '<div class="ws-sq-title">学习队列</div>'
           + '<div class="ws-sq-row"><span class="dot new"></span>新词<b>' + nNew + '</b></div>'
           + '<div class="ws-sq-row"><span class="dot rev"></span>复习<b>' + nRev + '</b></div>'
-          + '<div class="ws-sq-row"><span class="dot weak"></span>弱词<b>' + nWeak + '</b></div>'
           + '<div class="ws-sq-total"><span>本轮卡片</span><b>' + (cards || []).length + '</b></div>'
-          + '<div class="ss-queue-source"><div class="ss-qs-t">词库来源</div><b>' + esc(deckName) + '</b><span>' + esc(srcLine) + '</span></div>'
+          + '<div class="ws-sq-src"><span>词库来源</span><b>' + esc(deckName) + '</b></div>'
           + '</aside>';
       })();
     $("quitBtn").onclick = () => confirmExitStudy();  // 中途退出前确认：保留续学进度
@@ -1261,22 +1249,10 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       _qt.textContent = open ? "收起学习队列" : "学习队列";
       sfx.play("tap");
     };
-    $("fcard").onclick = (e) => { if (e.target.closest(".listen-btn, #gateBox, #gateCheck, #gateShow, .lb, .lb-input, .fc-more > summary, .ss-card-right, .ss-more > summary")) return; flip(); };
+    $("fcard").onclick = (e) => { if (e.target.closest(".listen-btn, #gateBox, #gateCheck, #gateShow, .lb, .lb-input, .fc-more > summary")) return; flip(); };
     document.querySelectorAll("#rateRow .rate-btn").forEach((b) => {
       b.onclick = () => answer(parseInt(b.dataset.q, 10));
     });
-    const _sdb = $("ssDetailBtn"); if (_sdb) _sdb.onclick = (e) => { e.stopPropagation(); const cc = cur(); if (cc) openWordCard(cc.word || cc.word_secret || ""); };
-    const _sfb = $("ssFavBtn"); if (_sfb) _sfb.onclick = async (e) => {
-      e.stopPropagation();
-      const cc = cur(); if (!cc || _sfb.disabled) return;
-      const w = cc.word || cc.word_secret || ""; if (!w) return;
-      _sfb.disabled = true;
-      try {
-        const r = await apiPost("/api/words/collect", { word: w, source: "学习页" });
-        _sfb.innerHTML = icon("check", 14) + " 已收藏"; _sfb.classList.add("on");
-        toast((r && (r.status || (r.already ? "已在生词本中" : "已收藏"))) || "已收藏", "ok", 1600);
-      } catch (err) { _sfb.disabled = false; toast(err.message || "收藏失败", "err"); }
-    };
     showCard();
   }
 
@@ -1567,27 +1543,6 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
 
   function cur() { return cards[idx]; }
 
-  function cardPosOf(c) {
-    if (c && c.pos) return String(c.pos);
-    const m = String((c && c.meaning) || "").trim().match(/^((?:n|v|vt|vi|adj|adv|prep|conj|pron|num|art|int|aux|modal|phr)\.)\s*/i);
-    if (m) return m[1].toLowerCase();
-    const wf = c && c.word_forms && c.word_forms.forms;
-    if (wf && wf.length && wf[0].pos) return wf[0].pos;
-    return "词汇";
-  }
-  function imgPanelHtml(c) {
-    const src = (c && (c.image_url || c.front_image_url)) || "";
-    return '<div class="ss-img-ph">' + icon("camera", 34) + '<span>暂无配图</span></div>'
-      + (src ? '<img src="' + esc(src) + '" alt="' + esc((c && c.word) || "") + '" referrerpolicy="no-referrer"'
-        + ' onload="this.parentNode.classList.add(\'loaded\')"'
-        + ' onerror="this.parentNode.classList.add(\'noimg\');this.remove()">' : "");
-  }
-  function renderSidePanel(c) {
-    const box = $("ssImgBox");
-    if (box) { box.className = "ss-img-box"; box.innerHTML = imgPanelHtml(c); }
-    const db = $("ssDetailBtn"); if (db) db.disabled = !(c && (c.word || c.word_secret));
-    const fb = $("ssFavBtn"); if (fb) { fb.disabled = false; fb.classList.remove("on"); fb.innerHTML = icon("star", 14) + " 收藏"; }
-  }
   function showCard() {
     flipped = false; answering = false; exIdx = 0;
     gateTries = 0; gatePassed = false; gateFailed = false; gateSpelling = ""; gateReason = "";
@@ -1602,26 +1557,47 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     /* 门禁卡布局（单主操作）：
        释义 → 音标 + 喇叭 → [场景图] → 输入格 → 主按钮「检查拼写」→ 弱化文字链「看答案」
        例句与词卡图一律到翻面才出现。 */
-    const _pos = cardPosOf(c);
-    const _phon = '<div class="ss-phon-line"><span class="fc-phonetic">/' + esc(mainPhonetic(c.phonetic) || "…") + '/</span>'
-      + '<button type="button" class="icon-btn listen-btn ss-audio-btn" title="听发音" aria-label="听发音">' + icon("volume", 16) + '</button></div>';
-    const _wordLine = '<div class="ss-word-line"><span class="fc-word ' + mcWordClass(c.multiclass) + '">' + esc(c.word || c.word_secret || "") + '</span>'
-      + '<span class="ss-pos">' + esc(_pos) + '</span></div>';
     const _front = gate
       ? '<div class="gate-head">'
         + '<span class="pill blue">复习 · 先拼后翻</span>'
         + (c.is_recall ? '<span class="pill gold" style="margin-left:6px">回访 · 老词抽查</span>' : "")
-        + _phon.replace('class="icon-btn listen-btn ss-audio-btn"', 'class="icon-btn listen-btn ss-audio-btn" id="gateListen"')
-        + '<div class="gate-mean">' + esc(c.meaning || "") + "</div></div>"
+        + '<div class="gate-mean">' + esc(c.meaning || "") + "</div>"
+        + '<div class="gate-phon">'
+        + '<span class="gate-ipa">/' + esc(mainPhonetic(c.phonetic) || "…") + "/</span>"
+        + '<button class="icon-btn gate-listen" id="gateListen" title="听发音">' + icon("volume", 16) + "</button>"
+        + "</div></div>"
+        + (c.front_image_url
+          ? '<div class="fc-img gate-img"><img src="' + esc(c.front_image_url) + '" alt="" loading="lazy"'
+            + ' referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\'"></div>'
+          : "")
         + '<div id="gateBox"></div>'
         + '<div id="gateFb" class="tac"></div>'
         + '<button class="btn btn-primary btn-block gate-check-btn" id="gateCheck">' + icon("check", 16) + " 检查拼写</button>"
         + '<button class="gate-skip" id="gateShow">想不起来？看答案</button>'
-      : _wordLine + _phon
-        + (c.is_new ? '<span class="pill green ss-tag">新词 · 先学再看</span>' : '<span class="pill blue ss-tag">复习 · 先回忆再核对</span>')
-        + '<div class="ss-instr">' + icon("eye", 14) + (c.is_new ? "先猜词义，再点击卡片查看答案" : "回想词义，点击卡片核对答案") + "</div>"
-        + '<div class="fc-ex" id="fcEx"></div>';
-    $("fcFront").innerHTML = _front;
+      : (c.is_new
+        ? '<span class="pill green" style="margin-bottom:12px">新词 · 先学再看</span>'
+          + '<div class="fc-word ' + mcWordClass(c.multiclass) + '">' + esc(c.word) + "</div>"
+          + '<div class="fc-phonetic">/' + esc(mainPhonetic(c.phonetic)) + '/</div>'
+          + (c.image_url
+            ? '<div class="fc-img"><img src="' + esc(c.image_url) + '" alt="' + esc(c.word)
+              + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\'"></div>'
+            : "")
+          + '<div class="fc-ex" id="fcEx"></div>'
+        : '<span class="pill blue" style="margin-bottom:12px">复习 · 先回忆再核对</span>'
+          + '<div class="fc-recall">' + icon("eye", 22)
+          + '<div class="fc-phonetic big">/' + esc(mainPhonetic(c.phonetic) || "…") + '/</div>'
+          + '<div class="fc-recall-tip">点击翻面 · 说出这个单词</div></div>'
+          + (c.front_image_url
+            ? '<div class="fc-img"><img src="' + esc(c.front_image_url) + '" alt="" loading="lazy"'
+              + ' referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\'"></div>'
+            : "")
+          + '<div class="fc-ex" id="fcEx" style="display:none"></div>');
+    $("fcFront").innerHTML = _front
+      + (gate ? "" :
+        '<div class="btn-row" style="justify-content:center;margin-top:20px">'
+        + '<button class="btn btn-ghost listen-btn" onclick="event.stopPropagation()">' + icon("volume", 15) + (c.is_new ? "听发音" : "听发音猜词") + "</button>"
+        + "</div>"
+        + '<div class="fc-hint">' + icon("eye", 14) + (c.is_new ? "点击卡片查看释义" : "翻面核对，别偷看") + "</div>");
     if (gate) {
       const gb = $("gateBox");
       if (gb) gb.innerHTML = letterBoxHtml(c.word_secret || "", "gateInput", "hint", c.multiclass, true)
@@ -1630,10 +1606,10 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       if (gi) { bindLetterBox("gateInput", () => checkGate(), true); gi.focus(); }
       $("gateCheck").onclick = (e) => { e.stopPropagation(); checkGate(); };
       $("gateShow").onclick = (e) => { e.stopPropagation(); gateReveal("giveup"); };
-      const _gl = $("gateListen"); if (_gl) _gl.onclick = (e) => { e.stopPropagation(); listen(); };
+      $("gateListen").onclick = (e) => { e.stopPropagation(); listen(); };
     }
-    document.querySelectorAll("#fcard .listen-btn").forEach((_lb) => { _lb.onclick = (e) => { e.stopPropagation(); listen(); }; });
-    renderSidePanel(c);
+    const _lb = $("fcFront").querySelector(".listen-btn");
+    if (_lb) _lb.onclick = (e) => { e.stopPropagation(); listen(); };
     renderFrontEx();
     // 图片加载完再重算卡片高度：sizeCard() 跑在图片加载前，会把图裁成 0 高
     const _fi = $("fcFront").querySelector(".fc-img img");
@@ -1673,13 +1649,16 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + (c.homophone ? '<div class="fc-block fc-homophone"><div class="b-t">' + icon("zap", 13) + "谐音记 · " + esc(c.homophone.phon || "") + "</div>"
         + esc(c.homophone.text) + "</div>" : "")
       + (extras.length ? extras.map((x) => x.h).join("") : "");
-    const _backHead = '<div class="ss-l-head"><div class="ss-word-line"><span class="fc-word fc-back-word ' + mcWordClass(c.multiclass) + '">'
-      + esc(c.word || c.word_secret || "") + '</span><span class="ss-pos">' + esc(_pos) + "</span></div>" + _phon + "</div>";
-    $("fcBack").innerHTML = _backHead
+    $("fcBack").innerHTML =
+      '<div class="fc-word fc-back-word ' + mcWordClass(c.multiclass) + '">' + esc(c.word || c.word_secret || "") + "</div>"
       + '<div class="fc-meaning">' + esc(c.meaning || "（暂无释义）") + countBadge(c.countability) + pluralBadge(c.plural) + multiclassBadge(c.multiclass) + "</div>"
-      + (c.example ? '<div class="fc-block ss-example"><div>' + coloredWords(c.example, c.example_roles) + "</div>"
+      + (c.image_url
+        ? '<div class="fc-img"><img src="' + esc(c.image_thumb || c.image_url) + '" alt="' + esc(c.word)
+          + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\'"></div>'
+        : (c.image_hidden ? "" : '<div class="fc-noimg fc-art"><img src="/static/assets/art/mascot/mascot-avatar.png" alt=""><span>VocaFlash 学习工坊</span></div>'))
+      + (c.example ? '<div class="fc-block"><div>' + coloredWords(c.example, c.example_roles) + "</div>"
         + (c.example_cn ? '<div class="b-cn">' + esc(c.example_cn) + "</div>" : "") + "</div>" : "")
-      + (moreHtml ? '<details class="fc-more ss-more"><summary>' + icon("layers", 14) + ' 展开更多：常考搭配 / 词汇变形 / 词根词缀 / 派生词</summary>'
+      + (moreHtml ? '<details class="fc-more"><summary>' + icon("layers", 14) + ' 展开更多：常考搭配 / 词汇变形 / 词根词缀 / 派生词</summary>'
         + '<div class="fc-extra">' + moreHtml + "</div></details>" : "");
     document.querySelectorAll("#fcBack .fc-more > summary").forEach((s) => {
       s.addEventListener("click", (e) => e.stopPropagation());
@@ -1784,8 +1763,6 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   }
   function sizeCard() {
     const fc = $("fcard");
-    if (!fc) return;
-    if (fc.classList.contains("ss-wordcard")) { fc.style.height = ""; return; }
     const face = flipped ? $("fcBack") : $("fcFront");
     fc.style.height = Math.max(360, faceContentHeight(face)) + "px";
   }
@@ -1803,19 +1780,6 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     // 翻到背面=已核对答案 → 自动读单词+例句（复习卡也百分百落实）
     if (flipped) {
       const _c = cur();
-      if (_c && _c.image_hidden && !_c._imgTried) {
-        const _w = _c.word || "";
-        if (_w) {
-          _c._imgTried = true;
-          apiGet("/api/words/lookup?word=" + encodeURIComponent(_w)).then((_d) => {
-            if (_d && _d.image_url && cur() === _c) {
-              _c.image_url = _d.image_url; _c.image_hidden = false;
-              const _box = $("ssImgBox");
-              if (_box) { _box.className = "ss-img-box"; _box.innerHTML = imgPanelHtml(_c); }
-            }
-          }).catch(() => {});
-        }
-      }
       if (_c && _c.word) setTimeout(() => {
         if (flipped && cur() === _c) autoSpeakNewCard(_c);   // 仍是这张卡且翻面才读
       }, 200);

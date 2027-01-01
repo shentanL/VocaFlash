@@ -1199,14 +1199,13 @@ class VocabDB:
         def _hit(cand: str):
             rows = self._query(
                 "SELECT w.id, w.word, w.phonetic, w.meaning, w.example, w.example_cn,"
-                " w.exam_freq, COALESCE(w.image_url, '') FROM words w WHERE LOWER(w.word)=?"
+                " w.exam_freq FROM words w WHERE LOWER(w.word)=?"
                 " ORDER BY w.exam_freq DESC, w.deck_id LIMIT 1", (cand,))
             if rows:
                 r = rows[0]
                 return {"word": r[1], "phonetic": r[2] or "", "meaning": r[3] or "",
                         "example": r[4] or "", "example_cn": r[5] or "",
-                        "exam_freq": r[6] or 0, "in_library": True, "word_id": r[0],
-                        "image_url": r[7] or ""}
+                        "exam_freq": r[6] or 0, "in_library": True, "word_id": r[0]}
             return None
 
         info = _hit(w)

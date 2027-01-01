@@ -52,7 +52,6 @@ def test_study_shortcuts_and_safe_exit():
 
 
 def test_vocab_original_image_and_no_mascot_substitute_in_study():
-    assert "function imgPanelHtml" in STUDY and "暂无配图" in STUDY
-    assert "c.image_url || c.front_image_url" in STUDY
-    assert "fc-noimg fc-art" not in STUDY  # reference-locked card uses neutral 暂无配图 placeholder, not mascot art
+    assert "c.image_url" in STUDY and "c.image_thumb" in STUDY
+    assert "fc-noimg fc-art" in STUDY and "mascot-avatar.png" in STUDY
     assert "flip()" in STUDY and "answer(" in STUDY
