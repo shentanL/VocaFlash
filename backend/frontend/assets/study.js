@@ -5,7 +5,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   const app = $("app");
   const qs = new URLSearchParams(location.search);
   let deck = qs.get("deck") || store.get("deck", "zhuanshengben");
-  let mode = qs.get("mode") === "battle" ? "battle" : qs.get("mode") === "spelling" ? "spelling" : "normal";
+  let mode = qs.get("mode") === "battle" ? "battle" : qs.get("mode") === "spelling" ? "spelling" : qs.get("mode") === "bedtime" ? "bedtime" : "normal";
   let session = null, cards = [], idx = 0, flipped = false, answering = false, cardShownAt = 0;
   let gateTries = 0, gatePassed = false, gateFailed = false, gateSpelling = "", gateReason = "";   // 拼写门禁（复习卡先拼后翻）
   let allCards = null;   // 本轮全部原始卡（续学后用于背诵默写，不能只剩没背完的）
@@ -25,45 +25,49 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     session = null; battleListenRef = null; spellListenRef = null;
     allCards = null; cards = []; idx = 0;
     focusMode(false);
-    app.innerHTML = '<div class="page-head"><h1>背单词</h1></div>'
-      + '<div id="studyOverview"></div>'
+    document.body.classList.remove("study-focus-page", "study-bedtime");
+    document.body.classList.add("study-studio-page");
+    app.innerHTML = '<div class="ss-head">'
+      + '<div><div class="ss-kicker">STUDY STUDIO</div><h1>标准学习</h1></div>'
+      + '<a class="ss-head-link" href="/vocab">' + icon("library", 14) + ' 词库浏览</a></div>'
+      + '<div class="ss-grid">'
+      + '<section class="ss-main ws-card">'
+      + '<div class="ss-main-top"><div><div class="ss-label">当前词库</div>'
+      + '<div class="ss-deck"><span id="deckTitle">选择词库</span> <span class="pill gold" id="deckHint" style="display:none"></span></div></div>'
+      + '<div class="ss-level" id="studioLevel">Lv.–</div></div>'
+      + '<div class="ss-stats">'
+      + '<div><small>今日目标</small><b id="studioTarget">—</b></div>'
+      + '<div><small>新词</small><b id="studioNew">—</b></div>'
+      + '<div><small>复习</small><b id="studioRev">—</b></div>'
+      + '<div><small>待学队列</small><b id="studioDue">—</b></div></div>'
+      + '<div class="ss-progress"><div class="ss-bar"><i id="studioPctBar"></i></div><b id="studioPct">—</b></div>'
+      + '<button type="button" class="ss-start" id="modeNormal">' + icon("play", 26) + '<span>开始学习</span>'
+      + '<span class="ss-start-chev">' + icon("chevR", 22) + icon("chevR", 22) + '</span></button>'
       + '<div id="pendingZone"></div>'
+      + '<div class="ss-deck-box"><div class="ss-box-title">' + icon("library", 14) + ' 切换词库</div><div id="deckLine"></div>'
+      + '<div class="chips" id="deckChips">' + skeletonChips() + '</div></div>'
+      + '</section>'
+      + '<aside class="ss-side">'
+      + '<div class="ss-side-title">今日安排</div>'
       + '<div id="rhythmCard"></div>'
-      + '<div class="card card-pad" id="day21Card">' + day21Skeleton() + "</div>"
-      + '<div class="card card-pad mt14"><div class="card-title">' + icon("library", 17) + '<span id="deckTitle">选择词库</span> <span class="pill gold" id="deckHint" style="display:none"></span></div>'
-      + '<div id="deckLine"></div>'
-      + '<div class="chips" id="deckChips">' + skeletonChips() + "</div></div>"
-      + '<div class="grid grid-2 mt14">'
-      + '<div class="card card-pad quick-card" id="modeNormal" role="button" tabindex="0">'
-      + '<span class="q-ic tone-blue">' + icon("layers", 19) + '</span>'
-      + '<span class="q-t">标准学习</span></div>'
-      + '<div class="card card-pad quick-card" id="modeBattle" role="button" tabindex="0">'
-      + '<span class="q-ic tone-red">' + icon("swords", 19) + '</span>'
-      + '<span class="q-t">热血打字</span></div>'
-      + '<div class="card card-pad quick-card" id="modeSpell" role="button" tabindex="0">'
-      + '<span class="q-ic tone-green">' + icon("pencil", 19) + '</span>'
-      + '<span class="q-t">拼写训练</span></div>'
-      + '<div class="card card-pad quick-card" id="modeBedtime" role="button" tabindex="0">'
-      + '<span class="q-ic tone-night">' + icon("moon", 19) + '</span>'
-      + '<span class="q-t">睡前巩固</span></div>'
-      + '<div class="card card-pad quick-card" id="modeTranslate" role="button" tabindex="0">'
-      + '<span class="q-ic tone-blue">' + icon("type", 19) + '</span>'
-      + '<span class="q-t">句子翻译</span></div>'
-      + '<div class="card card-pad quick-card" id="modePhrase" role="button" tabindex="0">'
-      + '<span class="q-ic tone-gold">' + icon("link", 19) + '</span>'
-      + '<span class="q-t">固定搭配</span><span id="phrMini" class="fs11 dim" style="display:block;margin-top:6px"></span></div>'
-      + "</div>"
-      + '<div class="card card-pad mt14"><div class="flex-between flex-wrap" style="gap:8px">'
-      + '<span style="font-weight:800">' + icon("eye", 15) + " 拼写训练难度</span>"
-      + '<div class="chips" id="spellModeChips">'
-      + '<button class="chip' + (spellModeChoice === "hint" ? " active" : "") + '" data-m="hint">半盲 · 提示字母</button>'
-      + '<button class="chip' + (spellModeChoice === "blind" ? " active" : "") + '" data-m="blind">全盲 · 全靠听</button>'
-      + "</div></div>"
-      + '<div class="fs12 dim mt8">半盲给首字母提示，全盲仅听音；开始后不可切换。</div></div>'
-      + '<a class="card card-pad quick-card mt14" href="/vocab" style="text-decoration:none;color:inherit">'
-      + '<span class="q-ic tone-blue">' + icon("library", 19) + "</span>"
-      + '<span class="q-t">词库浏览</span></a>'
-;
+      + '<div class="card card-pad ss-d21" id="day21Card">' + day21Skeleton() + '</div>'
+      + '<div id="studyOverview"></div>'
+      + '</aside></div>'
+      + '<section class="ss-modes">'
+      + '<div class="ss-mode-group"><div class="ss-group-t">核心学习</div><div class="ss-mode-row">'
+      + '<button type="button" class="ss-mode-card primary" id="modeNormalCard"><span class="ss-ic blue">' + icon("layers", 19) + '</span><span class="ss-mt">标准学习<em>主流程</em></span><span class="ss-ms">今日词卡 · 四档记忆判断</span></button>'
+      + '<div class="ss-mode-card spell-mode" id="modeSpell" role="button" tabindex="0"><span class="ss-ic green">' + icon("pencil", 19) + '</span><span class="ss-mt">拼写训练</span><span class="ss-ms">听音写词 · 半盲 / 全盲</span>'
+      + '<div class="ss-spell-chips chips" id="spellModeChips"><button class="chip' + (spellModeChoice === "hint" ? " active" : "") + '" data-m="hint" type="button">半盲 · 提示字母</button><button class="chip' + (spellModeChoice === "blind" ? " active" : "") + '" data-m="blind" type="button">全盲 · 全靠听</button></div></div>'
+      + '</div></div>'
+      + '<div class="ss-mode-group"><div class="ss-group-t">语言应用</div><div class="ss-mode-row">'
+      + '<button type="button" class="ss-mode-card" id="modeTranslate"><span class="ss-ic blue">' + icon("type", 19) + '</span><span class="ss-mt">句子翻译</span><span class="ss-ms">英译汉 / 汉译英 · 逐句精判</span></button>'
+      + '<button type="button" class="ss-mode-card" id="modePhrase"><span class="ss-ic gold">' + icon("link", 19) + '</span><span class="ss-mt">固定搭配</span><span class="ss-ms">短语与表达 · 例句与判定</span><span id="phrMini" class="ss-phr"></span></button>'
+      + '</div></div>'
+      + '<div class="ss-mode-group"><div class="ss-group-t">巩固与挑战</div><div class="ss-mode-row">'
+      + '<button type="button" class="ss-mode-card night" id="modeBedtime"><span class="ss-ic night">' + icon("moon", 19) + '</span><span class="ss-mt">睡前巩固</span><span class="ss-ms">安静夜读 · 只过今日顽固词</span></button>'
+      + '<button type="button" class="ss-mode-card" id="modeBattle"><span class="ss-ic red">' + icon("swords", 19) + '</span><span class="ss-mt">热血打字</span><span class="ss-ms">闯关 / 无尽 · 拼写对战</span></button>'
+      + '</div></div>'
+      + '</section>';
     Promise.all([
       apiGet("/api/stats/due"),
       apiGet("/api/stats/level").catch(() => null),
@@ -156,6 +160,17 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
           sfx.play("tap"); checkPending();
         };
       });
+      const curDk = decks.find((x) => x.key === deck) || decks[0] || {};
+      const cp = planOf(curDk);
+      const setT = (id, txt) => { const e = $(id); if (e) e.textContent = txt; };
+      setT("studioTarget", (cp.n + cp.r) + " 张");
+      setT("studioNew", cp.n + " 张");
+      setT("studioRev", cp.r + " 张");
+      setT("studioDue", (curDk.due || 0) + " 词");
+      const poolPct = Math.round(((curDk.learned_pool || 0) / Math.max(1, curDk.pool || curDk.total || 1)) * 100);
+      const pbar = $("studioPctBar"); if (pbar) pbar.style.width = Math.min(100, poolPct) + "%";
+      setT("studioPct", poolPct + "%");
+      if ($("studioLevel") && lv) $("studioLevel").textContent = "Lv." + lv.level;
       checkPending();
     }).catch(() => { $("deckChips").innerHTML = '<span class="dim fs13">后端未连接</span>'; });
     apiGet("/api/phrase/stats").then((ps) => {
@@ -167,6 +182,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         + '已学 ' + learned + ' / ' + total + ' · ' + pct + '% · 今日配额 ' + (ps.per_day || 20) + '（到期 ' + (ps.due || 0) + '）';
     }).catch(() => {});
     $("modeNormal").onclick = () => guardStart("normal");
+    const _mnc = $("modeNormalCard"); if (_mnc) _mnc.onclick = () => guardStart("normal");
+    const _mps = $("modeSpell"); if (_mps) _mps.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); guardStart("spelling"); } };
     $("modeBattle").onclick = async () => { if (await guardCheck()) battleSetup(); };
     $("modePhrase").onclick = () => renderPhrase();
 
@@ -259,7 +276,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     const _mT = $("modeTranslate"); if (_mT) _mT.onclick = () => renderTranslate();
     loadRhythm();
     document.querySelectorAll("#spellModeChips .chip").forEach((c) => {
-      c.onclick = () => {
+      c.onclick = (ev) => {
+        ev.stopPropagation();
         spellModeChoice = c.dataset.m; store.set("spell_mode", spellModeChoice);
         document.querySelectorAll("#spellModeChips .chip").forEach((y) => y.classList.toggle("active", y === c));
         sfx.play("tap");
@@ -398,6 +416,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   function renderTranslate() {
     mode = "translate";
     focusMode(true);
+    document.body.classList.remove("study-studio-page");
+    document.body.classList.add("study-focus-page");
     apiGet("/api/translate/stats").then((st) => {
       const done = (st && st.total) || 0;
       const mis = (st && st.mistakes) || 0;
@@ -457,6 +477,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
 
   function renderTrHistory() {
     mode = "translate"; focusMode(true);
+    document.body.classList.remove("study-studio-page");
+    document.body.classList.add("study-focus-page");
     app.innerHTML = '<div class="page-head"><div class="flex-between"><h1>' + icon("clipboard", 20)
       + ' 翻译答题记录</h1><button class="btn btn-ghost" id="thBack">' + icon("chevL", 14)
       + ' 返回</button></div><div class="sub">读取中…</div></div>';
@@ -603,6 +625,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
 
   function showMistakes() {
     mode = "translate"; focusMode(true);
+    document.body.classList.remove("study-studio-page");
+    document.body.classList.add("study-focus-page");
     apiGet("/api/translate/mistakes").then((d) => {
       const items = (d && d.items) || [];
       if (!items.length) { toast("错题本是空的，继续保持", "ok"); renderTranslate(); return; }
@@ -652,6 +676,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
 
   function showMistakeDetail(m) {
     mode = "translate"; focusMode(true);
+    document.body.classList.remove("study-studio-page");
+    document.body.classList.add("study-focus-page");
     const dir = m.mode === "zh2en" ? "汉译英" : "英译汉";
     const src = m.mode === "zh2en" ? m.zh : m.en;
     const refLabel = m.mode === "zh2en" ? "参考英文" : "参考译文";
@@ -771,6 +797,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     trResults = s.results || [];
     trReqId = ""; trLastAns = "";
     mode = "translate"; focusMode(true);
+    document.body.classList.remove("study-studio-page");
+    document.body.classList.add("study-focus-page");
     trHydrateCards(renderTrCard);
   }
 
@@ -792,6 +820,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     trClearBatch();          // 主动重新开始 → 丢掉上次未完成的存档
     trMode = m; trIdx = 0; trResults = []; trReqId = ""; trLastAns = "";
     mode = "translate"; focusMode(true);
+    document.body.classList.remove("study-studio-page");
+    document.body.classList.add("study-focus-page");
     app.innerHTML = '<div class="page-head"><h1>' + icon("type", 20) + " 句子翻译</h1></div>"
       + '<div id="trBody"><div class="sk" style="height:220px"></div></div>';
     apiGet("/api/translate/session?mode=" + m).then((d) => {
@@ -1128,10 +1158,36 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   }
 
   /* ---------- 会话页 ---------- */
+  function confirmExitStudy() {
+    if (document.querySelector(".modal-mask")) return;
+    const mask = document.createElement("div");
+    mask.className = "modal-mask";
+    mask.innerHTML = '<div class="modal" style="max-width:430px">'
+      + '<div class="flex-between mb8"><b>退出学习？</b><button class="icon-btn" id="cdX" aria-label="关闭">' + icon("x", 14) + '</button></div>'
+      + '<div class="fs13 dim" style="line-height:1.6">已答进度会保留，下次可继续。</div>'
+      + '<div class="btn-row mt14" style="justify-content:flex-end;gap:8px">'
+      + '<button class="btn btn-primary" data-a="resume">继续学习</button>'
+      + '<button class="btn btn-ghost" data-a="exit">退出</button></div></div>';
+    document.body.appendChild(mask);
+    const close = (v) => {
+      mask.remove();
+      if (v === "exit") { toast("进度已保留，下次可继续", "ok"); renderEntry(); }
+    };
+    mask.querySelector("#cdX").onclick = () => close(null);
+    mask.onclick = (e) => { if (e.target === mask) close(null); };
+    mask.querySelectorAll("[data-a]").forEach((b) => { b.onclick = () => close(b.dataset.a); });
+  }
+
   function renderSession() {
     if (mode === "battle") { renderBattle(); return; }
     if (session.session_type === "spelling") { renderSpellSession(); return; }
     focusMode(true);
+    document.body.classList.remove("study-studio-page");
+    document.body.classList.add("study-focus-page");
+    document.body.classList.toggle("study-bedtime", mode === "bedtime" || !!(session && session.bedtime));
+    document.body.classList.remove("study-studio-page");
+    document.body.classList.add("study-focus-page");
+    document.body.classList.toggle("study-bedtime", mode === "bedtime" || !!(session && session.bedtime));
     const _mergedSess = session.plan && session.plan.merged_round2;
     const _roundTxt = _mergedSess ? "二轮合并 · 中考 + 专升本核心"
       : (session.plan && session.plan.round === 2 ? "二轮巩固 · 先拼后翻" : "");
@@ -1142,6 +1198,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<span class="fs12 dim mono" id="pText"></span>'
       + '<span class="streak-flame" id="streakFlame">' + icon("flame", 17) + '<span class="num" id="streakNum">0</span></span>'
       + "</div>"
+      + '<button type="button" class="ss-queue-toggle" id="ssQueueToggle" aria-expanded="false">学习队列</button>'
       + (session.carryover_count
         ? '<div class="fb-panel mb10" style="max-width:620px;margin:0 auto 10px">' + icon("rotate", 14)
           + " 已接上上次没背完的 <b>" + session.carryover_count + "</b> 个词，先把它们清掉。</div>"
@@ -1168,7 +1225,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<button class="rate-btn r-yes" data-q="4">正常想起<small>正常速度回忆</small></button>'
       + '<button class="rate-btn r-easy" data-q="5">轻松<small>几乎不费力</small></button>'
       + "</div>"
-      + '<div class="kbd-hint">点卡片翻面 · 忘记 / 很费力 / 正常 / 轻松 四选一</div>'
+      + '<div class="kbd-hint">点卡片翻面 · 空格翻面 · 1-4 评分 · L 发音 · Esc 退出</div>'
       + (function () {
         const nNew = (cards || []).filter((c) => c && c.is_new).length;
         const nRev = Math.max(0, (cards || []).length - nNew);
@@ -1182,8 +1239,17 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
           + '<div class="ws-sq-src"><span>词库来源</span><b>' + esc(deckName) + '</b></div>'
           + '</aside>';
       })();
-    $("quitBtn").onclick = () => { toast("进度已保留，下次可继续", "ok"); renderEntry(); };  // 中途退出不重置：保留续学进度
-    $("fcard").onclick = (e) => { if (e.target.closest(".listen-btn, #gateBox, #gateCheck, #gateShow, .lb, .lb-input")) return; flip(); };
+    $("quitBtn").onclick = () => confirmExitStudy();  // 中途退出前确认：保留续学进度
+    const _qt = $("ssQueueToggle");
+    if (_qt) _qt.onclick = () => {
+      const q = document.querySelector(".ws-study-queue");
+      if (!q) return;
+      const open = q.classList.toggle("open");
+      _qt.setAttribute("aria-expanded", open ? "true" : "false");
+      _qt.textContent = open ? "收起学习队列" : "学习队列";
+      sfx.play("tap");
+    };
+    $("fcard").onclick = (e) => { if (e.target.closest(".listen-btn, #gateBox, #gateCheck, #gateShow, .lb, .lb-input, .fc-more > summary")) return; flip(); };
     document.querySelectorAll("#rateRow .rate-btn").forEach((b) => {
       b.onclick = () => answer(parseInt(b.dataset.q, 10));
     });
@@ -1194,6 +1260,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   /* ---------- 拼写训练 v2（冷静蓝绿「书房风」，与热血打字红黑战斗风区分） ---------- */
   function renderSpellSession() {
     focusMode(true);
+    document.body.classList.remove("study-studio-page");
+    document.body.classList.add("study-focus-page");
     app.innerHTML =
       '<div class="session-bar">'
       + '<button class="btn btn-ghost" id="quitBtn">' + icon("chevL", 15) + "退出</button>"
@@ -1218,7 +1286,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + "</div></div>"
       + '<div class="kbd-hint">在框里输入单词后回车检查 · 慢速可反复磨耳朵</div>';
     spellSlowOn = false;
-    $("quitBtn").onclick = () => { toast("进度已保留，下次可继续", "ok"); renderEntry(); };
+    $("quitBtn").onclick = () => confirmExitStudy();
     $("spellListen").onclick = spellListen;
     $("spellSlow").onclick = () => { spellSlowOn = !spellSlowOn; $("spellSlow").classList.toggle("active", spellSlowOn); sfx.play("tap"); if (spellSlowOn) spellListen(); };
     $("spellEx").onclick = () => { const c = cur(); if (c && c.example) speak(c.example); };
@@ -1889,6 +1957,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       if (!d) { toast("固定搭配加载失败", "err"); return; }
       mode = "phrase";
       focusMode(true);
+    document.body.classList.remove("study-studio-page");
+    document.body.classList.add("study-focus-page");
       if (!(d.cards || []).length) { renderPhraseEmpty(d); return; }
       const saved = progressLoad("phrase");
       const _t = new Date();
@@ -2019,6 +2089,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   function renderPhraseAll() {
     mode = "phrase";
     focusMode(true);
+    document.body.classList.remove("study-studio-page");
+    document.body.classList.add("study-focus-page");
     app.innerHTML = '<div class="page-head"><h1>' + icon("layers", 20) + ' 全部短语回顾</h1></div><div class="sk" style="height:200px"></div>';
     apiGet("/api/phrase/all").then((d) => {
       const items = (d && d.cards) || [];
@@ -2046,6 +2118,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       const groups = d.groups || [];
       mode = "synonym";
       focusMode(true);
+    document.body.classList.remove("study-studio-page");
+    document.body.classList.add("study-focus-page");
       app.innerHTML = '<div class="page-head"><div class="flex-between"><h1>' + icon("layers", 20) + " 一意多词 · 一天一次</h1>"
         + '<button class="btn btn-ghost" id="synExit">' + icon("x", 14) + ' 退出</button></div></div>'
         + '<div class="sub">第 ' + d.cycle + ' 周期 · 一个中文意思多个英文词，由少到多、由简到难</div></div>'
@@ -2125,6 +2199,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       blindN = 0;
       if (i >= list.length) { finishDictate(); return; }
       focusMode(true);
+    document.body.classList.remove("study-studio-page");
+    document.body.classList.add("study-focus-page");
       answering = false;
       const c = list[i];
       app.innerHTML =
@@ -2313,6 +2389,9 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     { name: "第四章 · 龙息深处", from: 10, to: 12, mood: "终焉之战" },
   ];
   function renderCampaignMap(diff) {
+    focusMode(true);
+    document.body.classList.remove("study-studio-page");
+    document.body.classList.add("study-focus-page");
     focusMode(false);
     battleReset();
     mode = "battle";
@@ -2441,6 +2520,8 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
   let battleS = null;      // 当前一局的状态
   function battleReset() { battleS = null; }
   function battleSetup() {
+    document.body.classList.remove("study-studio-page");
+    document.body.classList.add("study-focus-page");
     focusMode(false);
     battleReset();
     mode = "battle";
@@ -2541,9 +2622,13 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     return battleMon(s.i + s.level * 3);
   }
   function renderBattleLevel() {
+    document.body.classList.remove("study-studio-page");
+    document.body.classList.add("study-focus-page");
     const s = battleS;
     if (!s || s.done || s.over) return;
     focusMode(true);
+    document.body.classList.remove("study-studio-page");
+    document.body.classList.add("study-focus-page");
     if (s.i >= s.cards.length) { clearBattleLevel(); return; }
     answering = false;
     const c = s.cards[s.i], m = battleCurrentMon(s);
@@ -2854,6 +2939,27 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
     if (e.target.closest("button, a, .icon-btn, .wf-chip, .rate-btn, .lb")) return;
     const inp = document.querySelector("#spellInput, #bInput, #dInput");
     if (inp && !inp.disabled) inp.focus();
+  });
+  // 学习焦点态键盘：空格翻面 / 1-4 评分 / L 发音 / Esc 退出确认（输入框内不拦截）
+  document.addEventListener("keydown", function (e) {
+    if (!document.body.classList.contains("study-focus-page") || mode !== "normal" || !session) return;
+    const tag = (e.target && e.target.tagName) || "";
+    if (/INPUT|TEXTAREA|SELECT/.test(tag) || (e.target && e.target.isContentEditable)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.querySelector(".modal-mask")) return;
+    if (e.key === " " || e.code === "Space") {
+      if (document.querySelector("#gateBox")) return;
+      e.preventDefault(); flip();
+    } else if (e.key === "l" || e.key === "L") {
+      e.preventDefault(); listen();
+    } else if (e.key === "Escape") {
+      e.preventDefault(); confirmExitStudy();
+    } else if (e.key >= "1" && e.key <= "4") {
+      if (!flipped || answering || document.querySelector("#gateBox")) return;
+      const btns = document.querySelectorAll("#rateRow .rate-btn");
+      const b = btns[parseInt(e.key, 10) - 1];
+      if (b) { e.preventDefault(); b.click(); }
+    }
   });
   // URL 带 auto=1（首页主任务 CTA 一键直达）→ 自动开始；普通导航仍先进入口页
   if (qs.get("auto") === "1" && (qs.get("deck") || qs.get("mode"))) startSession(mode);
