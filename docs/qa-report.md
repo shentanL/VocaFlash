@@ -55,3 +55,11 @@
 - JS 语法：`node --check` index/app/vocab/study/weekly/workshop.js 全部通过。
 - 浏览器：首页 1456×819 / 1672×941 无滚动无横向溢出；390/320 无横向溢出；12 路由 h1=1、无 JS 报错；学习会话四按钮单行、队列面板真实计数；详见 `FINAL_VISUAL_QA_REPORT.md` 与 `docs/visual/reconstruction/`。
 - 视觉对比：同尺寸 1672×941 对参考图 MAE=58.22，>40 差异像素 63.9%；结构对齐但美术非像素级一致，已如实记录。
+
+## V2.0 逐页整改验证（2027-01-01）
+- 新增独立 `/ability` 页（真实 ability/summary + ability/weak），`/practice` 训练大厅（7 模块真实题量），`/history` 热力图+统计+近14天柱图+能力概览+周测，`/weekly` 竞技场 Hero，`/wrongs` 列表优先折叠详情，`/study` 扩展知识折叠进 details 并加入学习队列猫图。
+- 词库配图修正为 DB `image_url`（`/wordimg`），跨词库同词回退；首屏 24 卡 20 图、0 破图。
+- 吉祥物新增独立学习/鼓励姿势（SHA 不同）；5 张背景裁掉水印条并导出 2560×1440（由 1344×724 Lanczos 放大，已如实说明）。
+- 测试：`test_workshop_ui + test_frontend_security + test_practice + test_study + test_weekly + test_ability_modes + test_v3_ability` → **176 passed, 2 skipped (68.15s)**；JS `node --check` 全部通过。
+- 浏览器：1456×819 / 1672×941 / 390×844 全部 h1=1、0 JS 报错、无横向溢出、移动端 0 <24px 目标；交互（练习模块、错题展开、能力弱项 tab、学习卡折叠）实测正常。
+- 首页同尺寸 MAE 58.45 / 64.3% 像素差 >40，未达到 ≤18 目标；详见 `FINAL_VISUAL_QA_REPORT.md`。

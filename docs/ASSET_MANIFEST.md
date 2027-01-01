@@ -8,8 +8,8 @@ No reference screenshot pixels were copied into assets. No generated image conta
 |---|---|---|
 | mascot-driver.png | `mascot/mascot-driver.png` | generated master (adult cat mechanic in orange-red buggy, teal goggles), alpha keyed |
 | mascot-avatar.png | `mascot/mascot-avatar.png` | head crop of the same master (character-consistent) |
-| mascot-study.png | `mascot/mascot-study.png` | same master sprite reused (not a separate pose) |
-| mascot-encouragement.png | `mascot/mascot-encouragement.png` | same master sprite reused (not a separate pose) |
+| mascot-study.png | `mascot/mascot-study.png` | separately generated studying-at-desk pose with same locked character description; alpha keyed; watermark strip cropped |
+| mascot-encouragement.png | `mascot/mascot-encouragement.png` | separately generated thumbs-up encouragement pose; alpha keyed |
 | bg-home-workshop.webp | `backgrounds/bg-home-workshop.webp` | generated coastal workshop harbor, watermark strip cropped |
 | bg-vocab-library.webp | `backgrounds/bg-vocab-library.webp` | generated workshop library |
 | bg-study-room.webp | `backgrounds/bg-study-room.webp` | generated workshop study room |
@@ -25,4 +25,4 @@ No reference screenshot pixels were copied into assets. No generated image conta
 | workshop-decoration-sheet.png | `decorations/workshop-decoration-sheet.png` | generated 4x4 mechanical parts sprite sheet, alpha keyed |
 | achievement-badge-sheet.png | `decorations/achievement-badge-sheet.png` | generated 3x3 badge sprite sheet, alpha keyed |
 
-Honest limitations: outputs are 1344×768 backgrounds (not 2560×1440) and 1024² transparent sprites; model style is softer 3D than the reference's painted rendering; mascot is rounder/younger than the reference adult cat; study/encouragement share the master sprite instead of independent poses.
+V2.0 update (2027-01-01): all five backgrounds had the remaining bottom watermark strip cropped and were Lanczos-exported to 2560×1440 (interpolated from 1344×724 generated sources, not native 2560×1440 renders). mascot-study.png and mascot-encouragement.png are now separately generated poses (distinct SHA-256; study-at-desk, thumbs-up) with the same locked character description; study watermark strip cropped. Honest limits: model style is softer 3D than the reference's painted rendering; mascot still rounder/teal-accented than the reference brown-goggle adult cat; study/encouragement faces are close but not pixel-identical to driver.

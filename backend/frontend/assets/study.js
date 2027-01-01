@@ -1174,6 +1174,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         const nRev = Math.max(0, (cards || []).length - nNew);
         const deckName = ({ zhuanshengben: "专升本核心", zhongkao: "中考核心", siji: "四级核心" })[deck] || (deck || "标准学习");
         return '<aside class="ws-study-queue" aria-label="学习队列">'
+          + '<img class="ws-sq-mascot" src="/static/assets/art/mascot/mascot-study.png" alt="">'
           + '<div class="ws-sq-title">学习队列</div>'
           + '<div class="ws-sq-row"><span class="dot new"></span>新词<b>' + nNew + '</b></div>'
           + '<div class="ws-sq-row"><span class="dot rev"></span>复习<b>' + nRev + '</b></div>'
@@ -1572,6 +1573,14 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
             + '<div class="cf-tip">' + esc(g.tip) + "</div></div>").join("")
           + "</div>" });
     if (c.phonemes && c.phonemes.length) extras.push({ t: "音素拆解", h: '<div class="ph-chips" style="margin-top:12px">' + c.phonemes.map((x) => '<span class="ph-chip">/' + esc(x.ipa) + "/</span>").join("") + "</div>" });
+    const moreHtml = ((c.collocations && c.collocations.length) ? '<div class="fc-block fc-coll"><div class="b-t">' + icon("layers", 13) + "常考搭配"
+        + (c.collocations.some((x) => x.src === "真题") ? ' <span class="pill red" style="padding:0 6px;font-size:9px">真题高频</span>' : "")
+        + (c.collocations.length > 3 ? '<span style="margin-left:auto;font-size:10px;color:var(--faint);font-weight:400">共 ' + c.collocations.length + ' 条</span>' : "") + "</div>"
+        + c.collocations.slice(0, 3).map((x) => '<div class="coll-row' + (x.src === "真题" ? " wz" : "") + '"><span class="coll-p">' + esc(x.p) + "</span>"
+          + '<span class="coll-m">' + esc(x.m) + "</span></div>").join("") + "</div>" : "")
+      + (c.homophone ? '<div class="fc-block fc-homophone"><div class="b-t">' + icon("zap", 13) + "谐音记 · " + esc(c.homophone.phon || "") + "</div>"
+        + esc(c.homophone.text) + "</div>" : "")
+      + (extras.length ? extras.map((x) => x.h).join("") : "");
     $("fcBack").innerHTML =
       '<div class="fc-word fc-back-word ' + mcWordClass(c.multiclass) + '">' + esc(c.word || c.word_secret || "") + "</div>"
       + '<div class="fc-meaning">' + esc(c.meaning || "（暂无释义）") + countBadge(c.countability) + pluralBadge(c.plural) + multiclassBadge(c.multiclass) + "</div>"
@@ -1581,14 +1590,11 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
         : (c.image_hidden ? "" : '<div class="fc-noimg fc-art"><img src="/static/assets/art/mascot/mascot-avatar.png" alt=""><span>VocaFlash 学习工坊</span></div>'))
       + (c.example ? '<div class="fc-block"><div>' + coloredWords(c.example, c.example_roles) + "</div>"
         + (c.example_cn ? '<div class="b-cn">' + esc(c.example_cn) + "</div>" : "") + "</div>" : "")
-      + ((c.collocations && c.collocations.length) ? '<div class="fc-block fc-coll"><div class="b-t">' + icon("layers", 13) + "常考搭配"
-        + (c.collocations.some((x) => x.src === "真题") ? ' <span class="pill red" style="padding:0 6px;font-size:9px">真题高频</span>' : "")
-        + (c.collocations.length > 3 ? '<span style="margin-left:auto;font-size:10px;color:var(--faint);font-weight:400">共 ' + c.collocations.length + ' 条</span>' : "") + "</div>"
-        + c.collocations.slice(0, 3).map((x) => '<div class="coll-row' + (x.src === "真题" ? " wz" : "") + '"><span class="coll-p">' + esc(x.p) + "</span>"
-          + '<span class="coll-m">' + esc(x.m) + "</span></div>").join("") + "</div>" : "")
-      + (c.homophone ? '<div class="fc-block fc-homophone"><div class="b-t">' + icon("zap", 13) + "谐音记 · " + esc(c.homophone.phon || "") + "</div>"
-        + esc(c.homophone.text) + "</div>" : "")
-      + (extras.length ? '<div class="fc-extra">' + extras.map((x) => x.h).join("") + "</div>" : "");
+      + (moreHtml ? '<details class="fc-more"><summary>' + icon("layers", 14) + ' 展开更多：常考搭配 / 词汇变形 / 词根词缀 / 派生词</summary>'
+        + '<div class="fc-extra">' + moreHtml + "</div></details>" : "");
+    document.querySelectorAll("#fcBack .fc-more > summary").forEach((s) => {
+      s.addEventListener("click", (e) => e.stopPropagation());
+    });
     document.querySelectorAll("#fcBack .wf-chip").forEach((b) => {
       b.onclick = (e) => { e.stopPropagation(); if (b.dataset.w) speak(b.dataset.w); };
     });

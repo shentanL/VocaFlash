@@ -127,7 +127,7 @@
       const valHtml = enough
         ? val + '<small>% · 样本 ' + attempts + '</small>'
         : '<span class="ws-ability-val na">数据积累中<small>样本 ' + attempts + ' 次</small></span>';
-      return '<a class="ws-card ws-ability" href="/practice" title="' + escAttr(label) + ' · 去专项训练">'
+      return '<a class="ws-card ws-ability" href="/ability" title="' + escAttr(label) + ' · 去能力工坊">'
         + '<div><div class="ws-ability-head"><span class="ws-ability-ico ' + cls + '">' + icon(ic, 21) + '</span>'
         + '<span class="ws-ability-name">' + esc(label) + '</span></div>'
         + '<div class="ws-ability-val">' + valHtml + '</div></div>'

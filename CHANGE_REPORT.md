@@ -66,3 +66,35 @@ Upgraded the Blueprint v1.0 mechanical-workshop UI from hand-drawn-only SVGs to 
 ## Commit
 
 - Local commit on `main` (not pushed; push still requires explicit user instruction per project skill rule): message `feat: mechanical cartoon full rebuild with generated art and reference-aligned layout` — see `git log -1` for hash. Prior local commit `1cac562` remains below it.
+
+## V2.0 ultimate reconstruction (2027-01-01, after audit report)
+
+Input: `VocaFlash_最新源码逐页视觉审查_20270101.md` + evidence ZIP + `VocaFlash-main` tree at `da27994`.
+
+### Added
+- `backend/frontend/ability.html` + `assets/ability.js` — independent `/ability` page: 4-dimension cards, real sample/accuracy, delayed retention 24h/7d/30d, mastery tiers, weak-word tabs, training links; `/ability` registered in `app/main.py`; nav href `/ability`.
+- New distinct mascot poses: `art/mascot/mascot-study.png` (studying at desk) and `art/mascot/mascot-encouragement.png` (thumbs-up), both separately generated and alpha-keyed; SHA-256 differs from driver/avatar.
+- New screenshots: `ability-1456x819.png`, `practice-hall-1456x819.png`, `m-{ability,practice,history,weekly,wrongs}-390.png`; refreshed home/history/weekly/wrongs/vocab/study-active/contact-sheet/comparison images.
+
+### Modified
+- `backend/app/routers/decks.py` — deck word list now carries `image_url` (same word other-deck fallback when missing) — enables original vocab images.
+- `backend/app/main.py` — `/ability` route.
+- `backend/frontend/assets/app.js` — nav `/ability`.
+- `assets/practice.js` — training hall landing (`renderHall`, 7 modules, real counts); module click enters preserved grammar/exam/custom flows; `examFocus` cloze/reading.
+- `assets/history.js` — rebuilt dashboard: 4 stat cards, 30-week heatmap (real daily API), 14-day bars, ability overview, weekly history, collapsible original timeline.
+- `assets/weekly.js` — weekly arena hero with status/CTA and mascot; existing rules/assessment history preserved.
+- `assets/wrongs.js` — list-first cards with collapsed `.wc-detail`, summary button toggle; all original actions preserved.
+- `assets/study.js` — advanced knowledge folded into `<details class="fc-more">` (stopPropagation), queue mascot; active card compact.
+- `assets/index.js` — ability cards/CTA link to `/ability`.
+- `assets/workshop/workshop.css` — V2 P1 page styles (ability, history, practice hall, weekly hero, wrongs collapse, fc-more), warm heatmap overrides, background/page-heads.
+- Backgrounds `art/backgrounds/*.webp` — bottom watermark strip cropped, Lanczos exported to 2560×1440.
+- All HTML asset versions bumped to `20270101a10`; `ability.html` added.
+- `tests/test_workshop_ui.py` — V2 static assertions (ability route/page, practice hall, history heatmap, weekly hero, wrongs collapse, vocab image_url, distinct mascot hashes).
+- `FINAL_VISUAL_QA_REPORT.md` rewritten for V2; `docs/ASSET_MANIFEST.md` updated; `docs/qa-report.md` appended.
+
+### Verification
+- Targeted pytest: 176 passed, 2 skipped (68.15s) across workshop UI, frontend security, practice, study, weekly, ability modes, v3 ability.
+- JS `node --check` all edited files OK.
+- Browser: all new routes h1=1, 0 JS errors, no overflow; mobile 390 no overflow/0 small targets; interactions verified (practice cloze 24 sections, wrongs expand one, ability weak tab, study details closed & 4 buttons bottom 715/819).
+- Homepage comparison: MAE 58.45 / 63.9%→64.3% pixels >40; not pixel-identical.
+- Full 7-min suite not re-run after V2; targeted suites passed.

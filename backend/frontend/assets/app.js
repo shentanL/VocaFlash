@@ -466,7 +466,7 @@ const NAV_ITEMS = [
   { key: "home", href: "/", label: "首页", ic: "home" },
   { key: "study", href: "/study", label: "标准学习", ic: "layers" },
   { key: "vocab", href: "/vocab", label: "词汇图鉴", ic: "library" },
-  { key: "ability", href: "/#wsAbility", label: "能力工坊", ic: "compass" },
+  { key: "ability", href: "/ability", label: "能力工坊", ic: "compass" },
   { key: "practice", href: "/practice", label: "专项训练", ic: "target" },
   { key: "tutorials", href: "/tutorials", label: "语法教程", ic: "book" },
   { key: "essay", href: "/essay", label: "作文工作台", ic: "pencil" },

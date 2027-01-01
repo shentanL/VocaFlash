@@ -194,6 +194,11 @@
       + reasonPill(w.reason)
       + (w.mastered ? '<span class="pill green">已掌握</span>' : "")
       + '<span class="grow"></span><span class="master-dots" title="连对进度">' + dots + "</span></div>"
+      + '<button type="button" class="wc-summary" data-act="toggle" aria-expanded="false">'
+      + '<span class="wc-sum-q">' + esc((stem || "（无题干）").replace(/\s+/g, " ").slice(0, 96)) + '</span>'
+      + '<span class="wc-sum-meta">错 ' + (w.wrong_count || 1) + ' 次 · ' + esc(String(w.last_wrong_at || w.created_at || "").slice(0, 10)) + ' · ' + (w.mastered ? "已掌握" : "待重练") + '</span>'
+      + '<span class="wc-sum-arrow">展开详情 ▾</span></button>'
+      + '<div class="wc-detail">'
       // 试卷纸
       + '<div class="exam-paper">'
       + (w.context
@@ -229,7 +234,7 @@
       + "</div>"
       + '<div class="retrain-zone mt8"></div>'
       + '<div class="reason-zone mt8"></div>'
-      + "</div>";
+      + "</div></div>";
   }
 
   function bindCard(w) {
@@ -238,7 +243,13 @@
     el.querySelectorAll("[data-act]").forEach((b) => {
       b.onclick = () => {
         const act = b.dataset.act;
-        if (act === "del") delWrong(w, el);
+        if (act === "toggle") {
+          const open = el.classList.toggle("open");
+          b.setAttribute("aria-expanded", open ? "true" : "false");
+          b.querySelector(".wc-sum-arrow").textContent = open ? "收起详情 ▴" : "展开详情 ▾";
+          sfx.play("tap");
+        }
+        else if (act === "del") delWrong(w, el);
         else if (act === "ai") aiExplain(w, el);
         else if (act === "retrain") retrain(w, el);
         else if (act === "tutorial") goTutorial(w);

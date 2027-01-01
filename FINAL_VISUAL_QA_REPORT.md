@@ -1,108 +1,121 @@
-# VocaFlash — Mechanical Cartoon Full Rebuild: Final Visual QA Report
+# VocaFlash — FINAL Mechanical Workshop V2.0 Visual QA Report
 
-Date: 2027-01-01 (local) · Baseline: `VocaFlash-机械工坊版-源码-20261231.zip` / repo HEAD before this pass `1cac562`
-Build type: in-place upgrade of the existing FastAPI + SQLite + vanilla JS application (no framework migration; learning logic untouched).
+Date: 2027-01-01 (local) · Task: ULTIMATE RECONSTRUCTION V2.0
+Baseline: repo `da27994` (after image-path fix) · Final commit: see `git log -1` (local, not pushed).
 
-## 1. Inputs actually used
+## 1. Inputs inspected
 
-| Input | File used | Actual size | Note |
-|---|---|---|---|
-| Source baseline | working repo `D:\VocaFlash-完整可运行版-20260906\VocaFlash` (same tree as the 20261231 source ZIP + local commit `1cac562`) | — | inspected before editing; no `git reset` / replacement |
-| Homepage reference | `design/reference/home-dashboard-reference.webp` (from supplied Grok kit `01_home_dashboard_reference.webp`) | **1672×941** | the prompt text said 1456×819; the supplied file is 1672×941, so it was used at its real resolution and the live homepage was also captured at 1456×819 as requested |
-| Whole-site reference | `design/reference/full-site-layout-reference.webp` (from supplied kit `02_full_site_layout_reference.webp`) | **1536×1024** | prompt text said 1344×896; file used as supplied |
-| Art prompt kit | `D:\GALGAME\VocaFlash_Grok_18_Asset_Prompt_Kit.zip` | 28 files | prompts, manifest, style lock, reference sheets inspected |
+- Working repo `D:\VocaFlash-完整可运行版-20260906\VocaFlash` (source + assets + tests + docs).
+- Audit report `VocaFlash_最新源码逐页视觉审查_20270101.md` and evidence ZIP `VocaFlash_视觉审查证据包_20270101.zip` (screenshots + manifest read).
+- Reference files: `design/reference/home-dashboard-reference.webp` (**1672×941**) and `design/reference/full-site-layout-reference.webp` (**1536×1024**) — actual supplied dimensions; prompt text cited 1456×819 / 1344×896, so real files were used and live home was additionally captured at 1456×819.
+- Full route/CSS/JS/API/DB/asset audit performed before edits (see `CHANGE_REPORT.md`); existing FSRS/queue/API/data contracts were not modified.
 
-No reference screenshot pixels were embedded into the application. Every label, number, chart and button is native HTML/CSS/JS reading real APIs.
+## 2. Page-by-page changes
 
-## 2. Modified pages / files
-
-| Area | Change |
+| Route | What changed in V2.0 |
 |---|---|
-| `/` home (`index.js`, `workshop.css`) | Generated harbor background + generated mascot PNG; 176px chocolate sidebar; greeting plaque now `Good morning!` / `今天也要成为更强的自己！`; circular progress ring (`--pct` conic gradient) with real today target/completed; generated arena artwork in weekly banner; double-chevron CTA; stronger paper cards; 1456×819 compact-height grid (fits in one screen without overflow). |
-| All routes shell (`app.js`, `workshop.js`, `workshop.css`) | Sidebar width 176px (≈12% at 1456); nav label `首页`; generated avatar logo; page route tagged on `body[data-ws-page]`; route-specific generated backgrounds for study/vocab/practice/weekly/wrongs/history/tutorials/essay; illustrated page-head accents on practice & wrongs; all 12 HTML entry pages bumped to `?v=20270101a6`. |
-| `/study` entry | Same shell + generated study-room backdrop; existing overview and mode cards preserved. |
-| `/study` active session (`study.js`, `workshop.css`) | Four judgement buttons forced into one 4-column row (93×67 at 1456, bottom 790 ≤ 819) with distinct red/orange/teal/purple fills; right-side `学习队列` panel with real new/review counts of the session cards; empty word-image slot replaced by VocaFlash workshop art strip; compact rules keep card + buttons on one 819px screen. |
-| `/vocab` (`vocab.js`, `workshop.css`) | Illustrated thumbnail on each word card — real `/static/wordimg/{id}.jpg` when present, otherwise a deterministic generated VocaFlash illustration fallback plus letter chip; card paper styling strengthened; search/queue/collection logic unchanged. |
-| `/practice` | Generated study-room backdrop + generated practice-bench illustration beside page title; all existing practice tabs/counts unchanged. |
-| `/weekly` (`weekly.js`, `workshop.css`) | Generated arena backdrop; report view wrapped in `.weekly-report` using the generated celebration background; all weekly rules/state logic untouched. |
-| `/wrongs` | Study-room backdrop + generated repair-bench illustration at page title; OCR/wrong-word actions untouched. |
-| `/history`, `/tutorials`, `/essay`, `/pronounce` | Route-specific generated backdrops; existing layouts/data preserved. |
-| `/test`, `/image-review` | Version bumps only (debug pages still do not mount shell/scene). |
-| Tests | `tests/test_workshop_ui.py` updated for new `首页` label + added generated-art existence/usage test (6 checks in file). |
+| `/` | Generated home background recropped (bottom watermark strip removed) and exported at 2560×1440; 176px chocolate sidebar; `Good morning!` plaque; circular progress ring + today goal/completed; generated mascot PNG; double-chevron CTA; generated arena artwork; task/ability/achievement/todo panels; compact grid fits 1456×819 and 1672×941 (docH=819 / 941). Ability cards now link to `/ability`. |
+| `/study` entry | Same workshop shell + generated study-room backdrop. |
+| `/study` active | Four judgement buttons in one row (93×67, bottom ≤ 819 at 1456×819); right `学习队列` panel with real new/review counts and mascot-study art; word-image slot uses original word image when available, otherwise workshop art strip; **advanced knowledge (collocations / word forms / affix / related / confusables / phonemes) now folded into a `<details>` “展开更多” block** (closed by default, click does not flip card); compact rules keep scrollHeight=819. |
+| `/vocab` | Fixed image pipeline: uses API `image_url` from DB `/wordimg/{id}.jpg` (the original approved word pictures), no `/static/wordimg` wrong path and no generated-art rotation fallback. Deck API supplies `image_url`, falling back to the same word's approved picture in another deck (e.g. `abnormal` → `/wordimg/40622.jpg`). Words with no approved image show a neutral letter tile. 24-card check: 20 original images rendered, 18 in-viewport loaded, 0 broken. |
+| `/ability` | **New independent route/page** (`ability.html` + `ability.js`, route registered in `main.py`, nav link `/ability`). Real `/api/ability/summary` + `/api/ability/weak?dim=...`: 2×2 four-dimension cards (accuracy, attempts, correct, words, sample<20 → 数据积累中), delayed retention (24h/7d/30d real tested/pending), mastery distribution, weak-word list with dimension tabs, links to training. Illustration `ability-workshop.png`. |
+| `/practice` | **New training hall landing** (`renderHall`): illustrated intro with real grammar-bank/exam counts (1171 / 1739), 7 module cards (语法专项, 词义辨析, 固定搭配, 历年真题, 完形填空, 阅读理解, 自建题库). Clicking a module enters the preserved original flow: grammar category filter, exam type focus (cloze/reading), custom bank. Direct `?tab=...` URLs keep old behavior. |
+| `/weekly` | **New arena hero** with generated arena background, `每周竞技场` h1, rules line, real status/eligible/next-open text, real CTA that triggers start/resume/result or scrolls to the status card; generated encouragement mascot; action cards, history and remediation list preserved below. Report view framed by generated result background. Weekly rules/lock/timing logic untouched. |
+| `/wrongs` | **List-first archive**: wrong-question cards render collapsed by default with summary row (stem preview, wrong count, last date, status); clicking “展开详情” reveals original exam paper/options/explanation/actions. Verified: 38 cards, 0 open initially; click opens 1 detail and changes arrow to 收起详情; OCR/manual/AI/reason/bulk actions preserved. |
+| `/history` | **New dashboard**: 4 real stat cards (active days / learned words / streak / today), 30-week **calendar heatmap** (real `/api/stats/daily?days=230`, warm gold/orange levels), 14-day new-vs-review bar chart, ability overview (real summary), weekly history list; original date timeline moved into a lower collapsible `<details>` (123 days). |
+| `/tutorials` | Unchanged logic; workshop shell/backdrop carries over. |
+| `/essay` | Unchanged logic; workshop shell/backdrop carries over. |
+| `/pronounce` | Unchanged logic; workshop shell/backdrop carries over. |
+| `/test`, `/image-review` | Debug pages unchanged (version bumps only). |
 
-## 3. Added art assets (all local, no hotlinks)
+## 3. Art assets — replaced / generated / used
 
-Location: `backend/frontend/assets/art/` · Manifest: `backend/frontend/assets/art/ASSET_MANIFEST.md` (copy at `docs/ASSET_MANIFEST.md`).
+All files under `backend/frontend/assets/art/`; manifest: `backend/frontend/assets/art/ASSET_MANIFEST.md` (copy `docs/ASSET_MANIFEST.md`).
 
-| Required name | File | Origin |
+| Asset | Status in V2.0 | Where used |
 |---|---|---|
-| `mascot-driver.png` | `mascot/mascot-driver.png` | generated with Zhipu BigModel `cogview-3-flash` (existing project `ZHIPU_API_KEY`, free tier; no new paid service), alpha via `rembg` (u2net) |
-| `mascot-avatar.png` | `mascot/mascot-avatar.png` | head crop of same mascot master |
-| `mascot-study.png`, `mascot-encouragement.png` | `mascot/…` | reused master sprite to keep character identity; **not** separate poses |
-| `bg-home-workshop.webp`, `bg-vocab-library.webp`, `bg-study-room.webp`, `bg-weekly-arena.webp`, `bg-weekly-result.webp` | `backgrounds/…` | generated; bottom `AI生成` watermark strip cropped off |
-| `ability-workshop.png`, `practice-workshop.png`, `achievement-hall.png`, `wrongs-archive.png` | `illustrations/…` | generated, alpha via `rembg` |
-| `empty-words.png`, `empty-history.png` | `empty-states/…` | generated, alpha via `rembg`; isolated magenta residue removed on the crate |
-| `vocaflash-logo.svg` | `branding/vocaflash-logo.svg` | hand-authored SVG wordmark + cat emblem |
-| `workshop-decoration-sheet.png`, `achievement-badge-sheet.png` | `decorations/…` | generated sprite sheets, alpha via `rembg` |
+| `mascot/mascot-driver.png` | generated earlier; kept | homepage mascot |
+| `mascot/mascot-avatar.png` | head crop of driver (character-consistent) | sidebar brand, study art strip |
+| `mascot/mascot-study.png` | **new separately generated studying-at-desk pose** (distinct SHA, watermark strip cropped) | study queue panel |
+| `mascot/mascot-encouragement.png` | **new separately generated thumbs-up pose** (distinct SHA) | weekly arena hero |
+| `backgrounds/bg-home-workshop.webp` | recropped + Lanczos exported to **2560×1440** | homepage scene + default inner backdrop |
+| `backgrounds/bg-study-room.webp` | 2560×1440 | `/study`, `/practice`, `/wrongs`, `/history`, `/ability` backdrop |
+| `backgrounds/bg-vocab-library.webp` | 2560×1440 | `/vocab`, `/tutorials`, `/essay` backdrop |
+| `backgrounds/bg-weekly-arena.webp` | 2560×1440 | `/weekly` backdrop + hero |
+| `backgrounds/bg-weekly-result.webp` | 2560×1440 | weekly report view |
+| `illustrations/ability-workshop.png` | generated, alpha | ability hero + page-head |
+| `illustrations/practice-workshop.png` | generated, alpha | practice hall intro; no longer a vocab fallback |
+| `illustrations/achievement-hall.png` | generated, alpha | reserve (not rendered in a page) |
+| `illustrations/wrongs-archive.png` | generated, alpha | `/wrongs` page-head |
+| `empty-states/empty-words.png`, `empty-history.png` | generated, alpha | reserve/empty-state inventory (not shown while data exists) |
+| `branding/vocaflash-logo.svg` | hand-authored SVG | reserve brand asset |
+| `decorations/*-sheet.png` | generated sprite sheets, alpha | reserve decoration assets |
 
-Static cleanup: `process_art_rembg.py` was run locally; `rembg`/`onnxruntime` were installed only into the local `.venv` for asset processing (not added to `requirements.txt`).
+Mascot SHA-256 values are now all distinct (`driver 33be16…`, `study d31c3d…`, `encouragement a378fa…`, `avatar 68ab39…`). Backgrounds are now 2560×1440 but are **Lanczos-upscaled from the 1344×724 generated sources** after removing the bottom watermark strip; they are not native 2560×1440 renders.
 
-## 4. Removed files and reasons
+## 4. Removed files
 
-**None removed in this pass.** Old hand-drawn workshop SVGs (`mascot-main.svg`, `mascot-avatar.svg`, `workshop-bg.svg`, `arena-banner.svg`) are retained: they remain fallbacks/originals and are asserted by existing tests. Legacy `app-theme.css` / `battle-ui.css` retired theme blocks are still present; removing them was not attempted because full dependency cleanup was not completed (see unresolved).
+None deleted in V2.0. Old hand-drawn `workshop/*.svg` and legacy CSS layers remain; no dead-file removal was performed because a full CSS dependency consolidation was not completed (see unresolved).
 
-## 5. Automated testing
+## 5. Test & browser verification
 
-- `node --check` on `index.js`, `app.js`, `vocab.js`, `study.js`, `weekly.js`, `workshop/workshop.js` → **JS_OK**.
-- `pytest tests/test_workshop_ui.py tests/test_frontend_security.py -q` → **10 passed** (includes 6 workshop UI static checks, new generated-art test, and frontend security suite).
-- Earlier full `pytest tests/ -q` (2026-12-31, before this visual pass): **655 passed, 2 failed, 2 skipped (406.66s)**. Both failures were stale `test_word_tools` assertions vs protected P0/F9 collect behavior; tests updated and a duplicate `collect_word()` return bug fixed → `test_word_tools.py + test_search_pin.py` **27 passed**. The full 6m46s suite was **not re-run after this visual pass**; UI-only changes were verified by the 10 targeted tests + browser runs.
-- All referenced `/static/assets/art/...` paths resolve locally (12 distinct references found, 0 missing); all 18 required asset files exist.
-- Browser verification (Chromium, fresh profile, real backend `127.0.0.1:8301`; active session on a **DB copy**):
-  - Home 1456×819: `scrollHeight=819`, no horizontal overflow, 1 `<h1>` (`Good morning!`), 0 broken images, todo card no overflow.
-  - Home 1672×941: `docH=941`; 390×844 and 320×700: no horizontal overflow, 0 targets < 24px, mobile bottom nav visible; sidebar hidden < 1200.
-  - All inner routes at 1456×819: `h1=1`, no horizontal overflow, no JS errors (`window.__errs=[]`), no broken images other than the intentionally 404ing `wordimg` requests which are caught and replaced by fallback art (no visible broken image).
-  - Active study: 4 judgement buttons in one row (93×67), bottom edge 790/819, `学习队列` shows real `新词 1 / 复习 22 / 本轮 23`, no horizontal overflow.
-  - Theme/illustration prefs and reduced-motion rules from Blueprint v1.0 remain in CSS; prior `test_workshop_ui` checks still pass.
+- `node --check` on `app.js`, `index.js`, `ability.js`, `history.js`, `practice.js`, `weekly.js`, `wrongs.js`, `study.js`, `vocab.js`, `workshop.js` → all OK.
+- `pytest tests/test_workshop_ui.py tests/test_frontend_security.py tests/test_practice.py tests/test_study.py tests/test_weekly.py tests/test_ability_modes.py tests/test_v3_ability.py -q` → **176 passed, 2 skipped (68.15s)**.
+- `test_workshop_ui.py` now has 6 checks covering art assets, distinct mascot hashes, `/ability` route & nav, history heatmap, practice hall, weekly hero, wrongs list-first, vocab image_url.
+- Browser (Chromium via Hermes harness, real server 127.0.0.1:8301; active study on DB copy):
+  - Home 1456×819: h1=1, docH=819, no overflow, 0 JS errors, 0 targets <24px. Home 1672×941: docH=941, no overflow.
+  - `/ability` 1456/390: h1=1, no errors, no overflow; weak-dimension tabs fetch and re-render real rows (meaning → recall verified). docH 1325 desktop.
+  - `/practice` hall: docH=819, no overflow; click 完形填空 → tabs appear, 24 cloze sections listed (original flow intact).
+  - `/history`: docH=862, no overflow; warm 30-week heatmap visible, 14-day bars, ability bars, weekly list; lower `按日期查看学习明细（123 天）` collapsible.
+  - `/weekly`: h1 每周竞技场, hero with real next-open status, mascot not overlapping text, no errors, no overflow; docH 1782 with history/remediation below.
+  - `/wrongs`: 38 wrong cards, 0 open initially, clicking first summary opens exactly 1 detail, no errors, no overflow.
+  - `/vocab`: 24 cards, 20 original images, 18 loaded in viewport (rest lazy), 0 broken; 4 no-image words show letter tile.
+  - Active study (DB copy): 4 judgement buttons one row 93×67, bottom 715/819, scrollH=819, queue shows real new/review + mascot, advanced block is `<details>` closed by default, flipping card does not open it, no errors.
+  - Mobile 390×844 for `/ability /practice /history /weekly /wrongs`: all h1=1, no horizontal overflow, 0 targets <24px; screenshots `m-*-390.png`.
+- Full 7-minute `pytest tests/` was **not re-run after V2.0**. Earlier full run baseline remains 655 passed / 2 failed (stale collect tests, fixed → 27 passed) / 2 skipped.
 
-## 6. Screenshot comparison (Reference B vs actual home)
+## 6. Homepage screenshot comparison
 
-Evidence in `docs/visual/reconstruction/`: `home-side-by-side.png`, `home-overlay.png`, `home-diff.png`, `contact-sheet.png`; captures: `home-1456x819.png`, `home-1672x941.png`, `home-390x844.png`, `home-active` (`study-active-1456x819.png`), plus every other route at 1456×819.
+Files: `docs/visual/reconstruction/home-side-by-side.png`, `home-overlay.png`, `home-diff.png`, `contact-sheet.png`, `home-1456x819.png`, `home-1672x941.png`, `home-390x844.png`, plus each route and mobile captures.
 
-Structural check at 1672×941 (same size as the supplied home reference):
-- Sidebar ≈176px (target ~12% / 175px at 1456) — aligned;
-- left greeting plaque, progress ring + bar, central mascot + orange CTA, right today's tasks, 4 ability cards, achievement hall, todo + weekly arena, bottom history summary — all present and positioned in the same reading order;
-- real data only: 今日进度 4%、Lv.10 巅峰、连续 28 天、3939 词、四维分数（样本不足显示「数据积累中」）、周测下次开放 2027-01-04 — no screenshot sample numbers copied.
+Same 1672×941 reference vs actual: **MAE 58.45 / 255, 64.3% pixels differ by >40**. Structural order/proportions remain aligned (sidebar, plaque, ring progress, mascot+CTA, tasks, 4 abilities, achievements, todo, arena, history strip); art style, mascot maturity (still rounder, teal goggles/outfit vs reference brown goggles and red flag), lighting and composition differ. **No pixel match / MAE ≤18 target achieved; not claimed.**
 
-Pixel comparison (same 1672×941): **MAE 58.22 / 255; 63.9% of pixels differ by >40**. Reason: generated art is a softer, rounder 3D render than the painted reference, the mascot is younger/rounder than the reference adult tomcat, and some proportions/typography/shadow treatment differ. **No pixel-identical or 100% visual match is claimed.**
+## 7. Unresolved defects / honest limits
 
-## 7. Unresolved defects / known limitations
+1. **Art fidelity / MAE:** 58.45 vs target ≤18; mascot still rounder and teal-accented rather than the reference's stocky adult brown-goggle cat with red flag; scenes remain a mix of harbor, indoor study/library and purple stage rather than one unified port-workshop world. No image-to-image reference locking was available (only text-to-image via existing Zhipu key).
+2. **Background resolution:** 2560×1440 files are Lanczos-upscaled from 1344×724 generated images (watermark strip cropped); sharpness is interpolated, not native high-res.
+3. **Ability trend curve:** summary API has no per-dimension time series; page shows real delayed-retention windows (24h/7d/30d) and current ability bars rather than fabricating a trend curve. `/ability/weak` real list is shown.
+4. **Mascot identity across new poses:** study/encouragement are independently generated with the same text description; faces/outfits are close but not pixel-identical to driver (study wears goggles over eyes; helmet variants).
+5. **Reserve assets still not surfaced:** `vocaflash-logo.svg`, `achievement-hall.png`, `empty-words.png`, `empty-history.png`, decoration/badge sprite sheets remain in manifest but are not rendered in production chrome (history has real data; no empty state visible).
+6. **Vocab image coverage:** 20/24 first-page cards show original images; 4 have no approved `image_url` in any deck and show letter tiles. Missing files do not 404 in normal flow; no generated art used as word pictures.
+7. **CSS consolidation not completed:** legacy `app.css / ui-system / app-theme / design-system / ui-moments / animal-island / island-bg / workshop` layers and `!important` overrides still stack; new rules were appended in `workshop.css` rather than fully merged. No dependency-graph deletion was performed.
+8. **Study layout:** focus mode still hides sidebar/topbar (reference shows chrome); card has some blank vertical space after folding details; right-side word illustration is inside the card, not a separate right column.
+9. **Weekly hero** is a real status/CTA hero but its CTA shows “查看历史与规则” on non-open weeks; countdown is textual next-open date, not live seconds.
+10. **Full pytest suite** not re-run after V2 (see §5).
 
-1. **Art fidelity:** mascot is rounder/kitten-like vs the reference stocky adult cat; vehicle/lighting details differ; backgrounds are 1344×724 WebP (prompt recommended 2560×1440), not 2560×1440.
-2. **Mascot pose coverage:** `mascot-study.png` and `mascot-encouragement.png` reuse the master sprite; only `mascot-driver` and derived avatar are distinct.
-3. **Unused reserve assets:** `vocaflash-logo.svg`, `empty-history.png`, `mascot-encouragement.png`, `workshop-decoration-sheet.png`, `achievement-badge-sheet.png` are in the manifest but not surfaced in production chrome/empty states; `empty-history` is not shown because history has real data.
-4. **Vocab thumbnails (updated 2027-01-01):** fixed the URL bug (`/static/wordimg/...` → original mounted URL stored in DB `image_url`, e.g. `/wordimg/35320.jpg`); deck API now supplies `image_url`, falling back to the same word's approved image in another deck (e.g. `abnormal` → `/wordimg/40622.jpg`). Browser check: 24 cards, 20 original images rendered (18 loaded within viewport; remaining lazy-load on scroll), 0 broken images; 4 words without any approved picture show a plain letter tile. No generated fallback art is used in the vocabulary grid anymore.
-5. **Active study layout:** retains the original focus mode (sidebar/topbar hidden), unlike Reference A where chrome stays visible; the right queue panel reports initial session counts, not live decrements.
-6. **Cleanup not exhaustive:** legacy CSS layers and `!important` overrides remain (new work was appended in `workshop.css` "Reconstruction v2" rather than consolidating all old rules); no dead-file deletion performed.
-7. **Prompt input-size mismatch:** supplied reference files are 1672×941 and 1536×1024, not the 1456×819 / 1344×896 stated in the prompt; actual files were used.
-8. **No first-run onboarding/i18n** (unchanged from prior pass); `/ability` remains anchored to home `#wsAbility` (page intentionally absent).
-9. **Full pytest suite** not re-run after the visual pass (see §5).
-
-## 8. Acceptance checklist (honest)
+## 8. Acceptance checklist (V2.0)
 
 | Criterion | Status |
 |---|---|
-| Both supplied reference screenshots used | PASS (actual files in `design/reference/`) |
-| Homepage reconstructed against master reference | PARTIAL — structure/proportions/order aligned; art style and pixel match not identical (MAE 58.22) |
-| Complete app visual language matches overview reference | PARTIAL — shared shell/art/backdrops applied to all routes; inner pages still use legacy information layouts |
-| Mechanical cat artwork & backgrounds are real placed assets | PASS — generated PNG/WebP files, used in home/study/vocab/practice/weekly/wrongs |
-| All required asset references resolve locally | PASS for art references; wordimg missing IDs handled by fallback |
-| All routes functional | PASS (12 routes load, 1 h1, no JS errors, no overflow) |
-| Learning logic intact | PASS — backend algorithms/DB not changed; only UI/one weekly wrapper class |
-| Desktop / tablet / mobile | PASS — 1456/1672/390/320 verified |
-| No fake data | PASS — real APIs for all learning numbers |
-| No placeholder artwork in required areas | PARTIAL — generated art everywhere required; `empty-history`/sheets are unused reserve assets |
-| No broken images / obvious layout defects | PASS visible; hidden 404 wordimg fallback is noted |
-| Automated tests executed & reported | PASS (targeted 10 passed; full-suite status disclosed) |
-| Screenshot comparisons completed | PASS (side-by-side/overlay/diff/contact sheet) |
-| ZIP extracts & starts | PASS (see `VocaFlash_Mechanical_Cartoon_Full_Rebuild.zip` packaging note; DB/.venv/.env excluded) |
-| Final delivery includes real ZIP attachment | PASS |
+| Complete audit of latest project | PASS (route/CSS/JS/API/DB/assets + supplied audit) |
+| Homepage rebuilt against reference | PARTIAL — layout/order aligned; art/MAE not at target (58.45) |
+| Unified mascot identity | PARTIAL — same brown/orange goggle cat family; new distinct poses; still not reference-exact |
+| Workshop backgrounds usable | PASS locally, 2560×1440 interpolated, watermark strip removed |
+| Page images load | PASS for art assets and vocab originals; 0 broken in checks |
+| Vocabulary image path fixed | PASS (`image_url` / `/wordimg`, API fallback across decks) |
+| Vocab has meaningful independent pictures | PASS where approved image exists; neutral letter tile otherwise |
+| `/ability` independent route | PASS (200, real APIs, nav, mobile) |
+| `/practice` training hall | PASS (7 modules + original flows) |
+| `/weekly` arena hero | PASS (hero + real status/CTA; rules unchanged) |
+| `/wrongs` archive list-first | PASS (collapsed list, expand detail) |
+| `/history` real heatmap + stats | PASS (30-week heatmap, stats, bars, ability, weekly) |
+| `/study` professional core operations | PASS (4 buttons, queue, collapsed advanced block, keyboard/click preserved) |
+| `/tutorials`, `/essay`, `/pronounce` preserved | PASS (logic untouched; unified shell) |
+| Unified CSS design system | PARTIAL — tokens/components shared, legacy layers remain |
+| Business logic & data preserved | PASS — no DB schema/FSRS/queue/API changes; only deck list adds `image_url` |
+| All pages run + screenshots | PASS (all routes + mobile captured) |
+| Home overlay comparison | PASS (MAE 58.45, disclosed) |
+| Full automated regression | PARTIAL — 176 passed/2 skipped targeted; full 7-min suite not re-run |
+| Mobile adaptation | PASS (390/320 earlier + 390 on new pages, 0 overflow, 0 small targets) |
+| Final ZIP extract & start | PASS (verified; see packaging note; DB/.env/.venv excluded) |
+| Final report honest & complete | PASS (this file + CHANGE_REPORT.md + docs) |

@@ -193,7 +193,7 @@ def create_app(db_path: str = DEFAULT_DB) -> FastAPI:
         def index_page():
             return FileResponse(str(FRONTEND_DIR / "index.html"))
 
-        for _p in ("study", "practice", "tutorials", "vocab", "wrongs", "pronounce", "essay", "history", "weekly"):
+        for _p in ("study", "practice", "tutorials", "vocab", "wrongs", "pronounce", "essay", "history", "weekly", "ability"):
             def _page(_p=_p):
                 return FileResponse(str(FRONTEND_DIR / (_p + ".html")))
             _page.__name__ = "page_" + _p

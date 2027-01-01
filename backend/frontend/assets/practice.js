@@ -3,6 +3,8 @@
   const app = $("app");
   const qs = new URLSearchParams(location.search);
   let tab = qs.get("tab") === "exam" ? "exam" : qs.get("tab") === "custom" ? "custom" : "grammar";
+  let hallMode = !qs.get("tab") && !qs.get("cat") && qs.get("auto") !== "1";
+  let examFocus = null;
   // 会话状态
   let kind = null, sid = null, questions = [], qMap = {}, qi = 0, answered = 0, total = 0, locked = false;
   let examFmt = "choice", examPassage = "", examOptions = [], prevNos = [];
@@ -10,11 +12,58 @@
   let answeredNos = {};  // 超星式答题卡：已答题号记录
 
   /* ================= 入口 ================= */
+  function renderHall() {
+    focusMode(false);
+    app.innerHTML = '<div class="page-head"><h1>专项训练</h1></div>'
+      + '<div class="ph-hall">'
+      + '<section class="ph-intro ws-card"><div><div class="ws-welcome-date">训练大厅</div><h2>选择一项专项开始</h2>'
+      + '<p>所有训练沿用现有题库与判题逻辑；语法和真题为真实题量，点击模块进入原练习流程。</p>'
+      + '<div class="ph-intro-kpis"><span>语法题库 <b id="hallGrammarN">…</b> 题</span><span>真题卷 <b id="hallExamN">…</b> 题</span></div></div>'
+      + '<img src="/static/assets/art/illustrations/practice-workshop.png" alt="专项训练工坊" width="833" height="833"></section>'
+      + '<section class="ph-grid" id="hallGrid">'
+      + [
+        { key: "grammar", t: "语法专项", d: "按考点刷短题，错题本薄弱考点优先", ic: "target", cls: "blue", n: "语法题库" },
+        { key: "meaning", t: "词义辨析", d: "近义词 / 一词多义 / 熟词生义", ic: "book", cls: "teal", n: "词汇·词义辨析" },
+        { key: "colloc", t: "固定搭配", d: "短语动词与高频固定搭配", ic: "layers", cls: "orange", n: "词汇·固定搭配" },
+        { key: "exam", t: "历年真题", d: "按题型跨年份集中练，覆盖阅读/完形/翻译/写作", ic: "grad", cls: "purple", n: "" },
+        { key: "cloze", t: "完形填空", d: "四选一完形填空专项", ic: "clipboard", cls: "blue", n: "" },
+        { key: "reading", t: "阅读理解", d: "长篇阅读 Passage 专项", ic: "book", cls: "teal", n: "" },
+        { key: "custom", t: "自建题库", d: "拍照 OCR / 粘贴 / 手动录入错题", ic: "camera", cls: "red", n: "" },
+      ].map((m) => '<button type="button" class="ws-card ph-card" data-mod="' + m.key + '">'
+        + '<span class="ph-ico ' + m.cls + '">' + icon(m.ic, 25) + '</span>'
+        + '<span class="ph-card-t">' + esc(m.t) + ' <em>进入 →</em></span>'
+        + '<span class="ph-card-d">' + esc(m.d) + '</span></button>').join("")
+      + '</section></div>';
+    document.querySelectorAll(".ph-card").forEach((b) => {
+      b.onclick = () => {
+        const k = b.dataset.mod;
+        hallMode = false; sfx.play("tap");
+        if (k === "grammar") { tab = "grammar"; gCategory = null; examFocus = null; }
+        else if (k === "meaning") { tab = "grammar"; gCategory = "词汇·词义辨析"; examFocus = null; }
+        else if (k === "colloc") { tab = "grammar"; gCategory = "词汇·固定搭配"; examFocus = null; }
+        else if (k === "custom") { tab = "custom"; examFocus = null; }
+        else if (k === "exam") { tab = "exam"; examFocus = null; }
+        else if (k === "cloze") { tab = "exam"; examFocus = "cloze"; }
+        else if (k === "reading") { tab = "exam"; examFocus = "reading"; }
+        renderHome();
+      };
+    });
+    apiGet("/api/practice/grammar/status").then((st) => {
+      const el = $("hallGrammarN"); if (el && st && st.total) el.textContent = st.total.total;
+    }).catch(() => {});
+    apiGet("/api/practice/exams").then((d) => {
+      const el = $("hallExamN");
+      const q = ((d && d.exams) || []).reduce((a, e) => a + (e.sections || []).reduce((x, s) => x + (s.question_count || 0), 0), 0);
+      if (el) el.textContent = q || "—";
+    }).catch(() => {});
+  }
+
   function renderHome() {
+    if (hallMode) { renderHall(); return; }
     kind = null;
     focusMode(false);
     const saved = progressLoad("practice");
-    app.innerHTML = '<div class="page-head"><h1>练习</h1></div>'
+    app.innerHTML = '<div class="page-head"><h1>专项训练</h1></div>'
       + (saved ? '<div class="resume-bar card"><span class="q-ic tone-blue">' + icon("rotate", 17) + "</span>"
         + '<span class="grow rb-t">上次' + (saved.kind === "exam" ? "真题" : saved.kind === "custom" ? "自建题" : "语法") + " · 第 " + Math.min(saved.idx + 1, saved.total) + " / " + saved.total + " 题</span>"
         + '<button class="btn btn-blue" id="resumeBtn">' + icon("play", 14) + "继续</button>"
@@ -210,6 +259,10 @@
       document.querySelectorAll("#typeList .quick-card").forEach((el) => {
         el.onclick = () => showTypeSections(el.dataset.type, byType[el.dataset.type] || []);
       });
+      if (examFocus && byType[examFocus]) {
+        const _f = examFocus; examFocus = null;
+        showTypeSections(_f, byType[_f]);
+      }
       // URL 直达：?tab=exam&source=<source>&section=<section_id>（首页主任务一键直达）
       const wantSrc = qs.get("source"), wantSec = qs.get("section");
       if (wantSrc && wantSec !== null) {

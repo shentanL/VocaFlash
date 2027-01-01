@@ -57,14 +57,34 @@
     const hist = await loadHistory();
     const rem = await loadRemediation();
     const av = s.available;
-    let html = '<div class="page-head"><h1>每周测评</h1><div class="sub">周日开放 · 词汇 + 翻译</div></div>';
+    let heroLabel = "查看历史与规则", heroTarget = null, heroSub = "每周日进行 · 英译汉 / 汉译英各半 · 完成后解锁标准学习";
+    let heroStatus = "下次开放：" + (s.next_available || "周日");
     if (s.locked) {
-      html += '<div class="card card-pad mb14" style="border-color:rgba(232,168,56,.6)"><div class="card-title">学习已锁定 · 上周测评逾期</div>'
+      heroStatus = "学习已锁定 · 上周测评逾期";
+      heroLabel = "处理逾期周测"; heroSub = "上周有合格词未测，完成后解锁标准学习";
+    } else if (av) {
+      const a = av.assessment;
+      const we = String(av.week_start || "") + " ~ " + String(av.week_end || "");
+      heroStatus = av.overdue ? ("逾期待补测评 · " + we) : ("本周测评 · " + we);
+      if (a && a.status === "completed") { heroLabel = "查看测评报告"; heroTarget = "viewResult"; heroStatus += " · 已完成"; }
+      else if (a) { heroLabel = "继续本周测评"; heroTarget = "resumeWeekly"; heroStatus += " · 进行中 " + (a.answered_count || 0) + "/" + (a.total_questions || 0); }
+      else if (av.eligible_count === 0) { heroLabel = "本周无合格词汇"; heroStatus += " · 自动完成"; }
+      else { heroLabel = "开始本周测评"; heroTarget = "startWeekly"; heroStatus += " · 合格词 " + av.eligible_count + " 词"; }
+    }
+    let html = '<section class="weekly-hero" aria-label="每周竞技场">'
+      + '<div class="weekly-hero-content"><div class="weekly-hero-kicker">' + icon("trophy", 15) + ' WEEKLY ARENA</div>'
+      + '<h1>每周竞技场</h1><p>' + esc(heroSub) + '</p>'
+      + '<div class="weekly-hero-status">' + icon("clock", 13) + ' ' + esc(heroStatus) + '</div>'
+      + '<button type="button" class="weekly-hero-cta" id="heroCta">' + esc(heroLabel) + ' ' + icon("chevR", 16) + '</button></div>'
+      + '<img class="weekly-hero-mascot" src="/static/assets/art/mascot/mascot-encouragement.png" alt="">'
+      + '</section>';
+    if (s.locked) {
+      html += '<div class="card card-pad mb14 weekly-action-card" style="border-color:rgba(232,168,56,.6)"><div class="card-title">学习已锁定 · 上周测评逾期</div>'
         + '<div class="fs13">上周（' + esc(s.previous_week.week_start) + " ~ " + esc(s.previous_week.week_end) + '）有 ' + s.previous_week.eligible_count + ' 个合格词未测，完成后解锁学习。</div></div>';
     }
     if (av) {
       const a = av.assessment;
-      html += '<div class="card card-pad mb14"><div class="card-title">' + (av.overdue ? "逾期待补测评" : "本周测评") + " · " + esc(av.week_start) + " ~ " + esc(av.week_end) + "</div>"
+      html += '<div class="card card-pad mb14 weekly-action-card"><div class="card-title">' + (av.overdue ? "逾期待补测评" : "本周测评") + " · " + esc(av.week_start) + " ~ " + esc(av.week_end) + "</div>"
         + '<div class="fs13 mb8">合格词汇 <b>' + av.eligible_count + "</b> · 词汇 " + av.eligible_count + " 题 · 翻译 10 题</div>"
         + (a && a.status === "completed" ? '<div class="fs13">已完成 · 得分 ' + (a.score || 0) + "/" + (a.total_questions || 0) + '</div><button class="btn btn-ghost mt10" id="viewResult">查看结果</button>'
           : (a ? '<div class="fs13">进行中：' + (a.total_questions || 0) + ' 题，已答 ' + (a.answered_count || 0) + '</div><button class="btn btn-primary mt10" id="resumeWeekly">继续测评</button>'
@@ -72,7 +92,7 @@
               : '<div class="fs13 dim">开始后计时，可中断续答</div><button class="btn btn-primary mt10" id="startWeekly">开始本周测评</button>')));
       html += "</div>";
     } else {
-      html += '<div class="card card-pad mb14"><div class="card-title">当前未开放</div><div class="fs13">周日开放 · 下次 ' + esc(s.next_available || "周日") + '</div></div>';
+      html += '<div class="card card-pad mb14 weekly-action-card"><div class="card-title">当前未开放</div><div class="fs13">周日开放 · 下次 ' + esc(s.next_available || "周日") + "</div></div>";
     }
     html += '<div class="card card-pad" id="weeklyBox"></div>';
     html += '<div class="card card-pad mt14"><div class="card-title">历史测评</div>' + (hist.length
@@ -102,6 +122,12 @@
     document.querySelectorAll(".week-hist").forEach((b) => b.onclick = () => {
       const item = hist.find((x) => x.week_start === b.dataset.id); if (item) renderReport(item.report);
     });
+    if ($("heroCta")) $("heroCta").onclick = () => {
+      const t = heroTarget && $(heroTarget);
+      if (t) { t.click(); return; }
+      const card = document.querySelector(".weekly-action-card") || $("weeklyBox");
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
   }
   function loadAssessment(d) {
     stopTimer();

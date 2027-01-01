@@ -77,6 +77,25 @@ def test_generated_art_assets_exist_and_are_used():
     assert "/static/assets/art/mascot/mascot-avatar.png" in study and "ws-study-queue" in study
     vocab = (ASSETS / "vocab.js").read_text(encoding="utf-8")
     assert "w.image_url" in vocab and "/static/wordimg/" not in vocab and "THUMB_FALLBACKS" not in vocab
+    # V2 P1 pages
+    assert (FRONT / "ability.html").exists()
+    main_py = (ROOT / "app" / "main.py").read_text(encoding="utf-8")
+    assert '"ability"' in main_py and "ability.html" not in main_py  # routed via page loop
+    assert 'href: "/ability"' in (ASSETS / "app.js").read_text(encoding="utf-8")
+    ab = (ASSETS / "ability.js").read_text(encoding="utf-8")
+    assert "/api/ability/summary" in ab and "/api/ability/weak" in ab and "数据积累中" in ab
+    hist = (ASSETS / "history.js").read_text(encoding="utf-8")
+    assert "学习日历" in hist and "hist-cell" in hist and "/api/stats/daily" in hist
+    prac = (ASSETS / "practice.js").read_text(encoding="utf-8")
+    assert "训练大厅" in prac and "ph-grid" in prac and "renderHall" in prac
+    week = (ASSETS / "weekly.js").read_text(encoding="utf-8")
+    assert "weekly-hero" in week and "heroCta" in week
+    wr = (ASSETS / "wrongs.js").read_text(encoding="utf-8")
+    assert "wc-summary" in wr and "wc-detail" in wr
+    # distinct mascot poses (no identical SHA-256)
+    import hashlib
+    shas = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (art / "mascot").glob("*.png")}
+    assert len(set(shas.values())) == len(shas), "mascot poses must not be byte-identical"
 
 
 def test_workshop_css_accessibility_and_responsive_rules():
