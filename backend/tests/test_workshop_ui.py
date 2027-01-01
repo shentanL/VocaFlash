@@ -74,7 +74,7 @@ def test_generated_art_assets_exist_and_are_used():
     assert "repeat(4, minmax(0, 1fr))" in css and ".ws-study-queue" in css
     assert "fc-noimg.fc-art" in css and "bg-weekly-arena.webp" in css
     study = (ASSETS / "study.js").read_text(encoding="utf-8")
-    assert "/static/assets/art/mascot/mascot-avatar.png" in study and "ws-study-queue" in study
+    assert "ss-wordcard" in study and "ws-study-queue" in study and "暂无配图" in study
     vocab = (ASSETS / "vocab.js").read_text(encoding="utf-8")
     assert "w.image_url" in vocab and "/static/wordimg/" not in vocab and "THUMB_FALLBACKS" not in vocab
     # V2 P1 pages
