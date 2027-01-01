@@ -25,3 +25,10 @@
 - 数据：页面使用当前真实 SQLite 数据（今日已学 20/100、等级 Lv.10、连续 27 天、能力 95%/52%/98%/数据积累中、成就 27 天/周测已完成/3937 词、周测下次 2027-01-04 还有 4 天）；未出现样图 68%/1280 积分/金币等假数据。
 - 迭代记录：首轮 `.ws-todo` 内容溢出（288px vs 202px）→ 压缩行高/内边距并加高到 244px，复查 `scrollHeight 241 ≤ clientHeight 240+1`；首轮进度数字被旧 odometer 动画截断 → 移除该动画，复查显示 `20%`；页高 944 → 调 padding 后为 941。
 - 自动化测试见 `docs/qa-report.md`。
+
+## 2027-01-01 v2.0 生成美术与参考对齐回归
+- 新截图目录：`docs/visual/reconstruction/`（`home-1456x819.png`、`home-1672x941.png`、`home-390x844.png`、`study-entry-1456x819.png`、`study-active-1456x819.png`、`vocab-1456x819.png`、`practice-1456x819.png`、`weekly-1456x819.png`、`wrongs-1456x819.png`、`history-1456x819.png`、`tutorials-1456x819.png`、`essay-1456x819.png`、`pronounce-1456x819.png`、`contact-sheet.png`）。
+- 对比证据：`home-side-by-side.png`、`home-overlay.png`、`home-diff.png`；对照 `design/reference/home-dashboard-reference.webp`（1672×941）。
+- 量化差异：同尺寸 1672×941 下 MAE = 58.22 / 255，>40 差异像素占 63.9%。结构顺序/比例对齐，但生成美术风格与参考图仍有明显差异，不声称像素级一致。
+- 浏览器结果：1456×819 与 1672×941 首页均无滚动/无横向溢出；390×844、320×700 无横向溢出且无 <24px 触控目标；12 路由 `h1=1`、无 JS 报错；学习会话四按钮单行 93×67、底边 790/819。
+- 资产引用检查：12 个 `/static/assets/art/*` 引用全部存在；18 项规格素材齐全。

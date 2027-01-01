@@ -198,23 +198,24 @@
       + '<div class="ws-dash">'
       /* welcome */
       + '<section class="ws-welcome" aria-labelledby="wsGreet">'
-      + '<div class="ws-welcome-date">' + esc(today) + ' · ' + esc(mergedActive ? "中考 + 专升本核心" : (DECK_NAMES[dk] || "VocaFlash")) + '</div>'
-      + '<h1 id="wsGreet">' + esc(greet) + '！</h1>'
-      + '<div class="ws-welcome-sub">' + (locked ? "周测逾期，完成后解锁学习" : (exam ? esc(exam.name) + " · 还有 " + exam.days_left + " 天" : "今天也要加油学习哦！")) + '</div>'
+      + '<h1 id="wsGreet">Good morning!</h1>'
+      + '<div class="ws-welcome-sub">' + (locked ? "周测逾期，完成后解锁学习" : "今天也要成为更强的自己！") + '</div>'
       + '</section>'
       /* progress */
       + '<section class="ws-card ws-progress" aria-label="今日学习进度">'
-      + '<div class="ws-progress-top"><div><div class="ws-progress-pct" id="wsPct">' + pct + '<small>%</small></div></div>'
-      + '<div class="ws-progress-goal">目标：100%<b>今日学习进度</b></div></div>'
+      + '<div class="ws-progress-top">'
+      + '<div class="ws-ring" style="--pct:' + pct + '"><div class="ws-progress-pct" id="wsPct">' + pct + '<small>%</small></div></div>'
+      + '<div class="ws-progress-stats"><div><small>今日目标</small><b>' + goalTotal + ' 张</b></div><div><small>已完成</small><b>' + doneToday + ' 张</b></div></div>'
+      + '</div>'
       + '<div><div class="ws-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="今日学习进度"><i style="width:' + pct + '%"></i></div>'
       + '<div class="ws-progress-meta"><span>已学 <b>' + doneToday + '</b> / ' + goalTotal + ' 张</span><span>待学 <b>' + totalTarget + '</b> 张 · 约 ' + wordMin + ' 分钟</span></div></div>'
       + (chips ? '<div class="ws-deck-chips" id="deckChips" role="group" aria-label="选择词库">' + chips + '</div>' : '')
       + '</section>'
       /* mascot + CTA */
       + '<section class="ws-mascot" aria-label="开始今日学习">'
-      + '<div class="ws-mascot-art"><img src="/static/assets/workshop/mascot-main.svg" alt="VocaFlash 机械猫驾驶员和它的学习工程车" width="1000" height="860"></div>'
+      + '<div class="ws-mascot-art"><img src="/static/assets/art/mascot/mascot-driver.png" alt="VocaFlash 机械猫驾驶员和它的学习工程车" width="911" height="911"></div>'
       + '<a class="ws-cta"' + ctaId + ' href="' + escAttr(ctaHref) + '">' + icon("play", 28) + '<span>' + esc(primaryText) + '</span>'
-      + '<span class="ws-cta-chev">' + icon("chevR", 24) + '</span></a>'
+      + '<span class="ws-cta-chev">' + icon("chevR", 24) + icon("chevR", 24) + '</span></a>'
       + '</section>'
       /* tasks */
       + '<section class="ws-card ws-tasks" aria-label="今日任务"><div class="ws-card-head"><div class="ws-card-title">' + icon("clipboard", 17) + ' 今日任务</div></div>'

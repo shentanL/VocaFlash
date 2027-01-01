@@ -34,7 +34,7 @@ def test_default_theme_and_blueprint_nav():
     assert m is not None
     themes = m.group(1)
     assert themes.strip().startswith('{ key: "workshop"'), "workshop must be the first/default theme"
-    for label in ("今日中心", "标准学习", "词汇图鉴", "能力工坊", "专项训练",
+    for label in ("首页", "标准学习", "词汇图鉴", "能力工坊", "专项训练",
                   "语法教程", "作文工作台", "每周竞技场", "错题档案", "学习记录"):
         assert label in app, f"missing nav label: {label}"
     assert "ws-sidebar" in app and "ws-bnav" in app and "ws-more-sheet" in app
@@ -51,6 +51,30 @@ def test_home_uses_real_apis_and_blueprint_sections():
     assert "数据积累中" in js
     # sample numbers from the reference image must not be hardcoded as data
     assert "Lv.12" not in js and "1280" not in js
+
+
+def test_generated_art_assets_exist_and_are_used():
+    art = ASSETS / "art"
+    for rel in ("mascot/mascot-driver.png", "mascot/mascot-avatar.png",
+                "backgrounds/bg-home-workshop.webp", "backgrounds/bg-vocab-library.webp",
+                "backgrounds/bg-study-room.webp", "backgrounds/bg-weekly-arena.webp",
+                "backgrounds/bg-weekly-result.webp", "illustrations/ability-workshop.png",
+                "illustrations/practice-workshop.png", "illustrations/achievement-hall.png",
+                "illustrations/wrongs-archive.png", "empty-states/empty-words.png",
+                "empty-states/empty-history.png", "branding/vocaflash-logo.svg",
+                "decorations/workshop-decoration-sheet.png",
+                "decorations/achievement-badge-sheet.png"):
+        p = art / rel
+        assert p.exists() and p.stat().st_size > 1000, f"missing generated art asset: {rel}"
+    idx = (ASSETS / "index.js").read_text(encoding="utf-8")
+    assert "/static/assets/art/mascot/mascot-driver.png" in idx
+    wsjs = (WS / "workshop.js").read_text(encoding="utf-8")
+    assert "/static/assets/art/backgrounds/bg-home-workshop.webp" in wsjs
+    css = (WS / "workshop.css").read_text(encoding="utf-8")
+    assert "repeat(4, minmax(0, 1fr))" in css and ".ws-study-queue" in css
+    assert "fc-noimg.fc-art" in css and "bg-weekly-arena.webp" in css
+    study = (ASSETS / "study.js").read_text(encoding="utf-8")
+    assert "/static/assets/art/mascot/mascot-avatar.png" in study and "ws-study-queue" in study
 
 
 def test_workshop_css_accessibility_and_responsive_rules():

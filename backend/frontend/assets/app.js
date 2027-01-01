@@ -463,7 +463,7 @@ try { if (window.speechSynthesis && window.speechSynthesis.getVoices) { window.s
 /* ---------------- 导航（顶栏 + 手机底栏 + 连胜 + 音效开关） ---------------- */
 /* ADHD 规范：主导航 ≤7 项 → 6 项；词库并入背单词页内入口、发音并入教程页内入口（页面保留可直达） */
 const NAV_ITEMS = [
-  { key: "home", href: "/", label: "今日中心", ic: "home" },
+  { key: "home", href: "/", label: "首页", ic: "home" },
   { key: "study", href: "/study", label: "标准学习", ic: "layers" },
   { key: "vocab", href: "/vocab", label: "词汇图鉴", ic: "library" },
   { key: "ability", href: "/#wsAbility", label: "能力工坊", ic: "compass" },
@@ -503,7 +503,7 @@ function mountNav(active) {
     + '<button type="button" data-theme-open>' + icon("palette", 20) + "<span>设置与主题</span></button>";
   root.innerHTML =
     '<aside class="ws-sidebar" aria-label="侧边导航">'
-    + '<a class="ws-brand" href="/"><img src="/static/assets/workshop/mascot-avatar.svg" alt="" width="64" height="64"><span>VocaFlash</span></a>'
+    + '<a class="ws-brand" href="/"><img src="/static/assets/art/mascot/mascot-avatar.png" alt="" width="64" height="64"><span>VocaFlash</span></a>'
     + '<nav class="ws-nav" aria-label="主导航">' + links + '</nav>'
     + '<div class="ws-side-foot"><button type="button" class="ws-side-settings" data-theme-open>' + icon("palette", 18) + '<span>设置与主题</span></button></div>'
     + '</aside>'

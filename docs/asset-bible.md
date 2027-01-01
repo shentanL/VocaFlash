@@ -26,3 +26,9 @@
 ## 版本与来源
 - v1.0（2026-12-31）：根据 `VocaFlash_Complete_UI_Blueprint_v1.md` + 参考图手写 SVG 资产；无第三方下载、无游戏原素材。
 - 旧 Animal Island 海岛资产（`island-background/`）保留用于 `light` / `dark` 主题，未删除。
+
+## v2.0（2027-01-01）生成美术接入
+- 18 项规格素材落在 `backend/frontend/assets/art/`（见 `docs/ASSET_MANIFEST.md`）：生成式 3D 卡通机械猫、5 张工坊背景、4 张页面插画、2 张空状态、SVG Logo、2 张装饰 Sprite Sheet。
+- 生成来源：智谱 BigModel `cogview-3-flash`（项目已有 `ZHIPU_API_KEY` 免费额度，无新增付费服务）；透明通道用本地 `rembg` 处理后再次检查棋盘格边缘；背景裁掉底部水印条。
+- 使用位置：首页 `#wsScene` + 主控 PNG；所有内页 `body[data-ws-page]::before` 路由背景；`/study` 队列面板与单词卡工坊条；`/vocab` 卡片缩略图（真实词图优先，缺失用生成插画兜底）；`/practice`、`/wrongs` 页头插画；`/weekly` 报告背景。
+- 旧的 4 个手写 workshop SVG 保留作原资产与兜底，不删除。

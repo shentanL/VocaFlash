@@ -152,3 +152,14 @@ Those limits are written down properly in `FINAL_KNOWN_LIMITATIONS.md` rather th
 "VocaFlash" is just a working title — a bit of a mouthful, but it does what it says on the tin: vocabulary, quickly, without a lot of fuss.
 
 Built for one very determined learner, and shared in case it is useful to another.
+
+---
+
+## Mechanical Cartoon Workshop — 2027-01-01 reconstruction
+
+- Default UI theme: `workshop` (Cartoon Mechanical Workshop); legacy `light` / `dark` themes remain selectable in 设置与主题.
+- New generated art lives in `backend/frontend/assets/art/` with manifest `docs/ASSET_MANIFEST.md` (mascot, 5 backgrounds, 4 illustrations, 2 empty states, logo, 2 sprite sheets). Old hand-drawn `assets/workshop/*.svg` files are kept as fallback.
+- Every product page loads `assets/workshop/workshop.css` last and tags `body[data-ws-page]`; the home dashboard reads real APIs (`/api/stats/overview`, `/api/today/plan`, `/api/ability/summary`, `/api/weekly/status`, `/api/stats/level`, `/api/stats/streak`) and never hardcodes reference numbers.
+- Active study uses the existing focus mode; four judgement buttons render in one row with red/orange/teal/purple semantics, and a right-side session queue shows real new/review counts.
+- Quality evidence: `FINAL_VISUAL_QA_REPORT.md`, `CHANGE_REPORT.md`, `docs/visual/reconstruction/` (all-route screenshots + reference side-by-side/overlay/diff).
+- Known limits are listed in `FINAL_VISUAL_QA_REPORT.md` §7 (art fidelity, 1344×724 backgrounds, reused mascot poses, some reserve assets, 404 wordimg fallbacks, legacy CSS not fully consolidated).

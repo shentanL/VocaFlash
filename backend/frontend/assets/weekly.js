@@ -258,7 +258,7 @@
     if (!r) { app.innerHTML = '<div class="card card-pad">暂无报告</div>'; return; }
     const weak = r.weak_vocabulary || [];
     const weakTotal = r.weak_vocabulary_total != null ? r.weak_vocabulary_total : weak.length;
-    app.innerHTML = '<div class="page-head"><h1>测评报告</h1><div class="sub">' + esc(r.week_start || "") + " ~ " + esc(r.week_end || "") + '</div></div>'
+    app.innerHTML = '<div class="weekly-report"><div class="page-head"><h1>测评报告</h1><div class="sub">' + esc(r.week_start || "") + " ~ " + esc(r.week_end || "") + '</div></div>'
       + '<div class="card card-pad mb14"><div class="fs12 dim">得分</div><div style="font-size:34px;font-weight:700">'
       + (r.score_pct != null ? (r.score_pct + "%") : ((r.score || 0) + " / " + (r.total_questions || 0))) + "</div>"
       + (r.words_total != null ? '<div class="fs13 mt6">词级通过 ' + (r.words_correct || 0) + " / " + r.words_total + " 词</div>" : '')
@@ -272,7 +272,7 @@
           + (w.feedback || w.response ? '<div class="fs12 faint">' + esc(w.feedback || "") + (w.response ? ' · 你的答案：' + esc(w.response) : '') + '</div>' : "")
           + '</span><span class="pill faint mini">' + esc(w.priority || "") + "</span></div>").join("")
         : '<div class="fs12 faint">本次没有未通过单词。</div>') + "</div>"
-      + '<button type="button" class="btn btn-ghost" id="backWeekly">返回每周测评</button>';
+      + '<button type="button" class="btn btn-ghost" id="backWeekly">返回每周测评</button></div>';
     if ($("backWeekly")) $("backWeekly").onclick = refreshStatus;
   }
   refreshStatus();

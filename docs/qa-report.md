@@ -49,3 +49,9 @@
   - 更新测试时发现 `collect_word()` 重复收藏会错误返回 `collected=True`（未复用 `pin_word` 的 `already` 结果）；已修复为返回 `collected=False, code=exists, already=True`（不改变首次收藏/队列行为）。
 - 修复后定向复跑：`tests/test_word_tools.py tests/test_search_pin.py` → **27 passed (84.93s)**。
 - 说明：全量测试的 2 个失败不是本次 UI 改动引入（UI 提交 6942289 未触碰 `backend/app` 与 `word_tools` 测试）；修复后未再重跑完整 6 分 46 秒全量套件，其余 655 项在首次全量中已通过。
+
+## 机械工坊 Full Rebuild 验证（2027-01-01）
+- 新增 `art` 资产 18 项 + 校验测试；`tests/test_workshop_ui.py + tests/test_frontend_security.py` → 10 passed。
+- JS 语法：`node --check` index/app/vocab/study/weekly/workshop.js 全部通过。
+- 浏览器：首页 1456×819 / 1672×941 无滚动无横向溢出；390/320 无横向溢出；12 路由 h1=1、无 JS 报错；学习会话四按钮单行、队列面板真实计数；详见 `FINAL_VISUAL_QA_REPORT.md` 与 `docs/visual/reconstruction/`。
+- 视觉对比：同尺寸 1672×941 对参考图 MAE=58.22，>40 差异像素 63.9%；结构对齐但美术非像素级一致，已如实记录。

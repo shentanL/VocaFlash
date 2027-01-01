@@ -1168,7 +1168,19 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + '<button class="rate-btn r-yes" data-q="4">正常想起<small>正常速度回忆</small></button>'
       + '<button class="rate-btn r-easy" data-q="5">轻松<small>几乎不费力</small></button>'
       + "</div>"
-      + '<div class="kbd-hint">点卡片翻面 · 忘记 / 很费力 / 正常 / 轻松 四选一</div>';
+      + '<div class="kbd-hint">点卡片翻面 · 忘记 / 很费力 / 正常 / 轻松 四选一</div>'
+      + (function () {
+        const nNew = (cards || []).filter((c) => c && c.is_new).length;
+        const nRev = Math.max(0, (cards || []).length - nNew);
+        const deckName = ({ zhuanshengben: "专升本核心", zhongkao: "中考核心", siji: "四级核心" })[deck] || (deck || "标准学习");
+        return '<aside class="ws-study-queue" aria-label="学习队列">'
+          + '<div class="ws-sq-title">学习队列</div>'
+          + '<div class="ws-sq-row"><span class="dot new"></span>新词<b>' + nNew + '</b></div>'
+          + '<div class="ws-sq-row"><span class="dot rev"></span>复习<b>' + nRev + '</b></div>'
+          + '<div class="ws-sq-total"><span>本轮卡片</span><b>' + (cards || []).length + '</b></div>'
+          + '<div class="ws-sq-src"><span>词库来源</span><b>' + esc(deckName) + '</b></div>'
+          + '</aside>';
+      })();
     $("quitBtn").onclick = () => { toast("进度已保留，下次可继续", "ok"); renderEntry(); };  // 中途退出不重置：保留续学进度
     $("fcard").onclick = (e) => { if (e.target.closest(".listen-btn, #gateBox, #gateCheck, #gateShow, .lb, .lb-input")) return; flip(); };
     document.querySelectorAll("#rateRow .rate-btn").forEach((b) => {
@@ -1566,7 +1578,7 @@ if (typeof window.coloredWords !== "function") { window.coloredWords = function 
       + (c.image_url
         ? '<div class="fc-img"><img src="' + esc(c.image_thumb || c.image_url) + '" alt="' + esc(c.word)
           + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\'"></div>'
-        : (c.image_hidden ? "" : '<div class="fc-noimg">这个词暂无配图</div>'))
+        : (c.image_hidden ? "" : '<div class="fc-noimg fc-art"><img src="/static/assets/art/mascot/mascot-avatar.png" alt=""><span>VocaFlash 学习工坊</span></div>'))
       + (c.example ? '<div class="fc-block"><div>' + coloredWords(c.example, c.example_roles) + "</div>"
         + (c.example_cn ? '<div class="b-cn">' + esc(c.example_cn) + "</div>" : "") + "</div>" : "")
       + ((c.collocations && c.collocations.length) ? '<div class="fc-block fc-coll"><div class="b-t">' + icon("layers", 13) + "常考搭配"

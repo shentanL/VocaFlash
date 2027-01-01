@@ -29,9 +29,9 @@
     if (!document.body || document.body.classList.contains("ws-home-page") === false) return;
     if (document.getElementById("wsScene")) return;
     if (!document.getElementById("navRoot")) return;
-    var el = document.createElement("div");
+    var el = document.createElement('div');
     el.id = "wsScene"; el.className = "ws-scene"; el.setAttribute("aria-hidden", "true");
-    el.innerHTML = '<img src="/static/assets/workshop/workshop-bg.svg" alt="">';
+    el.innerHTML = '<img src="/static/assets/art/backgrounds/bg-home-workshop.webp" alt="">';
     document.body.insertBefore(el, document.body.firstChild);
   }
 
@@ -69,6 +69,7 @@
 
   function init() {
     applyPrefs();
+    if (document.body) document.body.dataset.wsPage = location.pathname.replace(/\/+$/, "") || "/";
     if (document.getElementById("navRoot")) document.body.classList.add("ws-shell");
     if (document.getElementById("themeBtn")) document.body.classList.add("ws-shell");
     ensureScene();
